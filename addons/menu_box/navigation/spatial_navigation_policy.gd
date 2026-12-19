@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/spatial_navigation_policy.svg")
 class_name SpatialNavigationPolicy
 extends NavigationPolicy
 

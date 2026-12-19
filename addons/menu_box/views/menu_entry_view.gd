@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_entry_view.svg")
 class_name MenuEntryView
 extends PanelContainer
 

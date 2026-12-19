@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_input_router.svg")
 class_name MenuInputRouter
 extends Node
 

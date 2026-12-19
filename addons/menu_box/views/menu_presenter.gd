@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_presenter.svg")
 class_name MenuPresenter
 extends Node
 

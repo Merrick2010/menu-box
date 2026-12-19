@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">MenuEntryView hand-drawn enamel icon</title>
+  <desc id="desc">A gold-rimmed magnifying glass opens onto a dark aqua field where one cream-marked tangerine key stands out among faint rows.</desc>
+  <defs>
+    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c4978"/>
+      <stop offset=".5" stop-color="#182845"/>
+      <stop offset="1" stop-color="#0a1225"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset=".48" stop-color="#d9a548"/>
+      <stop offset="1" stop-color="#a5692e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="32" y1="54" x2="82" y2="69" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8ff5e7"/>
+      <stop offset=".42" stop-color="#47d3cc"/>
+      <stop offset="1" stop-color="#1c7f9a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="31" y1="27" x2="81" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3f6f95"/>
+      <stop offset=".5" stop-color="#1d3b5b"/>
+      <stop offset="1" stop-color="#10243d"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
+  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M82 82L108 108" stroke="#070c17" stroke-width="23"/>
+    <path d="M82 82L108 108" stroke="url(#accent)" stroke-width="13"/>
+    <path d="M85 85L103 103" stroke="#a9fff4" stroke-width="3.2" opacity=".7"/>
+    <circle cx="57" cy="57" r="38" fill="#070c17" opacity=".42" transform="translate(2 3)"/>
+    <circle cx="57" cy="57" r="34.5" fill="url(#glass)" stroke="#070c17" stroke-width="11"/>
+    <circle cx="57" cy="57" r="36" fill="none" stroke="url(#gold)" stroke-width="6.3"/>
+    <path d="M31 50h49M29 78h49" stroke="#7bbfce" stroke-width="3" opacity=".25"/>
+    <rect x="29" y="52" width="55" height="20" rx="8.5" fill="url(#accent)" stroke="#070c17" stroke-width="4.4"/>
+    <path d="M39 55l2.2 4.6 4.8 2-4.8 2-2.2 4.6-2.2-4.6-4.8-2 4.8-2Z" fill="#fff4be" stroke="#070c17" stroke-width="2"/>
+    <path d="M50 58h22M50 65h15" stroke="#11334b" stroke-width="3.1"/>
+    <path d="M100 35l3.3 7.2 7.2 3.3-7.2 3.3-3.3 7.2-3.3-7.2-7.2-3.3 7.2-3.3Z" fill="#ffe582" stroke="#070c17" stroke-width="2.8"/>
+    <path d="M34 44C38 36 46 31 55 30" fill="none" stroke="#f2fdff" stroke-width="4.2" opacity=".62"/>
+    <circle cx="76" cy="35" r="2.8" fill="#9bfff5" opacity=".8"/>
+    <circle cx="27" cy="98" r="3.8" fill="url(#accent)" stroke="#070c17" stroke-width="2.5"/>
+    <path d="M103 27l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5Z" fill="#fff0a3" stroke="#070c17" stroke-width="2.1"/>
+  </g>
+</svg>

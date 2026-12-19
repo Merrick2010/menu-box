@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_page.svg")
 class_name MenuPage
 extends Node
 

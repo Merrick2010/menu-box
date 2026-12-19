@@ -8,7 +8,14 @@
 - `addons/menu_box/core/`：菜单状态、会话、栈、上下文、意图与结果等运行时核心。
 - `addons/menu_box/navigation/`：线性、网格与空间导航策略。
 - `addons/menu_box/views/`：`MenuPresenter` 与可复用的 `MenuEntryView`。
+- `addons/menu_box/icons/`：通过 `@icon` 绑定到插件入口与全部脚本类的 18 枚手绘 SVG 图标。
 - `tests/`：无头单元测试及真实场景集成测试。
+
+## 图标
+
+插件入口、核心类、场景组件、导航策略、展示器与默认条目视图均配有专属的深蓝金线珐琅徽章，统一为 128 × 128 的矢量 SVG，并在各脚本中通过 `@icon` 直接绑定。图标由项目自行维护，不依赖外部字体、图片或编辑器主题。
+
+![MenuBox 手绘图标总览](docs/icons-preview.png)
 
 ## 基本用法
 

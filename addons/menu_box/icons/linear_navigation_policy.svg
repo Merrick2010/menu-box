@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">LinearNavigationPolicy hand-drawn enamel icon</title>
+  <desc id="desc">Three jewel beads sit along a gilded track, while a gold top arrow and coral bottom arrow loop around them.</desc>
+  <defs>
+    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c4978"/>
+      <stop offset=".5" stop-color="#182845"/>
+      <stop offset="1" stop-color="#0a1225"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset=".48" stop-color="#d9a548"/>
+      <stop offset="1" stop-color="#a5692e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="48" y1="50" x2="82" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe38b"/>
+      <stop offset=".42" stop-color="#ffa56b"/>
+      <stop offset="1" stop-color="#d95d4e"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="18" y1="54" x2="42" y2="79" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3bd"/>
+      <stop offset=".55" stop-color="#efd083"/>
+      <stop offset="1" stop-color="#c7924e"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="88" y1="53" x2="111" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a7fff3"/>
+      <stop offset=".5" stop-color="#58d9cc"/>
+      <stop offset="1" stop-color="#20899a"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
+  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96 52C86 29 44 22 27 48" stroke="#070c17" stroke-width="10"/>
+    <path d="M96 52C86 29 44 22 27 48" stroke="url(#gold)" stroke-width="5.4"/>
+    <path d="M16 47L28 53L31 38Z" fill="url(#gold)" stroke="#070c17" stroke-width="4.2"/>
+    <path d="M31 81C47 101 83 103 98 80" stroke="#070c17" stroke-width="10"/>
+    <path d="M31 81C47 101 83 103 98 80" stroke="url(#accent)" stroke-width="5.4"/>
+    <path d="M107 79L96 73L94 89Z" fill="url(#accent)" stroke="#070c17" stroke-width="4.2"/>
+    <path d="M24 66Q64 63 104 66" stroke="#070c17" stroke-width="12"/>
+    <path d="M24 66Q64 63 104 66" stroke="url(#gold)" stroke-width="6"/>
+    <circle cx="29" cy="66" r="12" fill="url(#paper)" stroke="#070c17" stroke-width="5"/>
+    <path d="M29 60l1.8 4.2L35 66l-4.2 1.8L29 72l-1.8-4.2L23 66l4.2-1.8Z" fill="#253957" stroke="#070c17" stroke-width="2"/>
+    <circle cx="64" cy="66" r="16.5" fill="url(#accent)" stroke="#070c17" stroke-width="5.5"/>
+    <path d="M64 55l3.2 7.8 7.8 3.2-7.8 3.2L64 77l-3.2-7.8L53 66l7.8-3.2Z" fill="#fff1ae" stroke="#070c17" stroke-width="2.7"/>
+    <circle cx="99" cy="66" r="12" fill="url(#cool)" stroke="#070c17" stroke-width="5"/>
+    <path d="M95 66h8M99 62v8" stroke="#123348" stroke-width="2.8"/>
+    <path d="M54 57C56 53 60 51 65 51" stroke="#fff9d8" stroke-width="2.4" opacity=".85"/>
+  </g>
+</svg>

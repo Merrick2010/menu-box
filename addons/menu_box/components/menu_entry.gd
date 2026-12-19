@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_entry.svg")
 class_name MenuEntry
 extends Node
 

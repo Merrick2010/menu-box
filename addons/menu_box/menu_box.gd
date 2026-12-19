@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_box.svg")
 extends EditorPlugin
 
 

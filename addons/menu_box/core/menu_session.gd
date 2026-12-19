@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_session.svg")
 class_name MenuSession
 extends RefCounted
 

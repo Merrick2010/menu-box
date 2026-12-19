@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">MenuResult hand-drawn enamel icon</title>
+  <desc id="desc">A round golden outcome seal with a bright checkmark and two coral ribbons.</desc>
+  <defs>
+    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c4978"/>
+      <stop offset=".5" stop-color="#182845"/>
+      <stop offset="1" stop-color="#0a1225"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset=".48" stop-color="#d9a548"/>
+      <stop offset="1" stop-color="#a5692e"/>
+    </linearGradient>
+    <linearGradient id="seal" x1="32" y1="25" x2="95" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe88f"/>
+      <stop offset=".48" stop-color="#e4ae4d"/>
+      <stop offset="1" stop-color="#b77132"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="38" y1="98" x2="91" y2="111" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb48d"/>
+      <stop offset="1" stop-color="#dc6257"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
+  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 31l9-3M101 34l7 5M103 92l8-2M28 98l-6 6" stroke="#ffd77d" stroke-width="3.2"/>
+    <path d="M45 96L35 113L52 108L60 115L63 99Z" fill="url(#accent)" stroke="#070c17" stroke-width="4.8"/>
+    <path d="M68 99L72 115L82 108L96 113L87 95Z" fill="url(#accent)" stroke="#070c17" stroke-width="4.8"/>
+  </g>
+  <circle cx="64" cy="64" r="43" fill="#070c17" opacity=".6" transform="translate(0 2)"/>
+  <circle cx="64" cy="64" r="42" fill="url(#seal)" stroke="#070c17" stroke-width="5.5"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#b57a38" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="28" fill="#162540" stroke="#070c17" stroke-width="4.5"/>
+  <path d="M47 65L60 78L84 50" fill="none" stroke="#070c17" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 65L60 78L84 50" fill="none" stroke="#fff1a6" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 63L60 74" fill="none" stroke="#fffbd5" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <path d="M37 47C40 37 48 29 58 26" fill="none" stroke="#fff7ca" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>
+  <path d="M96 29l2.2 6.8L105 38l-6.8 2.2L96 47l-2.2-6.8L87 38l6.8-2.2Z" fill="#fff4bd" stroke="#070c17" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

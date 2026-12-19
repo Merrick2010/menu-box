@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">NavigationPolicy hand-drawn enamel icon</title>
+  <desc id="desc">A gilded compass rose with four large cream and tangerine points, cardinal ticks, and a coral jewel hub.</desc>
+  <defs>
+    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c4978"/>
+      <stop offset=".5" stop-color="#182845"/>
+      <stop offset="1" stop-color="#0a1225"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset=".48" stop-color="#d9a548"/>
+      <stop offset="1" stop-color="#a5692e"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="48" y1="24" x2="78" y2="69" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff5c4"/>
+      <stop offset=".55" stop-color="#f5d687"/>
+      <stop offset="1" stop-color="#d19c55"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="66" y1="50" x2="104" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe083"/>
+      <stop offset=".45" stop-color="#ff9f6b"/>
+      <stop offset="1" stop-color="#d65e4e"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
+  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="64" cy="65" r="35.5" fill="#060b16" opacity=".6"/>
+    <circle cx="64" cy="63" r="35" fill="#182a4a" stroke="#070c17" stroke-width="5"/>
+    <circle cx="64" cy="63" r="29.5" fill="none" stroke="url(#gold)" stroke-width="3.6"/>
+    <path d="M64 23v6M64 97v6M24 63h6M98 63h6" fill="none" stroke="#ffd77d" stroke-width="3.8"/>
+    <circle cx="42" cy="41" r="2.7" fill="#ffe184" stroke="#070c17" stroke-width="2"/>
+    <circle cx="86" cy="41" r="2.7" fill="#ffe184" stroke="#070c17" stroke-width="2"/>
+    <circle cx="42" cy="85" r="2.7" fill="#ffe184" stroke="#070c17" stroke-width="2"/>
+    <circle cx="86" cy="85" r="2.7" fill="#ffe184" stroke="#070c17" stroke-width="2"/>
+    <path d="M64 24L72 55L64 64L56 55Z" fill="url(#paper)" stroke="#070c17" stroke-width="4.2"/>
+    <path d="M103 63L72 71L64 64L72 56Z" fill="url(#accent)" stroke="#070c17" stroke-width="4.2"/>
+    <path d="M64 102L56 72L64 63L72 72Z" fill="url(#accent)" stroke="#070c17" stroke-width="4.2"/>
+    <path d="M25 63L56 56L64 64L56 72Z" fill="url(#paper)" stroke="#070c17" stroke-width="4.2"/>
+    <path d="M63.5 41L66 58L64 61L61 58Z" fill="#fffbe0" opacity=".8"/>
+    <circle cx="64" cy="63" r="8.5" fill="url(#gold)" stroke="#070c17" stroke-width="4.2"/>
+    <circle cx="64" cy="63" r="3.2" fill="#e96758" stroke="#070c17" stroke-width="2"/>
+    <path d="M40 43C34 51 31 61 31 72" fill="none" stroke="#fff8cf" stroke-width="2.2" opacity=".65"/>
+  </g>
+</svg>

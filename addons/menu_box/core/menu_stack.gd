@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_stack.svg")
 class_name MenuStack
 extends RefCounted
 

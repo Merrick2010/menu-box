@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/navigation_policy.svg")
 class_name NavigationPolicy
 extends Resource
 

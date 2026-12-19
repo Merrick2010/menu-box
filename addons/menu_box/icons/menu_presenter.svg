@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">MenuPresenter hand-drawn enamel icon</title>
+  <desc id="desc">A gilded rose-lilac easel displays a cream menu board with a coral selected header, three marked rows, and a tiny star pin.</desc>
+  <defs>
+    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c4978"/>
+      <stop offset=".5" stop-color="#182845"/>
+      <stop offset="1" stop-color="#0a1225"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset=".48" stop-color="#d9a548"/>
+      <stop offset="1" stop-color="#a5692e"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="28" y1="32" x2="99" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff7d7"/>
+      <stop offset=".55" stop-color="#f5deaa"/>
+      <stop offset="1" stop-color="#d7a867"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="31" y1="47" x2="92" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd0df"/>
+      <stop offset=".42" stop-color="#f596bd"/>
+      <stop offset="1" stop-color="#ba6ab2"/>
+    </linearGradient>
+    <linearGradient id="lilac" x1="49" y1="33" x2="79" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ead1ff"/>
+      <stop offset=".6" stop-color="#b59aef"/>
+      <stop offset="1" stop-color="#7d6bc8"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
+  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 82V110M35 27L45 112M93 27L83 112" stroke="#070c17" stroke-width="13"/>
+    <path d="M64 82V110M35 27L45 112M93 27L83 112" stroke="url(#gold)" stroke-width="6.4"/>
+    <circle cx="45" cy="113" r="5.5" fill="url(#accent)" stroke="#070c17" stroke-width="4"/>
+    <circle cx="83" cy="113" r="5.5" fill="url(#accent)" stroke="#070c17" stroke-width="4"/>
+    <path d="M24 29H104V89H24Z" fill="#070c18" opacity=".45"/>
+    <rect x="24" y="24" width="80" height="64" rx="10" fill="url(#paper)" stroke="#070c17" stroke-width="5.2"/>
+    <rect x="29" y="29" width="70" height="54" rx="6.5" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <rect x="39" y="24" width="50" height="12" rx="5.5" fill="url(#lilac)" stroke="#070c17" stroke-width="4.5"/>
+    <circle cx="64" cy="30" r="4.2" fill="#ffe17d" stroke="#070c17" stroke-width="2.6"/>
+    <rect x="34" y="44" width="60" height="12" rx="5.5" fill="url(#accent)" stroke="#070c17" stroke-width="4"/>
+    <path d="M43 45l1.8 3.8L49 50l-4.2 1.2L43 55l-1.8-3.8L37 50l4.2-1.2Z" fill="#fff5ca" stroke="#070c17" stroke-width="1.8"/>
+    <path d="M53 48h26M53 52.5h18" stroke="#17304d" stroke-width="2.4"/>
+    <circle cx="42" cy="66" r="3.5" fill="#59d2c8" stroke="#070c17" stroke-width="2.2"/>
+    <path d="M51 66h29M40 77h34" stroke="#304b69" stroke-width="4.5"/>
+    <path d="M80 77l3.5-3.5 3.5 3.5-3.5 3.5Z" fill="#ed9dbd" stroke="#070c17" stroke-width="2"/>
+    <path d="M88 40l2.1 4.3 4.4 2.1-4.4 2.1-2.1 4.3-2.1-4.3-4.4-2.1 4.4-2.1Z" fill="#ffe582" stroke="#070c17" stroke-width="2.3"/>
+    <path d="M30 33C35 30 40 29 45 29" stroke="#fffdf0" stroke-width="2.2" opacity=".8"/>
+  </g>
+</svg>

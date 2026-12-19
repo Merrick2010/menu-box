@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/linear_navigation_policy.svg")
 class_name LinearNavigationPolicy
 extends NavigationPolicy
 

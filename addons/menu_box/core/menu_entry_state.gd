@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_entry_state.svg")
 class_name MenuEntryState
 extends RefCounted
 

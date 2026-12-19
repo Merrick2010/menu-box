@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">MenuContext hand-drawn enamel icon</title>
+  <desc id="desc">A golden registry hub linked by hand-inked spokes to four glowing service gems.</desc>
+  <defs>
+    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2c4978"/>
+      <stop offset=".5" stop-color="#182845"/>
+      <stop offset="1" stop-color="#0a1225"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset=".48" stop-color="#d9a548"/>
+      <stop offset="1" stop-color="#a5692e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="40" y1="42" x2="88" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd78a"/>
+      <stop offset=".48" stop-color="#ffa078"/>
+      <stop offset="1" stop-color="#dc6153"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="54" y1="94" x2="78" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9cecff"/>
+      <stop offset=".5" stop-color="#59b5df"/>
+      <stop offset="1" stop-color="#2b6999"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
+  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M64 44C64 39 65 35 65 32M84 63C89 63 93 62 95 61M65 85C65 90 66 94 66 96M44 67C38 67 34 68 31 68" stroke="#070c17" stroke-width="10"/>
+    <path d="M64 44C64 39 65 35 65 32M84 63C89 63 93 62 95 61M65 85C65 90 66 94 66 96M44 67C38 67 34 68 31 68" stroke="url(#gold)" stroke-width="4.8"/>
+  </g>
+  <g stroke="#070c17" stroke-linejoin="round">
+    <circle cx="65" cy="24" r="10.5" fill="url(#gold)" stroke-width="4.8"/>
+    <path d="M65 19l3 5-3 5-3-5Z" fill="#18243f" stroke-width="2"/>
+    <circle cx="101" cy="61" r="10.5" fill="url(#accent)" stroke-width="4.8"/>
+    <rect x="97" y="57" width="8" height="8" rx="2" fill="#18243f" stroke-width="2"/>
+    <circle cx="67" cy="102" r="10.5" fill="url(#cool)" stroke-width="4.8"/>
+    <path d="M62 102h10M67 97v10" stroke="#10203a" stroke-width="3"/>
+    <circle cx="24" cy="68" r="10.5" fill="#f5dfac" stroke-width="4.8"/>
+    <path d="M19 64l5 4 5-4M19 69l5 4 5-4" fill="none" stroke="#233756" stroke-width="2.4"/>
+  </g>
+  <circle cx="64" cy="66" r="23" fill="#070c17" opacity=".6"/>
+  <circle cx="64" cy="64" r="22" fill="url(#gold)" stroke="#070c17" stroke-width="5"/>
+  <circle cx="64" cy="64" r="13.5" fill="#172744" stroke="#070c17" stroke-width="4"/>
+  <path d="M64 54l3.3 6.7L74 64l-6.7 3.3L64 74l-3.3-6.7L54 64l6.7-3.3Z" fill="url(#accent)" stroke="#070c17" stroke-width="2.4"/>
+  <circle cx="64" cy="64" r="3" fill="#fff3b4"/>
+  <path d="M41 45C44 39 50 35 56 33" fill="none" stroke="#fff8d8" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+</svg>

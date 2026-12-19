@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/grid_navigation_policy.svg")
 class_name GridNavigationPolicy
 extends NavigationPolicy
 

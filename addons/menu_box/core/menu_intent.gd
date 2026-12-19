@@ -1,4 +1,5 @@
 @tool
+@icon("res://addons/menu_box/icons/menu_intent.svg")
 class_name MenuIntent
 extends RefCounted
 
