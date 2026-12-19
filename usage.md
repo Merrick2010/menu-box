@@ -546,7 +546,7 @@ func find_candidate(
 
 `MenuEntryView` 是默认的条目节点，继承 `PanelContainer`。`MenuPresenter` 会按会话中的条目创建它，放进 `view_container`，按顺序调用 `apply_state(entry)` 和 `set_focused(focused)`。默认视图支持这些初始外观属性：`preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled`。它们在未绑定栈的编辑器预览中展示效果；运行时显示内容来自条目状态。
 
-默认视图没有为每个条目开放颜色和字体属性。外观统一调整用 Godot Theme 或自定义条目场景；单个条目的动态内容用 `metadata` 或自己的视图脚本处理。
+默认视图没有为每个条目开放颜色和字体属性。它又在脚本里直接加了 `StyleBox` 和文字颜色的 Theme 覆盖项，所以把 Godot `Theme` 放在菜单上层，并不会改变默认条目的底色、边框、文字颜色或字号。要统一换肤，请使用下面的自定义视图，或复制 `menu_entry_view.gd` 后修改；外围面板、标题和背景仍然可以正常使用 Theme。单个条目的动态内容用 `metadata` 或自己的视图脚本处理。
 
 ### 8.2 绑定展示器
 
@@ -599,6 +599,8 @@ func _create_entry_view(entry: MenuEntryState) -> Control:
 
 自定义条目继承 `Control` 或其他 Control 子类即可，不需要继承 `MenuEntryView`。展示器会先调用 `apply_state(entry)`；实现了 `set_focused(focused: bool)` 时还会在焦点变化时调用它。缺少 `set_focused` 不会报错，只是没有焦点外观。有焦点样式时应在 `@tool` 脚本中同时支持编辑器预览。
 
+下面的脚本假设视图场景结构为 `PanelContainer`（挂脚本）→ `HBoxContainer`（命名为 `Row`）→ `Label`（命名为 `Label`）和 `Label`（命名为 `Value`）。根节点保留 `Mouse Filter = Stop`，内部的容器和 Label 设为 `Ignore`，这样悬停和左键仍会落到根节点上。
+
 一个最小的自定义视图脚本：
 
 ```gdscript
@@ -608,13 +610,14 @@ extends PanelContainer
 
 @export var focused_color: Color = Color("#ffd166")
 
-@onready var _label: Label = $Label
-@onready var _value: Label = $Value
+@onready var _label: Label = $Row/Label
+@onready var _value: Label = $Row/Value
 
 
 func apply_state(entry: MenuEntryState) -> void:
 	_label.text = str(entry.metadata.get(&"label", String(entry.id)))
-	_value.text = str(entry.metadata.get(&"value_text", entry.value))
+	var value_text: Variant = entry.metadata.get(&"value_text", entry.value)
+	_value.text = "" if value_text == null else str(value_text)
 	visible = entry.is_visible
 	modulate.a = 1.0 if entry.is_enabled else 0.45
 
@@ -624,6 +627,77 @@ func set_focused(focused: bool) -> void:
 ```
 
 脚本的 `@onready` 节点在场景首次进入树后可用，展示器之后才把条目状态交给视图。动态内容可用 `entry.metadata` 中自己的键，例如 `metadata[&"icon"]` 或 `metadata[&"subtitle"]`。
+
+#### 8.3.1 在代码里画底框和焦点色
+
+如果要像默认条目那样有圆角底板、边框和明确的焦点色，可以让视图自己创建 `StyleBoxFlat`。导出颜色后，同一种场景可以在 Inspector 里换一套配色：
+
+```gdscript
+@tool
+extends PanelContainer
+
+@export var background_color: Color = Color("#141826")
+@export var focused_background_color: Color = Color("#303a63")
+@export var text_color: Color = Color("#eef2ff")
+@export var focused_text_color: Color = Color("#ffe5a3")
+@export var accent_color: Color = Color("#ffd166")
+@export var corner_radius: int = 12
+
+
+@onready var _label: Label = $Row/Label
+@onready var _value: Label = $Row/Value
+
+var _is_focused: bool = false
+var _is_enabled: bool = true
+
+
+func apply_state(entry: MenuEntryState) -> void:
+	_is_enabled = entry.is_enabled
+	visible = entry.is_visible
+	_label.text = str(entry.metadata.get(&"label", String(entry.id)))
+	var value_text: Variant = entry.metadata.get(&"value_text", entry.value)
+	_value.text = "" if value_text == null else str(value_text)
+	_apply_style()
+
+
+func set_focused(focused: bool) -> void:
+	_is_focused = focused
+	_apply_style()
+
+
+func _apply_style() -> void:
+	if not is_node_ready():
+		return
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	if _is_focused:
+		style.bg_color = focused_background_color
+		style.border_color = accent_color
+		style.set_border_width_all(3)
+	else:
+		style.bg_color = background_color
+		style.border_color = accent_color.darkened(0.65)
+		style.set_border_width_all(2)
+	style.set_corner_radius_all(corner_radius)
+	add_theme_stylebox_override("panel", style)
+	var current_text_color: Color = focused_text_color if _is_focused else text_color
+	_label.add_theme_color_override("font_color", current_text_color)
+	_value.add_theme_color_override("font_color", current_text_color)
+	modulate.a = 1.0 if _is_enabled else 0.45
+```
+
+把该视图换成 `entry_view_scene`，或作为工厂返回的控件即可：
+
+```gdscript
+const MY_ROW: PackedScene = preload("res://ui/my_menu_row.tscn")
+
+
+func _ready() -> void:
+	controller.setup()
+	controller.presenter.entry_view_scene = MY_ROW
+	controller.presenter.refresh()
+```
+
+这个例子把底板和文字颜色都放在 `_apply_style()` 里更新。`apply_state()` 和 `set_focused()` 可能先后到达，统一从这里刷新，外观就不会依赖两个回调的调用顺序。
 
 ### 8.4 场景里预先摆好的视图
 
@@ -662,13 +736,24 @@ func set_focused(focused: bool) -> void:
 
 `MenuPresenter` 只有 `feedback_requested(entry_id, reason)` 一个信号。它来自栈的 `action_rejected`，用于界面反馈。视图的悬停和左键操作也经过路由器；关闭 `mouse_input_enabled` 后这两类操作都不会发出。若业务还需要更细的输入观察，连接 `router.intent_generated`；若需要程序化派发结果，直接调用 `stack.dispatch()`。
 
+### 8.6 如何自定义整个菜单的外观
+
+先分清要改的是容器还是条目：
+
+- **页面背景、标题、边框、排版**：直接在你的菜单场景里放 `PanelContainer`、`TextureRect`、`Label` 等普通节点。`MenuPresenter.view_container` 只是放条目的容器，外面长什么样由你的场景决定。这些外围节点可以照常套 Godot Theme、写动画或接自己的脚本。
+- **条目的底板、字体、图标、焦点动画**：用 8.3 的自定义 `Control`，或按 Entry ID 预放每项独立设计的控件（8.4）。`entry.kind` 适合按“开关、滑条、按钮”区分；同一个 kind 的不同项目要在 `metadata` 里传 `icon`、`accent` 等字段，再由视图读取。
+- **只改默认视图的配色**：`menu_entry_view.gd` 的 `_build_style()` 里放着正常、焦点和禁用三种底板，`_refresh_visuals()` 里放着箭头和文字颜色，`_init()` 里放着字号。可以把脚本复制到自己的目录并改名，再改这些值；直接改 `addons/menu_box/` 里的文件会在插件升级时被覆盖。
+- **只在获得焦点时动一下**：在自定义视图的 `set_focused(focused)` 里做 `Tween` 或 `AnimationPlayer` 切换。展示器只负责通知焦点是否到来，不规定动画时长和样式。
+
+换肤时不要只给外层节点设置 `theme` 就期待默认条目变化：默认视图自己用 `add_theme_*_override()` 覆盖了底板、文字色和字号。要么用自定义视图接管这些外观，要么直接改复制的默认视图脚本。
+
 ## 9. 编辑器预览与外观
 
-插件脚本带 `@tool`。打开一个包含 `MenuController` 的场景后，控制器控制器会用初始页面的临时预览会话驱动展示器；条目节点上的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 决定默认视图在编辑器中的示例外观。编辑页面、条目、策略属性后，控制器会在编辑器中刷新预览。
+插件脚本带 `@tool`。打开一个包含 `MenuController` 的场景后，控制器会用初始页面的临时预览会话驱动展示器；条目节点上的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 决定默认视图在编辑器中的示例外观。编辑页面、条目、策略属性后，控制器会在编辑器中刷新预览。
 
 预览不会创建真实业务会话，不会执行菜单动作，也不会进入用户的 `MenuStack`。根控制器的 `preview_in_editor = false` 可以关闭这项功能。`MenuPresenter.preview_session(session)` 和 `clear_editor_preview()` 是对应底层的展示器接口，一般只供工具脚本使用；业务代码不要依赖预览会话。
 
-默认条目外观是 `PanelContainer`，颜色、字号、圆角等可用 Godot `Theme` 在 `MenuPresenter.view_container` 的父级统一设置，或使用前节的条目场景/预放视图/自定义控件替换。菜单逻辑不负责窗口动画、过场、音效或暂停树；这些由业务脚本处理，通常监听 `MenuStack.changed`、`focus_changed` 或 `action_rejected`。
+默认条目外观是 `PanelContainer`，它的底色、边框、文字颜色和字号由 `MenuEntryView` 脚本直接设置 Theme 覆盖项，不会跟随上层 `Theme` 改变。换肤方法见 8.3 和 8.6。菜单逻辑不负责窗口动画、过场、音效或暂停树；这些由业务脚本处理，通常监听 `MenuStack.changed`、`focus_changed` 或 `action_rejected`。
 
 ## 10. 独立场景的子菜单
 

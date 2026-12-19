@@ -100,7 +100,7 @@ MenuRoot（Control，全屏）
 ## 其他功能
 
 - **导航策略**：`LinearNavigationPolicy` 用于单列或单行，`GridNavigationPolicy` 用于规则网格，`SpatialNavigationPolicy` 按逻辑坐标和方向寻找最近的条目。资源赋给 `MenuPage.navigation_policy` 即可。
-- **自定义视图**：`MenuPresenter.entry_view_scene` 可替换默认条目场景；按 `entry.kind` 分配控件时使用 `entry_view_factory`。视图实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
+- **自定义视图**：`MenuPresenter.entry_view_scene` 可替换默认条目场景；按 `entry.kind` 分配控件时使用 `entry_view_factory`。视图实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。默认条目脚本自己设置了底板和文字颜色，不跟随上层 Theme；完整换肤示例见[自定义外观](usage.md#831-在代码里画底框和焦点色)。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
 - **编辑器预览**：在 `MenuController` 上修改初始页面、条目或策略，编辑器内可看到对应状态。预览不执行动作，也不创建真实业务栈。
 - **鼠标开关**：关闭 `mouse_input_enabled` 后，条目悬停和左键点击不再改变焦点或提交；`focus_entry()`、`activate_entry()` 也返回 `false`。总开关 `enabled` 保持开启。
