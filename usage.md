@@ -11,7 +11,7 @@
 5. [动作与 MenuResult](#5-动作与-menuresult)
 6. [输入、焦点与鼠标](#6-输入焦点与鼠标)
 7. [导航策略](#7-导航策略)
-8. [条目视图与展示器](#8-条目视图与展示器)
+8. [条目外观与自定义视图](#8-条目外观与自定义视图)
 9. [编辑器预览与外观](#9-编辑器预览与外观)
 10. [独立场景的子菜单](#10-独立场景的子菜单)
 11. [内置示例和测试](#11-内置示例和测试)
@@ -39,7 +39,8 @@ addons/menu_box/
 ├── core/          状态、会话、上下文、动作结果、栈
 ├── components/    页面、条目、控制器、输入路由器、场景宿主
 ├── navigation/    线性、网格、空间导航策略
-├── views/         条目展示器和默认条目视图
+├── views/         条目展示器、默认视图、自定义视图基类和显示快照
+├── skins/         内置菜单皮肤与文字样式预设
 ├── icons/         所有脚本的编辑器图标
 └── menu_box.gd    编辑器插件入口
 ```
@@ -167,7 +168,7 @@ func _on_quit(_context: MenuContext, _entry: MenuEntryState) -> MenuResult:
 
 运行时的 `MenuEntryState` 不会反向修改原 `MenuEntry`。场景里的 `MenuEntry` 只是新会话的模板；恢复默认值、重新开始等需求可以重建会话或自己重置状态。
 
-`MenuEntryState` 的字段是 `id`、`kind`、`is_enabled`、`is_visible`、`can_focus`、`value`、`position` 和 `metadata: Dictionary[StringName, Variant]`。默认视图只约定使用 `metadata[&"label"]` 和 `metadata[&"value_text"]`，其余键可以自由使用。
+`MenuEntryState` 的字段是 `id`、`kind`、`is_enabled`、`is_visible`、`can_focus`、`value`、`position`、`metadata: Dictionary[StringName, Variant]` 和 `view_scene: PackedScene`。默认视图只约定使用 `metadata[&"label"]` 和 `metadata[&"value_text"]`，其余键可以自由使用。`view_scene` 用于给单个条目指定视图模板，见第 8 节。
 
 ### 4.2 获取会话和条目
 
@@ -540,53 +541,237 @@ func find_candidate(
 
 保存为 `.gd` 后在检查器创建对应的策略资源，赋给 `MenuPage.navigation_policy` 即可。
 
-## 8. 条目视图与展示器
+## 8. 条目外观与自定义视图
 
-### 8.1 默认视图
+条目长什么样，和它值多少、能不能选中是两件事。`MenuSession` 保存数据与焦点，视图只负责把拿到的数据画出来。所以纯文字菜单、换色、换字体、给某个条目换成特殊卡片，都可以不动菜单逻辑。
 
-`MenuEntryView` 是默认的条目节点，继承 `PanelContainer`。`MenuPresenter` 会按会话中的条目创建它，放进 `view_container`，按顺序调用 `apply_state(entry)` 和 `set_focused(focused)`。默认视图支持这些初始外观属性：`preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled`。它们在未绑定栈的编辑器预览中展示效果；运行时显示内容来自条目状态。
+先按想改的范围选入口：
 
-默认视图没有为每个条目开放颜色和字体属性。它又在脚本里直接加了 `StyleBox` 和文字颜色的 Theme 覆盖项，所以把 Godot `Theme` 放在菜单上层，并不会改变默认条目的底色、边框、文字颜色或字号。要统一换肤，请使用下面的自定义视图，或复制 `menu_entry_view.gd` 后修改；外围面板、标题和背景仍然可以正常使用 Theme。单个条目的动态内容用 `metadata` 或自己的视图脚本处理。
+| 想做的事 | 使用的入口 | 要写脚本吗 |
+| --- | --- | --- |
+| 给内置条目换底色、字色、字号、间距、焦点标记 | `MenuPresenter.skin` 指向一个 `MenuSkin` | 不用，检查器里配置即可 |
+| 所有条目只显示文字，焦点经过时文字变色 | 内置 `plain_text.tres`，或复制一份改颜色 | 不用 |
+| 某一条或某一类条目改成卡片、图标、徽章等不同布局 | 给 `MenuEntry.view_scene` 指定场景，或设置 `entry_view_factory` | 写条目视图脚本 |
+| 页面里所有条目都用同一种自制控件 | `MenuPresenter.entry_view_scene` | 写条目视图脚本 |
+| 每一条都手动摆节点，做成完全不同的控件 | 直接把控件放在 `view_container` 下，由展示器接管 | 按需 |
 
-### 8.2 绑定展示器
+`MenuSkin`、`MenuEntryStyle` 只作用于实现了对应方法的视图。内置 `MenuEntryView` 和继承 `MenuEntryViewBase` 的视图天然支持；只继承普通 `Control` 的视图不会自动换肤，需要自己读取样式或完全自行绘制。
 
-`MenuController.setup()` 在 `presenter` 已指定且没有可用的场景宿主接管时调用：
+
+### 8.1 MenuEntryStyle：内置视图的一组外观参数
+
+`MenuEntryStyle` 是资源，可以存成 `.tres`，也可以直接用代码创建。它不影响条目值、动作和焦点规则。
+
+**尺寸与排版**
+
+| 字段 | 默认值 | 作用 |
+| --- | --- | --- |
+| `minimum_size` | `Vector2(420, 56)` | 条目的最小尺寸 |
+| `padding_left` / `padding_right` | `18` | 左右内边距 |
+| `padding_top` / `padding_bottom` | `10` | 上下内边距 |
+| `content_separation` | `12` | 焦点标记、标题和值之间的间距 |
+| `name_alignment` / `value_alignment` | 左对齐 / 右对齐 | 标题和值文本的水平对齐 |
+
+**显示哪些东西**
+
+| 字段 | 默认值 | 作用 |
+| --- | --- | --- |
+| `show_panel` | `true` | 是否画底板。设为 `false` 后普通、聚焦、禁用三种底板都不画，只剩文字 |
+| `show_value` | `true` | 是否显示右侧值文本。设为 `false` 后即使条目有值文本也不显示 |
+| `focus_marker` | `">"` | 聚焦时左侧的标记。设为空字符串就不显示标记 |
+| `marker_min_width` | `24.0` | 标记占位宽度。不显示标记时一并设为 `0`，标题可以从最左边开始 |
+
+关闭底板并不会自动隐藏数值或左侧标记。想要“只有标题，没有其他东西”，需要同时设 `show_panel = false`、`show_value = false`、`focus_marker = ""`。内置的 `plain_text.tres` 已经把这些配好。
+
+**字体**
+
+`name_font`、`value_font`、`marker_font` 分别设置标题、值、标记的字体。留为 `null` 时使用视图从上层继承的字体，可以继续受外层 `Theme` 的默认字体影响；文字颜色和字号则由样式明确给出，不再跟随外层 `Theme` 的对应设置。
+
+`name_font_size`、`value_font_size`、`marker_font_size` 分别是它们的字号。
+
+**文字颜色**
+
+| 部分 | 正常 | 聚焦 | 禁用 |
+| --- | --- | --- | --- |
+| 标题 | `name_color` | `name_focused_color` | `name_disabled_color` |
+| 值文本 | `value_color` | `value_focused_color` | `value_disabled_color` |
+| 焦点标记 | `marker_color` | 同左 | `marker_disabled_color` |
+
+禁用颜色优先于聚焦颜色。即使页面策略允许禁用条目获得焦点，它仍然按禁用那一列显示。
+
+**面板**
+
+- `normal_panel`：通常状态的底板。
+- `focused_panel`：获得焦点时的底板。
+- `disabled_panel`：禁用时的底板。
+
+三者都是 `StyleBox`，最常用的是 `StyleBoxFlat`，可以设置背景、边框、圆角和描边。某一项留空时，对应状态会使用内置的深色面板；`show_panel = false` 时则三种状态都不画。只设置 `normal_panel` 只影响没有焦点的可用条目，聚焦和禁用状态仍保留内置面板；要连它们一起换，分别设置 `focused_panel` 和 `disabled_panel`。底板自带的边距和 `padding_*` 是两回事，安排条目空间时优先调后者。
+
+
+### 8.2 MenuSkin：按条目选用不同的 MenuEntryStyle
+
+`MenuSkin` 把若干 `MenuEntryStyle` 组织起来，查找顺序固定为：
+
+1. `id_styles`：按条目 id 精确匹配；
+2. `kind_styles`：按条目的 `kind` 匹配；
+3. `default_style`：前面的都找不到时使用；
+4. 如果连 `default_style` 也为空，就把 `null` 传给视图，恢复它本来的默认外观。
+
+某个 id 没有登记样式时并不会停在那里，而是继续按 kind、default 往下找。这样通常只需要写一份默认样式，再给少数条目开小灶。
+
+在检查器里操作：
+
+1. 选中带 `MenuPresenter` 的节点。
+2. 新建 `MenuSkin` 资源，或加载现成的 `.tres`，赋给 `Skin`。
+3. 在 `Default Style` 放一份通用 `MenuEntryStyle`。
+4. 需要时在 `Kind Styles` 里添加 `button`、`toggle` 等键，在 `Id Styles` 里添加 `start`、`delete_save` 等键，值都指向样式资源。
+
+`id_styles` 只比较条目 id，不区分页面。两个页面的条目都叫 `back` 时会命中同一项；这是共享配置，不是按页面分别保存的样式表。
+
+运行时代码也可以直接配置：
 
 ```gdscript
-presenter.bind(stack, router, view_container)
+var skin: MenuSkin = MenuSkin.new()
+
+var plain: MenuEntryStyle = MenuEntryStyle.new()
+plain.minimum_size = Vector2(340.0, 44.0)
+plain.show_panel = false
+plain.show_value = false
+plain.focus_marker = ""
+plain.marker_min_width = 0.0
+plain.name_color = Color("#b8c0d0")
+plain.name_focused_color = Color("#fff2b3")
+plain.name_disabled_color = Color("#5e6678")
+skin.default_style = plain
+
+var danger: MenuEntryStyle = MenuEntryStyle.new()
+danger.focus_marker = "!"
+danger.name_color = Color("#ff9b9b")
+danger.name_focused_color = Color("#ffd166")
+skin.kind_styles[&"danger"] = danger
+
+skin.id_styles[&"quit"] = danger
+controller.presenter.skin = skin
+controller.presenter.refresh()
 ```
 
-也可以手动管理：
+如果 `controller.setup()` 已经执行过，改完 `presenter.skin` 一定要调用 `presenter.refresh()`。只改 `MenuEntryStyle` 的字段也一样：样式资源被读取后并不会猜到你修改了它，重新 `refresh()` 才会把最新字段写入现有条目视图。刷新视图不会清掉条目值、会话或焦点。
 
-- `bind(stack, router = null, view_container = null)`：展示器跟随栈顶会话。重复调用会先断开旧绑定并清理旧视图。
-- `bind_session(stack, session, router = null, view_container = null)`：把展示器固定到一个指定会话。会话成为栈顶时正常显示，其他会话在栈顶时保持当前状态不响应输入。这是场景子菜单每层各自显示自己的机制。
-- `get_presented_session()`：当前真正观察的会话；未固定时通常等于栈顶会话。
-- `get_pinned_session()` / `is_pinned_to(session)`：检查固定绑定。
-- `get_view(entry_id)`：返回该条目当前的视图控件。
-- `refresh()`：按当前会话和容器重新扫描、创建、排序视图。运行时换了 `view_container` 或 `entry_view_factory` 后调用。
-- `unbind()`：从栈断开信号、清掉自己的动态视图并取消固定；保留容器引用。
+想让多份样式共用大部分配置时，不必每份都从零填。`duplicate()` 可以复制资源，再修改差异字段。直接修改一个共享资源会同时影响所有引用它的展示器。
 
-展示器不改变菜单业务状态。鼠标事件交给路由器，业务动作仍由菜单动作处理器完成。
 
-### 8.3 替换条目外观
+### 8.3 纯文本选项
 
-有三种方式，优先级如下：
+插件自带 `addons/menu_box/skins/plain_text.tres`。它隐藏面板、右侧值和焦点标记，只留下标题。普通标题是灰色，获得焦点的标题变成暖黄色，因此方向键移动时依然能看清选中了哪一项。
 
-1. 容器中已经摆好的预放视图；
-2. `MenuPresenter.entry_view_factory` 返回的新控件；
-3. `MenuPresenter.entry_view_scene` 指定的场景；
-4. 以上都没有时回退到默认 `MenuEntryView`。
+最省事的用法是把这份资源直接赋给展示器的 `skin`。检查器里拖入即可；代码里设置后记得刷新：
 
-`entry_view_scene` 是 `PackedScene`，每个条目实例化一份。`entry_view_factory` 是普通 Callable（不是导出属性），接收一个 `MenuEntryState`，返回新的 `Control`；返回 `null` 或非 Control 时展示器回退到 `entry_view_scene` 或默认视图。按类型选用场景时可以这样写：
+```gdscript
+const PLAIN_TEXT: MenuSkin = preload(
+	"res://addons/menu_box/skins/plain_text.tres"
+)
+
+
+func _use_plain_text() -> void:
+	controller.presenter.skin = PLAIN_TEXT
+	controller.presenter.refresh()
+```
+
+这份预设的配置是：
+
+```text
+show_panel = false          # 不画底板
+show_value = false          # 不显示右侧值
+focus_marker = ""           # 不要 > 箭头
+marker_min_width = 0        # 也不留箭头的位置
+name_color = 灰色           # 未聚焦
+name_focused_color = 暖黄色 # 选中项
+name_disabled_color = 暗灰
+```
+
+想换成自己的两种文字颜色，可以在项目里新建一个 `MenuEntryStyle`，照着上面的字段设置，再放进自己的 `MenuSkin.default_style`；也可以复制内置 `plain_text.tres` 到项目目录后改颜色。注意“纯文本模式”仍然是一个 `MenuSkin`，它不是独立的展示器，也不会关闭鼠标或改变导航策略。
+
+如果只想让某几项变成纯文字，而其他项保留原来的底板，可以在同一个 `MenuSkin` 里把默认样式设为普通条目样式，再把这些条目的 id 或 kind 放进 `id_styles` / `kind_styles`，值指向一份关闭面板的样式。
+
+
+### 8.4 在代码里做出自己的面板样式
+
+`MenuEntryStyle` 的普通、聚焦、禁用面板可以直接创建 `StyleBoxFlat`。下面给出一套完整的自定义样式，并把它设为展示器的皮肤：
+
+```gdscript
+func _install_custom_skin() -> void:
+	var style: MenuEntryStyle = MenuEntryStyle.new()
+	style.minimum_size = Vector2(360.0, 58.0)
+	style.padding_left = 12
+	style.padding_right = 20
+	style.padding_top = 8
+	style.padding_bottom = 8
+	style.content_separation = 10
+	style.focus_marker = ">"
+	style.marker_min_width = 22.0
+	style.name_font_size = 24
+	style.value_font_size = 20
+	style.name_color = Color("#d6def4")
+	style.name_focused_color = Color("#84f2d0")
+	style.name_disabled_color = Color("#59657d")
+	style.value_color = Color("#99a8c8")
+	style.value_focused_color = Color("#84f2d0")
+	style.value_disabled_color = Color("#4f5b72")
+	style.marker_color = Color("#84f2d0")
+	style.marker_disabled_color = Color("#4f5b72")
+
+	var normal_panel: StyleBoxFlat = StyleBoxFlat.new()
+	normal_panel.bg_color = Color("#151b2a")
+	normal_panel.border_color = Color("#303a55")
+	normal_panel.set_border_width_all(1)
+	normal_panel.set_corner_radius_all(2)
+	style.normal_panel = normal_panel
+
+	var focused_panel: StyleBoxFlat = StyleBoxFlat.new()
+	focused_panel.bg_color = Color("#1e3a42")
+	focused_panel.border_color = Color("#84f2d0")
+	focused_panel.set_border_width_all(2)
+	focused_panel.set_corner_radius_all(2)
+	style.focused_panel = focused_panel
+
+	var disabled_panel: StyleBoxFlat = StyleBoxFlat.new()
+	disabled_panel.bg_color = Color("#10141d")
+	disabled_panel.border_color = Color("#252c3c")
+	disabled_panel.set_border_width_all(1)
+	disabled_panel.set_corner_radius_all(2)
+	style.disabled_panel = disabled_panel
+
+	var skin: MenuSkin = MenuSkin.new()
+	skin.default_style = style
+	controller.presenter.skin = skin
+	controller.presenter.refresh()
+```
+
+面板样式和文字样式相互独立。可以只换底板保留原来的文字，也可以只改字色保留原来的底板。保存成 `.tres` 后，同一份样式能在检查器里预览和复用，不需要每次运行都重新拼一遍。
+
+
+### 8.5 给某个条目换一种视图场景
+
+改颜色和文字还不够时，可以给条目换一个全新的场景。`MenuEntry.view_scene` 是 `PackedScene`，在检查器中把自制视图场景拖进去即可。页面创建会话时，`MenuEntry.to_state()` 会把这个引用复制到 `MenuEntryState.view_scene`，之后展示器会用该场景实例化这个条目的视图。
+
+展示器新建视图时的顺序是：
+
+1. 容器里与条目 id 匹配的预放视图（8.9）；
+2. 条目自己的 `view_scene`；
+3. `MenuPresenter.entry_view_factory` 返回的 `Control`；
+4. `MenuPresenter.entry_view_scene` 指定的全局场景；
+5. 默认的 `MenuEntryView`。
+
+`entry_view_factory` 是普通 `Callable`，不是导出字段，适合根据 `kind` 或 `metadata` 动态决定。例如同一页里普通选项用默认行，`toggle` 用开关行：
 
 ```gdscript
 const TOGGLE_VIEW: PackedScene = preload("res://ui/menu_toggle_view.tscn")
-const VALUE_VIEW: PackedScene = preload("res://ui/menu_value_view.tscn")
+const DEFAULT_ROW: PackedScene = preload("res://ui/menu_row.tscn")
 
 
 func _ready() -> void:
-	# 先完成其他初始化，再设置工厂
-	controller.setup()
+	if not controller.setup():
+		return
 	controller.presenter.entry_view_factory = _create_entry_view
 	controller.presenter.refresh()
 
@@ -594,118 +779,156 @@ func _ready() -> void:
 func _create_entry_view(entry: MenuEntryState) -> Control:
 	if entry.kind == &"toggle":
 		return TOGGLE_VIEW.instantiate() as Control
-	return VALUE_VIEW.instantiate() as Control
+	return DEFAULT_ROW.instantiate() as Control
 ```
 
-自定义条目继承 `Control` 或其他 Control 子类即可，不需要继承 `MenuEntryView`。展示器会先调用 `apply_state(entry)`；实现了 `set_focused(focused: bool)` 时还会在焦点变化时调用它。缺少 `set_focused` 不会报错，只是没有焦点外观。有焦点样式时应在 `@tool` 脚本中同时支持编辑器预览。
+工厂每次被调用都应该返回一个新的 `Control`。返回 `null` 或不是 `Control` 时，展示器会接着尝试全局场景和默认视图。`entry_view_scene` 则是最简单的全局替换：把同一个自制视图场景赋给展示器的 `entry_view_scene`，之后所有没有更具体视图的条目都会用它。
 
-下面的脚本假设视图场景结构为 `PanelContainer`（挂脚本）→ `HBoxContainer`（命名为 `Row`）→ `Label`（命名为 `Label`）和 `Label`（命名为 `Value`）。根节点保留 `Mouse Filter = Stop`，内部的容器和 Label 设为 `Ignore`，这样悬停和左键仍会落到根节点上。
+条目自己的视图场景也可以在运行时替换。`upsert_entry()` 只负责通知状态变化，已经存在的同一 kind 视图不会仅因为 `view_scene` 改了就被自动重建，所以更新后需要 `presenter.refresh()`：
 
-一个最小的自定义视图脚本：
+```gdscript
+var entry: MenuEntryState = controller.stack.get_active_session().get_entry(&"volume")
+entry.view_scene = preload("res://ui/volume_slider_row.tscn")
+controller.stack.get_active_session().upsert_entry(entry)
+controller.presenter.refresh()
+```
+
+实例化后的根节点必须是 `Control`。如果不是，插件会释放这个实例、在调试器里给出警告，然后按上面的顺序回退。条目 `kind` 改变时，展示器会为新 kind 重新创建视图；仅仅更新值、文本或启用状态则继续复用原节点。`refresh()` 会重新建立动态视图，适合用于换模板，不适合每帧调用；只想更新数据时用会话的方法。
+
+
+### 8.6 继承 MenuEntryViewBase 写自己的条目视图
+
+推荐用 `MenuEntryViewBase` 做自定义场景。它继承 `PanelContainer`，已经处理这些杂事：
+
+- 从 `MenuEntryState` 生成统一的显示快照；
+- 在焦点、可用状态、皮肤变化时重新调用你的绘制函数；
+- 支持 `@tool` 下的 `preview_*` 独立预览；
+- 保存 `MenuPresenter.skin` 解析出的 `MenuEntryStyle`，供你读取。
+
+你只需要决定怎么画。基类本身不添加面板、图标或 Label；场景里摆什么由你决定。
+
+一个可用的场景结构如下，根节点挂脚本并继承 `MenuEntryViewBase`：
+
+```text
+MenuCardRow（PanelContainer，挂 menu_card_row.gd）
+└── Row（HBoxContainer）
+    ├── Title（Label）
+    └── Value（Label）
+```
+
+把 `Row` 和两个 Label 的 `Mouse Filter` 设为 `Ignore`，让悬停和点击落到根节点上。根节点的 `Mouse Filter` 用基类默认的 `Stop` 就可以接收展示器转来的鼠标操作。
+
+下面的脚本把标题画在左边，值画在右边；聚焦时标题变成金色，禁用时降低透明度：
 
 ```gdscript
 @tool
-class_name MenuValueRow
-extends PanelContainer
+class_name MenuCardRow
+extends MenuEntryViewBase
 
-@export var focused_color: Color = Color("#ffd166")
-
-@onready var _label: Label = $Row/Label
+@onready var _title: Label = $Row/Title
 @onready var _value: Label = $Row/Value
-
-
-func apply_state(entry: MenuEntryState) -> void:
-	_label.text = str(entry.metadata.get(&"label", String(entry.id)))
-	var value_text: Variant = entry.metadata.get(&"value_text", entry.value)
-	_value.text = "" if value_text == null else str(value_text)
-	visible = entry.is_visible
-	modulate.a = 1.0 if entry.is_enabled else 0.45
-
-
-func set_focused(focused: bool) -> void:
-	self_modulate = focused_color if focused else Color.WHITE
-```
-
-脚本的 `@onready` 节点在场景首次进入树后可用，展示器之后才把条目状态交给视图。动态内容可用 `entry.metadata` 中自己的键，例如 `metadata[&"icon"]` 或 `metadata[&"subtitle"]`。
-
-#### 8.3.1 在代码里画底框和焦点色
-
-如果要像默认条目那样有圆角底板、边框和明确的焦点色，可以让视图自己创建 `StyleBoxFlat`。导出颜色后，同一种场景可以在 Inspector 里换一套配色：
-
-```gdscript
-@tool
-extends PanelContainer
-
-@export var background_color: Color = Color("#141826")
-@export var focused_background_color: Color = Color("#303a63")
-@export var text_color: Color = Color("#eef2ff")
-@export var focused_text_color: Color = Color("#ffe5a3")
-@export var accent_color: Color = Color("#ffd166")
-@export var corner_radius: int = 12
-
-
-@onready var _label: Label = $Row/Label
-@onready var _value: Label = $Row/Value
-
-var _is_focused: bool = false
-var _is_enabled: bool = true
-
-
-func apply_state(entry: MenuEntryState) -> void:
-	_is_enabled = entry.is_enabled
-	visible = entry.is_visible
-	_label.text = str(entry.metadata.get(&"label", String(entry.id)))
-	var value_text: Variant = entry.metadata.get(&"value_text", entry.value)
-	_value.text = "" if value_text == null else str(value_text)
-	_apply_style()
-
-
-func set_focused(focused: bool) -> void:
-	_is_focused = focused
-	_apply_style()
-
-
-func _apply_style() -> void:
-	if not is_node_ready():
-		return
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	if _is_focused:
-		style.bg_color = focused_background_color
-		style.border_color = accent_color
-		style.set_border_width_all(3)
-	else:
-		style.bg_color = background_color
-		style.border_color = accent_color.darkened(0.65)
-		style.set_border_width_all(2)
-	style.set_corner_radius_all(corner_radius)
-	add_theme_stylebox_override("panel", style)
-	var current_text_color: Color = focused_text_color if _is_focused else text_color
-	_label.add_theme_color_override("font_color", current_text_color)
-	_value.add_theme_color_override("font_color", current_text_color)
-	modulate.a = 1.0 if _is_enabled else 0.45
-```
-
-把该视图换成 `entry_view_scene`，或作为工厂返回的控件即可：
-
-```gdscript
-const MY_ROW: PackedScene = preload("res://ui/my_menu_row.tscn")
 
 
 func _ready() -> void:
-	controller.setup()
-	controller.presenter.entry_view_scene = MY_ROW
-	controller.presenter.refresh()
+	if Engine.is_editor_hint():
+		show_editor_preview()
+
+
+func _render_entry_view(view: MenuEntryViewState) -> void:
+	if not is_node_ready():
+		return
+	_title.text = view.label
+	_value.text = view.value_text
+	_value.visible = not view.value_text.is_empty()
+	_title.add_theme_color_override(
+		"font_color",
+		Color("#ffd166") if view.focused else Color("#e8ecff"),
+	)
+	_title.modulate.a = 1.0 if view.enabled else 0.4
+	_value.modulate.a = _title.modulate.a
 ```
 
-这个例子把底板和文字颜色都放在 `_apply_style()` 里更新。`apply_state()` 和 `set_focused()` 可能先后到达，统一从这里刷新，外观就不会依赖两个回调的调用顺序。
+几个要点：
 
-### 8.4 场景里预先摆好的视图
+- `_render_entry_view()` 是可覆写的绘制入口。收到真实状态、切换焦点、调用 `apply_skin_style()` 时都会进来，里面只读 `view` 更新节点即可。
+- `@onready` 字段在 `_ready()` 之前可能还没有赋值。编辑器加载场景时，导出的 `preview_*` 属性可能更早触发预览重绘，所以开头保留 `is_node_ready()` 判断，`_ready()` 里再按需 `show_editor_preview()`。
+- 如果子类自己要写 `_init()`，先调用 `super()`。基类的构造函数会清掉默认面板、设定根节点 `mouse_filter` 和 `focus_mode`，这些设置省掉会丢输入。
+- 基类已经实现了 `apply_state()`、`set_focused()`、`set_enabled()`、`apply_skin_style()`，一般不用重写；它们会更新快照并调用 `_render_entry_view()`。要写自己的初始化逻辑，放在 `_ready()`；要改变外观，放进绘制函数。
+- `apply_state()` 会同步 `visible` 和 `entry_id`。绘制时见到的 `enabled = false` 只表示要画禁用外观，真实可用状态由条目和会话决定；视图不要通过改 `MenuEntryState` 或 `MenuSession` 来表示外观变化。
 
-如果希望每个条目完全由场景设计，直接在 `MenuPresenter.view_container` 下摆好自定义控件（例如固定的下拉框、专用开关或带特效的卡片）。这些控件需要实现：
+画完形状之后，把这个场景拖到目标 `MenuEntry` 的 `View Scene`，或者赋给展示器的 `entry_view_scene`。如果只想给某一类条目用，放在 `entry_view_factory` 里返回也可以。
+
+
+### 8.7 绘制时能拿到的数据
+
+`_render_entry_view(view)` 的参数是 `MenuEntryViewState`。每次重绘都会给一份新的快照，不要求视图再去查会话。
+
+| 字段 | 类型 | 内容 |
+| --- | --- | --- |
+| `entry_id` | `StringName` | 条目在页面内的稳定 id |
+| `kind` | `StringName` | 条目的业务类型，如 `toggle`、`danger` |
+| `label` | `String` | 已经解析好的标题 |
+| `value_text` | `String` | 已经解析好的值文本，空字符串表示不显示值 |
+| `value` | `Variant` | 条目的真实业务值，可能是数字、布尔或对象 |
+| `position` | `Vector2` | 条目声明的逻辑位置 |
+| `can_focus` | `bool` | 条目是否允许获得焦点 |
+| `visible` | `bool` | 条目的可见状态 |
+| `metadata` | `Dictionary[StringName, Variant]` | 元数据浅拷贝，含 `label`、`value_text` 和自定义字段 |
+| `focused` | `bool` | 这一次是否要画焦点外观 |
+| `enabled` | `bool` | 这一次是否要画可用状态 |
+| `using_preview` | `bool` | 当前是演示或编辑器预览数据，而不是真实会话条目 |
+
+`metadata` 的顶层字典是拷贝，往里面增删键不会影响条目状态；但字典里的数组、子字典或对象仍是原来的引用。需要修改业务数据时，仍然调用 `session.set_entry_value()`、`session.set_entry_enabled()`、`session.upsert_entry()` 等方法。
+
+`label` 和 `value_text` 已按条目的规则解析：优先使用元数据里对应的文本，没有时标题用 id、值用 `str(value)`。因此绝大多数视图直接读这两个字段就够了。想在每一项上放图标或小徽章，可在 `MenuEntry.extra` 中写 `icon`、`badge` 等自己的键，再在视图中读取 `view.metadata[&"icon"]`。
+
+基类还提供了这些常用查询：`get_entry_id()`、`get_label_text()`、`get_value_text()`、`get_view_state()`、`get_skin_style()`、`is_focused()`、`is_enabled()`。其中 `is_focused()` 与 `is_enabled()` 只表示当前画法，不是会话里的真实焦点或业务开关；要以业务值为准时读 `view.value` 或 `session.get_entry(id)`。
+
+
+### 8.8 让自定义 MenuEntryViewBase 也用上皮肤
+
+`MenuEntryViewBase` 会接收展示器选出的 `MenuEntryStyle`，但不会替你决定怎么画。它把样式对象保存下来，`get_skin_style()` 返回的要么是匹配到的资源，要么是 `null`（没设置皮肤、没匹配到或者皮肤被关掉）。在 `_render_entry_view()` 里按需读取：
+
+```gdscript
+func _render_entry_view(view: MenuEntryViewState) -> void:
+	if not is_node_ready():
+		return
+	var style: MenuEntryStyle = get_skin_style()
+	var accent: Color = Color("#ffd166")
+	if style != null:
+		accent = style.name_focused_color
+		_title.add_theme_font_size_override("font_size", style.name_font_size)
+		_value.visible = not view.value_text.is_empty() and style.show_value
+	else:
+		_title.remove_theme_font_size_override("font_size")
+		_value.visible = not view.value_text.is_empty()
+	_title.text = view.label
+	_value.text = view.value_text
+	_title.add_theme_color_override(
+		"font_color",
+		accent if view.focused else Color("#e8ecff"),
+	)
+```
+
+这个示例只用了皮肤里的焦点色、标题字号和 `show_value`，其余字段仍由脚本自己决定。你可以只挑需要的字段，不用照着默认视图实现全部外观，也不用把样式对象复制一份。样式为 `null` 时按自己的默认值画，这样把 `presenter.skin` 清空并刷新就能恢复原样。
+
+皮肤在 `apply_state()` 之前到达，所以不要在 `apply_state` 里假设 `get_skin_style()` 还没有值。统一在 `_render_entry_view()` 里同时看快照和 `get_skin_style()`，就不用依赖两个回调的先后顺序。
+
+
+### 8.9 不继承基类的 Control 与预放视图
+
+自定义视图不必继承 `MenuEntryViewBase`。任何 `Control` 只要实现展示器约定的方法，就能作为条目视图：
+
+- 必须有 `apply_state(entry: MenuEntryState) -> void`。
+- 可选 `set_focused(focused: bool) -> void`，没有就表示不需要焦点外观。
+- `set_enabled(enabled: bool) -> void` 是基类提供的便捷方法，普通 `Control` 不必实现，展示器也不会单独调用它。条目可用或禁用状态变化时，最新值会通过 `apply_state()` 到达。
+- 可选 `apply_skin_style(style: MenuEntryStyle) -> void`，实现了才会收到 `MenuPresenter.skin` 解析出的样式，没有时传 `null`。
+
+最小脚本示例：
 
 ```gdscript
 @tool
-extends Control
+extends HBoxContainer
 
 @export var entry_id: StringName = &"volume"
 
@@ -714,46 +937,63 @@ func get_entry_id() -> StringName:
 	return entry_id
 
 
-func get_view_kind() -> StringName:
-	return &""  # 空表示匹配任意 kind；返回具体 kind 时只匹配同类型条目
-
-
 func apply_state(entry: MenuEntryState) -> void:
-	# 按 entry.value、metadata、is_enabled、is_visible 更新界面
-	pass
+	$Label.text = str(entry.metadata.get(&"label", String(entry.id)))
+	visible = entry.is_visible
+	modulate.a = 1.0 if entry.is_enabled else 0.45
 
 
 func set_focused(focused: bool) -> void:
-	# 可选：实现焦点外观
-	pass
+	$Label.modulate = Color("#ffd166") if focused else Color.WHITE
 ```
 
-展示器只扫描 `view_container` 的直接子节点，而且节点必须是 `Control`，有 `get_entry_id()` 和 `apply_state(entry)`。id 为空或重复的预放视图会被忽略。可选 `get_view_kind()` 与条目 kind 不同则不会被采用。预放视图由场景拥有，展示器只采用、显示、隐藏它并更新焦点，不会释放它；`unbind()` 或移除条目后它仍留在容器中，保留原脚本的其他逻辑。用 `refresh()` 可以在改完场景后重新识别这些视图。
+这种写法的自由最大，代价是预览、快照和换肤都要自己处理。想让场景设计器里直接看预览，通常还是继承 `MenuEntryViewBase` 更省事。
 
-同一容器里预放视图和动态创建可以混用：找到匹配 id 的预放视图时优先用它，其余条目再走工厂、场景或默认视图。
+**预放视图**是直接把自定义控件放进 `MenuPresenter.view_container` 下，由场景负责布局和生命周期。展示器扫描 `view_container` 的直接子节点，要求它是 `Control`、有 `get_entry_id()` 和 `apply_state(entry)`。`get_entry_id()` 返回的 id 要与条目相同；id 为空或重复的节点不会被采用。可选 `get_view_kind()` 返回 `&""` 时匹配任意条目，返回具体 kind 时只匹配同类型。
 
-### 8.5 展示器反馈
+预放视图的优先级高于 `MenuEntry.view_scene` 和工厂。展示器采用后只负责隐藏、显示、应用样式、状态与焦点，不会释放场景自带的节点。`unbind()` 或从页面移除此条目后，它仍然留在容器中，方便下次再用。要让展示器重新识别新摆放的节点，调用 `refresh()`。
 
-`MenuPresenter` 只有 `feedback_requested(entry_id, reason)` 一个信号。它来自栈的 `action_rejected`，用于界面反馈。视图的悬停和左键操作也经过路由器；关闭 `mouse_input_enabled` 后这两类操作都不会发出。若业务还需要更细的输入观察，连接 `router.intent_generated`；若需要程序化派发结果，直接调用 `stack.dispatch()`。
+继承 `MenuEntryViewBase` 的节点本来就有 `entry_id` 这个导出字段和 `get_entry_id()`，放到容器下时填好 id 即可；也可以不继承，按上面的最小方法实现。
 
-### 8.6 如何自定义整个菜单的外观
 
-先分清要改的是容器还是条目：
+### 8.10 展示器绑定、刷新和鼠标
 
-- **页面背景、标题、边框、排版**：直接在你的菜单场景里放 `PanelContainer`、`TextureRect`、`Label` 等普通节点。`MenuPresenter.view_container` 只是放条目的容器，外面长什么样由你的场景决定。这些外围节点可以照常套 Godot Theme、写动画或接自己的脚本。
-- **条目的底板、字体、图标、焦点动画**：用 8.3 的自定义 `Control`，或按 Entry ID 预放每项独立设计的控件（8.4）。`entry.kind` 适合按“开关、滑条、按钮”区分；同一个 kind 的不同项目要在 `metadata` 里传 `icon`、`accent` 等字段，再由视图读取。
-- **只改默认视图的配色**：`menu_entry_view.gd` 的 `_build_style()` 里放着正常、焦点和禁用三种底板，`_refresh_visuals()` 里放着箭头和文字颜色，`_init()` 里放着字号。可以把脚本复制到自己的目录并改名，再改这些值；直接改 `addons/menu_box/` 里的文件会在插件升级时被覆盖。
-- **只在获得焦点时动一下**：在自定义视图的 `set_focused(focused)` 里做 `Tween` 或 `AnimationPlayer` 切换。展示器只负责通知焦点是否到来，不规定动画时长和样式。
+`MenuController.setup()` 在 `presenter` 已指定且没有场景宿主接管时，会执行 `presenter.bind(stack, router, view_container)`。手动使用时：
 
-换肤时不要只给外层节点设置 `theme` 就期待默认条目变化：默认视图自己用 `add_theme_*_override()` 覆盖了底板、文字色和字号。要么用自定义视图接管这些外观，要么直接改复制的默认视图脚本。
+- `bind(stack, router = null, view_container = null)`：跟随栈顶会话，重复调用先清理旧绑定和旧视图。
+- `bind_session(stack, session, router = null, view_container = null)`：固定观察指定会话。场景子菜单每一层靠它只显示自己那一层的状态。
+- `get_presented_session()`：当前实际显示的会话；未固定时通常是栈顶会话。
+- `get_pinned_session()` / `is_pinned_to(session)`：查看固定绑定。
+- `get_view(entry_id)`：取该条目现在的视图；没有则返回 `null`。
+- `refresh()`：重扫预放视图并按当前绑定重新同步。运行时换了 `view_container`、`skin`、`entry_view_scene`、`entry_view_factory`，或者改了已有条目的 `view_scene`，都要调用它。
+- `unbind()`：断开栈信号、清掉动态视图并取消固定，但保留容器引用。
+
+刷新只重建展示器拥有的动态视图，菜单会话和条目状态不动。预放视图会先恢复、隐藏，再重新采用；如果它自身有正在播放的动画，`refresh()` 不会替你重置。
+
+自定义视图收到鼠标事件的条件和默认视图相同：根节点要能接收鼠标，子节点不要截走事件。悬停与左键由展示器交给路由器，所以同样受 `router.enabled` 和 `mouse_input_enabled` 控制。操作被会话或栈拒绝时，展示器发 `feedback_requested(entry_id, reason)`，可以据 `reason` 播放无效音、抖动或提示。展示器不改菜单业务状态，也不控制面板标题、音乐和过场。
+
+
+### 8.11 怎样组合，出问题先查这里
+
+- **只想看起来不一样**：先配 `MenuSkin`，大多数情况不用写视图脚本。纯文字直接放 `plain_text.tres`。
+- **只想让一个条目特别**：优先给这个条目指定 `view_scene`；想按类型批量替换就用工厂；想让每一条都手摆控件才用预放视图。
+- **同一个视图既换皮肤又保留自己的画法**：继承 `MenuEntryViewBase`，在 `_render_entry_view()` 里读取 `get_skin_style()`。只想改默认行的颜色，就直接用内置 `MenuEntryView` 加 `MenuSkin`。
+- **改了外观没反应**：先确认修改后是否调用 `presenter.refresh()`；再确认那个条目实际使用的视图是否读取皮肤。普通 `Control` 没写 `apply_skin_style`，就不会收到 `MenuSkin`。
+- **设了 Theme 但内置条目颜色不变**：内置视图把颜色、字号、底板写成了节点级覆盖。要换这些值，用 `MenuEntryStyle`，不要只在外层放 Theme。
+- **更新数据后界面没变**：值变化用 `session.set_entry_value()`；改了标题、值文本或其他 `metadata` 时，从节点重新生成状态并调用 `session.upsert_entry(entry)`。直接写运行时 `MenuEntryState` 的字段或 `metadata` 字典不会自动通知；若节点 `MenuEntry` 已被会话取走，再改节点自身也要手动 `upsert_entry(entry.to_state())`。
+- **换了视图后临时动画丢失**：换模板或改皮肤时的 `refresh()` 会重建动态视图，节点内的临时动画会重新开始；这是刷新视图的结果，会话的值与焦点仍保留。日常显示更新不要调用 `refresh()`。
+- **自定义视图看不见或收不到鼠标**：检查根节点是不是 `Control`、是否在 `view_container` 下、根节点的 `mouse_filter` 是否被改成了 `Ignore`，以及子控件有没有把事件消费掉。视图没有设 `custom_minimum_size` 时也可能被压缩成看不见的一条。
+
 
 ## 9. 编辑器预览与外观
 
-插件脚本带 `@tool`。打开一个包含 `MenuController` 的场景后，控制器会用初始页面的临时预览会话驱动展示器；条目节点上的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 决定默认视图在编辑器中的示例外观。编辑页面、条目、策略属性后，控制器会在编辑器中刷新预览。
+插件脚本带 `@tool`。打开一个包含 `MenuController` 的场景后，控制器会用初始页面的临时预览会话驱动展示器；条目节点上的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 决定默认视图在编辑器中的示例外观。检查器里直接切换页面、条目、策略、`MenuPresenter.skin`、`MenuEntry.view_scene` 或 `MenuPresenter.entry_view_scene`，预览会按新配置重画。通过代码在编辑器工具脚本里设置这些字段时，可以调用控制器的 `refresh_editor_preview()`。
 
 预览不会创建真实业务会话，不会执行菜单动作，也不会进入用户的 `MenuStack`。根控制器的 `preview_in_editor = false` 可以关闭这项功能。`MenuPresenter.preview_session(session)` 和 `clear_editor_preview()` 是对应底层的展示器接口，一般只供工具脚本使用；业务代码不要依赖预览会话。
 
-默认条目外观是 `PanelContainer`，它的底色、边框、文字颜色和字号由 `MenuEntryView` 脚本直接设置 Theme 覆盖项，不会跟随上层 `Theme` 改变。换肤方法见 8.3 和 8.6。菜单逻辑不负责窗口动画、过场、音效或暂停树；这些由业务脚本处理，通常监听 `MenuStack.changed`、`focus_changed` 或 `action_rejected`。
+继承 `MenuEntryViewBase` 的 `@tool` 视图可以在 `_ready()` 里调用 `show_editor_preview()`，直接按基类的 `preview_*` 字段显示模拟内容。脱离展示器单独打开这个视图场景也能看效果；不要把 `preview_*` 当成真实业务数据，运行时展示器会用会话中的条目状态覆盖。
+
+内置 `MenuEntryView` 仍是 `PanelContainer`，普通运行时使用脚本给出的默认外观，或者由 `MenuPresenter.skin` 匹配到的 `MenuEntryStyle` 决定底板、文字、字号和间距。检查器预览不包含动作结果或页面切换。菜单逻辑不负责窗口动画、过场、音效或暂停树；这些由业务脚本处理，通常监听 `MenuStack.changed`、`focus_changed` 或 `action_rejected`。
 
 ## 10. 独立场景的子菜单
 
@@ -934,7 +1174,7 @@ if not host.register_submenu(&"pause", PAUSE_SCENE, MenuSceneRegistration.Parent
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复和键盘模式。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
+如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复和键盘模式，也覆盖 `MenuSkin` 查找、纯文本预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryViewBase` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
 
 ## 12. 排查问题
 
@@ -950,7 +1190,9 @@ godot --headless --path . --script res://tests/run_tests.gd
 | 子菜单返回后父页值是旧的 | `reuse_session` 为 `true` 时分隔状态恢复原状是预期行为；若想每次全新，把子页或普通页的复用关掉。父页收到返回值后主动应用它。 |
 | 再次打开子页时 payload 没生效 | 该层是从空闲缓存取回的，`session_created` 不会重发；设置 `reuse_session = false`，或在每次打开后的流程中自行应用新数据。 |
 | 鼠标点击没有反应但键盘正常 | `router.enabled` 与 `enabled` 总开关是否为 `true`，`mouse_input_enabled` 是否为 `true`，展示器是否与当前顶层会话绑定；`Input` 是否被上层其他 Control 消费。只用键盘时关闭 `mouse_input_enabled` 即可。 |
-| 改了 `entry.metadata` 但界面不刷新 | 值变化用 `session.set_entry_value()`；只改显示数据后调用 `session.upsert_entry(entry)`。直接改 `state.entries` 或写字段不会自动通知。 |
+| 改了条目显示文本但界面不刷新 | 值变化用 `session.set_entry_value()`。改标题、值文本或其他 `metadata` 时，从节点调用 `to_state()` 生成新状态，再交给 `session.upsert_entry(entry)`；直接写运行时 `MenuEntryState` 的字段或 `metadata` 字典不会自动通知。 |
+| 给了 `MenuSkin` 但外观没变 | 赋值或修改样式字段后是否调用 `presenter.refresh()`；条目当前使用的视图是否实现了 `apply_skin_style`；是否把样式放错了 `id_styles`、`kind_styles` 或 `default_style`。内置条目直接用 `MenuSkin`，继承基类的自定义视图要自己读取 `get_skin_style()`。 |
+| 自定义视图是空白、没有焦点效果或点不动 | 根节点是否为 `Control` 且已挂到展示器的 `view_container`；`_render_entry_view()` 是否在 `is_node_ready()` 后更新了节点；根节点 `mouse_filter` 是否允许鼠标；子控件是否把事件截走。继承 `MenuEntryViewBase` 时如果重写了 `_init()`，先调用 `super()`。 |
 | 禁用条目仍能被选中 | 策略资源里的 `can_focus_disabled` 是否为 `true`；想完全跳过则设条目的 `can_focus = false` 或 `is_visible = false`。 |
 | `MouseButton` 或方向键没反应 | 线性纵向策略不响应左右；线性横向策略不响应上下；网格/空间策略依赖 `position`。确认 `navigation_policy` 设在了正确页面。另检查是否有其他 Control 在 `_unhandled_input` 前消耗了按键。 |
 
@@ -991,9 +1233,9 @@ class MenuPage
     func invalidate() -> void
 ```
 
-`MenuEntry`：`entry_id`、`kind`、`value`、`label`、`value_text`、`is_enabled`、`is_visible`、`can_focus`、`position`、`extra`，以及 `to_state() -> MenuEntryState`。
+`MenuEntry`：`entry_id`、`kind`、`view_scene: PackedScene`、`value`、`label`、`value_text`、`is_enabled`、`is_visible`、`can_focus`、`position`、`extra: Dictionary[Variant, Variant]`，以及 `to_state() -> MenuEntryState`。`view_scene` 留空表示使用展示器的通用视图；填入场景时只影响这一条。
 
-`MenuEntryState`：字段 `id`、`kind`、`is_enabled`、`is_visible`、`can_focus`、`value`、`position`、`metadata`。构造 `MenuEntryState.new(id = &"", kind = &"button", value = null)`。
+`MenuEntryState`：字段 `id`、`kind`、`is_enabled`、`is_visible`、`can_focus`、`value`、`position`、`view_scene: PackedScene`、`metadata: Dictionary[StringName, Variant]`。构造 `MenuEntryState.new(id = &"", kind = &"button", value = null)`。
 
 ### 13.2 上下文、会话、状态
 
@@ -1108,6 +1350,7 @@ class MenuPresenter
     signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReason)
     @export var view_container: Control
     @export var entry_view_scene: PackedScene
+    @export var skin: MenuSkin
     var entry_view_factory: Callable
     var stack: MenuStack
     var router: MenuInputRouter
@@ -1123,7 +1366,87 @@ class MenuPresenter
     func clear_editor_preview() -> void
 ```
 
-`MenuEntryView` 的常用方法：`apply_state(entry)`、`set_focused(focused)`、`set_enabled(enabled)`、`get_entry_id()`、`get_view_kind()`、`get_label_text()`、`get_value_text()`。默认 `get_view_kind()` 为空，表示通配。
+`MenuEntryView` 是内置视图，继承 `MenuEntryViewBase`。常用方法：`apply_state(entry)`、`set_focused(focused)`、`set_enabled(enabled)`、`apply_skin_style(style)`、`get_entry_id()`、`get_view_kind()`、`get_label_text()`、`get_value_text()`。默认 `get_view_kind()` 为空，表示通配。
+
+```gdscript
+class MenuEntryStyle extends Resource
+    @export var minimum_size: Vector2
+    @export var padding_left: int
+    @export var padding_right: int
+    @export var padding_top: int
+    @export var padding_bottom: int
+    @export var content_separation: int
+    @export var show_panel: bool
+    @export var show_value: bool
+    @export var focus_marker: String
+    @export var marker_min_width: float
+    @export var name_alignment: HorizontalAlignment
+    @export var value_alignment: HorizontalAlignment
+    @export var name_font: Font
+    @export var value_font: Font
+    @export var marker_font: Font
+    @export var name_font_size: int
+    @export var value_font_size: int
+    @export var marker_font_size: int
+    @export var name_color: Color
+    @export var name_focused_color: Color
+    @export var name_disabled_color: Color
+    @export var value_color: Color
+    @export var value_focused_color: Color
+    @export var value_disabled_color: Color
+    @export var marker_color: Color
+    @export var marker_disabled_color: Color
+    @export var normal_panel: StyleBox
+    @export var focused_panel: StyleBox
+    @export var disabled_panel: StyleBox
+
+class MenuSkin extends Resource
+    @export var default_style: MenuEntryStyle
+    @export var kind_styles: Dictionary[StringName, MenuEntryStyle]
+    @export var id_styles: Dictionary[StringName, MenuEntryStyle]
+    func get_style_for(entry: MenuEntryState) -> MenuEntryStyle
+```
+
+`MenuSkin.get_style_for()` 的顺序是 `id_styles[id]`、`kind_styles[kind]`、`default_style`；没有命中的层继续往下找。`normal_panel`、`focused_panel`、`disabled_panel` 任一为空时，对应状态继续使用内置面板。`name_font`、`value_font`、`marker_font` 为空时保留内置字体。
+
+```gdscript
+class MenuEntryViewState extends RefCounted
+    var entry_id: StringName
+    var kind: StringName
+    var label: String
+    var value_text: String
+    var value: Variant
+    var position: Vector2
+    var can_focus: bool
+    var visible: bool
+    var focused: bool
+    var enabled: bool
+    var using_preview: bool
+    var metadata: Dictionary[StringName, Variant]
+
+class MenuEntryViewBase extends PanelContainer
+    @export var entry_id: StringName
+    @export var preview_label: String
+    @export var preview_value_text: String
+    @export var preview_focused: bool
+    @export var preview_enabled: bool
+    func apply_state(entry: MenuEntryState) -> void
+    func set_focused(focused: bool) -> void
+    func set_enabled(enabled: bool) -> void
+    func apply_skin_style(style: MenuEntryStyle) -> void
+    func show_editor_preview() -> void
+    func get_entry_id() -> StringName
+    func get_view_kind() -> StringName
+    func get_label_text() -> String
+    func get_value_text() -> String
+    func is_focused() -> bool
+    func is_enabled() -> bool
+    func get_view_state() -> MenuEntryViewState
+    func get_skin_style() -> MenuEntryStyle
+    func _render_entry_view(_view: MenuEntryViewState) -> void
+```
+
+`MenuEntryViewBase` 已设置占位用的空面板样式和鼠标过滤；子类只负责内容节点和 `_render_entry_view()`。需要新的基础布局则覆写 `_init()` 并先调用 `super()`。截图或自动测试里可以调用 `show_editor_preview()`，用节点检查器里的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 画出示例状态。
 
 ```gdscript
 class NavigationPolicy
@@ -1199,5 +1522,10 @@ class MenuSceneRegistration
 | `addons/menu_box/navigation/` | 导航策略基类与三种内置策略 |
 | `addons/menu_box/views/menu_presenter.gd` | 展示器 |
 | `addons/menu_box/views/menu_entry_view.gd` | 默认条目视图 |
+| `addons/menu_box/views/menu_entry_view_base.gd` | 自定义条目视图基类 |
+| `addons/menu_box/views/menu_entry_view_state.gd` | 每次绘制收到的只读快照 |
+| `addons/menu_box/skins/menu_entry_style.gd` | 内置条目的外观参数 |
+| `addons/menu_box/skins/menu_skin.gd` | 按默认、类型和 id 分配样式 |
+| `addons/menu_box/skins/plain_text.tres` | 纯文本、高亮选中的内置预设 |
 | `tests/cases/` | 单元与集成测试 |
 | `tests/scenes/` | 可操作的示例场景 |

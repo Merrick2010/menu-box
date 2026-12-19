@@ -70,6 +70,12 @@ var position: Vector2 = Vector2.ZERO
 ## 直接修改本字典不会发出 [signal MenuSession.changed]，需再调用会话方法通知视图。
 var metadata: Dictionary[StringName, Variant] = {}
 
+## 条目专用的视图场景，默认 null。[br]
+## [method MenuEntry.to_state] 从 [member MenuEntry.view_scene] 复制此引用。
+## [MenuPresenter] 创建该条目的视图时优先实例化它；根节点必须是 Control，[br]
+## 实例化失败会释放无效节点并回退到工厂、全局场景或默认视图。
+var view_scene: PackedScene = null
+
 
 ## 创建条目运行时状态。
 ##

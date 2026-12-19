@@ -11,10 +11,13 @@ extends Node
 ## 按条目状态调用视图的 apply_state 与 set_focused（有实现时），并同步 visible、
 ## 容器顺序和鼠标意图。它不修改菜单业务状态，不负责标题、音频或过场动画，
 ## 只把拒绝原因经 [signal feedback_requested] 交给所有者表现。[br]
-## [b]视图优先级：[/b]容器中按 entry id 声明的兼容预放视图优先，其次调用
-## [member entry_view_factory]，再次实例化 [member entry_view_scene]，
+## [b]视图优先级：[/b]容器中按 entry id 声明的兼容预放视图优先，其次实例化
+## [member MenuEntryState.view_scene] 或 [member MenuEntry.view_scene]，
+## 再调用 [member entry_view_factory]、实例化 [member entry_view_scene]，
 ## 最后回退为新的 [MenuEntryView]。受管视图按 id 与 kind 复用，kind 改变才重建。
 ## 采用的预放视图只借用，移除时隐藏，不释放其生命周期。[br]
+## [b]外观：[/b][member skin] 按条目 id、kind 或默认规则选出 [MenuEntryStyle]，
+## 经可选的 apply_skin_style 方法交给视图。没有皮肤时传给视图 null 恢复默认外观。[br]
 ## [b]绑定与固定：[/b]普通绑定跟随活动会话。[method bind_session] 固定的展示器
 ## 只观察指定会话，其他会话切换时保留现有视图，仅在固定会话重新成为活动会话
 ## 或活动期间收到变化时刷新。展示器不拥有栈、路由器或容器。[br]
@@ -47,6 +50,13 @@ signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReas
 ## 模板实例归展示器管理，移除或清理时摘除并延后释放。
 ## 修改本字段不会自动替换已有视图，需 refresh 或等待该条目创建新视图。
 @export var entry_view_scene: PackedScene = null
+
+## 可选的菜单皮肤，默认 [code]null[/code]。[br]
+## 每次同步视图时通过 [method MenuSkin.get_style_for] 为条目选择样式，
+## 再调用视图可选的 apply_skin_style(style) 方法；未匹配时传入 null。[br]
+## 皮肤只影响实现了该方法的视图，预放视图和自定义脚本都可以采用。[br]
+## 修改本字段后需调用 [method refresh] 才会重新应用已存在的视图。
+@export var skin: MenuSkin = null
 
 
 ## 已绑定并用于展示的菜单栈，默认 [code]null[/code]。[br]
@@ -269,7 +279,8 @@ func refresh() -> void:
 ## 只替换预览会话并刷新视图。同 id 同 kind 复用，不重新扫描预放视图。[br]
 ## 否则先清理旧预览。当前 view_container 为 null 时直接返回。有效时激活预览，
 ## 记录容器、扫描直接子节点并保存预放视图原可见性，再同步。[br]
-## 新视图优先级为兼容的预放视图、有效的工厂 Control、视图场景、默认 MenuEntryView。
+## 新视图优先级为兼容的预放视图、条目自己的 view_scene、有效的工厂 Control、
+## 全局视图场景、默认 MenuEntryView。
 ## 新建实例不设 owner。无返回值，不修改 p_session、栈或路由器的绑定。
 func preview_session(p_session: MenuSession) -> void:
 	if p_session == null:
@@ -354,7 +365,7 @@ func _disconnect_stack() -> void:
 ## 保留 id 与 kind 均未变的视图。kind 变化先移除旧视图，缺失则经
 ## [method _create_view] 创建并记录 entry.kind，再连接 mouse_entered 与 gui_input
 ## （绑定 entry id）并由 [method _attach_view] 挂载。复用的视图若父节点不对也会重新挂载。[br]
-## 每个视图依次接受可选的 apply_state、visible = entry.is_visible、可选的
+## 每个视图先接受可选的 apply_skin_style（按皮肤选择或 null），再接受可选的 apply_state、visible = entry.is_visible、可选的
 ## set_focused（仅 entry.id == state.focus_id 为 true），再按条目顺序移到容器前部。[br]
 ## 最后移除已不在条目集合中的视图：采用的预放视图隐藏并清焦点，自建视图摘除后延后释放。
 ## 不修改条目或焦点。即使视图缺少 apply_state 或 set_focused，也继续同步可见性与顺序。
@@ -389,6 +400,7 @@ func _sync_views() -> void:
 			_attach_view(view)
 		elif view.get_parent() != view_container:
 			_attach_view(view)
+		_apply_view_skin(view, entry)
 		_apply_view_state(view, entry)
 		view.visible = entry.is_visible
 		_apply_view_focus(view, entry.id == state.focus_id)
@@ -423,10 +435,12 @@ func _attach_view(p_view: Control) -> void:
 ## 优先级依次为：[br]
 ## 1. [member _scene_views] 中同 id 的候选：须非 null、仍有效、父节点就是
 ##    view_container，且声明 kind 为空或等于 entry.kind。满足则标记采用并返回原实例。[br]
-## 2. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
-## 3. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
+## 2. 条目的 [member MenuEntryState.view_scene] 非 null：实例化，根为 Control 则返回。
+##    根为其它 Node 时释放该实例、push_warning 后继续回退。[br]
+## 3. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
+## 4. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
 ##    时释放该实例、push_warning 后回退。实例化为 null 时也回退。[br]
-## 4. 新建并返回默认 [MenuEntryView]。[br]
+## 5. 新建并返回默认 [MenuEntryView]。[br]
 ## 不设置 owner、父节点或 visible，不隐藏不采用的候选。无信号或状态副作用。
 func _create_view(
 	p_entry: MenuEntryState,
@@ -443,6 +457,13 @@ func _create_view(
 		):
 			p_adopted_ids[p_entry.id] = true
 			return authored
+	if p_entry.view_scene != null:
+		var entry_instance: Node = p_entry.view_scene.instantiate()
+		if entry_instance is Control:
+			return entry_instance as Control
+		if entry_instance != null:
+			entry_instance.free()
+		push_warning("MenuEntry.view_scene 的根节点不是 Control，已回退下一级视图。")
 	if entry_view_factory.is_valid():
 		var created: Variant = entry_view_factory.call(p_entry)
 		if created is Control:
@@ -455,6 +476,20 @@ func _create_view(
 			instance.free()
 		push_warning("MenuPresenter.entry_view_scene 的根节点不是 Control，已回退默认视图。")
 	return MenuEntryView.new()
+
+
+## 把当前皮肤为 [param p_entry] 选出的样式交给 [param p_view]，无返回值。[br]
+## [param p_view] 是受管视图，调用方保证非 null。[br]
+## [param p_entry] 是最新条目状态，用于按 id 与 kind 匹配样式。[br]
+## 用 has_method 做鸭子类型检查，只调用实现了 apply_skin_style 的视图。
+## 未配置 [member skin] 或没有匹配样式时仍传入 null，让可重置的视图恢复默认外观。
+func _apply_view_skin(p_view: Control, p_entry: MenuEntryState) -> void:
+	if not p_view.has_method("apply_skin_style"):
+		return
+	var style: MenuEntryStyle = null
+	if skin != null:
+		style = skin.get_style_for(p_entry)
+	p_view.call("apply_skin_style", style)
 
 
 ## 若 [param p_view] 实现了 apply_state 方法，就把 [param p_entry] 传给它。[br]
@@ -604,6 +639,7 @@ func _sync_preview_views() -> void:
 			_attach_view(view)
 		elif view.get_parent() != _preview_container:
 			_attach_view(view)
+		_apply_view_skin(view, entry)
 		_apply_view_state(view, entry)
 		view.visible = entry.is_visible
 		_apply_view_focus(view, entry.id == state.focus_id)

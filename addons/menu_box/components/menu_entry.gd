@@ -27,6 +27,13 @@ extends Node
 ## 插件不根据该值选择动作，动作始终由 [MenuContext] 注册的处理器决定。
 @export var kind: StringName = &"button"
 
+## 该条目专用视图的场景，默认 null，使用展示器的常规视图优先级。[br]
+## 非 null 时由 [method to_state] 复制到 [member MenuEntryState.view_scene]；[br]
+## [MenuPresenter] 为每个条目实例化一次，根节点必须是 Control。自定义根脚本可继承
+## [MenuEntryViewBase] 并实现 [method MenuEntryViewBase._render_entry_view]。[br]
+## 无效场景会被释放并回退到工厂、全局视图场景或默认视图。
+@export var view_scene: PackedScene = null
+
 ## 条目的初始值，默认 null，可为任意 Variant。[br]
 ## 原样赋给 [member MenuEntryState.value]。metadata 中没有 value_text 时，[br]
 ## 默认视图把非 null 值转为字符串显示，null 显示为空。[br]
@@ -83,6 +90,7 @@ extends Node
 ## 返回新建的非 null 状态。其中的引用类型值与原节点共享，不深拷贝。
 func to_state() -> MenuEntryState:
 	var state: MenuEntryState = MenuEntryState.new(entry_id, kind, value)
+	state.view_scene = view_scene
 	state.is_enabled = is_enabled
 	state.is_visible = is_visible
 	state.can_focus = can_focus

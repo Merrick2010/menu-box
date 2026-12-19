@@ -286,7 +286,8 @@ func _clear_editor_preview() -> void:
 ## 构造展示器预览配置签名，用于识别实例、容器、视图场景和工厂的变化。[br]
 ## [param p_presenter] 待描述的展示器，可为 null。null 时返回标记为 none 的字符串。[br]
 ## 非 null 时包含展示器实例 id、view_container 实例 id 或 none、entry_view_scene 实例 id 与[br]
-## resource_path 或 none，以及 entry_view_factory 的字符串形式。[br]
+## resource_path 或 none、skin 实例 id 与 resource_path 或 none，
+## 以及 entry_view_factory 的字符串形式。[br]
 ## 返回由 [code]||[/code] 连接的非空字符串。只读取配置，不创建视图或修改展示器。
 func _build_editor_preview_presenter_signature(
 	p_presenter: MenuPresenter,
@@ -309,6 +310,15 @@ func _build_editor_preview_presenter_signature(
 			)
 		else:
 			parts.append("scene=none")
+		if p_presenter.skin != null:
+			parts.append(
+				"skin=%d:%s" % [
+					p_presenter.skin.get_instance_id(),
+					p_presenter.skin.resource_path,
+				],
+			)
+		else:
+			parts.append("skin=none")
 		parts.append("factory=%s" % str(p_presenter.entry_view_factory))
 	return "||".join(parts)
 
@@ -359,15 +369,22 @@ func _append_pages_signature(p_root: Node, p_parts: PackedStringArray) -> void:
 ## [param p_parts] 接收字符串片段的数组。原地追加，不清空或返回新数组。[br]
 ## 遇到子节点 [MenuPage] 时跳过整个分支，避免把嵌套页面的条目算给当前页面。[br]
 ## 每个 [MenuEntry] 追加实例 id、节点名、entry_id、kind、value、label、value_text、[br]
-## is_enabled、is_visible、can_focus、position 与 extra。无返回值，不创建状态或会话。
+## is_enabled、is_visible、can_focus、position、extra 与 view_scene 实例 id 和
+## resource_path 或 none。无返回值，不创建状态或会话。
 func _append_entries_signature(p_root: Node, p_parts: PackedStringArray) -> void:
 	for child: Node in p_root.get_children():
 		if child is MenuPage:
 			continue
 		if child is MenuEntry:
 			var entry: MenuEntry = child as MenuEntry
+			var view_scene_signature: String = "none"
+			if entry.view_scene != null:
+				view_scene_signature = "%d:%s" % [
+					entry.view_scene.get_instance_id(),
+					entry.view_scene.resource_path,
+				]
 			p_parts.append(
-				"entry=%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
+				"entry=%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
 					entry.get_instance_id(),
 					str(entry.name),
 					str(entry.entry_id),
@@ -380,6 +397,7 @@ func _append_entries_signature(p_root: Node, p_parts: PackedStringArray) -> void
 					str(entry.can_focus),
 					var_to_str(entry.position),
 					var_to_str(entry.extra),
+					view_scene_signature,
 				],
 			)
 		_append_entries_signature(child, p_parts)
