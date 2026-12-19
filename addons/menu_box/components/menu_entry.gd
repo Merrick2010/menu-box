@@ -5,7 +5,10 @@ extends Node
 
 
 ##
-## 场景中的菜单条目声明节点，由所属页面转换为运行时的 MenuEntryState。
+## 场景中的菜单条目声明节点。
+##
+## 保存检查器中可编辑的初始字段，由所属 [MenuPage] 递归收集并转换为 [MenuEntryState]。[br]
+## 节点只是会话模板，运行时的焦点、可用性和 metadata 变化由 [MenuSession] 保存。
 ##
 
 

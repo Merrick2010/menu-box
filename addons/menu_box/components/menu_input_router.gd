@@ -5,7 +5,12 @@ extends Node
 
 
 ##
-## 把输入动作与指针入口转换为菜单意图并同步派发的输入路由器。
+## 菜单输入路由器。
+##
+## 从输入动作与指针入口生成 [MenuIntent]，再同步派发给 [member stack]。[br]
+## 只负责路由，不维护菜单状态。[br]
+## 派发被业务拒绝仍算路由成功。[br]
+## [member enabled] 是全部入口的总开关，[member mouse_input_enabled] 只控制鼠标入口。
 ##
 
 

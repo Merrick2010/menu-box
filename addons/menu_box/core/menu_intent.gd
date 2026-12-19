@@ -5,7 +5,10 @@ extends RefCounted
 
 
 ##
-## 描述移动、聚焦、确认或取消请求的菜单意图值对象。
+## 菜单意图的值对象。
+##
+## 描述移动、聚焦、激活、确认或取消请求，本身不会修改菜单状态。[br]
+## 需交由 [method MenuStack.dispatch] 或 [method MenuSession.handle_intent] 派发才会被解释。
 ##
 
 

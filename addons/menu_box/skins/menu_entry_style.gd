@@ -5,7 +5,9 @@ extends Resource
 
 
 ##
-## 内置默认条目视图使用的外观参数资源。
+## 条目视图的外观参数资源。
+##
+## 供内置默认条目视图 [MenuEntryViewDefault] 使用。
 ##
 
 

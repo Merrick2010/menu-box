@@ -4,7 +4,7 @@ extends EditorPlugin
 
 
 ##
-## MenuBox 的编辑器插件入口，仅提供启用与停用的空生命周期回调。
+## MenuBox 的编辑器插件入口。
 ##
 
 

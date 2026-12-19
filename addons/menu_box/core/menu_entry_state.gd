@@ -5,7 +5,11 @@ extends RefCounted
 
 
 ##
-## 菜单条目的运行时数据，保存导航、确认与展示所需的字段。
+## 菜单条目的运行时状态。
+##
+## 保存导航、确认与展示所需的条目数据，不持有视图，也不发出通知。[br]
+## 由 [method MenuEntry.to_state] 生成或直接创建，再作为 [member MenuState.entries] 的元素使用。[br]
+## 直接改写字段不会修复焦点，应通过 [MenuSession] 的写入方法更新。
 ##
 
 

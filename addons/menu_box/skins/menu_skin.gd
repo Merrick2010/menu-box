@@ -5,7 +5,10 @@ extends Resource
 
 
 ##
-## 可复用的菜单外观配置，按条目标识、类型与默认样式依次选择。
+## 菜单外观配置资源。
+##
+## 由 [MenuPresenter] 按条目标识、业务类型和默认样式的顺序匹配 [MenuEntryStyle]。[br]
+## 默认样式为空时保留 [MenuEntryViewDefault] 的原始外观。
 ##
 
 
