@@ -1,43 +1,118 @@
-# menu-box
+# MenuBox
 
-一款面向 Godot 4.8 的通用菜单功能插件。插件把菜单页面、条目、会话状态、栈式导航、输入意图、动作分派和视图呈现解耦，业务界面只需提供页面节点、动作回调与可选的导航策略。
+MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点搭建，焦点、值、启用状态与页面栈由插件管理。需要独立 `.tscn` 作为子菜单时，新场景可以叠在当前界面上，下方的页面会保留原状。
 
-## 目录结构
-
-- `addons/menu_box/components/`：`MenuController`、`MenuPage`、`MenuEntry`、`MenuInputRouter`、`MenuSceneHost`、`MenuSceneRegistration` 等场景组件。
-- `addons/menu_box/core/`：菜单状态、会话、栈、上下文、意图与结果等运行时核心。
-- `addons/menu_box/navigation/`：线性、网格与空间导航策略。
-- `addons/menu_box/views/`：`MenuPresenter` 与可复用的 `MenuEntryView`。
-- `addons/menu_box/icons/`：通过 `@icon` 绑定到插件入口与全部脚本类的 20 枚 Godot 原生风格 SVG 图标。
-- `tests/`：无头单元测试及真实场景集成测试。
-
-## 图标
-
-插件入口、核心类、场景组件、导航策略、展示器与默认条目视图均配有专属图标。图标沿用 Godot 编辑器内置节点与资源图标的视觉语言：16 × 16 透明画布、官方编辑器配色、扁平纯色块面与透明镂空，不使用渐变、阴影、外圈或装饰性底纹。全部图标均为独立矢量 SVG，并在各脚本中通过 `@icon` 直接绑定，不依赖外部字体、图片或编辑器主题。
+它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件只提供默认条目视图，不包含整套界面美术；它不依赖 autoload，菜单场景也不必继承某个基类。
 
 ![MenuBox 图标总览](docs/icons-preview.png)
 
-## 基本用法
+## 安装
 
-1. 在项目的「项目设置 → 插件」中启用 MenuBox。
-2. 在场景中添加 `MenuInputRouter`、`MenuPresenter` 和 `MenuController`，并为控制器配置 `router`、`presenter` 与 `initial_page_id`。
-3. 在控制器下添加 `MenuPages` 节点，以 `MenuPage` 为页面、以 `MenuEntry` 为条目组织菜单；在页面脚本或场景控制器中通过 `MenuContext` 登记业务动作。
-4. 业务动作返回 `MenuResult`（例如 `none`、`push`、`pop`、`replace` 或 `rejected`），即可驱动栈和视图更新。
+1. 将仓库里的 `addons/menu_box/` 复制到项目中。
+2. 打开「项目设置 → 插件」，启用 MenuBox。
+3. 在「项目设置 → 输入映射」中添加 `confirm`、`cancel`、`move_up`、`move_down`、`move_left`、`move_right`。如果项目已有同类动作，也可以直接修改 `MenuInputRouter` 上的动作名。
 
-完整的页面定义、动作登记、线性与网格导航、会话复用、禁用与拒绝反馈、编辑器预览以及鼠标激活示例可参考 `tests/scenes/menu_box_test.tscn`。该场景已设为项目主场景，可在 Godot 中运行后用方向键移动、`Z` 或 `Enter` 确认、`X` 或 `Escape` 返回，也可用鼠标悬停聚焦并左键激活。
+键盘和手柄映射到这些动作后都会经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。
 
-需要在独立 `.tscn` 中实现叠加子菜单时，把 `MenuSceneHost` 接到控制器，并登记 `MenuSceneRegistration`。各层共用唯一的 `MenuStack` 和 `MenuContext`，宿主负责实例化、父层冻结或仅隔离输入、空闲复用、释放以及隔离的展示器绑定；`MenuResult.pop` / `cancel_requested` 可携带返回值，通过 `MenuStack.submenu_returned` 交还父层。可运行 `tests/scenes/menu_scene_stack_test.tscn` 体验多层嵌套、递归打开、缓存复用和返回值链路。
+## 一个普通菜单
 
-需要只用键盘或手柄操作时，关闭 `MenuInputRouter.mouse_input_enabled` 即可。菜单将忽略悬停和左键，保留当前焦点及全部键盘操作；运行时重新打开该属性即可恢复鼠标，场景式子菜单共享同一路由器，因此所有层同时生效。详见 [usage.md](usage.md) 的「输入、焦点与鼠标」。
+`MenuPage` 规定页面有哪些条目，`MenuEntry` 保存初始数据。运行时修改的是 `MenuSession` 中的 `MenuEntryState`，`MenuPresenter` 根据这些状态生成视图并标出当前焦点。
 
-**完整使用手册见 [usage.md](usage.md)**：涵盖安装、基础菜单、动作与结果、动态条目、导航、自定义视图、场景式子菜单、信号与常见配置问题。
+```text
+Main（Control，菜单业务脚本）
+├── Entries（VBoxContainer）
+├── MenuInputRouter
+├── MenuPresenter            view_container = Entries
+└── MenuController           initial_page_id = root
+    └── Pages
+        ├── RootPage         MenuPage，page_id = root
+        │   ├── Settings     MenuEntry，entry_id = settings
+        │   └── Quit         MenuEntry，entry_id = quit
+        └── SettingsPage     MenuPage，page_id = settings
+            └── Back         MenuEntry，entry_id = back
+```
 
-## 测试
+在检查器里为 `MenuController` 指定 `MenuPresenter` 和 `MenuInputRouter`。关闭控制器的 `auto_setup`，然后在业务脚本的 `_ready()` 中初始化：
 
-使用 Godot 4.8 命令行运行全部无头测试：
+```gdscript
+extends Control
+
+@onready var controller: MenuController = $MenuController
+
+
+func _ready() -> void:
+	if not controller.setup():
+		return
+	controller.context.register_page_action(&"root", &"settings", _on_open_settings)
+	controller.context.register_page_action(&"root", &"quit", _on_quit)
+	controller.context.register_page_action(&"settings", &"back", _on_back)
+
+
+func _on_open_settings(_context: MenuContext, _entry: MenuEntryState) -> MenuResult:
+	return MenuResult.push(&"settings")
+
+
+func _on_back(_context: MenuContext, _entry: MenuEntryState) -> MenuResult:
+	return MenuResult.pop()
+
+
+func _on_quit(_context: MenuContext, _entry: MenuEntryState) -> MenuResult:
+	get_tree().quit()
+	return MenuResult.none()
+```
+
+方向键移动焦点，确认键提交当前条目，取消键请求返回。鼠标悬停会聚焦条目，左键按下会提交。动作处理器返回 `MenuResult`：`none()` 留在原页，`push()` 打开另一页，`replace()` 替换当前页，`pop()` 和 `cancel_requested()` 返回上一层。业务结果还可以携带返回值，见手册中的[动作与结果](usage.md#5-动作与-menuresult)。
+
+改变条目的显示文本和值时，先改运行时的 `metadata`，再通过会话写入新值：
+
+```gdscript
+func _on_volume(_context: MenuContext, entry: MenuEntryState) -> MenuResult:
+	var session: MenuSession = controller.stack.get_active_session()
+	var next_value: int = (int(entry.value) + 10) % 110
+	entry.metadata[&"value_text"] = "%d%%" % next_value
+	session.set_entry_value(entry.id, next_value)
+	return MenuResult.none()
+```
+
+默认视图读取 `metadata[&"label"]` 和 `metadata[&"value_text"]`。`MenuPage.reuse_session` 默认为 `true`，所以普通页面弹出后再进入时会拿回原来的会话和焦点；设为 `false` 则每次创建新会话。
+
+## 独立场景的子菜单
+
+设置、背包或确认框也可以各自做成 `.tscn`。把 `MenuSceneHost` 放在根界面上方，在它的 `submenus` 中登记页面标识和场景，并将 `base_layer` 指定为根菜单所在的 `Control`。控制器仍然只有一个 `MenuStack`；宿主为每层场景绑定各自的 `MenuPresenter`，压入时暂停或隔离父层，弹出时隐藏、复用或释放子层。
+
+```text
+MenuRoot（Control，全屏）
+├── BaseLayer（Control，根菜单界面）
+├── MenuSceneHost（Control，全屏）
+├── MenuInputRouter
+├── MenuPresenter
+└── MenuController
+    └── Pages
+        └── RootPage（MenuPage）
+```
+
+子场景根节点必须是 `Control`，场景中恰好有一个 `MenuPage`，其 `page_id` 与登记标识相同。子场景自带 `MenuPresenter`，运行时会由宿主接管绑定。父页照常返回 `MenuResult.push(&"settings", payload)`；子页用 `MenuResult.pop(return_value)` 或 `MenuResult.cancel_requested(return_value)` 返回。共享栈会发出 `submenu_returned(child_page_id, child_session, parent_session, return_value, cancelled)`，父界面据此刷新显示。
+
+宿主默认完全冻结下方场景；登记时选择 `ParentMode.INPUT_ONLY`，则只挡输入，下方动画和计时器继续运行。同一子菜单正在显示时再次 `push` 会创建另一个场景实例和会话，因此页面递归打开不需要额外控制器。每次返回后是保留状态还是销毁重建，由该子页的 `MenuPage.reuse_session` 决定。
+
+完整的登记方式、子场景脚本、返回值处理和层级行为见[场景式子菜单](usage.md#10-独立场景的子菜单)。
+
+## 其他功能
+
+- **导航策略**：`LinearNavigationPolicy` 用于单列或单行，`GridNavigationPolicy` 用于规则网格，`SpatialNavigationPolicy` 按逻辑坐标和方向寻找最近的条目。资源赋给 `MenuPage.navigation_policy` 即可。
+- **自定义视图**：`MenuPresenter.entry_view_scene` 可替换默认条目场景；按 `entry.kind` 分配控件时使用 `entry_view_factory`。视图实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
+- **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
+- **编辑器预览**：在 `MenuController` 上修改初始页面、条目或策略，编辑器内可看到对应状态。预览不执行动作，也不创建真实业务栈。
+- **鼠标开关**：关闭 `mouse_input_enabled` 后，条目悬停和左键点击不再改变焦点或提交；`focus_entry()`、`activate_entry()` 也返回 `false`。总开关 `enabled` 保持开启。
+
+## 使用手册与示例
+
+[usage.md](usage.md) 是完整手册，包含概念、可运行示例、常见扩展、排障和 API 速查。
+
+仓库里的 `tests/scenes/menu_box_test.tscn` 演示普通菜单和多种条目类型；`tests/scenes/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。在 Godot 中打开场景后按 F6 运行。
+
+无头测试命令：
 
 ```powershell
 godot --headless --path . --script res://tests/run_tests.gd
 ```
-
-测试覆盖核心状态、会话、栈、上下文、意图与结果、输入路由器、导航策略、节点、展示器、编辑器预览，以及基础菜单和场景式子菜单真实场景中的完整交互链路。
