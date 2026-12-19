@@ -1,47 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">GridNavigationPolicy hand-drawn enamel icon</title>
-  <desc id="desc">A three-by-three enamel tile grid lights its cross of neighbors in gold around a tangerine jewel center, with ink arrowheads.</desc>
-  <defs>
-    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2c4978"/>
-      <stop offset=".5" stop-color="#182845"/>
-      <stop offset="1" stop-color="#0a1225"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff0a3"/>
-      <stop offset=".48" stop-color="#d9a548"/>
-      <stop offset="1" stop-color="#a5692e"/>
-    </linearGradient>
-    <linearGradient id="paper" x1="26" y1="24" x2="102" y2="105" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff2b7"/>
-      <stop offset=".55" stop-color="#f0cf83"/>
-      <stop offset="1" stop-color="#cf984f"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="52" y1="52" x2="74" y2="75" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffe38b"/>
-      <stop offset=".45" stop-color="#ffa167"/>
-      <stop offset="1" stop-color="#d95d4e"/>
-    </linearGradient>
-  </defs>
-  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
-  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
-  <g transform="rotate(-1.5 64 64)" stroke-linejoin="round">
-    <rect x="27" y="27" width="22" height="22" rx="6" fill="#35658d" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="53" y="27" width="22" height="22" rx="6" fill="url(#paper)" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="79" y="27" width="22" height="22" rx="6" fill="#35658d" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="27" y="53" width="22" height="22" rx="6" fill="url(#paper)" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="53" y="53" width="22" height="22" rx="6" fill="url(#accent)" stroke="#070c17" stroke-width="5"/>
-    <rect x="79" y="53" width="22" height="22" rx="6" fill="url(#paper)" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="27" y="79" width="22" height="22" rx="6" fill="#35658d" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="53" y="79" width="22" height="22" rx="6" fill="url(#paper)" stroke="#070c17" stroke-width="4.5"/>
-    <rect x="79" y="79" width="22" height="22" rx="6" fill="#35658d" stroke="#070c17" stroke-width="4.5"/>
-    <path d="M35 31C39 30 43 31 46 34M87 31C91 30 95 31 98 34M35 83C39 82 43 83 46 86M87 83C91 82 95 83 98 86" fill="none" stroke="#bfe6fb" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
-    <path d="M63 33L69 42H57Z" fill="#1d304f" stroke="#070c17" stroke-width="2"/>
-    <path d="M63 93L57 84H69Z" fill="#1d304f" stroke="#070c17" stroke-width="2"/>
-    <path d="M37 63L46 57V69Z" fill="#1d304f" stroke="#070c17" stroke-width="2"/>
-    <path d="M91 63L82 57V69Z" fill="#1d304f" stroke="#070c17" stroke-width="2"/>
-    <path d="M64 55L67.3 62.7L75 66L67.3 69.3L64 77L60.7 69.3L53 66L60.7 62.7Z" fill="#fff1ae" stroke="#070c17" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+  <g fill="#8eef97">
+    <rect x="1" y="1" width="4" height="4" rx="1"/>
+    <rect x="6" y="1" width="4" height="4" rx="1"/>
+    <rect x="11" y="1" width="4" height="4" rx="1"/>
+    <rect x="1" y="6" width="4" height="4" rx="1"/>
+    <rect x="11" y="6" width="4" height="4" rx="1"/>
+    <rect x="1" y="11" width="4" height="4" rx="1"/>
+    <rect x="6" y="11" width="4" height="4" rx="1"/>
+    <rect x="11" y="11" width="4" height="4" rx="1"/>
   </g>
+  <rect x="6" y="6" width="4" height="4" rx="1" fill="#f0caa0"/>
 </svg>

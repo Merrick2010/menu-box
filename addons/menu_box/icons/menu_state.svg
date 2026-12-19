@@ -1,47 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">MenuState hand-drawn enamel icon</title>
-  <desc id="desc">A cream state ledger with three entries, a coral highlighted row, and a golden focus pointer.</desc>
-  <defs>
-    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2c4978"/>
-      <stop offset=".5" stop-color="#182845"/>
-      <stop offset="1" stop-color="#0a1225"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff0a3"/>
-      <stop offset=".48" stop-color="#d9a548"/>
-      <stop offset="1" stop-color="#a5692e"/>
-    </linearGradient>
-    <linearGradient id="paper" x1="38" y1="24" x2="88" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff0b6"/>
-      <stop offset=".55" stop-color="#f0d48b"/>
-      <stop offset="1" stop-color="#cb9c54"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="42" y1="54" x2="90" y2="80" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffd685"/>
-      <stop offset=".52" stop-color="#ff9f79"/>
-      <stop offset="1" stop-color="#d96052"/>
-    </linearGradient>
-  </defs>
-  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
-  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
-  <path d="M105 87l7 4M102 93l8 4M98 99l8 4" fill="none" stroke="#e3a84e" stroke-width="2" stroke-linecap="round" opacity=".55"/>
-  <g transform="rotate(-3 64 64)" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M36 27C50 24 80 24 94 28C98 46 96 84 94 103C78 109 51 107 34 102C30 83 31 45 36 27Z" fill="#060b16" opacity=".55"/>
-    <path d="M35 24C48 21 79 21 92 25C96 42 96 83 94 102C79 107 48 105 34 101C30 83 31 43 35 24Z" fill="url(#paper)" stroke="#070c17" stroke-width="5.5"/>
-    <path d="M92 25C81 25 84 35 86 37C89 39 93 36 92 25Z" fill="#e4bb6d" stroke="#070c17" stroke-width="3"/>
-    <rect x="43" y="37" width="39" height="12" rx="5" fill="#1b2a4b" stroke="#070c17" stroke-width="3"/>
-    <circle cx="50" cy="43" r="2.6" fill="#ffd46c"/>
-    <path d="M57 43h18" fill="none" stroke="#ffd46c" stroke-width="3.5"/>
-    <rect x="40" y="55" width="46" height="17" rx="7" fill="url(#accent)" stroke="#070c17" stroke-width="4.5"/>
-    <path d="M50 59l4 4.5-4 4.5-4-4.5Z" fill="#17213b" stroke="#17213b" stroke-width="1.5"/>
-    <path d="M58 63.5h18" fill="none" stroke="#17213b" stroke-width="4"/>
-    <path d="M27 55l9 8-9 8Z" fill="#ffd76f" stroke="#070c17" stroke-width="3.5"/>
-    <rect x="44" y="80" width="36" height="12" rx="5" fill="#314b72" stroke="#070c17" stroke-width="3"/>
-    <circle cx="51" cy="86" r="2.6" fill="#b7f5e9"/>
-    <path d="M58 86h14" fill="none" stroke="#b7f5e9" stroke-width="3.5"/>
-    <path d="M89 51l2 7 6 1-5 4 1 7-5-4-6 2 2-6-4-4 7-1Z" fill="#fff4bd" stroke="#070c17" stroke-width="2.5"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+  <rect x="2" y="3" width="12" height="12" rx="2" fill="none" stroke="#e0e0e0" stroke-width="1.8"/>
+  <rect x="5" y="1" width="6" height="3.5" rx="1.25" fill="#8da5f3"/>
+  <circle cx="5.1" cy="7.4" r="1.05" fill="#8da5f3"/>
+  <rect x="7.3" y="6.5" width="4.3" height="1.8" rx=".9" fill="#e0e0e0"/>
+  <circle cx="5.1" cy="11.2" r="1.05" fill="#8da5f3"/>
+  <rect x="7.3" y="10.3" width="4.3" height="1.8" rx=".9" fill="#e0e0e0"/>
 </svg>

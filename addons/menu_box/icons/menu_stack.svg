@@ -1,39 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">MenuStack hand-drawn enamel icon</title>
-  <desc id="desc">Three overlapping hand-inked cards form a rising stack; the golden top card carries a midnight-blue star.</desc>
-  <defs>
-    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2c4978"/>
-      <stop offset=".5" stop-color="#182845"/>
-      <stop offset="1" stop-color="#0a1225"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff0a3"/>
-      <stop offset=".48" stop-color="#d9a548"/>
-      <stop offset="1" stop-color="#a5692e"/>
-    </linearGradient>
-    <linearGradient id="paper" x1="36" y1="28" x2="99" y2="73" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff2b5"/>
-      <stop offset=".55" stop-color="#f1d181"/>
-      <stop offset="1" stop-color="#c8924d"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="25" y1="60" x2="98" y2="89" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffbb84"/>
-      <stop offset=".52" stop-color="#ff916c"/>
-      <stop offset="1" stop-color="#d75f52"/>
-    </linearGradient>
-  </defs>
-  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
-  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M28 78Q61 80 97 85Q103 86 102 92L100 100Q99 107 92 106L27 99Q21 98 22 91L23 84Q23 79 28 78Z" fill="#33608a" stroke="#070c17" stroke-width="5.2"/>
-    <path d="M26 59Q62 61 98 65Q104 66 103 73L101 82Q100 89 93 88L25 81Q19 80 19 73L20 65Q20 60 26 59Z" fill="url(#accent)" stroke="#070c17" stroke-width="5.2"/>
-    <path d="M33 26Q66 28 96 32Q103 33 102 40L99 63Q98 70 91 69L30 62Q24 61 25 54L28 33Q29 27 33 26Z" fill="url(#paper)" stroke="#070c17" stroke-width="5.5"/>
-    <path d="M35 35Q62 35 94 40" fill="none" stroke="#fff7d1" stroke-width="2.8" opacity=".8"/>
-    <path d="M63 39L67 47L76 47L69 52L71 61L63 56L55 60L57 51L51 46L59 46Z" fill="#1a2c4c" stroke="#1a2c4c" stroke-width="1.8"/>
-    <path d="M30 86Q62 88 92 93M28 95Q61 98 91 101" fill="none" stroke="#e8ba72" stroke-width="2.2" opacity=".7"/>
-  </g>
-  <path d="M101 22l2.6 8L112 32l-8.4 2.6L101 43l-2.6-8.4L90 32l8.4-2Z" fill="#ffe37f" stroke="#070c17" stroke-width="2.8" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+  <rect x="8.8" y="1" width="6.4" height="9.8" rx="1.6" fill="#c38ef1"/>
+  <rect x="4.6" y="3.1" width="6.4" height="9.8" rx="1.6" fill="#69c4d4"/>
+  <rect x=".9" y="5.2" width="7.2" height="9.8" rx="1.6" fill="#e0e0e0"/>
 </svg>

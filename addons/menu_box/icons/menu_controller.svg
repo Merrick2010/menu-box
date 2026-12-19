@@ -1,46 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">MenuController hand-drawn enamel icon</title>
-  <desc id="desc">A hand-inked joystick with a large turquoise ball, golden base, and coral and mint buttons.</desc>
-  <defs>
-    <linearGradient id="enamel" x1="29" y1="12" x2="101" y2="117" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2c4978"/>
-      <stop offset=".5" stop-color="#182845"/>
-      <stop offset="1" stop-color="#0a1225"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="28" y1="14" x2="101" y2="115" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff0a3"/>
-      <stop offset=".48" stop-color="#d9a548"/>
-      <stop offset="1" stop-color="#a5692e"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="48" y1="28" x2="82" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#b9fff4"/>
-      <stop offset=".42" stop-color="#58dfd0"/>
-      <stop offset="1" stop-color="#1c8f9f"/>
-    </linearGradient>
-    <linearGradient id="base" x1="27" y1="86" x2="101" y2="107" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffe59a"/>
-      <stop offset=".55" stop-color="#d7a247"/>
-      <stop offset="1" stop-color="#8b552b"/>
-    </linearGradient>
-  </defs>
-  <path d="M64 5C82 4 99 11 111 24C122 37 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 8 39 22 24C34 11 48 7 64 5Z" fill="#070c18" opacity=".55" transform="translate(0 2)"/>
-  <path d="M64 5C82 3 99 10 111 24C122 38 125 55 121 73C117 92 108 108 91 117C75 125 54 125 36 117C19 110 7 95 5 75C2 56 9 38 22 24C34 11 48 7 64 5Z" fill="url(#enamel)" stroke="#050912" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M64 13C82 12 97 18 107 30C117 43 118 61 114 79C109 96 99 107 83 113C68 118 51 117 35 111C20 104 13 91 12 73C11 55 19 36 31 25C42 16 53 14 64 13Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M34 22C43 16 55 14 67 15" fill="none" stroke="#e6f3ff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>
-  <path d="M105 87l7 4M102 93l8 4M98 99l8 4" fill="none" stroke="#e3a84e" stroke-width="2" stroke-linecap="round" opacity=".55"/>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M29 91C45 86 82 86 101 91C108 93 109 100 103 105C97 110 84 108 64 108C43 109 30 110 25 103C21 97 23 93 29 91Z" fill="#060b16" opacity=".55"/>
-    <path d="M64 92C62 81 61 72 64 61" fill="none" stroke="#070c17" stroke-width="14"/>
-    <path d="M64 92C62 81 61 72 64 61" fill="none" stroke="url(#gold)" stroke-width="7.5"/>
-    <path d="M27 88C45 83 83 83 101 88C107 90 108 98 103 104C98 110 87 108 64 108C42 108 29 110 24 103C21 97 22 91 27 88Z" fill="url(#base)" stroke="#070c17" stroke-width="5.5"/>
-    <path d="M32 94C48 89 80 90 97 95L98 101C79 97 48 97 30 102Z" fill="#14243f" opacity=".9"/>
-    <circle cx="43" cy="99" r="3.8" fill="#ff9679" stroke="#070c17" stroke-width="2.5"/>
-    <circle cx="84" cy="99" r="3.8" fill="#83f3e4" stroke="#070c17" stroke-width="2.5"/>
-    <rect x="52" y="78" width="24" height="11" rx="5.5" fill="url(#gold)" stroke="#070c17" stroke-width="4.2"/>
-    <circle cx="64" cy="46" r="18.5" fill="#070c17" opacity=".55"/>
-    <circle cx="64" cy="44" r="18" fill="url(#accent)" stroke="#070c17" stroke-width="5.5"/>
-    <path d="M53 45C55 37 62 32 71 33" fill="none" stroke="#e8fff9" stroke-width="3.4" opacity=".8"/>
-    <circle cx="73" cy="35" r="2.6" fill="#fff6c8" opacity=".85"/>
-    <path d="M96 22l2.2 6.8L105 31l-6.8 2.2L96 40l-2.2-6.8L87 31l6.8-2.2Z" fill="#ffe37c" stroke="#070c17" stroke-width="2.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+  <g fill="#8da5f3">
+    <circle cx="8" cy="8" r="5.1"/>
+    <rect x="6.6" y=".7" width="2.8" height="14.6" rx="1.1"/>
+    <rect x="6.6" y=".7" width="2.8" height="14.6" rx="1.1" transform="rotate(45 8 8)"/>
+    <rect x="6.6" y=".7" width="2.8" height="14.6" rx="1.1" transform="rotate(90 8 8)"/>
+    <rect x="6.6" y=".7" width="2.8" height="14.6" rx="1.1" transform="rotate(135 8 8)"/>
   </g>
+  <circle cx="8" cy="8" r="2.3" fill="#e0e0e0"/>
 </svg>
