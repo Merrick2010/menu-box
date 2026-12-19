@@ -1,0 +1,368 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/menu_box_test.gd" id="1_test_script"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_controller.gd" id="2_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="PackedScene" path="res://addons/menu_box/views/menu_entry_view.tscn" id="5_entry_view"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_page.gd" id="6_page"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_entry.gd" id="7_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/navigation/grid_navigation_policy.gd" id="8_grid_policy"]
+[ext_resource type="Script" path="res://addons/menu_box/navigation/linear_navigation_policy.gd" id="9_linear_policy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_panel"]
+bg_color = Color(0.055, 0.075, 0.12, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.31, 0.45, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Resource" id="Resource_grid_policy"]
+script = ExtResource("8_grid_policy")
+wrap_navigation = true
+alignment_tolerance = 1.0
+
+[sub_resource type="Resource" id="Resource_linear_horizontal"]
+script = ExtResource("9_linear_policy")
+layout_axis = 0
+wrap_navigation = true
+
+[node name="MenuBoxTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_test_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.05, 0.085, 1)
+
+[node name="AccentBar" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.78, 0.32, 1)
+
+[node name="PageMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 42
+theme_override_constants/margin_right = 72
+theme_override_constants/margin_bottom = 34
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EyebrowLabel" type="Label" parent="PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "MENU BOX / INTEGRATION TEST"
+
+[node name="HeaderSpacer" type="Control" parent="PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="StackLabel" type="Label" parent="PageMargin/PageColumn/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.64, 0.7, 0.82, 1)
+text = "STACK 0"
+horizontal_alignment = 2
+
+[node name="TitleLabel" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 46
+theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
+text = "MenuBox 综合验证场景"
+
+[node name="SubtitleLabel" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.64, 0.7, 0.82, 1)
+text = "在一个真实场景中覆盖菜单栈、导航策略、动作分派、会话状态、视图复用与鼠标激活。"
+autowrap_mode = 3
+
+[node name="HeaderRule" type="ColorRect" parent="PageMargin/PageColumn"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="BodyRow" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 36
+
+[node name="MenuColumn" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="FocusLabel" type="Label" parent="PageMargin/PageColumn/BodyRow/MenuColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "FOCUS  —"
+
+[node name="MenuEntries" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow/MenuColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="OpenSettingsPreview" parent="PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries" instance=ExtResource("5_entry_view")]
+unique_name_in_owner = true
+layout_mode = 2
+entry_id = &"open_settings"
+preview_label = "设置 · Settings"
+preview_value_text = "PUSH →"
+
+[node name="InfoPanel" type="PanelContainer" parent="PageMargin/PageColumn/BodyRow"]
+custom_minimum_size = Vector2(344, 0)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_info_panel")
+
+[node name="InfoMargin" type="MarginContainer" parent="PageMargin/PageColumn/BodyRow/InfoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="InfoColumn" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow/InfoPanel/InfoMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="InfoTitle" type="Label" parent="PageMargin/PageColumn/BodyRow/InfoPanel/InfoMargin/InfoColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "覆盖清单 / CHECKS"
+
+[node name="InfoRule" type="ColorRect" parent="PageMargin/PageColumn/BodyRow/InfoPanel/InfoMargin/InfoColumn"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="InfoText" type="Label" parent="PageMargin/PageColumn/BodyRow/InfoPanel/InfoMargin/InfoColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.8, 0.85, 0.94, 1)
+text = "01  根页预置视图被采用
+02  设置页：PUSH / POP / 会话复用
+03  帮助页：横向回绕、动作覆盖
+04  综合页：REPLACE、网格移动
+05  计数、开关、选项与布尔值
+06  禁用、隐藏、无焦点的拒绝
+07  全局动作回退与缺失动作
+08  鼠标反馈、信号与诊断文本
+
+操作
+方向键 移动    Z / Enter 确认
+X / Esc 返回   鼠标 悬停 / 左键"
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="PageMargin/PageColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.56, 0.9, 0.78, 1)
+text = "Ready. Press Z to open settings."
+autowrap_mode = 3
+
+[node name="FooterRule" type="ColorRect" parent="PageMargin/PageColumn"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="FooterLabel" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.58, 0.64, 0.77, 1)
+text = "INPUT ROUTER  →  MENU STACK  →  SESSION / POLICY  →  ACTION  →  PRESENTER  →  ENTRY VIEW"
+horizontal_alignment = 1
+
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("3_router")
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries")
+entry_view_scene = ExtResource("5_entry_view")
+
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("2_controller")
+initial_page_id = &"root"
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="MenuPages" type="Node" parent="MenuController"]
+
+[node name="RootPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("6_page")
+page_id = &"root"
+
+[node name="OpenSettings" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("7_entry")
+entry_id = &"open_settings"
+label = "设置 · Settings"
+value_text = "PUSH →"
+
+[node name="OpenHelp" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("7_entry")
+entry_id = &"open_help"
+label = "帮助 · Help"
+value_text = "PUSH →"
+
+[node name="ReportDenied" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("7_entry")
+entry_id = &"report_denied"
+label = "主动拒绝 · Report denied"
+value_text = "REJECT →"
+
+[node name="SettingsPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("6_page")
+page_id = &"settings"
+initial_focus_id = &"volume"
+
+[node name="Volume" type="Node" parent="MenuController/MenuPages/SettingsPage"]
+script = ExtResource("7_entry")
+entry_id = &"volume"
+kind = &"slider"
+value = 75
+label = "主音量 · Volume"
+value_text = "75%"
+
+[node name="Music" type="Node" parent="MenuController/MenuPages/SettingsPage"]
+script = ExtResource("7_entry")
+entry_id = &"music"
+kind = &"toggle"
+value = true
+label = "背景音乐 · Music"
+value_text = "ON"
+
+[node name="Sfx" type="Node" parent="MenuController/MenuPages/SettingsPage"]
+script = ExtResource("7_entry")
+entry_id = &"sfx"
+kind = &"toggle"
+value = true
+label = "音效 · SFX"
+value_text = "ON"
+
+[node name="Back" type="Node" parent="MenuController/MenuPages/SettingsPage"]
+script = ExtResource("7_entry")
+entry_id = &"back"
+label = "页内返回 · Back"
+value_text = "POP ←"
+
+[node name="HelpPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("6_page")
+page_id = &"help"
+initial_focus_id = &"open_playground"
+navigation_policy = SubResource("Resource_linear_horizontal")
+reuse_session = false
+
+[node name="OpenPlayground" type="Node" parent="MenuController/MenuPages/HelpPage"]
+script = ExtResource("7_entry")
+entry_id = &"open_playground"
+label = "综合测试 · Playground"
+value_text = "REPLACE →"
+
+[node name="Tips" type="Node" parent="MenuController/MenuPages/HelpPage"]
+script = ExtResource("7_entry")
+entry_id = &"tips"
+kind = &"help"
+value = false
+label = "操作提示 · Tips"
+value_text = "Press Z to toggle"
+
+[node name="Back" type="Node" parent="MenuController/MenuPages/HelpPage"]
+script = ExtResource("7_entry")
+entry_id = &"back"
+label = "返回 · Back"
+value_text = "POP ←"
+
+[node name="PlaygroundPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("6_page")
+page_id = &"playground"
+initial_focus_id = &"cell_a"
+navigation_policy = SubResource("Resource_grid_policy")
+reuse_session = false
+
+[node name="CellA" type="Node" parent="MenuController/MenuPages/PlaygroundPage"]
+script = ExtResource("7_entry")
+entry_id = &"cell_a"
+kind = &"counter"
+value = 0
+label = "格 A · Counter"
+value_text = "Count 0"
+position = Vector2(0, 0)
+
+[node name="CellB" type="Node" parent="MenuController/MenuPages/PlaygroundPage"]
+script = ExtResource("7_entry")
+entry_id = &"cell_b"
+kind = &"counter"
+value = 5
+label = "格 B · Counter"
+value_text = "Count 5"
+position = Vector2(10, 0)
+
+[node name="CellC" type="Node" parent="MenuController/MenuPages/PlaygroundPage"]
+script = ExtResource("7_entry")
+entry_id = &"cell_c"
+kind = &"toggle"
+value = false
+label = "格 C · Toggle"
+value_text = "OFF"
+position = Vector2(0, 10)
+
+[node name="CellD" type="Node" parent="MenuController/MenuPages/PlaygroundPage"]
+script = ExtResource("7_entry")
+entry_id = &"cell_d"
+kind = &"choice"
+value = 0
+label = "格 D · Choice"
+value_text = "Choice A"
+position = Vector2(10, 10)
+
+[node name="Back" type="Node" parent="MenuController/MenuPages/PlaygroundPage"]
+script = ExtResource("7_entry")
+entry_id = &"back"
+label = "返回根页 · Back"
+value_text = "POP ←"
+position = Vector2(0, 20)

@@ -1,2 +1,30 @@
 # menu-box
-一款Godot游戏菜单功能插件
+
+一款面向 Godot 4.8 的通用菜单功能插件。插件把菜单页面、条目、会话状态、栈式导航、输入意图、动作分派和视图呈现解耦，业务界面只需提供页面节点、动作回调与可选的导航策略。
+
+## 目录结构
+
+- `addons/menu_box/components/`：`MenuController`、`MenuPage`、`MenuEntry`、`MenuInputRouter` 等场景组件。
+- `addons/menu_box/core/`：菜单状态、会话、栈、上下文、意图与结果等运行时核心。
+- `addons/menu_box/navigation/`：线性、网格与空间导航策略。
+- `addons/menu_box/views/`：`MenuPresenter` 与可复用的 `MenuEntryView`。
+- `tests/`：无头单元测试及真实场景集成测试。
+
+## 基本用法
+
+1. 在项目的「项目设置 → 插件」中启用 MenuBox。
+2. 在场景中添加 `MenuInputRouter`、`MenuPresenter` 和 `MenuController`，并为控制器配置 `router`、`presenter` 与 `initial_page_id`。
+3. 在控制器下添加 `MenuPages` 节点，以 `MenuPage` 为页面、以 `MenuEntry` 为条目组织菜单；在页面脚本或场景控制器中通过 `MenuContext` 登记业务动作。
+4. 业务动作返回 `MenuResult`（例如 `none`、`push`、`pop`、`replace` 或 `rejected`），即可驱动栈和视图更新。
+
+完整的页面定义、动作登记、线性与网格导航、会话复用、禁用与拒绝反馈、编辑器预览以及鼠标激活示例可参考 `tests/scenes/menu_box_test.tscn`。该场景已设为项目主场景，可在 Godot 中运行后用方向键移动、`Z` 或 `Enter` 确认、`X` 或 `Escape` 返回，也可用鼠标悬停聚焦并左键激活。
+
+## 测试
+
+使用 Godot 4.8 命令行运行全部无头测试：
+
+```powershell
+godot --headless --path . --script res://tests/run_tests.gd
+```
+
+测试覆盖核心状态、会话、栈、上下文、意图与结果、输入路由器、导航策略、节点、展示器、编辑器预览，以及真实场景中的完整交互链路。
