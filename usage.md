@@ -22,6 +22,10 @@
 
 把 `addons/menu_box/` 复制到项目，然后在「项目设置 → 插件」中启用 MenuBox。插件没有外部依赖，不需要添加 autoload；`addons/menu_box/menu_box.gd` 只是编辑器插件入口，不用挂到菜单节点上。
 
+启用插件时，它会把 `addons/menu_box/templates/` 中的两份起步模板补到项目的 `res://script_templates/`：`MenuEntryView/menu_entry_view.gd` 和 `NavigationPolicy/navigation_policy.gd`。安装只补缺少的文件，不覆盖或改写项目里已经存在的内容；停用插件也不会删除这些模板。目录名是 Godot 识别模板适用基类的依据，不要移动或重命名模板文件。
+
+在编辑器里新建脚本时，打开或勾选「使用模板」（英文界面为 `Use Templates`），再从模板列表选择「自定义条目视图」或「自定义导航策略」。如果列表只有默认空模板，先确认这个勾选项已打开。模板只提供一个可编辑的覆写方法骨架，不含可运行的菜单业务。
+
 `MenuInputRouter` 默认不绑定任何输入。最简单的是直接填写逻辑键码：
 
 | 直接按键槽位 | 示例 | 用途 |
@@ -44,8 +48,11 @@ addons/menu_box/
 ├── views/         条目展示器、默认视图、自定义视图基类和显示快照
 ├── skins/         内置菜单皮肤与文字样式预设
 ├── icons/         所有脚本的编辑器图标
-└── menu_box.gd    编辑器插件入口
+├── templates/     新建脚本模板源码，按适用的基类名分目录
+└── menu_box.gd    编辑器插件入口，负责补装模板
 ```
+
+项目根目录另有 `script_templates/`，里面是本插件为当前项目准备好的两份模板副本，因此不启用插件也能在新建脚本时选用。复制插件到其他项目时只需要复制 `addons/menu_box/`，由启用插件完成安装。
 
 ## 2. 先理解这些对象
 
@@ -549,6 +556,17 @@ controller.router.route_intent(MenuIntent.activate(&"settings"))
 
 继承 `NavigationPolicy`，重写 `find_candidate(p_state, p_from_entry, p_direction)`，返回要聚焦的 `MenuEntryState` 或 `null`。基类已提供方向校验 `is_valid_direction()`、可聚焦性检查 `can_focus_entry()` 和整体检查 `is_valid_move()`。
 
+在编辑器的新建脚本对话框中勾选「使用模板」并选择「自定义导航策略」，可以生成下面的入口。模板只包含这个函数的初始实现 `return null`，适合先让脚本通过解析，再按自己的布局规则补全：
+
+```gdscript
+func find_candidate(
+	p_state: MenuState,
+	p_from_entry: MenuEntryState,
+	p_direction: Vector2i,
+) -> MenuEntryState:
+	return null
+```
+
 下面是一个按条目顺序移动、只接受左右方向并自动绕回的自定义策略示例：
 
 ```gdscript
@@ -845,6 +863,23 @@ controller.presenter.refresh()
 - 保存 `MenuPresenter.skin` 解析出的 `MenuEntryStyle`，供你读取。
 
 你只需要决定怎么画。基类本身不添加面板、图标或 Label；场景里摆什么由你决定。
+
+在编辑器中新建脚本时，勾选「使用模板」并选择「自定义条目视图」，会得到继承 `MenuEntryView` 的 `@tool` 脚本。它只覆写绘制入口，函数体为 `pass`，没有面板节点或布局，直接挂到 `PanelContainer` 场景根节点后还要自行补上绘制逻辑。适合在已有场景布局上起步：
+
+```gdscript
+@tool
+extends MenuEntryView
+
+
+##
+## 自定义菜单条目视图。
+##
+
+
+## 绘制一个菜单条目，按 [param p_view_state] 更新节点或自绘；基类默认不绘制。
+func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
+	pass
+```
 
 一个可用的场景结构如下，根节点挂脚本并继承 `MenuEntryView`：
 
@@ -1563,6 +1598,10 @@ class MenuSceneRegistration
 
 | 路径 | 内容 |
 | --- | --- |
+| `addons/menu_box/menu_box.gd` | 编辑器插件入口：向项目补装脚本模板 |
+| `addons/menu_box/templates/MenuEntryView/menu_entry_view.gd` | 继承条目视图基类的起步模板 |
+| `addons/menu_box/templates/NavigationPolicy/navigation_policy.gd` | 继承导航策略基类的起步模板 |
+| `script_templates/` | 本项目的两份模板安装副本 |
 | `addons/menu_box/core/menu_entry_state.gd` | 条目运行时数据 |
 | `addons/menu_box/core/menu_state.gd` | 一页条目集合与焦点维护 |
 | `addons/menu_box/core/menu_session.gd` | 会话意图、条目操作和通知 |
@@ -1586,3 +1625,13 @@ class MenuSceneRegistration
 | `addons/menu_box/skins/plain_text.tres` | 纯文本、高亮选中的内置预设 |
 | `tests/cases/` | 单元与集成测试 |
 | `tests/scenes/` | 可操作的示例场景 |
+
+插件入口提供静态安装方法，一般由 Godot 在启用插件、进入编辑器时自动调用。工具脚本需要手动补装或检查时：
+
+```gdscript
+const MENU_BOX_PLUGIN: GDScript = preload("res://addons/menu_box/menu_box.gd")
+
+var installed: bool = MENU_BOX_PLUGIN.install_script_templates()
+```
+
+`install_script_templates(source_root, destination_root)` 的两个参数都可省略，默认值是 `TEMPLATE_SOURCE_ROOT` 和 `TEMPLATE_DESTINATION_ROOT`，也接受 `res://`、`user://` 或文件系统路径。两份模板都存在或复制成功时返回 `true`；某一项读取源文件、建目录或写入失败时会发出警告并返回 `false`，已经复制的文件不回滚。无论成功与否，目标位置已有的文件都不会被覆盖。`TEMPLATE_FILES` 列出随插件分发的相对模板路径。

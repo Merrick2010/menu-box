@@ -68,8 +68,9 @@ var _is_pinned: bool = false
 var _pinned_session: MenuSession = null
 
 ## 可选的条目视图工厂，初始为无效的 [code]Callable()[/code]。[br]
-## 需要新视图且无兼容预放视图时，以完整 [MenuEntryState] 调用它。
-## 只有返回 Control 才采用，无效 Callable、null 或其它返回值都继续回退。[br]
+## 需要新视图且无兼容预放视图时，以 [code](p_entry: MenuEntryState)[/code] 同步调用它。[br]
+## 示例参数名：[code]p_entry[/code] 是待创建视图的完整条目状态，可按实现需要改名。[br]
+## 返回类型须为 [Control]；只有返回 Control 才采用，null 或其它返回值都继续回退。[br]
 ## 已复用的视图不会再次调用工厂。运行时可赋值，变更后需 refresh 才重建现有视图。
 var entry_view_factory: Callable = Callable()
 

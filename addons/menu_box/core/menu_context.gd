@@ -39,6 +39,10 @@ var _services: Dictionary[StringName, Variant] = {}
 ## 注册只检查标识和回调有效性，不检查回调签名或返回类型。[br]
 ## [param p_page_id] 页面标识，不能为空 [StringName]。[br]
 ## [param p_factory] 页面工厂回调，须为有效 [Callable]，由 [method create_session] 同步调用。[br]
+## 回调接收 [code](p_context: MenuContext, p_payload: Variant)[/code]。[br]
+## 示例参数名：[code]p_context[/code] 是当前上下文，[code]p_payload[/code] 是调用方传入的载荷。[br]
+## 回调须返回 [MenuSession]，其 [member MenuSession.state] 的页面 id 应与 [param p_page_id] 相同。[br]
+## 返回其他值、状态为空的会话或页面不匹配的会话时，[method create_session] 返回 [code]null[/code]。[br]
 ## 成功返回 [code]true[/code]。标识为空或回调无效时返回 [code]false[/code] 且不修改已有注册。
 func register_page(p_page_id: StringName, p_factory: Callable) -> bool:
 	if p_page_id.is_empty() or not p_factory.is_valid():
@@ -90,8 +94,10 @@ func create_session(p_page_id: StringName, p_payload: Variant = null) -> MenuSes
 ## 注册全局动作，已有相同动作标识时覆盖旧回调。[br]
 ## 条目所属页面没有注册同标识的条目动作时，全局动作作为回退被查找。[br]
 ## [param p_action_id] 全局动作标识，也是回退时匹配的条目标识，不能为空。[br]
-## [param p_handler] 动作回调，须为有效 [Callable]，由 [MenuStack] 以
-## [code](context, entry)[/code] 同步调用并期望返回 [MenuResult]。[br]
+## [param p_handler] 动作回调，须为有效 [Callable]，由 [MenuStack] 同步调用。[br]
+## 回调接收 [code](p_context: MenuContext, p_entry: MenuEntryState)[/code]。[br]
+## 示例参数名：[code]p_context[/code] 是当前上下文，[code]p_entry[/code] 是本次提交的条目。[br]
+## 回调须返回 [MenuResult]；其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。[br]
 ## 成功返回 [code]true[/code]。标识为空或回调无效时返回 [code]false[/code] 且不修改已有注册。
 func register_action(p_action_id: StringName, p_handler: Callable) -> bool:
 	if p_action_id.is_empty() or not p_handler.is_valid():
@@ -121,8 +127,10 @@ func has_action(p_action_id: StringName) -> bool:
 ## 同一页面的其他条目动作以及全局动作不受影响。[br]
 ## [param p_page_id] 所属页面标识，不能为空。[br]
 ## [param p_entry_id] 页面内的条目标识，不能为空。[br]
-## [param p_handler] 条目动作回调，须为有效 [Callable]，由 [MenuStack] 以
-## [code](context, entry)[/code] 同步调用并期望返回 [MenuResult]。[br]
+## [param p_handler] 条目动作回调，须为有效 [Callable]，由 [MenuStack] 同步调用。[br]
+## 回调接收 [code](p_context: MenuContext, p_entry: MenuEntryState)[/code]。[br]
+## 示例参数名：[code]p_context[/code] 是当前上下文，[code]p_entry[/code] 是本次提交的条目。[br]
+## 回调须返回 [MenuResult]；其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。[br]
 ## 成功返回 [code]true[/code]。任一标识为空或回调无效时返回 [code]false[/code] 且不修改已有注册。
 func register_page_action(
 	p_page_id: StringName,

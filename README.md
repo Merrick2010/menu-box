@@ -9,10 +9,12 @@ MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点�
 ## 安装
 
 1. 将仓库里的 `addons/menu_box/` 复制到项目中。
-2. 打开「项目设置 → 插件」，启用 MenuBox。
+2. 打开「项目设置 → 插件」，启用 MenuBox。插件会把两份起步模板补到项目的 `res://script_templates/`，已有文件不覆盖；本仓库已经带有这两个模板，可直接使用。
 3. 为 `MenuInputRouter` 配置输入。可以直接设 `confirm_key = KEY_ENTER`、`cancel_key = KEY_ESCAPE`、`move_up_key = KEY_W` 等逻辑键码，不必建立输入映射；也可以在「项目设置 → 输入映射」中建立工程动作，再把动作名填入 `confirm_action`、`cancel_action`、`move_up_action` 等槽位。
 
 动作名和直接按键默认都为空，插件不预设 `confirm` 或 `ui_accept` 等绑定。两种配置可以混用，同一事件只生成一个意图。键盘、手柄、鼠标和输入动作都经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。详见[输入、焦点与鼠标](usage.md#6-输入焦点与鼠标)。
+
+新建继承 `MenuEntryView` 或 `NavigationPolicy` 的脚本时，在新建脚本对话框中勾选「使用模板」，再选「自定义条目视图」或「自定义导航策略」。模板只含对应覆写方法的空实现和简短注释。插件停用后，已经安装的模板仍然保留，方便继续编辑。
 
 ## 一个普通菜单
 
@@ -115,11 +117,11 @@ func _ready() -> void:
 
 这份预设去掉底板、右侧值和 `>` 标记，只显示标题；未选中的标题是灰色，焦点所在项是暖黄色。颜色、字号、间距、内边距、对齐、焦点标记和三种状态的面板都能通过 `MenuEntryStyle` 修改，再用 `MenuSkin` 的 `default_style`、`kind_styles`、`id_styles` 按默认、条目类型或条目 id 分配。样式可以存成 `.tres`，直接在检查器里调。
 
-需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(view)` 里，再赋给 `MenuEntry.view_scene`。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[条目外观与自定义视图](usage.md#8-条目外观与自定义视图)。
+需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(p_view_state)` 里，再赋给 `MenuEntry.view_scene`。编辑器的「自定义条目视图」模板可以生成起步脚本。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[条目外观与自定义视图](usage.md#8-条目外观与自定义视图)。
 
 ## 其他功能
 
-- **导航策略**：`LinearNavigationPolicy` 用于单列或单行，`GridNavigationPolicy` 用于规则网格，`SpatialNavigationPolicy` 按逻辑坐标和方向寻找最近的条目。资源赋给 `MenuPage.navigation_policy` 即可。
+- **导航策略**：`LinearNavigationPolicy` 用于单列或单行，`GridNavigationPolicy` 用于规则网格，`SpatialNavigationPolicy` 按逻辑坐标和方向寻找最近的条目。资源赋给 `MenuPage.navigation_policy` 即可。要写自己的策略，可以从「自定义导航策略」模板开始。
 - **自定义条目视图**：可以继承 `MenuEntryView` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
 - **编辑器预览**：在检查器里修改页面、条目、策略、皮肤或视图模板，编辑器内可看到对应状态；继承基类的自制视图也有预览。预览不执行动作，也不创建真实业务栈。
