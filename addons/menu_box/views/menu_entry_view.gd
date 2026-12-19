@@ -5,15 +5,7 @@ extends PanelContainer
 
 
 ##
-## 菜单条目视图基类：处理状态接收、预览和皮肤引用，把绘制留给子类。
-##
-## [MenuPresenter] 在创建或复用一个视图时调用 [method apply_state] 与
-## [method set_focused]，并在选中皮肤时调用 [method apply_skin_style]。
-## 子类覆写 [method _render_entry_view]，从 [MenuEntryViewState] 读取文本与状态，
-## 自行搭建节点、修改颜色或播放动画即可。基类默认不绘制任何可见内容。[br]
-## 场景预放的视图不必继承本类；展示器仍按鸭子类型调用这些同名方法。
-## 继承本类的视图则自动获得编辑器预览、统一快照和皮肤数据传递。[br]
-## 本类不读取输入、不申请键盘焦点，也不修改会话状态。
+## 自定义菜单条目视图基类，接收状态与皮肤，由子类覆写 _render_entry_view 绘制。
 ##
 
 

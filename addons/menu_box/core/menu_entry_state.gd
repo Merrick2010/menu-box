@@ -5,17 +5,7 @@ extends RefCounted
 
 
 ##
-## 菜单条目的运行时状态。
-##
-## 保存导航、确认与展示所需的条目数据，不持有视图节点，也不发起动作或发出通知。[br]
-## 由 [method MenuEntry.to_state] 从场景声明生成，或直接用 [code]MenuEntryState.new()[/code]
-## 创建，之后作为 [member MenuState.entries] 的元素参与导航和确认。[br]
-## 字段都是公开可写的纯数据。直接改写字段或 [member metadata] 不会发出
-## [signal MenuSession.changed]，也不会修复焦点，应通过 [MenuSession] 的
-## [code]set_entry_*()[/code] 方法或 [method MenuSession.upsert_entry] 写入。[br]
-## [member id] 必须非空且在所属页面内唯一，由 [method MenuState.replace_entries] 校验。
-## 插入状态后不要直接修改 [member id]，查找和焦点都用它作为键。[br]
-## [member kind] 只是业务与视图工厂约定的标识，核心不会按它执行特定行为。
+## 菜单条目的运行时数据，保存导航、确认与展示所需的字段。
 ##
 
 

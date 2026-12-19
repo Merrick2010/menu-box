@@ -1153,6 +1153,17 @@ if not host.register_submenu(&"pause", PAUSE_SCENE, MenuSceneRegistration.Parent
 
 截图、标题、背景等非菜单 `Control` 若不属于 `base_layer`，不会由宿主暂停。将它们放进 `BaseLayer`，或者在自己的业务脚本中监听 `layer_activated` / `layer_deactivated` 处理。宿主提供 `layer_activated(page_id, scene_root, session)`、`layer_deactivated(page_id, scene_root, session)` 和 `layer_released(page_id, scene_root)` 三个信号，可用于切换音乐、显示调试信息等。
 
+子菜单打开时默认不做暗化。设置宿主的 `parent_dim_opacity` 可调整黑色遮罩的浓度，范围是 `0.0` 到 `1.0`：
+
+```gdscript
+@onready var host: MenuSceneHost = $MenuSceneHost
+
+func _ready() -> void:
+	host.parent_dim_opacity = 0.5
+```
+
+`0.0`（默认）完全不显示遮罩，`0.5` 显示半透明黑，`1.0` 为不透明纯黑，也可以在检查器里调整。遮罩只在最上方是场景子页时显示，随弹层、返回和释放自动同步；`FROZEN` 和 `INPUT_ONLY` 两种暂停方式都可以使用。它只影响显示，不改变父层的 `modulate`、暂停状态或输入隔离，运行中修改会立即生效。
+
 ### 10.5 保持状态和递归打开
 
 返回后子场景的去留由子场景 `MenuPage.reuse_session` 决定：
@@ -1174,7 +1185,7 @@ if not host.register_submenu(&"pause", PAUSE_SCENE, MenuSceneRegistration.Parent
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复和键盘模式，也覆盖 `MenuSkin` 查找、纯文本预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryView` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
+如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复、父层暗化遮罩和键盘模式，也覆盖 `MenuSkin` 查找、纯文本预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryView` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
 
 ## 12. 排查问题
 
@@ -1479,6 +1490,7 @@ class MenuSceneHost
     signal layer_released(page_id: StringName, scene_root: Control)
     @export var submenus: Array[MenuSceneRegistration]
     @export var base_layer: Control
+    @export var parent_dim_opacity: float
     func attach(controller: MenuController) -> bool
     func detach() -> bool
     func is_attached() -> bool
@@ -1500,7 +1512,7 @@ class MenuSceneRegistration
     static func create(page_id: StringName, scene: PackedScene, parent_mode: ParentMode = ParentMode.FROZEN) -> MenuSceneRegistration
 ```
 
-宿主附着后也可以继续调用 `register_submenu`，新登记会立即写入当前上下文；但正在存在活动层时不能注销该子页。`attach()` 通常不用手动调用，给控制器设置 `scene_host` 后 `setup()` 会完成附着。
+宿主附着后也可以继续调用 `register_submenu`，新登记会立即写入当前上下文；但正在存在活动层时不能注销该子页。`attach()` 通常不用手动调用，给控制器设置 `scene_host` 后 `setup()` 会完成附着。`parent_dim_opacity` 默认为 `0.0`，范围是 `0.0` 到 `1.0`；只在最上方是场景子页时显示遮罩，只影响显示。
 
 ### 13.5 插件文件
 

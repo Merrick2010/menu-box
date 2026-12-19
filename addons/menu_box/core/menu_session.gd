@@ -5,17 +5,7 @@ extends RefCounted
 
 
 ##
-## 单个菜单页面的会话控制器。
-##
-## 持有页面状态 [member state] 与导航策略 [member policy]，负责校验意图、修复焦点，
-## 并同步发出状态通知。通常由 [MenuStack] 持有，并通过 [method handle_intent] 派发意图。[br]
-## 意图处理只返回 [MenuResult]，不等待动画、不读取输入设备、不操作视图，
-## 也不执行页面切换或业务动作。栈或其他调用方再根据结果决定后续操作。[br]
-## 通过本类方法改变状态后，先发 [signal focus_changed]（仅焦点标识变化时），
-## 再发 [signal changed]。意图拒绝只发 [signal action_rejected]。[br]
-## 所有通知均同步发出，状态类通知在写入后发出。处理意图期间再次调用 [method handle_intent]
-## 会得到 BUSY 拒绝。信号回调中不能依赖重入完成下一次意图。[br]
-## 构造和查询不发通知。确认与激活不执行动作，取消意图只返回请求。
+## 单个菜单页面的运行时控制器，维护状态与焦点、校验意图并发出状态通知。
 ##
 
 

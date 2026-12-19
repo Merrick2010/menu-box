@@ -5,57 +5,7 @@ extends Control
 
 
 ##
-## 场景式子菜单宿主：把独立打包场景接入 [MenuStack]，并按会话栈分层显示。[br]
-## 控制器 [member MenuController.scene_host] 指向本节点时，[method MenuController.setup] 会调用
-## [method attach] 让宿主接管。宿主自身不参与鼠标命中，另用内部拦截层隔离下层。
-##
-## [b]共享运行时与页面登记[/b][br]
-## 每个子菜单登记由页面标识和独立场景组成。成功接入后，宿主把标识注册为共享 [MenuContext]
-## 的页面工厂。所有场景层共用控制器唯一的上下文、会话栈、输入路由器和业务动作，场景页不加入
-## [member MenuController.pages]。场景只在首次需要时实例化：根必须是 [Control]，内部必须恰有一个
-## 标识匹配的 [MenuPage]。宿主递归收集其中全部 [MenuPresenter]，创建本层 [MenuSession]，
-## 再把每个展示器固定到该会话。
-##
-## [b]层、会话与根展示器[/b][br]
-## 每个新打开的会话对应一条内部层记录，各自拥有场景实例、页面、会话、展示器和原始处理模式。
-## 宿主监听 [signal MenuStack.active_session_changed]，
-## 按会话栈同步可见性、处理模式、根展示器和拦截层。
-## 只有共享栈的当前会话属于宿主时，其场景层才是最上方活动场景层。栈顶为普通页面或空栈时，所有活动
-## 场景层隐藏并停用，基础层恢复。若根展示器仍有效，宿主把它固定到栈中自上而下第一个普通（非宿主）
-## 会话。没有普通会话时固定为 null，不显示条目。场景子菜单则由各自展示器呈现。[br]
-## 宿主只负责分层呈现，不修改条目状态、不处理业务返回值，也不主动压入、弹出或替换共享栈中的会话。
-##
-## [b]暂停与输入隔离[/b][br]
-## 存在最上方场景层时，它的登记项 [member MenuSceneRegistration.parent_mode] 统一作用于
-## [member base_layer] 和所有更低的活动场景层：FROZEN 把对应根节点的 process_mode 设为
-## PROCESS_MODE_DISABLED，INPUT_ONLY 则恢复基础层接入时保存的模式和每层创建时保存的模式。
-## 两种模式都会显示铺满宿主的鼠标拦截层，位置紧贴最上方场景根下方，阻止指针落入下层控件。
-## 没有场景顶层时拦截层隐藏。INPUT_ONLY 不禁用下层处理，动画、计时器与业务脚本可继续运行。
-## FROZEN 的实际停止范围取决于被禁用的根之下是否有节点覆盖处理模式。[br]
-## 无论哪种策略，最上方场景根本身都恢复为创建时保存的模式。
-## 只要栈顶仍是场景页，所有非空闲宿主层都保持可见：栈顶恢复自身模式，较低层按栈顶策略冻结或恢复，
-## 其间是否夹着普通页面不改变这一点。只有栈顶变为普通页面或空栈时，活动宿主层才全部隐藏并停用。
-## 基础层只调整 process_mode，宿主不修改它的可见性、布局或归属。
-##
-## [b]复用、递归与释放[/b][br]
-## 会话离开栈后，若该层创建时取得的 [member MenuPage.reuse_session] 为 true，场景根隐藏并停用，
-## 连同会话、条目状态和展示器绑定留在按页面标识划分的后进先出空闲池。同页再次打开时优先取回
-## 最近归还的层，原会话与实例一并复用，不重新实例化、不重发创建载荷。栈中的活动层不会被取走，
-## 所以同一场景递归打开会创建另一个实例和独立会话。[br]
-## 创建时为 false 的层离开栈即释放。注销页面、断开连接或退出节点树还会释放相应实例（含空闲层）。
-## 释放已建立的层且根仍有效时发出 [signal layer_released]，根隐藏停用后从父节点摘除并延迟释放。
-## 实例化校验阶段失败、尚未形成层记录的临时根不算一层，不发该信号。是否复用以创建时的快照为准，
-## 后来修改页面的 reuse_session 只影响新层。
-##
-## [b]返回值与失败[/b][br]
-## 返回数据只走共享栈：正常返回或取消使 [signal MenuStack.submenu_returned] 携带返回值和 cancelled，
-## 宿主不转发也不改写。弹出时栈先发 active_session_changed，宿主可能在 submenu_returned 之前已完成
-## layer_deactivated、回收空闲层或发出 layer_released，业务代码不要从层级信号读取返回值。[br]
-## 接入登记是原子的：空登记、空标识、重复或与上下文冲突会使 attach 回滚本次已登记的页面，
-## 不留下部分登记。接入只做字段检查，不预检场景结构。单次打开失败由页面工厂返回 null 并清理临时根，
-## 不创建层，宿主也不会改动已有栈、展示器和暂停状态。仍有非空闲层时 detach 和注销页面会被拒绝。
-## 没有活动层后 detach 才释放空闲层并恢复基础层、根展示器与上下文登记。节点退出场景树时则强制清理，
-## 此时不代控制器把根展示器重新绑定回普通栈。
+## 场景式子菜单宿主：接入独立场景，并按共享会话栈管理分层显示、暂停、暗化与释放。
 ##
 
 
@@ -98,6 +48,12 @@ signal layer_released(page_id: StringName, scene_root: Control)
 ## 同样跳过。成功解析时在接入时保存一次原始模式，此后恢复都写回该快照。
 @export var base_layer: Control = null
 
+## 子菜单打开时覆盖在下层菜单上的黑色遮罩浓度。
+## 取值 0.0 到 1.0，默认 0.0，不显示遮罩。[br]
+## 1.0 表示不透明纯黑，0.5 表示叠加一层半透明黑色遮罩。
+## 该属性只改变显示，不修改任何节点的 modulate，也不影响输入隔离或暂停策略。
+@export_range(0.0, 1.0, 0.01, "suffix:%") var parent_dim_opacity: float = 0.0:
+	set = _set_parent_dim_opacity
 
 ## 当前连接并在其中登记页面的控制器，未连接时为 null。
 ## 接入成功后指向控制器，接入失败、detach 成功或退出节点树清理后被清空。宿主不取得其所有权。
@@ -182,6 +138,10 @@ var _has_saved_base_mode: bool = false
 ## 只在最上方活动场景层存在时可见，正常由宿主管理，detach 或清理后 queue_free 并置空。
 var _input_blocker: Control = null
 
+## 宿主创建的黑色遮罩，随 parent_dim_opacity 调整并在子菜单打开时位于下层之上。
+## 默认 null，由宿主管理生命周期，鼠标事件直接穿透。
+var _parent_dim_overlay: ColorRect = null
+
 ## 是否正在执行分层同步，防止信号回调递归破坏状态。
 ## 默认 false。同步期间再次请求只记录到 _sync_requested，由外层循环补跑，清理时复位。
 var _is_syncing: bool = false
@@ -244,6 +204,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _is_attached:
 		_ensure_input_blocker()
+		_ensure_parent_dim_overlay()
 
 
 ## 退出节点树时，若尚连接控制器则执行不可拒绝的清理。
@@ -287,6 +248,7 @@ func attach(p_controller: MenuController) -> bool:
 			return false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ensure_input_blocker()
+	_ensure_parent_dim_overlay()
 	_root_presenter = controller.presenter
 	_root_original_router = controller.router
 	_root_last_target = null
@@ -521,6 +483,9 @@ func _teardown(p_restore_presenter: bool) -> void:
 	if _input_blocker != null and is_instance_valid(_input_blocker):
 		_input_blocker.queue_free()
 	_input_blocker = null
+	if _parent_dim_overlay != null and is_instance_valid(_parent_dim_overlay):
+		_parent_dim_overlay.queue_free()
+	_parent_dim_overlay = null
 	_is_syncing = false
 	_sync_requested = false
 	controller = null
@@ -562,6 +527,33 @@ func _ensure_input_blocker() -> void:
 	add_child(blocker)
 	blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_input_blocker = blocker
+
+
+## 设置遮罩浓度并限制到合法范围，已接入时立即刷新遮罩。
+## [param p_value] 新的遮罩浓度，越小越透明。
+func _set_parent_dim_opacity(p_value: float) -> void:
+	var clamped_value: float = clampf(p_value, 0.0, 1.0)
+	if is_equal_approx(parent_dim_opacity, clamped_value):
+		return
+	parent_dim_opacity = clamped_value
+	if _is_attached and _stack != null:
+		_sync_layers()
+
+
+## 确保宿主拥有铺满自身的黑色遮罩，初始隐藏且不接收输入。
+## 已有有效遮罩时立即返回，新建后保存到 [member _parent_dim_overlay]。
+func _ensure_parent_dim_overlay() -> void:
+	if _parent_dim_overlay != null and is_instance_valid(_parent_dim_overlay):
+		return
+	var overlay: ColorRect = ColorRect.new()
+	overlay.name = "MenuSceneParentDimOverlay"
+	overlay.color = Color(0.0, 0.0, 0.0, parent_dim_opacity)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.focus_mode = Control.FOCUS_NONE
+	overlay.visible = false
+	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_parent_dim_overlay = overlay
 
 
 ## 返回页面标识是否已经存在于检查器或运行时登记列表中。
@@ -920,7 +912,7 @@ func _sync_layers_once() -> void:
 			to_release.append(layer)
 	_update_base_control(top_hosted, parent_mode)
 	_bind_root_presenter()
-	_arrange_input_blocker(top_hosted, active_layers)
+	_arrange_overlays(top_hosted, active_layers)
 	for layer: MenuSceneLayer in to_deactivate:
 		if is_instance_valid(layer.scene_root):
 			layer_deactivated.emit(layer.page_id, layer.scene_root, layer.session)
@@ -988,27 +980,49 @@ func _resolve_root_session() -> MenuSession:
 	return null
 
 
-## 将活动场景根节点按栈顺序排到宿主上方，并把输入拦截层放在最顶层下方。
-## [param p_top_hosted] 当前最上方活动场景层。为 null 或根本为空时只隐藏拦截层，不重排节点。
+## 安排活动场景根、父层遮罩和输入拦截层的显示与顺序。
+## [param p_top_hosted] 当前最上方活动场景层。为 null 时隐藏遮罩与拦截层。
 ## [param p_active_layers] 按会话栈自底向上排列的活动层列表。只有其根直接属于宿主的层会移到末尾。
-## 层根按列表顺序垫底后，把拦截层移动到顶层根之前（索引按移动前调整）。顶层根不在宿主下时
-## 跳过拦截层重排但仍显示它。拦截层引用为空或失效时直接返回，不创建替代控件，也不修改各层模式。
-func _arrange_input_blocker(
+## 有顶层时按需显示遮罩，再把遮罩和拦截层排在顶层根之前，保证顶层始终位于最上方。
+func _arrange_overlays(
 	p_top_hosted: MenuSceneLayer,
 	p_active_layers: Array[MenuSceneLayer],
 ) -> void:
-	if _input_blocker == null or not is_instance_valid(_input_blocker):
-		return
-	if p_top_hosted == null or p_top_hosted.scene_root == null:
-		_input_blocker.visible = false
+	var has_blocker: bool = _input_blocker != null and is_instance_valid(_input_blocker)
+	var has_overlay: bool = (
+		_parent_dim_overlay != null and is_instance_valid(_parent_dim_overlay)
+	)
+	var has_top_root: bool = p_top_hosted != null and p_top_hosted.scene_root != null
+	if has_overlay:
+		_parent_dim_overlay.color = Color(0.0, 0.0, 0.0, parent_dim_opacity)
+		_parent_dim_overlay.visible = has_top_root and parent_dim_opacity > 0.0
+	if not has_blocker or not has_top_root:
+		if has_blocker:
+			_input_blocker.visible = false
 		return
 	for layer: MenuSceneLayer in p_active_layers:
 		if layer.scene_root.get_parent() == self:
 			move_child(layer.scene_root, get_child_count() - 1)
 	if p_top_hosted.scene_root.get_parent() == self:
-		var blocker_index: int = _input_blocker.get_index()
-		var top_index: int = p_top_hosted.scene_root.get_index()
-		if blocker_index < top_index:
-			top_index -= 1
-		move_child(_input_blocker, top_index)
+		if (
+			has_overlay
+			and _parent_dim_overlay.visible
+			and _parent_dim_overlay.get_parent() == self
+		):
+			_move_child_before(_parent_dim_overlay, p_top_hosted.scene_root)
+		_move_child_before(_input_blocker, p_top_hosted.scene_root)
 	_input_blocker.visible = true
+
+
+## 把宿主的一个直接子节点移到另一个直接子节点之前。
+## [param p_child] 要移动的子节点。
+## [param p_anchor] 作为插入位置的参照子节点，移动后 p_child 紧邻其前。
+func _move_child_before(p_child: Node, p_anchor: Node) -> void:
+	if p_child == null or p_anchor == null or p_child == p_anchor:
+		return
+	if p_child.get_parent() != self or p_anchor.get_parent() != self:
+		return
+	var target_index: int = p_anchor.get_index()
+	if p_child.get_index() < target_index:
+		target_index -= 1
+	move_child(p_child, target_index)

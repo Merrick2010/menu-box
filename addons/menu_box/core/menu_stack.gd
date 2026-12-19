@@ -5,25 +5,7 @@ extends RefCounted
 
 
 ##
-## 菜单会话栈：管理页面会话，并统一仲裁压栈、弹栈、替换与清空。
-##
-## 会话按栈底到栈顶保存在 [member _sessions]。只有栈顶会话接收 [method dispatch]，
-## 也只有栈顶会话的状态、焦点与拒绝信号会转发到栈。页面可通过
-## [method push_page] 等接口交给 [MenuContext] 的工厂创建，也可用
-## [method push_session] 直接接入已有会话。[br]
-## 栈顶会话返回 SUBMITTED 时，栈先按当前页面标识查页面内动作，再用条目标识回退到
-## 全局动作，然后同步调用 [code]handler(context, entry)[/code]。动作返回的
-## [MenuResult] 决定是否切页或返回。动作只执行一次，返回 SUBMITTED、FOCUS_MOVED
-## 或 NONE 只透传，不会再次派发。动作执行校验或切页创建失败时，栈返回新建的拒绝
-## 结果并发拒绝通知。动作主动返回 REJECTED 时只补发通知并透传原结果。[br]
-## 嵌套会话请求取消或动作返回 POP、CANCEL_REQUESTED 时，栈只弹出栈顶一层，
-## 并把携带的 return_value 交给 [signal submenu_returned]。只剩根会话时不弹出，
-## 只把请求结果原样交还调用方。[method pop] 是直接栈操作，可以弹出根会话，
-## 非根弹出同样会发出子菜单返回通知。[br]
-## 栈不读取设备输入、不持有视图、不等待动画。派发、动作与通知均同步完成。
-## 处理期间（包括动作和同步信号回调）会拒绝非空重入派发与公共栈修改。[br]
-## 公共栈修改失败时返回 false，不改变栈或发通知。派发中的拒绝会发
-## [signal action_rejected]，但拒绝本身不改变栈顶或栈深度。
+## 共享菜单会话栈，仲裁页面压入、弹出、替换、清空与动作执行。
 ##
 
 

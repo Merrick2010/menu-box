@@ -5,17 +5,7 @@ extends NavigationPolicy
 
 
 ##
-## 线性菜单导航策略，适合纵向主菜单或横向标签栏等单轴列表。
-##
-## 继承 [NavigationPolicy]。按 [member MenuState.entries] 的存储顺序移动，
-## 不使用 [member MenuEntryState.position] 计算距离。[br]
-## [member layout_axis] 决定可解析的轴：横向只接受左、右，纵向只接受上、下。
-## 另一轴的方向和斜向均没有候选。[br]
-## 从起点沿方向逐个检查索引，跳过隐藏、不可聚焦的条目。已禁用条目默认跳过，
-## [member can_focus_disabled] 为 true 时可作为候选，但确认仍由会话校验。[br]
-## 遇到首个可聚焦条目就返回。开启 [member wrap_navigation] 时沿环形索引查找
-## 其余条目，绝不返回起点自身。关闭时在越过首尾后停止。[br]
-## 无候选时返回 null。策略只读取状态与自身配置，不修改焦点或发出信号。
+## 按条目顺序单轴移动、可设置首尾回绕的线性导航策略。
 ##
 
 

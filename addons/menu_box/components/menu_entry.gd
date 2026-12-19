@@ -5,15 +5,7 @@ extends Node
 
 
 ##
-## 场景中的菜单条目声明节点。
-##
-## 保存可在检查器中编辑的初始字段，由所属 [MenuPage] 在创建新会话时递归收集，
-## 再经 [method to_state] 转成 [MenuEntryState]。[br]
-## 节点只是会话模板：确认后的值、可用性、可见性、焦点与 metadata 改动由活动
-## [MenuSession] 的状态对象保存，不会回写到本节点。[br]
-## [member entry_id] 在所属页面内必须非空且唯一，否则页面创建会话失败。[br]
-## 已缓存会话不会重新读取这些属性。要让新声明生效，可调用 [method MenuPage.invalidate]
-## 后重建会话。
+## 场景中的菜单条目声明节点，由所属页面转换为运行时的 MenuEntryState。
 ##
 
 

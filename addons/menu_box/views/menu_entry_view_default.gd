@@ -5,12 +5,7 @@ extends MenuEntryView
 
 
 ##
-## 默认菜单条目视图：一个由面板、焦点标记、标题和值组成的 PanelContainer。
-##
-## 继承 [MenuEntryView] 后获得状态接收、焦点切换与预览逻辑，本类只负责绘制。[br]
-## 不带皮肤时保持原有深色外观；[MenuPresenter.skin] 匹配到 [MenuEntryStyle] 后，
-## 由样式覆盖本类的尺寸、间距、字体、颜色、面板与焦点标记。[br]
-## 自定义视图不必继承本类；继承 [MenuEntryView] 并从零搭建节点通常更简单。
+## 由焦点标记、标题和值组成的内置菜单条目视图。
 ##
 
 

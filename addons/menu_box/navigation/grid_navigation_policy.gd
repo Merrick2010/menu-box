@@ -5,20 +5,7 @@ extends NavigationPolicy
 
 
 ##
-## 网格菜单导航策略，按 [member MenuEntryState.position] 的行列关系移动。
-##
-## 继承 [NavigationPolicy]，只用逻辑坐标判断相对位置，不按条目列表索引决定远近。[br]
-## 横向移动只考虑纵坐标差不超过 [member alignment_tolerance] 的条目，
-## 纵向移动只考虑横坐标差不超过该容差的条目。容差比较包含边界。[br]
-## 对每个候选计算主距离
-## [code]primary_distance = primary_offset * direction_component[/code]，
-## 其中横向取 x 轴、纵向取 y 轴。主距离近似为零的条目被排除，不返回起点自身。[br]
-## 先在前向候选（primary_distance 大于 0）中选主距离最小者。只要存在前向候选，
-## 就不会因后方候选更近而回绕。[br]
-## 没有前向候选且 [member wrap_navigation] 为 true 时，才在后方候选中选
-## primary_distance 最小者。负值越小表示越靠近另一端边缘，也就是从对侧回绕。[br]
-## 同距离时取列表中先出现的条目。没有候选时返回 null。
-## 策略只读取状态与位置，不修改焦点或发出信号。
+## 按条目位置的行列关系移动的网格导航策略。
 ##
 
 

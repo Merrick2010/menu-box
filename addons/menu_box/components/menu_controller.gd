@@ -7,19 +7,6 @@ extends Node
 ##
 ## 菜单装配与运行时入口：发现页面、创建上下文和会话栈，并连接输入路由与展示器。
 ##
-## 通常作为菜单场景中的一个 [Node] 使用，一个场景配置一个控制器即可。首次 [method setup]
-## 会递归收集控制器子树中的 [MenuPage]，按 [member page_id] 写入 [member pages]，向新建的
-## [MenuContext] 注册各页面的 [method MenuPage.create_session] 工厂，再创建唯一的 [MenuStack]。[br]
-## 空或重复的 page_id 在收集时报告错误并跳过，不阻止其余页面继续注册。[br]
-## 运行时在自身 [method Node._ready] 中按 [member auto_setup] 调用 [method setup]。[br]
-## 需要先注册动作、服务或调整节点时，可关闭自动初始化并在父节点 _ready 中显式调用。[br]
-## [method setup] 幂等：成功后重复调用立即返回 [code]true[/code]，不重建栈、不重连或重压页面。[br]
-## 若解析到 [member scene_host]，宿主会连接同一控制器并接管场景子页面的上下文注册、
-## 根展示器的固定展示与会话分层。此时控制器不直接绑定展示器。[br]
-## 否则 [method setup] 直接调用 [method MenuPresenter.bind] 绑定根展示器。[br]
-## 编辑器内只有预览通道：按 [member preview_in_editor] 驱动展示器，不调用 [method setup]，
-## 不创建运行时 [member stack] 或修改 [member pages]。
-##
 
 
 ## 首次 setup 完成、非空初始页面已尝试压栈后发出。[br]

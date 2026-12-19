@@ -185,6 +185,15 @@ func _push_page(p_stack: MenuStack, p_page_id: StringName, p_payload: Variant = 
 	return p_stack.get_active_session()
 
 
+## 返回宿主当前未被排队释放的暗化遮罩，用于检查重连后创建的新实例。
+func _get_live_dim_overlay(p_host: MenuSceneHost) -> ColorRect:
+	for child: Node in p_host.get_children():
+		var overlay: ColorRect = child as ColorRect
+		if overlay != null and not overlay.is_queued_for_deletion():
+			return overlay
+	return null
+
+
 ## 场景式宿主返回正常结果及字典数据。
 func _action_pop_value(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.pop({"saved": true, "level": 42} as Dictionary)
@@ -635,4 +644,156 @@ func test_unregister_detach_and_reattach_lifecycle() -> void:
 	var reattached_session: MenuSession = _push_page(stack, &"detail")
 	expect_not_null(host.get_layer_root(reattached_session), "重连后可重新创建场景层")
 	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_DISABLED, "重连后正常冻结基础层")
+	_unmount_fixture(fixture)
+
+
+## 默认不暗化；设置浓度后，遮罩随场景栈显示并位于下层与拦截层之间。
+func test_parent_dim_overlay_follows_active_scene_layers() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var stack: MenuStack = fixture["stack"] as MenuStack
+	var blocker: Control = host.get_input_blocker()
+	var overlay: ColorRect = host.get_node_or_null("MenuSceneParentDimOverlay") as ColorRect
+	expect_not_null(overlay, "接入后宿主创建专用暗化遮罩")
+	if overlay == null:
+		_unmount_fixture(fixture)
+		return
+	expect_eq(host.parent_dim_opacity, 0.0, "父层暗化浓度默认是 0")
+	expect_false(overlay.visible, "根页没有子菜单时不显示遮罩")
+	expect_eq(overlay.color, Color(0.0, 0.0, 0.0, 0.0), "默认遮罩完全透明")
+	expect_eq(overlay.mouse_filter, Control.MOUSE_FILTER_IGNORE, "遮罩不拦截鼠标")
+	expect_eq(overlay.focus_mode, Control.FOCUS_NONE, "遮罩不获取焦点")
+	expect_eq(overlay.anchor_left, 0.0, "遮罩左锚点为 0")
+	expect_eq(overlay.anchor_top, 0.0, "遮罩上锚点为 0")
+	expect_eq(overlay.anchor_right, 1.0, "遮罩右锚点为 1")
+	expect_eq(overlay.anchor_bottom, 1.0, "遮罩下锚点为 1")
+	expect_eq(overlay.offset_left, 0.0, "遮罩左偏移为 0")
+	expect_eq(overlay.offset_top, 0.0, "遮罩上偏移为 0")
+	expect_eq(overlay.offset_right, 0.0, "遮罩右偏移为 0")
+	expect_eq(overlay.offset_bottom, 0.0, "遮罩下偏移为 0")
+	host.parent_dim_opacity = 0.5
+	expect_false(overlay.visible, "只在根页时即使设置浓度也不显示遮罩")
+	expect_true(is_equal_approx(overlay.color.a, 0.5), "根页时也会记录新的遮罩浓度")
+	var detail_session: MenuSession = _push_page(stack, &"detail")
+	var detail_root: Control = host.get_layer_root(detail_session)
+	expect_true(overlay.visible, "打开子菜单后显示父层遮罩")
+	expect_true(is_equal_approx(overlay.color.a, 0.5), "遮罩透明度匹配设置")
+	expect_true(is_zero_approx(overlay.color.r), "遮罩红色分量为 0")
+	expect_true(is_zero_approx(overlay.color.g), "遮罩绿色分量为 0")
+	expect_true(is_zero_approx(overlay.color.b), "遮罩蓝色分量为 0")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "遮罩紧邻输入拦截层下方")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "拦截层仍紧邻顶层场景下方")
+	expect_eq(detail_root.modulate, Color.WHITE, "不直接改变子菜单根节点的透明度")
+	var base_layer: Control = fixture["base_layer"] as Control
+	expect_eq(base_layer.modulate, Color.WHITE, "不直接改变父层的 modulate")
+	expect_eq(overlay.get_parent(), host, "遮罩由宿主直接持有")
+	var fresh_session: MenuSession = _push_page(stack, &"fresh")
+	var fresh_root: Control = host.get_layer_root(fresh_session)
+	expect_true(overlay.visible, "叠上第二层子菜单时仍显示同一遮罩")
+	expect_same(host.get_node("MenuSceneParentDimOverlay"), overlay, "多层叠加不会重复创建遮罩")
+	expect_true(detail_root.get_index() < overlay.get_index(), "被覆盖的下层位于遮罩下方")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "多层时遮罩仍在拦截层下方")
+	expect_eq(blocker.get_index() + 1, fresh_root.get_index(), "多层时只有最顶层在拦截层上方")
+	expect_true(stack.pop(), "返回上一层子菜单")
+	expect_true(overlay.visible, "回到下层子菜单时保持父层暗化")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "回到下层后遮罩仍紧邻拦截层")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "回到下层后拦截层仍紧邻顶层")
+	expect_true(stack.pop(), "返回根页")
+	expect_false(overlay.visible, "回到根页后隐藏遮罩")
+	expect_false(blocker.visible, "回到根页后隐藏拦截层")
+	_unmount_fixture(fixture)
+
+
+## 子菜单打开期间可即时调整遮罩浓度，越界输入被限制到 0 和 1。
+func test_parent_dim_opacity_updates_while_child_is_open() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var stack: MenuStack = fixture["stack"] as MenuStack
+	var blocker: Control = host.get_input_blocker()
+	var base_layer: Control = fixture["base_layer"] as Control
+	var overlay: ColorRect = host.get_node_or_null("MenuSceneParentDimOverlay") as ColorRect
+	expect_not_null(overlay, "接入后存在遮罩")
+	if overlay == null:
+		_unmount_fixture(fixture)
+		return
+	var detail_session: MenuSession = _push_page(stack, &"detail")
+	var detail_root: Control = host.get_layer_root(detail_session)
+	expect_false(overlay.visible, "浓度为 0 时即使有子菜单也不显示遮罩")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "无遮罩时拦截层仍紧邻顶层")
+	host.parent_dim_opacity = 0.35
+	expect_true(overlay.visible, "从 0 调高后立即显示遮罩")
+	expect_true(is_equal_approx(overlay.color.a, 0.35), "立即应用新的半透明浓度")
+	expect_true(is_zero_approx(overlay.color.r), "运行中调整仍保持黑色")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "运行中显示后遮罩位于拦截层下方")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "运行中显示后顶层仍位于最上方")
+	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_DISABLED, "仅调整透明度不改变暂停策略")
+	expect_eq(detail_root.modulate, Color.WHITE, "仅调整透明度不修改顶层 modulate")
+	host.parent_dim_opacity = -1.5
+	expect_eq(host.parent_dim_opacity, 0.0, "小于 0 的浓度限制为 0")
+	expect_false(overlay.visible, "浓度降到 0 后立即隐藏遮罩")
+	expect_true(blocker.visible, "隐藏遮罩不影响输入拦截层")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "隐藏遮罩后顶层位置仍正确")
+	host.parent_dim_opacity = 2.0
+	expect_eq(host.parent_dim_opacity, 1.0, "大于 1 的浓度限制为 1")
+	expect_true(overlay.visible, "调高到最大值后显示遮罩")
+	expect_true(is_equal_approx(overlay.color.a, 1.0), "最大浓度是不透明纯黑")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "最大值时遮罩位于拦截层下方")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "最大值时顶层仍位于最上方")
+	host.parent_dim_opacity = 0.0
+	host.parent_dim_opacity = 0.6
+	expect_true(overlay.visible, "从 0 再次调高时恢复显示")
+	expect_true(is_equal_approx(overlay.color.a, 0.6), "重复切换后仍使用最新浓度")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "重复切换后遮罩顺序仍正确")
+	expect_eq(blocker.get_index() + 1, detail_root.get_index(), "重复切换后顶层顺序仍正确")
+	_unmount_fixture(fixture)
+
+
+## 仅禁输入模式也可暗化；断开连接释放遮罩，重连创建独立的新实例。
+func test_parent_dim_overlay_supports_input_only_and_reattach() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var controller: MenuController = fixture["controller"] as MenuController
+	var stack: MenuStack = fixture["stack"] as MenuStack
+	var base_layer: Control = fixture["base_layer"] as Control
+	host.parent_dim_opacity = 0.4
+	var overlay: ColorRect = host.get_node_or_null("MenuSceneParentDimOverlay") as ColorRect
+	expect_not_null(overlay, "接入后存在遮罩")
+	if overlay == null:
+		_unmount_fixture(fixture)
+		return
+	var blocker: Control = host.get_input_blocker()
+	var ambient_session: MenuSession = _push_page(stack, &"ambient")
+	var ambient_root: Control = host.get_layer_root(ambient_session)
+	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_INHERIT, "INPUT_ONLY 不冻结基础层")
+	expect_eq(ambient_root.process_mode, Node.PROCESS_MODE_INHERIT, "INPUT_ONLY 不冻结顶层")
+	expect_true(blocker.visible, "INPUT_ONLY 仍拦截下层鼠标")
+	expect_true(overlay.visible, "INPUT_ONLY 子菜单也可暗化背景")
+	expect_true(is_equal_approx(overlay.color.a, 0.4), "INPUT_ONLY 使用配置的遮罩浓度")
+	expect_eq(overlay.get_index() + 1, blocker.get_index(), "INPUT_ONLY 的遮罩位于拦截层下方")
+	expect_eq(blocker.get_index() + 1, ambient_root.get_index(), "INPUT_ONLY 的顶层位于最上方")
+	expect_eq(base_layer.modulate, Color.WHITE, "INPUT_ONLY 不改变基础层透明度")
+	expect_eq(ambient_root.modulate, Color.WHITE, "INPUT_ONLY 不改变顶层透明度")
+	expect_false(host.detach(), "仍有活动场景层时不能断开")
+	expect_true(overlay.visible, "拒绝断开后遮罩继续显示")
+	expect_true(stack.pop(), "返回根页以便断开")
+	expect_false(overlay.visible, "返回根页后 INPUT_ONLY 遮罩隐藏")
+	expect_true(host.detach(), "没有活动场景层时可以断开")
+	expect_null(host.get_input_blocker(), "断开后清除输入拦截层引用")
+	expect_true(overlay.is_queued_for_deletion(), "断开后释放遮罩")
+	expect_true(host.attach(controller), "同一宿主可以重新接入")
+	var new_overlay: ColorRect = _get_live_dim_overlay(host)
+	expect_not_null(new_overlay, "重连后创建新的遮罩实例")
+	if new_overlay == null:
+		_unmount_fixture(fixture)
+		return
+	expect_false(new_overlay == overlay, "重连后的遮罩不是待释放的旧实例")
+	expect_true(is_equal_approx(new_overlay.color.a, 0.4), "重连后保留设置的遮罩浓度")
+	expect_false(new_overlay.visible, "仅有根页时新遮罩隐藏")
+	var detail_session: MenuSession = _push_page(stack, &"detail")
+	var detail_root: Control = host.get_layer_root(detail_session)
+	var reattached_blocker: Control = host.get_input_blocker()
+	expect_true(new_overlay.visible, "重连后打开子菜单会显示新遮罩")
+	expect_eq(new_overlay.get_index() + 1, reattached_blocker.get_index(), "新遮罩位于重连拦截层下方")
+	expect_eq(reattached_blocker.get_index() + 1, detail_root.get_index(), "重连后顶层仍在最上方")
+	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_DISABLED, "重连后暂停策略正常工作")
 	_unmount_fixture(fixture)

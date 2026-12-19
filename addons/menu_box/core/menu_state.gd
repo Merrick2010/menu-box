@@ -5,19 +5,7 @@ extends RefCounted
 
 
 ##
-## 一个菜单页面的纯数据状态。
-##
-## 维护条目集合与当前焦点，不读取输入、不修改视图、不等待动画，也不发出通知。[br]
-## 通常由 [MenuSession] 持有并通过其方法修改，由 [NavigationPolicy] 读取 [member entries]
-## 与各条目的 [member MenuEntryState.position] 解析候选，[MenuStack] 通过它按标识查找条目。[br]
-## 所有变更方法都会在校验通过后同步修复焦点，使 [member focus_id] 指向可聚焦条目，
-## 或指向空标识表示当前没有任何可聚焦条目。可聚焦由 [method can_focus_entry] 决定：
-## 条目须可见、[member MenuEntryState.can_focus] 为 [code]true[/code]，
-## 且未禁用或调用方允许聚焦禁用条目。[br]
-## 本类不负责通知。通过 [MenuSession] 的方法修改会发出 [signal MenuSession.changed] 等信号，
-## 直接调用这里的修改方法或直接改写 [member entries] 不会通知视图、栈或业务监听者。[br]
-## 条目列表的标识约束只在 [method replace_entries] 中完整校验（非空且不重复）。
-## 直接修改 [member entries] 可以绕过校验，也可能让 [member focus_id] 悬空。
+## 单个菜单页面的纯数据状态，维护条目集合与有效焦点。
 ##
 
 

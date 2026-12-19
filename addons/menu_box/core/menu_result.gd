@@ -5,20 +5,7 @@ extends RefCounted
 
 
 ##
-## 菜单会话处理意图后的结果。
-##
-## 会话只返回结果，不直接切换页面或修改视图。[br]
-## 栈根据结果执行压栈、弹栈或替换，并决定是否交给业务动作处理。[br]
-## 本类是纯数据对象：静态工厂和字段赋值只描述请求，不会创建会话、切页或发出信号。[br]
-## 各结果种类只使用部分字段：[constant Kind.FOCUS_MOVED] 使用 [member from_id]
-## 与 [member entry_id]，[constant Kind.SUBMITTED] 使用 [member entry_id]。[br]
-## [constant Kind.PUSH] 与 [constant Kind.REPLACE] 使用 [member page_id] 与 [member payload]。[br]
-## [constant Kind.POP] 与 [constant Kind.CANCEL_REQUESTED] 使用 [member return_value]。
-## [constant Kind.REJECTED] 使用 [member entry_id] 与 [member reason]。[br]
-## 业务动作通常返回 [method none]、[method push]、[method replace]、[method pop]、
-## [method cancel_requested] 或 [method rejected]，[method focus_moved] 与 [method submitted]
-## 主要由 [MenuSession] 产生并交给 [MenuStack] 继续处理。[br]
-## 工厂不校验参数，目标页面是否可用、返回数据如何使用都由使用结果的一方决定。
+## 菜单会话或业务动作返回的结果，用于描述移动、提交、切页、返回或拒绝。
 ##
 
 

@@ -5,26 +5,7 @@ extends Node
 
 
 ##
-## 菜单展示器，把 [MenuStack] 的活动会话状态同步为一组条目 Control 视图。
-##
-## [b]运行时职责：[/b]由 [method bind] 或 [method bind_session] 连接菜单栈，
-## 按条目状态调用视图的 apply_state 与 set_focused（有实现时），并同步 visible、
-## 容器顺序和鼠标意图。它不修改菜单业务状态，不负责标题、音频或过场动画，
-## 只把拒绝原因经 [signal feedback_requested] 交给所有者表现。[br]
-## [b]视图优先级：[/b]容器中按 entry id 声明的兼容预放视图优先，其次实例化
-## [member MenuEntryState.view_scene] 或 [member MenuEntry.view_scene]，
-## 再调用 [member entry_view_factory]、实例化 [member entry_view_scene]，
-## 最后回退为新的 [MenuEntryViewDefault]。受管视图按 id 与 kind 复用，kind 改变才重建。
-## 采用的预放视图只借用，移除时隐藏，不释放其生命周期。[br]
-## [b]外观：[/b][member skin] 按条目 id、kind 或默认规则选出 [MenuEntryStyle]，
-## 经可选的 apply_skin_style 方法交给视图。没有皮肤时传给视图 null 恢复默认外观。[br]
-## [b]绑定与固定：[/b]普通绑定跟随活动会话。[method bind_session] 固定的展示器
-## 只观察指定会话，其他会话切换时保留现有视图，仅在固定会话重新成为活动会话
-## 或活动期间收到变化时刷新。展示器不拥有栈、路由器或容器。[br]
-## [b]预览通道：[/b][method preview_session] 使用独立映射驱动编辑器预览，
-## 不连接菜单栈、不绑定鼠标输入、不修改菜单状态。可隐藏并恢复预放视图。
-## 重新绑定、解绑或显式清理会结束预览。[br]
-## 运行时映射与预览映射分开保存。[method get_view] 优先查询运行时映射。
+## 菜单展示器：把菜单会话同步为条目视图，并处理皮肤、焦点、鼠标与编辑器预览。
 ##
 
 

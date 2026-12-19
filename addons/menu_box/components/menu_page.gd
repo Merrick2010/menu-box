@@ -5,18 +5,7 @@ extends Node
 
 
 ##
-## 场景中的菜单页面声明、会话工厂与可选缓存。
-##
-## [method MenuController.setup] 递归发现页面，并把 [member page_id] 与 [method create_session]
-## 注册为 [MenuContext] 的页面工厂。压栈时递归收集页面子树中的 [MenuEntry]（跳过嵌套
-## [MenuPage] 的整个分支），转为 [MenuEntryState] 后创建 [MenuSession]。[br]
-## 页面节点只保存声明：新建会话会重新读取节点及子节点，运行时会话状态不会回写场景。[br]
-## [member reuse_session] 默认为 [code]true[/code]，首次成功创建后缓存于 [member _session]。
-## 再次创建直接返回同一会话，新载荷被忽略且不重发 [signal session_created]。[br]
-## 设为 [code]false[/code] 后每次新建会话，不写入也不清除已有缓存，
-## 可用 [method invalidate] 丢弃旧缓存。[br]
-## 条目经 [method MenuEntry.to_state] 生成状态。非空 label、value_text 写入 metadata 标准键，
-## [member MenuEntry.extra] 最后合并并覆盖同名键。页面自身不持有菜单栈或展示器。
+## 菜单页面声明节点，负责收集条目、创建会话及可选的会话缓存。
 ##
 
 

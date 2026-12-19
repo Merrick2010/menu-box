@@ -5,15 +5,7 @@ extends Node
 
 
 ##
-## 把项目输入动作与指针入口转换为 [MenuIntent] 的同步输入路由器。
-##
-## 在 [method Node._unhandled_input] 中只读取 InputMap 的按下动作，按确认、取消、上、下、左、右的
-## 固定顺序生成意图。不读取或修改菜单状态，也不决定页面切换。[br]
-## 每个被接受的意图先发出 [signal intent_generated]，若 [member stack] 非 null，再同步调用
-## [method MenuStack.dispatch]。派发被业务拒绝仍视为路由成功。[br]
-## [member enabled] 是总开关，关闭后所有入口返回 [code]false[/code] 且不生成意图。[br]
-## [member mouse_input_enabled] 只控制鼠标入口，动作事件与 [method route_intent] 不受它限制。[br]
-## [member stack] 通常由 [method MenuController.setup] 注入，路由器不改变其生命周期。
+## 把输入动作与指针入口转换为菜单意图并同步派发的输入路由器。
 ##
 
 

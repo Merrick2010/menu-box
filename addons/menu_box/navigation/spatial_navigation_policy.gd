@@ -5,20 +5,7 @@ extends NavigationPolicy
 
 
 ##
-## 自由空间导航策略，适用于圆形、斜向或手绘等非规则布局。
-##
-## 继承 [NavigationPolicy]，用 [member MenuEntryState.position] 计算相对方向，
-## 只接受 [method is_valid_move] 认可的单位四方向。[br]
-## 令 [code]offset = entry.position - p_from_entry.position[/code]，
-## 前向距离 [code]primary = offset.x * direction.x + offset.y * direction.y[/code]。
-## 只保留 primary 严格大于 0 的前向半平面条目。[br]
-## 横向距离 [code]cross = abs(offset.x * direction.y - offset.y * direction.x)[/code]，
-## 锥形筛选要求 [code]cross <= primary * slope[/code]，
-## 其中 [code]slope = max(cone_slope, 0.0)[/code]。[br]
-## 通过筛选的条目按 [code]score = primary + cross * penalty[/code] 评分，
-## [code]penalty = max(cross_penalty, 0.0)[/code]，取最低分。分数相同时
-## 保留列表顺序中先出现的条目。[br]
-## 该策略不提供回绕，只读取状态与自身配置，不修改焦点或发出信号。
+## 按位置为方向半平面内的条目评分、可筛选锥形范围的空间导航策略。
 ##
 
 

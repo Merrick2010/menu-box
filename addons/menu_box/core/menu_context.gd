@@ -5,20 +5,7 @@ extends RefCounted
 
 
 ##
-## 菜单运行时的依赖与扩展注册中心。
-##
-## 集中保存页面工厂、条目动作回调与业务服务，使 [MenuSession]、[MenuStack] 等核心对象
-## 不必访问 autoload 或场景节点。[br]
-## 所有注册表都只保存在当前对象中且不发出信号，也不会自动清空，其生命周期由持有者决定
-## （通常由 [MenuController] 在 setup 时创建，并随 [MenuStack] 一起使用）。[br]
-## 页面工厂在 [method create_session] 被调用时才同步执行，签名为
-## [code](context: MenuContext, payload: Variant) -> MenuSession[/code]。[br]
-## 条目动作由 [MenuStack] 在派发提交结果时同步调用，签名为
-## [code](context: MenuContext, entry: MenuEntryState) -> MenuResult[/code]。[br]
-## 注册只检查标识非空与 [Callable] 是否有效，不检查回调签名、返回值类型或回调目标之后是否仍有效：
-## 工厂结果不合法时 [method create_session] 返回 [code]null[/code]，
-## 动作返回非 [MenuResult] 时由栈以 [code]INVALID_ACTION_RESULT[/code] 拒绝。[br]
-## 动作解析先查页面内注册，未命中时再以条目标识查全局动作，见 [method resolve_action]。
+## 菜单运行时的页面、动作与业务服务注册中心。
 ##
 
 

@@ -5,16 +5,7 @@ extends RefCounted
 
 
 ##
-## 菜单意图的值对象。
-##
-## 输入路由与视图交互只把动作翻译成意图，不直接修改菜单状态。[br]
-## 意图本身只是请求数据：创建和修改字段都不会改变焦点、切页或发出信号，
-## 需交给 [method MenuStack.dispatch] 或 [method MenuSession.handle_intent] 才会被解释。[br]
-## 会话按 [member kind] 分派，只读取对应字段：[constant Kind.MOVE] 读 [member direction]，
-## [constant Kind.FOCUS] 与 [constant Kind.ACTIVATE] 读 [member entry_id]，
-## [constant Kind.CONFIRM] 与 [constant Kind.CANCEL] 不使用额外字段。[br]
-## 字段公开可写，构造与静态工厂都不校验内容。方向与目标的合法性由会话在派发时判断，
-## 直接 [code]MenuIntent.new(Kind.MOVE)[/code] 会留下零方向并在派发时被拒绝为非法方向。
+## 描述移动、聚焦、确认或取消请求的菜单意图值对象。
 ##
 
 
