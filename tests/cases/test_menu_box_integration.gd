@@ -52,6 +52,15 @@ func _action_event(p_action: StringName) -> InputEventAction:
 	return event
 
 
+## 构造指定物理键、按下状态和回显标记的键盘事件。
+func _key_event(p_keycode: Key, p_pressed: bool, p_echo: bool) -> InputEventKey:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = p_keycode
+	event.pressed = p_pressed
+	event.echo = p_echo
+	return event
+
+
 ## 构造一个鼠标按钮输入事件。
 func _mouse_button_event(p_button: MouseButton, p_pressed: bool) -> InputEventMouseButton:
 	var event: InputEventMouseButton = InputEventMouseButton.new()
@@ -697,6 +706,74 @@ func test_mouse_hover_click_and_disabled_presenter_feedback() -> void:
 	tips_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, false))
 	expect_eq(_last_intent(scene), intent_before_ignored, "左键释放不生成菜单意图")
 	expect_eq(stack.get_depth(), 2, "左键释放不改变页面")
+	_unmount_scene(scene)
+
+
+## 真实场景可在关闭鼠标后完全使用键盘，重新允许鼠标后悬停与点击恢复。
+func test_mouse_input_toggle_with_real_scene() -> void:
+	var scene: Control = _mount_scene()
+	var router: MenuInputRouter = _router(scene)
+	var stack: MenuStack = _controller(scene).stack
+	var presenter: MenuPresenter = _presenter(scene)
+	var settings_view: MenuEntryView = presenter.get_view(&"open_settings") as MenuEntryView
+	var help_view: MenuEntryView = presenter.get_view(&"open_help") as MenuEntryView
+	expect_true(router.mouse_input_enabled, "真实场景默认允许鼠标操作")
+	router.mouse_input_enabled = false
+	var feedback_before: String = _feedback(scene)
+	var rejection_before: String = _rejection(scene)
+	help_view.mouse_entered.emit()
+	settings_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, true))
+	expect_eq(_focus_id(scene), &"open_settings", "关闭鼠标后悬停与点击不改变真实场景焦点")
+	expect_true(settings_view.is_focused(), "关闭鼠标后当前焦点外观保持不变")
+	expect_false(help_view.is_focused(), "关闭鼠标后悬停目标不显示焦点")
+	expect_eq(_last_intent(scene), "none", "关闭鼠标后不生成真实场景鼠标意图")
+	expect_eq(_feedback(scene), feedback_before, "关闭鼠标后点击不执行动作也不更新反馈")
+	expect_eq(_rejection(scene), rejection_before, "关闭鼠标后不产生拒绝记录")
+	_expect_active_page(scene, &"root", 1, "关闭鼠标后真实场景仍停留在根页")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "真实场景方向键在仅键盘模式可用")
+	expect_eq(_focus_id(scene), &"open_help", "真实方向键聚焦帮助入口")
+	expect_eq(_last_intent(scene), "MOVE(0,1)", "真实方向键生成并记录 MOVE 意图")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "真实 Z 键在仅键盘模式可用")
+	_expect_active_page(scene, &"help", 2, "真实确认键进入帮助页")
+	expect_eq(_last_intent(scene), "CONFIRM", "真实确认键生成并记录 CONFIRM 意图")
+	expect_eq(_feedback(scene), "Action: open_help · PUSH help", "键盘确认仍执行真实页面动作")
+	var help_session: MenuSession = stack.get_active_session()
+	var tips_view: MenuEntryView = presenter.get_view(&"tips") as MenuEntryView
+	var playground_view: MenuEntryView = presenter.get_view(&"open_playground") as MenuEntryView
+	expect_true(tips_view.is_focused() or playground_view.is_focused(), "帮助页存在键盘焦点")
+	expect_true(help_session.set_focus(&"open_playground"), "帮助页准备聚焦打开综合页")
+	playground_view.mouse_entered.emit()
+	tips_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, true))
+	expect_eq(_focus_id(scene), &"open_playground", "子页的鼠标悬停与点击同样被拦截")
+	expect_eq(bool(help_session.get_entry(&"tips").value), false, "子页鼠标点击不执行 tips 动作")
+	expect_eq(_last_intent(scene), "CONFIRM", "子页被拦截的鼠标操作不覆盖意图诊断")
+	expect_eq(_feedback(scene), "Action: open_help · PUSH help", "子页被拦截的鼠标操作不覆盖反馈")
+	expect_eq(stack.get_depth(), 2, "子页被拦截的鼠标点击不切换页面")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "帮助页键盘确认可用")
+	_expect_active_page(scene, &"playground", 2, "帮助页键盘确认替换为综合页")
+	expect_true(router.route_event(_key_event(KEY_X, true, false)), "综合页键盘取消可用")
+	_expect_active_page(scene, &"root", 1, "综合页键盘取消返回根页")
+	expect_eq(_last_intent(scene), "CANCEL", "键盘取消生成并记录 CANCEL 意图")
+	router.mouse_input_enabled = true
+	help_view = presenter.get_view(&"open_help") as MenuEntryView
+	help_view.mouse_entered.emit()
+	expect_eq(_focus_id(scene), &"open_help", "重新允许鼠标后根页悬停恢复")
+	expect_eq(_last_intent(scene), "FOCUS(open_help)", "恢复后的根页悬停生成 FOCUS 意图")
+	help_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, true))
+	_expect_active_page(scene, &"help", 2, "恢复后的根页点击打开帮助")
+	expect_eq(_last_intent(scene), "ACTIVATE(open_help)", "恢复后的根页点击生成 ACTIVATE 意图")
+	tips_view = presenter.get_view(&"tips") as MenuEntryView
+	tips_view.mouse_entered.emit()
+	expect_eq(_focus_id(scene), &"tips", "重新允许鼠标后子页悬停恢复")
+	expect_eq(_last_intent(scene), "FOCUS(tips)", "恢复后的悬停生成 FOCUS 意图")
+	tips_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, true))
+	expect_eq(bool(stack.get_active_session().get_entry(&"tips").value), true, "恢复后的左键执行 tips 动作")
+	expect_eq(_last_intent(scene), "ACTIVATE(tips)", "恢复后的左键生成 ACTIVATE 意图")
+	expect_true(_feedback(scene).contains("Action: tips"), "恢复后的点击更新真实反馈")
+	router.mouse_input_enabled = false
+	tips_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, true))
+	expect_eq(bool(stack.get_active_session().get_entry(&"tips").value), true, "运行时再次关闭后点击不执行动作")
+	expect_eq(_last_intent(scene), "ACTIVATE(tips)", "运行时再次关闭后不生成新意图")
 	_unmount_scene(scene)
 
 

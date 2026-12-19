@@ -135,6 +135,34 @@ func _on_quit(_context: MenuContext, _entry: MenuEntryState) -> MenuResult:
 
 `MenuPresenter` 在绑定时取得路由器。它把鼠标悬停转成 `focus` 意图，把鼠标左键点击转成 `activate` 意图。没有可用焦点、目标隐藏/不可聚焦/禁用、动作未登记或动作返回值非法时会发出 `feedback_requested(entry_id, reason)`；可以在业务节点上连接它来播放拒绝音效或抖动。
 
+### 4.1 仅键盘操作：关闭鼠标
+
+只需要键盘（或手柄等已映射到同一 InputMap 动作的输入）操作菜单时，把路由器的
+`mouse_input_enabled` 设为 `false`。该属性默认是 `true`，可在 Inspector 中修改，也可以在运行时切换：
+
+```gdscript
+@onready var router: MenuInputRouter = $MenuInputRouter
+
+
+func enable_keyboard_only() -> void:
+	router.mouse_input_enabled = false
+
+
+func restore_mouse() -> void:
+	router.mouse_input_enabled = true
+```
+
+- 关闭后，展示器不把条目视图的 `mouse_entered` 和左键 `gui_input` 转成 `MenuIntent`；
+  `focus_entry(entry_id)` 与 `activate_entry(entry_id)` 也会直接返回 `false`，不发出 `intent_generated`。
+- `route_event()`、`route_intent()`、键盘和手柄输入以及菜单栈、会话、导航策略均不受影响。
+  `enabled` 仍是总开关；需要“只用键盘”时保留 `enabled = true`，只关闭 `mouse_input_enabled`。
+- 关闭鼠标不会清除当前焦点，也不会改动页面、条目值、视图或菜单栈。重新打开后不需要重新绑定，
+  后续指针操作即可恢复。
+- 该开关只影响 MenuBox 对指针意图的处理，不会隐藏系统鼠标指针，也不会修改视图的 `mouse_filter`。
+  它不需要逐页配置：场景式子菜单共用同一个 `MenuInputRouter`，所以关闭一次即对根页与全部叠加层生效；
+  需要局部限制时，应在业务层自行决定何时切换该属性。
+- 若要彻底停用输入路由（键盘、鼠标和直接意图全部停止），才使用 `enabled = false`。
+
 对“禁用但允许被聚焦”的条目，在导航策略上设置 `can_focus_disabled = true`。禁用条目能获得焦点却不能确认，确认会被拒绝为 `ENTRY_DISABLED`。
 
 ## 5. 动作结果与页面切换
@@ -446,6 +474,7 @@ godot --path . res://tests/scenes/menu_scene_stack_test.tscn
 更简单的做法是在编辑器中打开 `tests/scenes/menu_scene_stack_test.tscn` 后按 F6。该场景的操作：
 
 - 方向键或鼠标悬停移动焦点；`Z` / `Enter` 或左键确认；`X` / `Escape` 请求取消。
+- 选中场景中的 `MenuInputRouter` 并关闭 `mouse_input_enabled` 后，悬停和左键不再操作菜单，方向键、确认和取消仍可跨层使用；重新勾选即可恢复鼠标。
 - 根页「设置」打开缓存实例；在设置中切换 `VOLUME`、`MUSIC`、`REDUCE MOTION` 后确认/取消，右侧「最近返回值」显示载荷与来源，回到根页后再次打开设置可观察值保留。
 - 根页「档案」使用 `reuse_session = false`，返回会释放；从档案打开高级选项得到三层叠加，再逐层返回观察下层保留。
 - 设置/档案里的“递归打开同一场景”会创建新的实例和会话，用于检验不会覆盖正在活动的那层。
@@ -459,12 +488,13 @@ godot --path . res://tests/scenes/menu_scene_stack_test.tscn
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-当前基线为 152 个用例、2450 个断言。测试覆盖：
+当前基线为 156 个用例、2608 个断言。测试覆盖：
 
 - 状态、会话、栈、上下文、意图/结果、路由、三种导航、节点声明、展示器与编辑器预览；
 - 基础菜单真实场景的键盘/鼠标集成流程；
 - 场景宿主的字段校验、接入回滚、缓存与非缓存、递归同页、父层冻结/仅输入隔离、正常/取消返回值及多个层级；
-- `menu_scene_stack_test.tscn` 七个集成用例，确认真实演示场景的打开、值修改、取消、复用、层级和返回通知。
+- `menu_scene_stack_test.tscn` 八个集成用例，确认真实演示场景的打开、值修改、取消、复用、层级和返回通知，
+  并验证仅键盘模式对根页与全部场景层统一生效、键盘可跨层操作、恢复鼠标后指针操作正常。
 
 排查建议：
 
@@ -472,6 +502,7 @@ godot --headless --path . --script res://tests/run_tests.gd
 2. 打印 `controller.is_setup()`、`controller.stack.get_depth()`、`controller.stack.get_sessions()` 和 `host.get_layer_count(id)`，确认逻辑栈与场景层是否同步。
 3. 检查 `MenuPage.page_id` / `MenuEntry.entry_id` 是否有重复或空；节点设置了错误脚本类型也不会被收集为 `MenuEntry`。
 4. 输入没反应时检查 Input Map 的六个动作名、路由器 `enabled`、控制器是否 `setup()`、展示器/路由器是否绑定；`feedback_requested` 和 `stack.action_rejected` 可定位拒绝。
+   如果只有鼠标没反应，再检查 `mouse_input_enabled` 是否为 `true`。
 5. 场景宿主的“隐藏了但动画没停/或完全冻结”由 `MenuSceneRegistration.ParentMode` 决定；不缓存则由 `MenuPage.reuse_session` 决定，不要混淆两者。
 6. 运行 `godot --headless --path . --script res://tests/run_tests.gd`，再对照 `tests/cases/test_menu_scene_host.gd` 验证边界条件。
 
@@ -484,6 +515,8 @@ godot --headless --path . --script res://tests/run_tests.gd
 - `MenuContext`：页面/动作/服务注册查询、`create_session`、`resolve_action`。
 - `MenuIntent`：`move(direction)`、`focus(entry_id)`、`confirm()`、`activate(entry_id)`、`cancel()`。
 - `MenuResult`：`none()`、`focus_moved(from, to)`、`submitted(entry_id)`、`push(page_id, payload = null)`、`replace(page_id, payload = null)`、`pop(return_value = null)`、`cancel_requested(return_value = null)`、`rejected(entry_id, reason)`；字段 `kind`、`entry_id`、`page_id`、`payload`、`return_value`、`reason`。
+- `MenuInputRouter`：`enabled`、`mouse_input_enabled`、六个动作名属性、`route_event(event)`、`route_intent(intent)`、`focus_entry(entry_id)`、`activate_entry(entry_id)`、`stack`；信号 `intent_generated`。关闭鼠标时使用 `mouse_input_enabled = false`，不要关闭总开关 `enabled`。
+- `MenuPresenter`：`bind(stack, router, view_container)`、`bind_session(stack, session, router, view_container)`、`unbind()`、`get_view(entry_id)`、`get_presented_session()`、`is_pinned_to(session)`、`refresh()`；绑定共享路由器后，悬停与左键入口均受 `mouse_input_enabled` 门控。
 - `MenuSceneHost` / `MenuSceneRegistration`：见第 9 节；`MenuSceneRegistration.create(page_id, scene, parent_mode = FROZEN)` 可代替 `new()` 后逐项赋值。
 
 ### 参考文件

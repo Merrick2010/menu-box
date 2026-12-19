@@ -17,6 +17,7 @@ var _event_log: Array[StringName] = []
 func test_defaults_and_project_action_map() -> void:
 	var router: MenuInputRouter = MenuInputRouter.new()
 	expect_true(router.enabled, "默认启用路由")
+	expect_true(router.mouse_input_enabled, "默认允许鼠标操作")
 	expect_null(router.stack, "默认未绑定菜单栈")
 	expect_eq(router.confirm_action, &"confirm", "默认确认动作")
 	expect_eq(router.cancel_action, &"cancel", "默认取消动作")
@@ -131,6 +132,51 @@ func test_rebind_visible_properties_and_disabled_router() -> void:
 	expect_eq(_generated_intents[4].kind, MenuIntent.Kind.CANCEL, "直接取消意图保持类型")
 	expect_false(router.route_intent(null), "null 意图不路由")
 	expect_eq(stack.get_depth(), 1, "根页面的取消交由所有者，菜单栈保持不变")
+	router.free()
+
+
+## 关闭鼠标只拦截指针入口，键盘、直接意图和运行时恢复都保持可用。
+func test_mouse_input_toggle_blocks_pointer_only() -> void:
+	_generated_intents.clear()
+	var router: MenuInputRouter = MenuInputRouter.new()
+	var stack: MenuStack = MenuStack.new()
+	var session: MenuSession = _create_session(&"main", [&"a", &"b"])
+	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
+	router.stack = stack
+	router.intent_generated.connect(_on_intent_generated_collect)
+	router.mouse_input_enabled = false
+	expect_false(router.focus_entry(&"b"), "关闭鼠标后悬停不生成意图")
+	expect_false(router.activate_entry(&"b"), "关闭鼠标后点击不生成意图")
+	expect_eq(_generated_intents.size(), 0, "被拦截的鼠标操作不发出信号")
+	expect_eq(session.state.focus_id, &"a", "被拦截的鼠标操作不改变焦点")
+	expect_eq(stack.get_depth(), 1, "被拦截的鼠标操作不改变菜单栈")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "关闭鼠标后方向键仍可路由")
+	expect_eq(session.state.focus_id, &"b", "方向键仍同步移动焦点")
+	expect_eq(_generated_intents[0].kind, MenuIntent.Kind.MOVE, "方向键仍生成 MOVE")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "关闭鼠标后确认键仍可路由")
+	expect_eq(_generated_intents[1].kind, MenuIntent.Kind.CONFIRM, "确认键仍生成 CONFIRM")
+	expect_true(router.route_intent(MenuIntent.focus(&"a")), "关闭鼠标后直接意图仍可路由")
+	expect_eq(session.state.focus_id, &"a", "直接意图仍同步聚焦目标")
+	expect_eq(_generated_intents[2].kind, MenuIntent.Kind.FOCUS, "直接意图仍生成 FOCUS")
+	router.mouse_input_enabled = true
+	expect_true(router.focus_entry(&"b"), "重新允许鼠标后悬停恢复")
+	expect_eq(session.state.focus_id, &"b", "恢复后的悬停正常移动焦点")
+	expect_true(router.activate_entry(&"a"), "重新允许鼠标后点击恢复")
+	expect_eq(session.state.focus_id, &"a", "恢复后的点击正常聚焦目标")
+	router.enabled = false
+	router.mouse_input_enabled = true
+	expect_false(router.focus_entry(&"b"), "总开关关闭时鼠标悬停仍被拦截")
+	expect_false(router.activate_entry(&"b"), "总开关关闭时鼠标点击仍被拦截")
+	expect_false(router.route_event(_key_event(KEY_X, true, false)), "总开关关闭时键盘仍被拦截")
+	expect_false(router.route_intent(MenuIntent.cancel()), "总开关关闭时直接意图仍被拦截")
+	expect_eq(_generated_intents.size(), 5, "总开关关闭期间不发出意图")
+	expect_eq(session.state.focus_id, &"a", "总开关关闭期间不改变焦点")
+	router.enabled = true
+	router.mouse_input_enabled = false
+	expect_true(router.route_event(_key_event(KEY_X, true, false)), "总开关恢复后键盘恢复")
+	expect_eq(_generated_intents[5].kind, MenuIntent.Kind.CANCEL, "恢复后的取消键生成 CANCEL")
+	expect_false(router.focus_entry(&"b"), "总开关恢复不自动打开鼠标开关")
+	expect_eq(session.state.focus_id, &"a", "恢复键盘后原焦点保持不变")
 	router.free()
 
 

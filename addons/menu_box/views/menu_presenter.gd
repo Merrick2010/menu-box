@@ -8,7 +8,7 @@ extends Node
 ## 菜单展示器，把 [MenuStack] 的活动会话状态同步到一组条目视图。
 ##
 ## 展示器按条目 id 和 kind 保留并排序视图，通过 apply_state 与 set_focused 驱动视图。[br]
-## 鼠标悬停和左键点击会交给可选的路由器处理。[br]
+## 鼠标悬停和左键点击在路由器允许时交给它处理。[br]
 ## 被拒绝的操作通过 feedback_requested 交给所有者表现。[br]
 ## 展示器不改变菜单业务状态，也不负责面板标题、音频或过场动画。
 ##
@@ -557,7 +557,7 @@ func _on_view_mouse_entered(p_entry_id: StringName) -> void:
 	if _is_pinned:
 		if stack == null or stack.get_active_session() != _pinned_session:
 			return
-	if router == null:
+	if router == null or not router.mouse_input_enabled:
 		return
 	var view: Control = get_view(p_entry_id)
 	if view == null or not view.visible:
@@ -570,6 +570,8 @@ func _on_view_gui_input(p_event: InputEvent, p_entry_id: StringName) -> void:
 	if _is_pinned:
 		if stack == null or stack.get_active_session() != _pinned_session:
 			return
+	if router == null or not router.mouse_input_enabled:
+		return
 	if not (p_event is InputEventMouseButton):
 		return
 	var mouse_event: InputEventMouseButton = p_event as InputEventMouseButton
@@ -580,5 +582,4 @@ func _on_view_gui_input(p_event: InputEvent, p_entry_id: StringName) -> void:
 		return
 	if view.is_inside_tree():
 		view.accept_event()
-	if router != null:
-		router.activate_entry(p_entry_id)
+	router.activate_entry(p_entry_id)

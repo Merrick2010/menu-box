@@ -313,6 +313,60 @@ func test_pointer_routes_intents_and_feedback() -> void:
 	_cleanup_presenter(presenter, container, views_needing_free, router)
 
 
+## 关闭鼠标后真实视图的悬停和左键不改变菜单，键盘操作与运行时恢复仍正常。
+func test_mouse_input_toggle_blocks_view_pointer_but_not_keyboard() -> void:
+	_action_calls.clear()
+	_feedback_entry_ids.clear()
+	_feedback_reasons.clear()
+	var context: MenuContext = MenuContext.new()
+	expect_true(context.register_action(&"a", _record_action), "注册 a 的测试动作")
+	expect_true(context.register_action(&"b", _record_action), "注册 b 的测试动作")
+	var entries: Array[MenuEntryState] = [
+		_make_entry(&"a", &"button", null, "甲"),
+		_make_entry(&"b", &"button", null, "乙"),
+	]
+	var session: MenuSession = _create_session(&"main", entries)
+	var stack: MenuStack = MenuStack.new(context)
+	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
+	var router: MenuInputRouter = MenuInputRouter.new()
+	router.stack = stack
+	router.mouse_input_enabled = false
+	var container: Control = Control.new()
+	var presenter: MenuPresenter = MenuPresenter.new()
+	presenter.feedback_requested.connect(_on_feedback_requested)
+	var views_needing_free: Array[Control] = []
+	presenter.bind(stack, router, container)
+	var a_view: Control = _track_view(presenter.get_view(&"a"), views_needing_free)
+	var b_view: Control = _track_view(presenter.get_view(&"b"), views_needing_free)
+	expect_eq(session.state.focus_id, &"a", "初始焦点在 a")
+	b_view.mouse_entered.emit()
+	a_view.gui_input.emit(_left_click_event(true))
+	expect_eq(session.state.focus_id, &"a", "关闭鼠标后悬停和点击不改变焦点")
+	expect_true(_action_calls.is_empty(), "关闭鼠标后点击当前条目也不执行动作")
+	expect_true(_feedback_entry_ids.is_empty(), "关闭鼠标时不产生拒绝反馈")
+	expect_eq(stack.get_depth(), 1, "关闭鼠标时菜单栈保持不变")
+	expect_true(router.route_event(_action_event(&"move_down")), "关闭鼠标后键盘下移仍可路由")
+	expect_eq(session.state.focus_id, &"b", "键盘下移仍聚焦 b")
+	expect_true(router.route_event(_action_event(&"confirm")), "关闭鼠标后键盘确认仍可路由")
+	var keyboard_calls: Array[StringName] = [&"b"]
+	expect_eq(_action_calls, keyboard_calls, "键盘确认仍执行当前条目的动作")
+	expect_true(_feedback_entry_ids.is_empty(), "键盘确认成功不产生拒绝反馈")
+	router.mouse_input_enabled = true
+	b_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"b", "重新启用鼠标后悬停恢复")
+	a_view.gui_input.emit(_left_click_event(true))
+	var pointer_calls: Array[StringName] = [&"b", &"a"]
+	expect_eq(_action_calls, pointer_calls, "重新启用鼠标后左键恢复激活")
+	expect_eq(session.state.focus_id, &"a", "恢复后的点击同时更新焦点")
+	router.mouse_input_enabled = false
+	b_view.mouse_entered.emit()
+	a_view.gui_input.emit(_left_click_event(true))
+	expect_eq(session.state.focus_id, &"a", "运行时再次关闭后焦点保持不变")
+	expect_eq(_action_calls, pointer_calls, "运行时再次关闭后点击不再执行动作")
+	expect_true(_feedback_entry_ids.is_empty(), "运行时再次关闭后不产生拒绝反馈")
+	_cleanup_presenter(presenter, container, views_needing_free, router)
+
+
 ## 栈级动作缺失、解绑停止刷新、重新绑定与刷新重建、空栈绑定的边界行为。
 func test_stack_feedback_lifecycle_and_refresh() -> void:
 	_feedback_entry_ids.clear()

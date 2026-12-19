@@ -62,6 +62,23 @@ func _router(p_scene: Control) -> MenuInputRouter:
 	return p_scene.get_node("MenuInputRouter") as MenuInputRouter
 
 
+## 构造指定物理键、按下状态和回显标记的键盘事件。
+func _key_event(p_keycode: Key, p_pressed: bool, p_echo: bool) -> InputEventKey:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = p_keycode
+	event.pressed = p_pressed
+	event.echo = p_echo
+	return event
+
+
+## 构造左键按下或释放的鼠标事件。
+func _left_click_event(p_pressed: bool) -> InputEventMouseButton:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = p_pressed
+	return event
+
+
 ## 返回根页展示器。
 func _root_presenter(p_scene: Control) -> MenuPresenter:
 	return p_scene.get_node("MenuPresenter") as MenuPresenter
@@ -570,6 +587,112 @@ func test_cancel_routing_and_clear_log_keep_stack_consistent() -> void:
 	expect_true(return_label.text.contains("尚未从子菜单返回"), "清空后返回栏恢复占位提示")
 	expect_eq(_active_page(scene), PAGE_ROOT, "清空返回记录后仍停留根页")
 	expect_eq(_stack(scene).get_depth(), 1, "清空记录不改变栈深度")
+	_unmount_scene(scene)
+
+
+## 仅键盘模式对根页与所有场景子层统一生效，键盘仍可跨层操作且恢复鼠标后会重新生效。
+func test_mouse_input_toggle_across_scene_layers_keeps_keyboard_working() -> void:
+	var scene: Control = _mount_ready_scene()
+	if scene == null:
+		return
+	var host: MenuSceneHost = _host(scene)
+	var router: MenuInputRouter = _router(scene)
+	var root_presenter: MenuPresenter = _root_presenter(scene)
+	var root_session: MenuSession = _active_session(scene)
+	var settings_view: MenuEntryView = root_presenter.get_view(&"open_settings") as MenuEntryView
+	var profile_view: MenuEntryView = root_presenter.get_view(&"open_profile") as MenuEntryView
+	expect_true(router.mouse_input_enabled, "场景栈演示默认允许鼠标操作")
+	router.mouse_input_enabled = false
+	profile_view.mouse_entered.emit()
+	settings_view.gui_input.emit(_left_click_event(true))
+	expect_eq(_active_focus(scene), &"open_settings", "关闭鼠标后根页悬停与点击不改变焦点")
+	expect_eq(_stack_pages(scene), [PAGE_ROOT] as Array[StringName], "关闭鼠标后根页点击不压入场景")
+	_expect_stack(scene, PAGE_ROOT, [PAGE_ROOT] as Array[StringName], "根页仅键盘模式")
+	expect_eq(host.get_layer_count(PAGE_SETTINGS), 0, "关闭鼠标后点击不创建设置场景")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "根页方向键在仅键盘模式可用")
+	expect_eq(_active_focus(scene), &"open_profile", "根页方向键聚焦档案入口")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "根页 Z 键在仅键盘模式可用")
+	_expect_stack(
+		scene,
+		PAGE_PROFILE,
+		[PAGE_ROOT, PAGE_PROFILE] as Array[StringName],
+		"根页键盘确认打开档案子场景",
+	)
+	expect_eq(host.get_layer_count(PAGE_PROFILE), 1, "键盘打开创建一个档案场景层")
+	var profile_session: MenuSession = _active_session(scene)
+	var profile_root: Control = _layer_root(scene, profile_session)
+	expect_not_null(profile_root, "键盘打开的档案场景可定位")
+	if profile_root == null:
+		_unmount_scene(scene)
+		return
+	var profile_presenter: MenuPresenter = profile_root.get_node("MenuPresenter") as MenuPresenter
+	var public_view: MenuEntryView = profile_presenter.get_view(&"public_profile") as MenuEntryView
+	var visibility_view: MenuEntryView = (
+		profile_presenter.get_view(&"profile_visibility") as MenuEntryView
+	)
+	var save_view: MenuEntryView = profile_presenter.get_view(&"save_profile") as MenuEntryView
+	expect_eq(profile_session.state.focus_id, &"public_profile", "档案场景使用自己的初始焦点")
+	visibility_view.mouse_entered.emit()
+	public_view.gui_input.emit(_left_click_event(true))
+	expect_eq(profile_session.state.focus_id, &"public_profile", "子场景悬停与点击不改变焦点")
+	expect_true(bool(profile_session.get_entry(&"public_profile").value), "子场景点击不切换开关值")
+	expect_eq(_stack_pages(scene), [PAGE_ROOT, PAGE_PROFILE] as Array[StringName], "子场景点击不改栈")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "子场景方向键在仅键盘模式可用")
+	expect_eq(profile_session.state.focus_id, &"profile_visibility", "子场景方向键聚焦公开范围")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "子场景 Z 键在仅键盘模式可用")
+	expect_eq(int(profile_session.get_entry(&"profile_visibility").value), 50, "键盘确认修改档案场景值")
+	var visibility_after: MenuEntryView = (
+		profile_presenter.get_view(&"profile_visibility") as MenuEntryView
+	)
+	expect_eq(visibility_after.get_value_text(), "50%", "档案视图刷新为 50%")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "键盘从公开范围下移到保存")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "键盘从保存下移到取消")
+	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "键盘从取消下移到高级选项")
+	expect_eq(profile_session.state.focus_id, &"open_advanced", "键盘聚焦打开高级选项")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "键盘确认打开第三层场景")
+	_expect_stack(
+		scene,
+		PAGE_ADVANCED,
+		[PAGE_ROOT, PAGE_PROFILE, PAGE_ADVANCED] as Array[StringName],
+		"仅键盘模式可继续叠加第三层",
+	)
+	expect_eq(host.get_layer_count(PAGE_ADVANCED), 1, "键盘打开一个高级选项场景层")
+	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "第三层键盘确认可用")
+	var advanced_session: MenuSession = _active_session(scene)
+	expect_true(bool(advanced_session.get_entry(&"diagnostic_mode").value), "第三层键盘确认修改了值")
+	expect_true(router.route_event(_key_event(KEY_X, true, false)), "第三层键盘取消可用")
+	_expect_stack(
+		scene,
+		PAGE_PROFILE,
+		[PAGE_ROOT, PAGE_PROFILE] as Array[StringName],
+		"第三层键盘取消返回档案层",
+	)
+	expect_eq(_active_session(scene), profile_session, "返回后恢复档案会话")
+	expect_eq(profile_session.state.focus_id, &"open_advanced", "返回后档案焦点仍保留")
+	expect_eq(int(profile_session.get_entry(&"profile_visibility").value), 50, "返回后档案值仍保留")
+	save_view.gui_input.emit(_left_click_event(true))
+	_expect_stack(
+		scene,
+		PAGE_PROFILE,
+		[PAGE_ROOT, PAGE_PROFILE] as Array[StringName],
+		"关闭鼠标时点击保存不会弹出档案层",
+	)
+	expect_eq(profile_session.state.focus_id, &"open_advanced", "被拦截的保存点击不改档案焦点")
+	expect_true(router.route_event(_key_event(KEY_X, true, false)), "档案层键盘取消可用")
+	_expect_stack(scene, PAGE_ROOT, [PAGE_ROOT] as Array[StringName], "档案层键盘取消返回根页")
+	expect_eq(_active_session(scene), root_session, "返回后恢复最初根会话")
+	expect_eq(root_session.state.focus_id, &"open_profile", "返回后根焦点仍保留在档案入口")
+	router.mouse_input_enabled = true
+	settings_view.mouse_entered.emit()
+	expect_eq(root_session.state.focus_id, &"open_settings", "重新允许鼠标后根页悬停恢复")
+	settings_view.gui_input.emit(_left_click_event(true))
+	_expect_stack(
+		scene,
+		PAGE_SETTINGS,
+		[PAGE_ROOT, PAGE_SETTINGS] as Array[StringName],
+		"重新允许鼠标后根页点击打开设置场景",
+	)
+	expect_eq(host.get_layer_count(PAGE_SETTINGS), 1, "恢复后的鼠标点击创建真实设置场景")
 	_unmount_scene(scene)
 
 

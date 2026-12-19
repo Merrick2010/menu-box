@@ -19,6 +19,11 @@ signal intent_generated(intent: MenuIntent)
 ## 是否启用路由，为 false 时忽略输入事件和直接提交的意图。
 @export var enabled: bool = true
 
+## 是否允许指针悬停和左键点击操作菜单。[br]
+## 关闭后键盘操作与直接提交的意图不受影响。[br]
+## 已存在的焦点不会被清除，下一次指针事件开始遵循新设置。
+@export var mouse_input_enabled: bool = true
+
 ## 确认动作的 InputMap 名称。
 @export var confirm_action: StringName = &"confirm"
 
@@ -85,11 +90,17 @@ func route_intent(p_intent: MenuIntent) -> bool:
 	return true
 
 
-## 将指针悬停转换为聚焦指定条目的意图。
+## 将指针悬停转换为聚焦指定条目的意图。[br]
+## 总开关或鼠标开关关闭时不生成意图并返回 false。
 func focus_entry(p_entry_id: StringName) -> bool:
+	if not mouse_input_enabled:
+		return false
 	return route_intent(MenuIntent.focus(p_entry_id))
 
 
-## 将指针点击转换为激活指定条目的意图。
+## 将指针点击转换为激活指定条目的意图。[br]
+## 总开关或鼠标开关关闭时不生成意图并返回 false。
 func activate_entry(p_entry_id: StringName) -> bool:
+	if not mouse_input_enabled:
+		return false
 	return route_intent(MenuIntent.activate(p_entry_id))

@@ -28,6 +28,8 @@
 
 需要在独立 `.tscn` 中实现叠加子菜单时，把 `MenuSceneHost` 接到控制器，并登记 `MenuSceneRegistration`。各层共用唯一的 `MenuStack` 和 `MenuContext`，宿主负责实例化、父层冻结或仅隔离输入、空闲复用、释放以及隔离的展示器绑定；`MenuResult.pop` / `cancel_requested` 可携带返回值，通过 `MenuStack.submenu_returned` 交还父层。可运行 `tests/scenes/menu_scene_stack_test.tscn` 体验多层嵌套、递归打开、缓存复用和返回值链路。
 
+需要只用键盘或手柄操作时，关闭 `MenuInputRouter.mouse_input_enabled` 即可。菜单将忽略悬停和左键，保留当前焦点及全部键盘操作；运行时重新打开该属性即可恢复鼠标，场景式子菜单共享同一路由器，因此所有层同时生效。详见 [usage.md](usage.md) 的「输入、焦点与鼠标」。
+
 **完整使用手册见 [usage.md](usage.md)**：涵盖安装、基础菜单、动作与结果、动态条目、导航、自定义视图、场景式子菜单、信号与常见配置问题。
 
 ## 测试
