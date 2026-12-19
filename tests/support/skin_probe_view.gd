@@ -1,4 +1,4 @@
-extends MenuEntryViewBase
+extends MenuEntryView
 
 
 ##

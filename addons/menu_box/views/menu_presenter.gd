@@ -14,7 +14,7 @@ extends Node
 ## [b]视图优先级：[/b]容器中按 entry id 声明的兼容预放视图优先，其次实例化
 ## [member MenuEntryState.view_scene] 或 [member MenuEntry.view_scene]，
 ## 再调用 [member entry_view_factory]、实例化 [member entry_view_scene]，
-## 最后回退为新的 [MenuEntryView]。受管视图按 id 与 kind 复用，kind 改变才重建。
+## 最后回退为新的 [MenuEntryViewDefault]。受管视图按 id 与 kind 复用，kind 改变才重建。
 ## 采用的预放视图只借用，移除时隐藏，不释放其生命周期。[br]
 ## [b]外观：[/b][member skin] 按条目 id、kind 或默认规则选出 [MenuEntryStyle]，
 ## 经可选的 apply_skin_style 方法交给视图。没有皮肤时传给视图 null 恢复默认外观。[br]
@@ -280,7 +280,7 @@ func refresh() -> void:
 ## 否则先清理旧预览。当前 view_container 为 null 时直接返回。有效时激活预览，
 ## 记录容器、扫描直接子节点并保存预放视图原可见性，再同步。[br]
 ## 新视图优先级为兼容的预放视图、条目自己的 view_scene、有效的工厂 Control、
-## 全局视图场景、默认 MenuEntryView。
+## 全局视图场景、默认 MenuEntryViewDefault。
 ## 新建实例不设 owner。无返回值，不修改 p_session、栈或路由器的绑定。
 func preview_session(p_session: MenuSession) -> void:
 	if p_session == null:
@@ -440,7 +440,7 @@ func _attach_view(p_view: Control) -> void:
 ## 3. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
 ## 4. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
 ##    时释放该实例、push_warning 后回退。实例化为 null 时也回退。[br]
-## 5. 新建并返回默认 [MenuEntryView]。[br]
+## 5. 新建并返回默认 [MenuEntryViewDefault]。[br]
 ## 不设置 owner、父节点或 visible，不隐藏不采用的候选。无信号或状态副作用。
 func _create_view(
 	p_entry: MenuEntryState,
@@ -475,7 +475,7 @@ func _create_view(
 		if instance != null:
 			instance.free()
 		push_warning("MenuPresenter.entry_view_scene 的根节点不是 Control，已回退默认视图。")
-	return MenuEntryView.new()
+	return MenuEntryViewDefault.new()
 
 
 ## 把当前皮肤为 [param p_entry] 选出的样式交给 [param p_view]，无返回值。[br]
@@ -494,7 +494,7 @@ func _apply_view_skin(p_view: Control, p_entry: MenuEntryState) -> void:
 
 ## 若 [param p_view] 实现了 apply_state 方法，就把 [param p_entry] 传给它。[br]
 ## [param p_view] 是受管视图，调用方保证非 null。用 has_method 做鸭子类型检查，
-## 不要求继承 [MenuEntryView]，也不校验方法签名。[br]
+## 不要求继承 [MenuEntryViewDefault]，也不校验方法签名。[br]
 ## [param p_entry] 是最新条目状态，原对象传入供视图刷新显示。展示器随后仍会
 ## 自行写入 view.visible。无返回值，不直接修改条目或其它字段。
 func _apply_view_state(p_view: Control, p_entry: MenuEntryState) -> void:

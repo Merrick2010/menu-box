@@ -55,7 +55,7 @@ func _make_preview_session(
 ## 测试用视图工厂：记录创建顺序并返回默认条目视图。
 func _make_factory_view(p_entry: MenuEntryState) -> Control:
 	_factory_ids.append(p_entry.id)
-	var view: MenuEntryView = MenuEntryView.new()
+	var view: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	view.name = StringName("Factory_%s" % p_entry.id)
 	return view
 
@@ -144,7 +144,7 @@ func test_menu_page_preview_session_is_isolated_from_runtime_cache() -> void:
 ## 展示器在预览中采用预放视图，按状态刷新且不建立运行时栈连接。
 func test_presenter_preview_adopts_authored_views_and_restores_them() -> void:
 	var container: Control = Control.new()
-	var view_b: MenuEntryView = MenuEntryView.new()
+	var view_b: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	view_b.name = &"AuthoredB"
 	view_b.entry_id = &"b"
 	view_b.preview_label = "原始乙"
@@ -156,7 +156,7 @@ func test_presenter_preview_adopts_authored_views_and_restores_them() -> void:
 	spacer.text = "间隔"
 	container.add_child(view_b)
 	container.add_child(spacer)
-	var view_a: MenuEntryView = MenuEntryView.new()
+	var view_a: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	view_a.name = &"AuthoredA"
 	view_a.entry_id = &"a"
 	view_a.preview_label = "原始甲"
@@ -225,8 +225,8 @@ func test_presenter_preview_reuses_dynamic_views_and_tracks_declarations() -> vo
 	_track_view(generated_view_ids, view_b)
 	_track_view(generated_view_ids, view_c)
 	expect_eq(_factory_ids, [&"a", &"b", &"c"] as Array[StringName], "按状态顺序调用工厂")
-	expect_true(view_a is MenuEntryView and view_b is MenuEntryView, "工厂结果作为预览视图")
-	expect_true(view_c is MenuEntryView and view_c != null, "第三个条目也创建了预览视图")
+	expect_true(view_a is MenuEntryViewDefault and view_b is MenuEntryViewDefault, "工厂结果作为预览视图")
+	expect_true(view_c is MenuEntryViewDefault and view_c != null, "第三个条目也创建了预览视图")
 	expect_eq(container.get_child_count(), 3, "预览把全部临时视图挂入容器")
 	expect_true(view_b != null and view_b.is_focused(), "初始焦点应用到动态视图")
 	var changed_entries: Array[MenuEntryState] = [
@@ -284,7 +284,7 @@ func test_presenter_preview_reuses_dynamic_views_and_tracks_declarations() -> vo
 ## 与条目 kind 不匹配的预放视图不采用，预览结束恢复它和其他预放视图的可见性。
 func test_presenter_preview_hides_rejected_authored_view_then_restores_it() -> void:
 	var container: Control = Control.new()
-	var authored_choice: MenuEntryView = CHOICE_ONLY_VIEW.new() as MenuEntryView
+	var authored_choice: MenuEntryViewDefault = CHOICE_ONLY_VIEW.new() as MenuEntryViewDefault
 	authored_choice.name = &"AuthoredChoice"
 	authored_choice.entry_id = &"pick"
 	container.add_child(authored_choice)
@@ -298,7 +298,7 @@ func test_presenter_preview_hides_rejected_authored_view_then_restores_it() -> v
 	var preview_view: Control = presenter.get_view(&"pick")
 	expect_not_null(preview_view, "类型不匹配时仍有预览视图")
 	expect_ne(preview_view, authored_choice, "不匹配的 authored 视图不会被采用")
-	expect_true(preview_view is MenuEntryView, "类型不匹配时预览回退默认视图")
+	expect_true(preview_view is MenuEntryViewDefault, "类型不匹配时预览回退默认视图")
 	expect_false(authored_choice.visible, "未被采用的 authored 视图在预览期间隐藏")
 	expect_eq(container.get_child_count(), 2, "预览容器保留 authored 并加入回退视图")
 	presenter.clear_editor_preview()
@@ -344,9 +344,9 @@ func test_controller_refreshes_preview_from_scene_declarations() -> void:
 	_track_view(generated_view_ids, view_b)
 	expect_not_null(view_a, "控制器为初始页条目创建预览视图")
 	expect_not_null(view_b, "控制器为第二个条目创建预览视图")
-	if view_a is MenuEntryView:
-		expect_eq((view_a as MenuEntryView).get_label_text(), "旧甲", "预览使用条目声明文本")
-		expect_true((view_a as MenuEntryView).is_focused(), "预览使用页面初始焦点")
+	if view_a is MenuEntryViewDefault:
+		expect_eq((view_a as MenuEntryViewDefault).get_label_text(), "旧甲", "预览使用条目声明文本")
+		expect_true((view_a as MenuEntryViewDefault).is_focused(), "预览使用页面初始焦点")
 	expect_false(controller.is_setup(), "编辑器预览不完成运行时 setup")
 	expect_null(controller.stack, "编辑器预览不创建运行时栈")
 	expect_null(controller.context, "编辑器预览不创建运行时上下文")
@@ -359,21 +359,21 @@ func test_controller_refreshes_preview_from_scene_declarations() -> void:
 	entry_a.is_enabled = false
 	controller.refresh_editor_preview()
 	expect_same(presenter.get_view(&"a"), view_a, "条目文本变化复用原预览视图")
-	if view_a is MenuEntryView:
-		expect_eq((view_a as MenuEntryView).get_label_text(), "新甲", "条目文本变化实时刷新")
-		expect_false((view_a as MenuEntryView).is_enabled(), "条目禁用变化实时刷新")
+	if view_a is MenuEntryViewDefault:
+		expect_eq((view_a as MenuEntryViewDefault).get_label_text(), "新甲", "条目文本变化实时刷新")
+		expect_false((view_a as MenuEntryViewDefault).is_enabled(), "条目禁用变化实时刷新")
 	entry_a.kind = &"slider"
 	controller.refresh_editor_preview()
 	var rebuilt_a: Control = presenter.get_view(&"a")
 	_track_view(generated_view_ids, rebuilt_a)
 	expect_ne(rebuilt_a, view_a, "条目 kind 变化时重建该预览视图")
-	if rebuilt_a is MenuEntryView:
-		expect_eq((rebuilt_a as MenuEntryView).get_label_text(), "新甲", "重建视图读取最新文本")
+	if rebuilt_a is MenuEntryViewDefault:
+		expect_eq((rebuilt_a as MenuEntryViewDefault).get_label_text(), "新甲", "重建视图读取最新文本")
 	page.initial_focus_id = &"b"
 	controller.refresh_editor_preview()
 	expect_true(view_b != null and view_b.is_focused(), "修改初始焦点后刷新焦点外观")
-	if rebuilt_a is MenuEntryView:
-		expect_false((rebuilt_a as MenuEntryView).is_focused(), "旧焦点外观同步清除")
+	if rebuilt_a is MenuEntryViewDefault:
+		expect_false((rebuilt_a as MenuEntryViewDefault).is_focused(), "旧焦点外观同步清除")
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	page.navigation_policy = policy
 	controller.refresh_editor_preview()

@@ -555,7 +555,7 @@ func find_candidate(
 | 页面里所有条目都用同一种自制控件 | `MenuPresenter.entry_view_scene` | 写条目视图脚本 |
 | 每一条都手动摆节点，做成完全不同的控件 | 直接把控件放在 `view_container` 下，由展示器接管 | 按需 |
 
-`MenuSkin`、`MenuEntryStyle` 只作用于实现了对应方法的视图。内置 `MenuEntryView` 和继承 `MenuEntryViewBase` 的视图天然支持；只继承普通 `Control` 的视图不会自动换肤，需要自己读取样式或完全自行绘制。
+`MenuSkin`、`MenuEntryStyle` 只作用于实现了对应方法的视图。内置 `MenuEntryViewDefault` 和继承 `MenuEntryView` 的视图天然支持；只继承普通 `Control` 的视图不会自动换肤，需要自己读取样式或完全自行绘制。
 
 
 ### 8.1 MenuEntryStyle：内置视图的一组外观参数
@@ -760,7 +760,7 @@ func _install_custom_skin() -> void:
 2. 条目自己的 `view_scene`；
 3. `MenuPresenter.entry_view_factory` 返回的 `Control`；
 4. `MenuPresenter.entry_view_scene` 指定的全局场景；
-5. 默认的 `MenuEntryView`。
+5. 默认的 `MenuEntryViewDefault`。
 
 `entry_view_factory` 是普通 `Callable`，不是导出字段，适合根据 `kind` 或 `metadata` 动态决定。例如同一页里普通选项用默认行，`toggle` 用开关行：
 
@@ -796,9 +796,9 @@ controller.presenter.refresh()
 实例化后的根节点必须是 `Control`。如果不是，插件会释放这个实例、在调试器里给出警告，然后按上面的顺序回退。条目 `kind` 改变时，展示器会为新 kind 重新创建视图；仅仅更新值、文本或启用状态则继续复用原节点。`refresh()` 会重新建立动态视图，适合用于换模板，不适合每帧调用；只想更新数据时用会话的方法。
 
 
-### 8.6 继承 MenuEntryViewBase 写自己的条目视图
+### 8.6 继承 MenuEntryView 写自己的条目视图
 
-推荐用 `MenuEntryViewBase` 做自定义场景。它继承 `PanelContainer`，已经处理这些杂事：
+推荐用 `MenuEntryView` 做自定义场景。它继承 `PanelContainer`，已经处理这些杂事：
 
 - 从 `MenuEntryState` 生成统一的显示快照；
 - 在焦点、可用状态、皮肤变化时重新调用你的绘制函数；
@@ -807,7 +807,7 @@ controller.presenter.refresh()
 
 你只需要决定怎么画。基类本身不添加面板、图标或 Label；场景里摆什么由你决定。
 
-一个可用的场景结构如下，根节点挂脚本并继承 `MenuEntryViewBase`：
+一个可用的场景结构如下，根节点挂脚本并继承 `MenuEntryView`：
 
 ```text
 MenuCardRow（PanelContainer，挂 menu_card_row.gd）
@@ -823,7 +823,7 @@ MenuCardRow（PanelContainer，挂 menu_card_row.gd）
 ```gdscript
 @tool
 class_name MenuCardRow
-extends MenuEntryViewBase
+extends MenuEntryView
 
 @onready var _title: Label = $Row/Title
 @onready var _value: Label = $Row/Value
@@ -885,9 +885,9 @@ func _render_entry_view(view: MenuEntryViewState) -> void:
 基类还提供了这些常用查询：`get_entry_id()`、`get_label_text()`、`get_value_text()`、`get_view_state()`、`get_skin_style()`、`is_focused()`、`is_enabled()`。其中 `is_focused()` 与 `is_enabled()` 只表示当前画法，不是会话里的真实焦点或业务开关；要以业务值为准时读 `view.value` 或 `session.get_entry(id)`。
 
 
-### 8.8 让自定义 MenuEntryViewBase 也用上皮肤
+### 8.8 让自定义 MenuEntryView 也用上皮肤
 
-`MenuEntryViewBase` 会接收展示器选出的 `MenuEntryStyle`，但不会替你决定怎么画。它把样式对象保存下来，`get_skin_style()` 返回的要么是匹配到的资源，要么是 `null`（没设置皮肤、没匹配到或者皮肤被关掉）。在 `_render_entry_view()` 里按需读取：
+`MenuEntryView` 会接收展示器选出的 `MenuEntryStyle`，但不会替你决定怎么画。它把样式对象保存下来，`get_skin_style()` 返回的要么是匹配到的资源，要么是 `null`（没设置皮肤、没匹配到或者皮肤被关掉）。在 `_render_entry_view()` 里按需读取：
 
 ```gdscript
 func _render_entry_view(view: MenuEntryViewState) -> void:
@@ -917,7 +917,7 @@ func _render_entry_view(view: MenuEntryViewState) -> void:
 
 ### 8.9 不继承基类的 Control 与预放视图
 
-自定义视图不必继承 `MenuEntryViewBase`。任何 `Control` 只要实现展示器约定的方法，就能作为条目视图：
+自定义视图不必继承 `MenuEntryView`。任何 `Control` 只要实现展示器约定的方法，就能作为条目视图：
 
 - 必须有 `apply_state(entry: MenuEntryState) -> void`。
 - 可选 `set_focused(focused: bool) -> void`，没有就表示不需要焦点外观。
@@ -947,13 +947,13 @@ func set_focused(focused: bool) -> void:
 	$Label.modulate = Color("#ffd166") if focused else Color.WHITE
 ```
 
-这种写法的自由最大，代价是预览、快照和换肤都要自己处理。想让场景设计器里直接看预览，通常还是继承 `MenuEntryViewBase` 更省事。
+这种写法的自由最大，代价是预览、快照和换肤都要自己处理。想让场景设计器里直接看预览，通常还是继承 `MenuEntryView` 更省事。
 
 **预放视图**是直接把自定义控件放进 `MenuPresenter.view_container` 下，由场景负责布局和生命周期。展示器扫描 `view_container` 的直接子节点，要求它是 `Control`、有 `get_entry_id()` 和 `apply_state(entry)`。`get_entry_id()` 返回的 id 要与条目相同；id 为空或重复的节点不会被采用。可选 `get_view_kind()` 返回 `&""` 时匹配任意条目，返回具体 kind 时只匹配同类型。
 
 预放视图的优先级高于 `MenuEntry.view_scene` 和工厂。展示器采用后只负责隐藏、显示、应用样式、状态与焦点，不会释放场景自带的节点。`unbind()` 或从页面移除此条目后，它仍然留在容器中，方便下次再用。要让展示器重新识别新摆放的节点，调用 `refresh()`。
 
-继承 `MenuEntryViewBase` 的节点本来就有 `entry_id` 这个导出字段和 `get_entry_id()`，放到容器下时填好 id 即可；也可以不继承，按上面的最小方法实现。
+继承 `MenuEntryView` 的节点本来就有 `entry_id` 这个导出字段和 `get_entry_id()`，放到容器下时填好 id 即可；也可以不继承，按上面的最小方法实现。
 
 
 ### 8.10 展示器绑定、刷新和鼠标
@@ -977,7 +977,7 @@ func set_focused(focused: bool) -> void:
 
 - **只想看起来不一样**：先配 `MenuSkin`，大多数情况不用写视图脚本。纯文字直接放 `plain_text.tres`。
 - **只想让一个条目特别**：优先给这个条目指定 `view_scene`；想按类型批量替换就用工厂；想让每一条都手摆控件才用预放视图。
-- **同一个视图既换皮肤又保留自己的画法**：继承 `MenuEntryViewBase`，在 `_render_entry_view()` 里读取 `get_skin_style()`。只想改默认行的颜色，就直接用内置 `MenuEntryView` 加 `MenuSkin`。
+- **同一个视图既换皮肤又保留自己的画法**：继承 `MenuEntryView`，在 `_render_entry_view()` 里读取 `get_skin_style()`。只想改默认行的颜色，就直接用内置 `MenuEntryViewDefault` 加 `MenuSkin`。
 - **改了外观没反应**：先确认修改后是否调用 `presenter.refresh()`；再确认那个条目实际使用的视图是否读取皮肤。普通 `Control` 没写 `apply_skin_style`，就不会收到 `MenuSkin`。
 - **设了 Theme 但内置条目颜色不变**：内置视图把颜色、字号、底板写成了节点级覆盖。要换这些值，用 `MenuEntryStyle`，不要只在外层放 Theme。
 - **更新数据后界面没变**：值变化用 `session.set_entry_value()`；改了标题、值文本或其他 `metadata` 时，从节点重新生成状态并调用 `session.upsert_entry(entry)`。直接写运行时 `MenuEntryState` 的字段或 `metadata` 字典不会自动通知；若节点 `MenuEntry` 已被会话取走，再改节点自身也要手动 `upsert_entry(entry.to_state())`。
@@ -991,9 +991,9 @@ func set_focused(focused: bool) -> void:
 
 预览不会创建真实业务会话，不会执行菜单动作，也不会进入用户的 `MenuStack`。根控制器的 `preview_in_editor = false` 可以关闭这项功能。`MenuPresenter.preview_session(session)` 和 `clear_editor_preview()` 是对应底层的展示器接口，一般只供工具脚本使用；业务代码不要依赖预览会话。
 
-继承 `MenuEntryViewBase` 的 `@tool` 视图可以在 `_ready()` 里调用 `show_editor_preview()`，直接按基类的 `preview_*` 字段显示模拟内容。脱离展示器单独打开这个视图场景也能看效果；不要把 `preview_*` 当成真实业务数据，运行时展示器会用会话中的条目状态覆盖。
+继承 `MenuEntryView` 的 `@tool` 视图可以在 `_ready()` 里调用 `show_editor_preview()`，直接按基类的 `preview_*` 字段显示模拟内容。脱离展示器单独打开这个视图场景也能看效果；不要把 `preview_*` 当成真实业务数据，运行时展示器会用会话中的条目状态覆盖。
 
-内置 `MenuEntryView` 仍是 `PanelContainer`，普通运行时使用脚本给出的默认外观，或者由 `MenuPresenter.skin` 匹配到的 `MenuEntryStyle` 决定底板、文字、字号和间距。检查器预览不包含动作结果或页面切换。菜单逻辑不负责窗口动画、过场、音效或暂停树；这些由业务脚本处理，通常监听 `MenuStack.changed`、`focus_changed` 或 `action_rejected`。
+内置 `MenuEntryViewDefault` 仍是 `PanelContainer`，普通运行时使用脚本给出的默认外观，或者由 `MenuPresenter.skin` 匹配到的 `MenuEntryStyle` 决定底板、文字、字号和间距。检查器预览不包含动作结果或页面切换。菜单逻辑不负责窗口动画、过场、音效或暂停树；这些由业务脚本处理，通常监听 `MenuStack.changed`、`focus_changed` 或 `action_rejected`。
 
 ## 10. 独立场景的子菜单
 
@@ -1174,7 +1174,7 @@ if not host.register_submenu(&"pause", PAUSE_SCENE, MenuSceneRegistration.Parent
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复和键盘模式，也覆盖 `MenuSkin` 查找、纯文本预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryViewBase` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
+如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复和键盘模式，也覆盖 `MenuSkin` 查找、纯文本预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryView` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
 
 ## 12. 排查问题
 
@@ -1192,7 +1192,7 @@ godot --headless --path . --script res://tests/run_tests.gd
 | 鼠标点击没有反应但键盘正常 | `router.enabled` 与 `enabled` 总开关是否为 `true`，`mouse_input_enabled` 是否为 `true`，展示器是否与当前顶层会话绑定；`Input` 是否被上层其他 Control 消费。只用键盘时关闭 `mouse_input_enabled` 即可。 |
 | 改了条目显示文本但界面不刷新 | 值变化用 `session.set_entry_value()`。改标题、值文本或其他 `metadata` 时，从节点调用 `to_state()` 生成新状态，再交给 `session.upsert_entry(entry)`；直接写运行时 `MenuEntryState` 的字段或 `metadata` 字典不会自动通知。 |
 | 给了 `MenuSkin` 但外观没变 | 赋值或修改样式字段后是否调用 `presenter.refresh()`；条目当前使用的视图是否实现了 `apply_skin_style`；是否把样式放错了 `id_styles`、`kind_styles` 或 `default_style`。内置条目直接用 `MenuSkin`，继承基类的自定义视图要自己读取 `get_skin_style()`。 |
-| 自定义视图是空白、没有焦点效果或点不动 | 根节点是否为 `Control` 且已挂到展示器的 `view_container`；`_render_entry_view()` 是否在 `is_node_ready()` 后更新了节点；根节点 `mouse_filter` 是否允许鼠标；子控件是否把事件截走。继承 `MenuEntryViewBase` 时如果重写了 `_init()`，先调用 `super()`。 |
+| 自定义视图是空白、没有焦点效果或点不动 | 根节点是否为 `Control` 且已挂到展示器的 `view_container`；`_render_entry_view()` 是否在 `is_node_ready()` 后更新了节点；根节点 `mouse_filter` 是否允许鼠标；子控件是否把事件截走。继承 `MenuEntryView` 时如果重写了 `_init()`，先调用 `super()`。 |
 | 禁用条目仍能被选中 | 策略资源里的 `can_focus_disabled` 是否为 `true`；想完全跳过则设条目的 `can_focus = false` 或 `is_visible = false`。 |
 | `MouseButton` 或方向键没反应 | 线性纵向策略不响应左右；线性横向策略不响应上下；网格/空间策略依赖 `position`。确认 `navigation_policy` 设在了正确页面。另检查是否有其他 Control 在 `_unhandled_input` 前消耗了按键。 |
 
@@ -1366,7 +1366,7 @@ class MenuPresenter
     func clear_editor_preview() -> void
 ```
 
-`MenuEntryView` 是内置视图，继承 `MenuEntryViewBase`。常用方法：`apply_state(entry)`、`set_focused(focused)`、`set_enabled(enabled)`、`apply_skin_style(style)`、`get_entry_id()`、`get_view_kind()`、`get_label_text()`、`get_value_text()`。默认 `get_view_kind()` 为空，表示通配。
+`MenuEntryViewDefault` 是内置视图，继承 `MenuEntryView`。常用方法：`apply_state(entry)`、`set_focused(focused)`、`set_enabled(enabled)`、`apply_skin_style(style)`、`get_entry_id()`、`get_view_kind()`、`get_label_text()`、`get_value_text()`。默认 `get_view_kind()` 为空，表示通配。
 
 ```gdscript
 class MenuEntryStyle extends Resource
@@ -1424,7 +1424,7 @@ class MenuEntryViewState extends RefCounted
     var using_preview: bool
     var metadata: Dictionary[StringName, Variant]
 
-class MenuEntryViewBase extends PanelContainer
+class MenuEntryView extends PanelContainer
     @export var entry_id: StringName
     @export var preview_label: String
     @export var preview_value_text: String
@@ -1446,7 +1446,7 @@ class MenuEntryViewBase extends PanelContainer
     func _render_entry_view(_view: MenuEntryViewState) -> void
 ```
 
-`MenuEntryViewBase` 已设置占位用的空面板样式和鼠标过滤；子类只负责内容节点和 `_render_entry_view()`。需要新的基础布局则覆写 `_init()` 并先调用 `super()`。截图或自动测试里可以调用 `show_editor_preview()`，用节点检查器里的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 画出示例状态。
+`MenuEntryView` 已设置占位用的空面板样式和鼠标过滤；子类只负责内容节点和 `_render_entry_view()`。需要新的基础布局则覆写 `_init()` 并先调用 `super()`。截图或自动测试里可以调用 `show_editor_preview()`，用节点检查器里的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 画出示例状态。
 
 ```gdscript
 class NavigationPolicy
@@ -1521,8 +1521,8 @@ class MenuSceneRegistration
 | `addons/menu_box/components/menu_scene_registration.gd` | 子菜单登记资源 |
 | `addons/menu_box/navigation/` | 导航策略基类与三种内置策略 |
 | `addons/menu_box/views/menu_presenter.gd` | 展示器 |
-| `addons/menu_box/views/menu_entry_view.gd` | 默认条目视图 |
-| `addons/menu_box/views/menu_entry_view_base.gd` | 自定义条目视图基类 |
+| `addons/menu_box/views/menu_entry_view_default.gd` | 默认条目视图 |
+| `addons/menu_box/views/menu_entry_view.gd` | 自定义条目视图基类 |
 | `addons/menu_box/views/menu_entry_view_state.gd` | 每次绘制收到的只读快照 |
 | `addons/menu_box/skins/menu_entry_style.gd` | 内置条目的外观参数 |
 | `addons/menu_box/skins/menu_skin.gd` | 按默认、类型和 id 分配样式 |

@@ -5,11 +5,11 @@ extends Resource
 
 
 ##
-## 内置 [MenuEntryView] 的一组外观参数。
+## 内置 [MenuEntryViewDefault] 的一组外观参数。
 ##
 ## 字段覆盖尺寸、间距、字体、文字颜色、面板样式与焦点标记。两种用法：[br]
 ## 1. 直接作为 [MenuSkin] 的默认或分类样式，由 [MenuPresenter] 应用到默认条目视图。[br]
-## 2. 在自定义 [MenuEntryViewBase] 中通过 [method MenuEntryViewBase.get_skin_style]
+## 2. 在自定义 [MenuEntryView] 中通过 [method MenuEntryView.get_skin_style]
 ##    读取，挑选需要的字段绘制自己的类。[br]
 ## 所有字段只影响显示，不改变条目值、焦点、可用性或动作结果。
 ##

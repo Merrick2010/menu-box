@@ -55,11 +55,11 @@ func test_default_views_reflect_state_and_order() -> void:
 	var hidden_view: Control = _track_view(presenter.get_view(&"hidden"), views_needing_free)
 	var disabled_view: Control = _track_view(presenter.get_view(&"disabled"), views_needing_free)
 	var raw_view: Control = _track_view(presenter.get_view(&"raw"), views_needing_free)
-	expect_true(volume_view is MenuEntryView, "默认工厂返回 MenuEntryView")
-	expect_true(music_view is MenuEntryView, "第二个条目也使用默认视图")
-	expect_true(hidden_view is MenuEntryView, "隐藏条目仍有受管视图")
-	expect_true(disabled_view is MenuEntryView, "禁用条目仍有受管视图")
-	expect_true(raw_view is MenuEntryView, "无元数据条目仍使用默认视图")
+	expect_true(volume_view is MenuEntryViewDefault, "默认工厂返回 MenuEntryViewDefault")
+	expect_true(music_view is MenuEntryViewDefault, "第二个条目也使用默认视图")
+	expect_true(hidden_view is MenuEntryViewDefault, "隐藏条目仍有受管视图")
+	expect_true(disabled_view is MenuEntryViewDefault, "禁用条目仍有受管视图")
+	expect_true(raw_view is MenuEntryViewDefault, "无元数据条目仍使用默认视图")
 	expect_eq(volume_view.get_label_text(), "音量", "名称文本读取 label 元数据")
 	expect_eq(volume_view.get_value_text(), "75%", "值文本读取 value_text 元数据")
 	expect_eq(music_view.get_label_text(), "音乐", "第二个条目的名称正确")
@@ -460,7 +460,7 @@ func test_factory_fallback_rebuild_and_null_router_guards() -> void:
 	expect_eq(_factory_calls, initial_calls, "初次绑定按条目顺序调用工厂")
 	expect_true(a_view.has_meta(&"from_presenter_test_factory"), "a 使用工厂返回的自定义视图")
 	expect_false(b_view.has_meta(&"from_presenter_test_factory"), "工厂返回 null 时 b 回退默认视图")
-	expect_true(b_view is MenuEntryView, "回退视图是 MenuEntryView")
+	expect_true(b_view is MenuEntryViewDefault, "回退视图是 MenuEntryViewDefault")
 	expect_eq(a_view.get_value_text(), "1", "自定义视图仍收到 apply_state 刷新")
 	expect_eq(b_view.get_value_text(), "2", "回退视图同样显示条目值")
 	expect_true(session.set_entry_value(&"a", 11), "更新 a 的值触发 changed")
@@ -497,7 +497,7 @@ func test_factory_fallback_rebuild_and_null_router_guards() -> void:
 	expect_eq(_factory_calls.size(), 5, "无效工厂不会使调用次数增加")
 	expect_false(default_a.has_meta(&"from_presenter_test_factory"), "无效工厂后 a 使用默认视图")
 	expect_false(default_b.has_meta(&"from_presenter_test_factory"), "无效工厂后 b 使用默认视图")
-	expect_true(default_a is MenuEntryView, "无效工厂后的 a 是默认 MenuEntryView")
+	expect_true(default_a is MenuEntryViewDefault, "无效工厂后的 a 是默认 MenuEntryViewDefault")
 	expect_eq(default_a.get_label_text(), "a", "默认视图对无元数据条目回退 id")
 	expect_eq(default_b.get_value_text(), "2", "无效工厂重建后仍应用最新状态")
 	var expected_views: Array[Control] = [default_a, default_b]
@@ -572,7 +572,7 @@ func _cleanup_presenter(
 func _create_from_factory(p_entry: MenuEntryState) -> Control:
 	_factory_calls.append(p_entry.id)
 	if p_entry.id == &"a":
-		var view: MenuEntryView = MenuEntryView.new()
+		var view: MenuEntryViewDefault = MenuEntryViewDefault.new()
 		view.set_meta(&"from_presenter_test_factory", true)
 		return view
 	return null

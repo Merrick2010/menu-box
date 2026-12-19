@@ -9,12 +9,12 @@ extends Resource
 ##
 ## 外观分为默认、按业务类型和按条目标识三层，解析时依次采用条目标识样式、
 ## 同 kind 样式、默认样式。某个位置留空时继续向下一层查找。[br]
-## [member default_style] 也为空时保留 [MenuEntryView] 原来的深色面板外观。
+## [member default_style] 也为空时保留 [MenuEntryViewDefault] 原来的深色面板外观。
 ## 要制作“纯文本即选项”，可直接使用内置的
 ## [code]res://addons/menu_box/skins/plain_text.tres[/code]。[br]
 ## 皮肤只负责内置视图的数据化外观；需要完全不同布局或动画时，为条目指定
-## [MenuEntry.view_scene] 并继承 [MenuEntryViewBase]。自定义类仍可读取
-## [method MenuEntryViewBase.get_skin_style] 来决定使用哪些皮肤字段。
+## [MenuEntry.view_scene] 并继承 [MenuEntryView]。自定义类仍可读取
+## [method MenuEntryView.get_skin_style] 来决定使用哪些皮肤字段。
 ##
 
 

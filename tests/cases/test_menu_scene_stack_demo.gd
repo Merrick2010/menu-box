@@ -599,8 +599,12 @@ func test_mouse_input_toggle_across_scene_layers_keeps_keyboard_working() -> voi
 	var router: MenuInputRouter = _router(scene)
 	var root_presenter: MenuPresenter = _root_presenter(scene)
 	var root_session: MenuSession = _active_session(scene)
-	var settings_view: MenuEntryView = root_presenter.get_view(&"open_settings") as MenuEntryView
-	var profile_view: MenuEntryView = root_presenter.get_view(&"open_profile") as MenuEntryView
+	var settings_view: MenuEntryViewDefault = (
+		root_presenter.get_view(&"open_settings") as MenuEntryViewDefault
+	)
+	var profile_view: MenuEntryViewDefault = (
+		root_presenter.get_view(&"open_profile") as MenuEntryViewDefault
+	)
 	expect_true(router.mouse_input_enabled, "场景栈演示默认允许鼠标操作")
 	router.mouse_input_enabled = false
 	profile_view.mouse_entered.emit()
@@ -626,11 +630,15 @@ func test_mouse_input_toggle_across_scene_layers_keeps_keyboard_working() -> voi
 		_unmount_scene(scene)
 		return
 	var profile_presenter: MenuPresenter = profile_root.get_node("MenuPresenter") as MenuPresenter
-	var public_view: MenuEntryView = profile_presenter.get_view(&"public_profile") as MenuEntryView
-	var visibility_view: MenuEntryView = (
-		profile_presenter.get_view(&"profile_visibility") as MenuEntryView
+	var public_view: MenuEntryViewDefault = (
+		profile_presenter.get_view(&"public_profile") as MenuEntryViewDefault
 	)
-	var save_view: MenuEntryView = profile_presenter.get_view(&"save_profile") as MenuEntryView
+	var visibility_view: MenuEntryViewDefault = (
+		profile_presenter.get_view(&"profile_visibility") as MenuEntryViewDefault
+	)
+	var save_view: MenuEntryViewDefault = (
+		profile_presenter.get_view(&"save_profile") as MenuEntryViewDefault
+	)
 	expect_eq(profile_session.state.focus_id, &"public_profile", "档案场景使用自己的初始焦点")
 	visibility_view.mouse_entered.emit()
 	public_view.gui_input.emit(_left_click_event(true))
@@ -641,8 +649,8 @@ func test_mouse_input_toggle_across_scene_layers_keeps_keyboard_working() -> voi
 	expect_eq(profile_session.state.focus_id, &"profile_visibility", "子场景方向键聚焦公开范围")
 	expect_true(router.route_event(_key_event(KEY_Z, true, false)), "子场景 Z 键在仅键盘模式可用")
 	expect_eq(int(profile_session.get_entry(&"profile_visibility").value), 50, "键盘确认修改档案场景值")
-	var visibility_after: MenuEntryView = (
-		profile_presenter.get_view(&"profile_visibility") as MenuEntryView
+	var visibility_after: MenuEntryViewDefault = (
+		profile_presenter.get_view(&"profile_visibility") as MenuEntryViewDefault
 	)
 	expect_eq(visibility_after.get_value_text(), "50%", "档案视图刷新为 50%")
 	expect_true(router.route_event(_key_event(KEY_DOWN, true, false)), "键盘从公开范围下移到保存")

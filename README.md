@@ -113,12 +113,12 @@ func _ready() -> void:
 
 这份预设去掉底板、右侧值和 `>` 标记，只显示标题；未选中的标题是灰色，焦点所在项是暖黄色。颜色、字号、间距、内边距、对齐、焦点标记和三种状态的面板都能通过 `MenuEntryStyle` 修改，再用 `MenuSkin` 的 `default_style`、`kind_styles`、`id_styles` 按默认、条目类型或条目 id 分配。样式可以存成 `.tres`，直接在检查器里调。
 
-需要完全不同的布局时，新建继承 `MenuEntryViewBase` 的条目场景，把绘制写在 `_render_entry_view(view)` 里，再赋给 `MenuEntry.view_scene`。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[条目外观与自定义视图](usage.md#8-条目外观与自定义视图)。
+需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(view)` 里，再赋给 `MenuEntry.view_scene`。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[条目外观与自定义视图](usage.md#8-条目外观与自定义视图)。
 
 ## 其他功能
 
 - **导航策略**：`LinearNavigationPolicy` 用于单列或单行，`GridNavigationPolicy` 用于规则网格，`SpatialNavigationPolicy` 按逻辑坐标和方向寻找最近的条目。资源赋给 `MenuPage.navigation_policy` 即可。
-- **自定义条目视图**：可以继承 `MenuEntryViewBase` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
+- **自定义条目视图**：可以继承 `MenuEntryView` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
 - **编辑器预览**：在检查器里修改页面、条目、策略、皮肤或视图模板，编辑器内可看到对应状态；继承基类的自制视图也有预览。预览不执行动作，也不创建真实业务栈。
 - **鼠标开关**：关闭 `mouse_input_enabled` 后，条目悬停和左键点击不再改变焦点或提交；`focus_entry()`、`activate_entry()` 也返回 `false`。总开关 `enabled` 保持开启。

@@ -1,0 +1,259 @@
+@tool
+@icon("res://addons/menu_box/icons/menu_entry_view_default.svg")
+class_name MenuEntryViewDefault
+extends MenuEntryView
+
+
+##
+## 默认菜单条目视图：一个由面板、焦点标记、标题和值组成的 PanelContainer。
+##
+## 继承 [MenuEntryView] 后获得状态接收、焦点切换与预览逻辑，本类只负责绘制。[br]
+## 不带皮肤时保持原有深色外观；[MenuPresenter.skin] 匹配到 [MenuEntryStyle] 后，
+## 由样式覆盖本类的尺寸、间距、字体、颜色、面板与焦点标记。[br]
+## 自定义视图不必继承本类；继承 [MenuEntryView] 并从零搭建节点通常更简单。
+##
+
+
+## 未匹配到皮肤或样式未提供对应面板时使用的普通面板。
+var _normal_style: StyleBoxFlat
+
+## 未匹配到皮肤或样式未提供对应面板时使用的焦点面板。
+var _focused_style: StyleBoxFlat
+
+## 未匹配到皮肤或样式未提供对应面板时使用的禁用面板。
+var _disabled_style: StyleBoxFlat
+
+## 皮肤关闭面板绘制时使用的透明样式。
+var _empty_style: StyleBoxEmpty
+
+## 包裹整行的边距容器，用于应用 MenuEntryStyle 的内边距。
+var _margin: MarginContainer
+
+## 横向排列焦点标记、标题和值的行容器。
+var _row: HBoxContainer
+
+## 显示焦点标记的标签；皮肤把 focus_marker 设为空时隐藏。
+var _arrow_label: Label
+
+## 显示标题文本的标签。
+var _name_label: Label
+
+## 显示右侧值文本的标签。
+var _value_label: Label
+
+
+## 构建默认布局和三套内置面板，并刷新一次运行时或编辑器外观。
+func _init() -> void:
+	super()
+	custom_minimum_size = Vector2(420.0, 56.0)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	focus_mode = Control.FOCUS_NONE
+	_normal_style = _build_style(
+		Color(0.08, 0.09, 0.14, 0.95),
+		Color(0.35, 0.38, 0.48, 0.9),
+		2,
+	)
+	_focused_style = _build_style(
+		Color(0.19, 0.23, 0.38, 1.0),
+		Color(1.0, 0.85, 0.35, 1.0),
+		3,
+	)
+	_disabled_style = _build_style(
+		Color(0.07, 0.08, 0.11, 0.7),
+		Color(0.22, 0.24, 0.3, 0.7),
+		2,
+	)
+	_empty_style = StyleBoxEmpty.new()
+	_margin = MarginContainer.new()
+	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_margin.add_theme_constant_override("margin_left", 18)
+	_margin.add_theme_constant_override("margin_right", 18)
+	_margin.add_theme_constant_override("margin_top", 10)
+	_margin.add_theme_constant_override("margin_bottom", 10)
+	_row = HBoxContainer.new()
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_theme_constant_override("separation", 12)
+	_arrow_label = Label.new()
+	_arrow_label.custom_minimum_size = Vector2(24.0, 0.0)
+	_arrow_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrow_label.add_theme_font_size_override("font_size", 26)
+	_name_label = Label.new()
+	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_label.add_theme_font_size_override("font_size", 28)
+	_value_label = Label.new()
+	_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_value_label.add_theme_font_size_override("font_size", 24)
+	_row.add_child(_arrow_label)
+	_row.add_child(_name_label)
+	_row.add_child(_value_label)
+	_margin.add_child(_row)
+	add_child(_margin)
+	_refresh_visuals()
+	_refresh_standalone_preview()
+
+
+## 保存展示器给定的样式，重新布置三个文本标签，再按当前快照重绘。
+##
+## [param p_style] 为 null 时恢复默认尺寸、间距、字体和颜色配置。
+func apply_skin_style(p_style: MenuEntryStyle) -> void:
+	_skin_style = p_style
+	_apply_skin_layout()
+	if _view_state != null:
+		_render_entry_view(_view_state)
+
+
+## 把快照中的标题与值写入标签，并按当前皮肤决定是否显示值。
+##
+## [param p_view_state] 是基类刚生成的快照，保证非 null。
+func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
+	_name_label.text = p_view_state.label
+	_value_label.text = p_view_state.value_text
+	var should_show_value: bool = not p_view_state.value_text.is_empty()
+	if _skin_style != null:
+		should_show_value = should_show_value and _skin_style.show_value
+	_value_label.visible = should_show_value
+	_refresh_visuals()
+
+
+## 把当前样式的布局与字体写到内部容器和标签。
+##
+## 无皮肤时逐项恢复内置默认值；只修改本实例的节点级覆盖和最小尺寸。
+func _apply_skin_layout() -> void:
+	var min_size: Vector2 = Vector2(420.0, 56.0)
+	var left: int = 18
+	var right: int = 18
+	var top: int = 10
+	var bottom: int = 10
+	var separation: int = 12
+	var marker: String = ">"
+	var marker_width: float = 24.0
+	var name_align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+	var value_align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var name_font: Font = null
+	var value_font: Font = null
+	var marker_font: Font = null
+	var name_size: int = 28
+	var value_size: int = 24
+	var marker_size: int = 26
+	if _skin_style != null:
+		min_size = _skin_style.minimum_size
+		left = _skin_style.padding_left
+		right = _skin_style.padding_right
+		top = _skin_style.padding_top
+		bottom = _skin_style.padding_bottom
+		separation = _skin_style.content_separation
+		marker = _skin_style.focus_marker
+		marker_width = _skin_style.marker_min_width
+		name_align = _skin_style.name_alignment
+		value_align = _skin_style.value_alignment
+		name_font = _skin_style.name_font
+		value_font = _skin_style.value_font
+		marker_font = _skin_style.marker_font
+		name_size = _skin_style.name_font_size
+		value_size = _skin_style.value_font_size
+		marker_size = _skin_style.marker_font_size
+	custom_minimum_size = min_size
+	_margin.add_theme_constant_override("margin_left", left)
+	_margin.add_theme_constant_override("margin_right", right)
+	_margin.add_theme_constant_override("margin_top", top)
+	_margin.add_theme_constant_override("margin_bottom", bottom)
+	_row.add_theme_constant_override("separation", separation)
+	_arrow_label.custom_minimum_size = Vector2(marker_width, 0.0)
+	_arrow_label.visible = not marker.is_empty()
+	_name_label.horizontal_alignment = name_align
+	_value_label.horizontal_alignment = value_align
+	_apply_label_font(_arrow_label, marker_font, marker_size)
+	_apply_label_font(_name_label, name_font, name_size)
+	_apply_label_font(_value_label, value_font, value_size)
+
+
+## 为 [param p_label] 设置字体与字号；字体为 null 时移除字体覆盖。
+##
+## [param p_size] 是直接写入标签覆盖项的字号，不做范围裁剪。
+func _apply_label_font(p_label: Label, p_font: Font, p_size: int) -> void:
+	if p_font == null:
+		p_label.remove_theme_font_override("font")
+	else:
+		p_label.add_theme_font_override("font", p_font)
+	p_label.add_theme_font_size_override("font_size", p_size)
+
+
+## 创建一套新的圆角面板样式，供 [method _init] 初始化三种状态使用。
+##
+## [param p_background] 是背景色，写入 [member StyleBoxFlat.bg_color]。[br]
+## [param p_border] 是四边边框颜色，写入 [member StyleBoxFlat.border_color]。[br]
+## [param p_border_width] 同时用作上、下、左、右四条边框的宽度。[br]
+## 四角圆角半径固定为 8，不读取 Theme。无信号或其它状态副作用。[br]
+## [b]返回：[/b]每次调用都新建的独立 [StyleBoxFlat]，调用方负责其生命周期。
+func _build_style(
+	p_background: Color,
+	p_border: Color,
+	p_border_width: int,
+) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = p_background
+	style.border_color = p_border
+	style.border_width_left = p_border_width
+	style.border_width_top = p_border_width
+	style.border_width_right = p_border_width
+	style.border_width_bottom = p_border_width
+	style.corner_radius_top_left = 8
+	style.corner_radius_top_right = 8
+	style.corner_radius_bottom_left = 8
+	style.corner_radius_bottom_right = 8
+	return style
+
+
+## 根据本地焦点、可用状态和当前皮肤刷面板、标记与文字颜色。
+##
+## 无皮肤时保持原有配色；有皮肤时读取 MenuEntryStyle，未设置面板样式则回退内置样式。
+## 每次调用只更新节点覆盖项，不重建节点，也不改菜单状态。
+func _refresh_visuals() -> void:
+	var show_panel: bool = true
+	if _skin_style != null:
+		show_panel = _skin_style.show_panel
+	if not show_panel:
+		add_theme_stylebox_override("panel", _empty_style)
+	elif _skin_style != null and _is_focused and _skin_style.focused_panel != null:
+		add_theme_stylebox_override("panel", _skin_style.focused_panel)
+	elif _skin_style != null and _is_enabled and _skin_style.normal_panel != null:
+		add_theme_stylebox_override("panel", _skin_style.normal_panel)
+	elif _skin_style != null and not _is_enabled and _skin_style.disabled_panel != null:
+		add_theme_stylebox_override("panel", _skin_style.disabled_panel)
+	elif _is_focused:
+		add_theme_stylebox_override("panel", _focused_style)
+	elif _is_enabled:
+		add_theme_stylebox_override("panel", _normal_style)
+	else:
+		add_theme_stylebox_override("panel", _disabled_style)
+	var marker: String = ">"
+	var marker_color: Color = Color(1.0, 0.85, 0.35)
+	var name_color: Color = Color(0.93, 0.95, 1.0)
+	var value_color: Color = Color(0.72, 0.8, 1.0)
+	if _skin_style != null:
+		marker = _skin_style.focus_marker
+		marker_color = _skin_style.marker_color
+		name_color = _skin_style.name_color
+		value_color = _skin_style.value_color
+	_arrow_label.text = marker if _is_focused else " "
+	if not _is_enabled:
+		marker_color = Color(0.45, 0.48, 0.57)
+		name_color = Color(0.45, 0.48, 0.57)
+		value_color = Color(0.4, 0.44, 0.55)
+		if _skin_style != null:
+			marker_color = _skin_style.marker_disabled_color
+			name_color = _skin_style.name_disabled_color
+			value_color = _skin_style.value_disabled_color
+	elif _is_focused:
+		name_color = Color(1.0, 0.96, 0.8)
+		value_color = Color(1.0, 0.9, 0.62)
+		if _skin_style != null:
+			name_color = _skin_style.name_focused_color
+			value_color = _skin_style.value_focused_color
+	_arrow_label.add_theme_color_override("font_color", marker_color)
+	_name_label.add_theme_color_override("font_color", name_color)
+	_value_label.add_theme_color_override("font_color", value_color)

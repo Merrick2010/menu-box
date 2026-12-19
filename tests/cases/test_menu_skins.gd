@@ -116,8 +116,8 @@ func test_plain_text_preset_and_fallback_to_default_view() -> void:
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.skin = preset
 	presenter.bind(stack, null, container)
-	var play_view: MenuEntryView = presenter.get_view(&"play") as MenuEntryView
-	var volume_view: MenuEntryView = presenter.get_view(&"volume") as MenuEntryView
+	var play_view: MenuEntryViewDefault = presenter.get_view(&"play") as MenuEntryViewDefault
+	var volume_view: MenuEntryViewDefault = presenter.get_view(&"volume") as MenuEntryViewDefault
 	expect_not_null(play_view, "纯文本菜单创建默认条目视图")
 	expect_not_null(volume_view, "纯文本菜单为所有条目创建视图")
 	if play_view == null or volume_view == null:
@@ -152,7 +152,7 @@ func test_plain_text_preset_and_fallback_to_default_view() -> void:
 	)
 	presenter.skin = null
 	presenter.refresh()
-	var restored: MenuEntryView = presenter.get_view(&"play") as MenuEntryView
+	var restored: MenuEntryViewDefault = presenter.get_view(&"play") as MenuEntryViewDefault
 	expect_not_null(restored, "移除皮肤并刷新后仍有默认视图")
 	if restored != null:
 		expect_null(restored.get_skin_style(), "没有皮肤时视图收到 null 样式")
@@ -222,9 +222,9 @@ func test_default_view_applies_style_overrides_and_resets() -> void:
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.skin = skin
 	presenter.bind(stack, null, container)
-	var play_view: MenuEntryView = presenter.get_view(&"play") as MenuEntryView
-	var volume_view: MenuEntryView = presenter.get_view(&"volume") as MenuEntryView
-	var locked_view: MenuEntryView = presenter.get_view(&"locked") as MenuEntryView
+	var play_view: MenuEntryViewDefault = presenter.get_view(&"play") as MenuEntryViewDefault
+	var volume_view: MenuEntryViewDefault = presenter.get_view(&"volume") as MenuEntryViewDefault
+	var locked_view: MenuEntryViewDefault = presenter.get_view(&"locked") as MenuEntryViewDefault
 	if play_view == null or volume_view == null or locked_view == null:
 		expect_not_null(play_view, "创建焦点样式视图")
 		expect_not_null(volume_view, "创建普通样式视图")
@@ -293,7 +293,7 @@ func test_default_view_applies_style_overrides_and_resets() -> void:
 	)
 	presenter.skin = null
 	presenter.refresh()
-	var restored: MenuEntryView = presenter.get_view(&"play") as MenuEntryView
+	var restored: MenuEntryViewDefault = presenter.get_view(&"play") as MenuEntryViewDefault
 	expect_not_null(restored, "移除皮肤后重建默认视图")
 	if restored != null:
 		expect_null(restored.get_skin_style(), "清除皮肤后视图收到 null")
@@ -340,9 +340,9 @@ func test_presenter_selects_skin_style_per_entry() -> void:
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.skin = skin
 	presenter.bind(stack, null, container)
-	var special_view: MenuEntryView = presenter.get_view(&"special") as MenuEntryView
-	var volume_view: MenuEntryView = presenter.get_view(&"volume") as MenuEntryView
-	var play_view: MenuEntryView = presenter.get_view(&"play") as MenuEntryView
+	var special_view: MenuEntryViewDefault = presenter.get_view(&"special") as MenuEntryViewDefault
+	var volume_view: MenuEntryViewDefault = presenter.get_view(&"volume") as MenuEntryViewDefault
+	var play_view: MenuEntryViewDefault = presenter.get_view(&"play") as MenuEntryViewDefault
 	expect_not_null(special_view, "创建标识覆盖条目视图")
 	expect_not_null(volume_view, "创建类型覆盖条目视图")
 	expect_not_null(play_view, "创建默认样式条目视图")
@@ -361,7 +361,7 @@ func test_entry_view_scene_priority_fallback_reuse_and_kind_change() -> void:
 	var probe_root: Control = SKIN_PROBE_VIEW.new()
 	probe_root.name = "EntryProbeView"
 	var probe_scene: PackedScene = _pack_scene(probe_root, "专用视图场景可以打包")
-	var global_root: MenuEntryView = MenuEntryView.new()
+	var global_root: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	global_root.name = "GlobalView"
 	var global_scene: PackedScene = _pack_scene(global_root, "全局视图场景可以打包")
 	var invalid_scene: PackedScene = _pack_scene(Node.new(), "非 Control 视图场景可以打包")
@@ -410,7 +410,7 @@ func test_entry_view_scene_priority_fallback_reuse_and_kind_change() -> void:
 	var refreshed_c: Control = presenter.get_view(&"c")
 	expect_not_null(refreshed_c, "全局场景清空后 c 仍回退")
 	if refreshed_c != null:
-		expect_true(refreshed_c is MenuEntryView, "工厂无结果且无全局场景时回退默认视图")
+		expect_true(refreshed_c is MenuEntryViewDefault, "工厂无结果且无全局场景时回退默认视图")
 		expect_eq(refreshed_c.get_entry_id(), &"c", "默认回退视图收到状态")
 	var rebuilt_a: Control = presenter.get_view(&"a")
 	expect_not_null(rebuilt_a, "刷新后重新创建 a")
@@ -435,7 +435,7 @@ func test_entry_view_scene_priority_fallback_reuse_and_kind_change() -> void:
 
 ## 条目视图基类把状态、焦点、皮肤和预览汇成只读快照并驱动子类重绘。
 func test_entry_view_base_state_focus_skin_and_preview() -> void:
-	var view: MenuEntryViewBase = SKIN_PROBE_VIEW.new() as MenuEntryViewBase
+	var view: MenuEntryView = SKIN_PROBE_VIEW.new() as MenuEntryView
 	expect_not_null(view, "测试视图可以实例化")
 	if view == null:
 		return

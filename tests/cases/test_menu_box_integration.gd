@@ -192,8 +192,10 @@ func test_scene_mounts_with_complete_configuration() -> void:
 	expect_null(settings_page.get_cached_session(), "设置页尚未创建时不缓存会话")
 	expect_null(help_page.get_cached_session(), "不复用帮助页不保留缓存会话")
 	expect_null(playground_page.get_cached_session(), "不复用综合页不保留缓存会话")
-	var authored: MenuEntryView = scene.get_node("%OpenSettingsPreview") as MenuEntryView
-	expect_not_null(authored, "根场景预放 MenuEntryView")
+	var authored: MenuEntryViewDefault = (
+		scene.get_node("%OpenSettingsPreview") as MenuEntryViewDefault
+	)
+	expect_not_null(authored, "根场景预放 MenuEntryViewDefault")
 	expect_same(presenter.get_view(&"open_settings") as Object, authored as Object, "预放视图按 id 被采用而非重建")
 	expect_true(authored.visible, "被采用的预放视图保持可见")
 	expect_true(authored.is_focused(), "被采用的预放视图展示真实焦点")
@@ -202,7 +204,7 @@ func test_scene_mounts_with_complete_configuration() -> void:
 	expect_eq(authored.get_value_text(), "PUSH →", "预放值文本被真实状态覆盖")
 	var container: Control = presenter.view_container
 	expect_eq(container.get_child_count(), 3, "根页三个条目均展示且预放置换不增加额外节点")
-	var help_view: MenuEntryView = presenter.get_view(&"open_help") as MenuEntryView
+	var help_view: MenuEntryViewDefault = presenter.get_view(&"open_help") as MenuEntryViewDefault
 	expect_not_null(help_view, "未预放的条目从视图场景创建")
 	expect_false(help_view.is_focused(), "非焦点视图不带焦点外观")
 	expect_eq(help_view.get_label_text(), "帮助 · Help", "视图场景显示条目名称")
@@ -224,7 +226,9 @@ func test_keyboard_push_and_cancel_restore_root_session_and_adopted_view() -> vo
 	var presenter: MenuPresenter = _presenter(scene)
 	var stack: MenuStack = controller.stack
 	var root_session: MenuSession = stack.get_active_session()
-	var authored: MenuEntryView = scene.get_node("%OpenSettingsPreview") as MenuEntryView
+	var authored: MenuEntryViewDefault = (
+		scene.get_node("%OpenSettingsPreview") as MenuEntryViewDefault
+	)
 	var root_view_open_settings: Control = presenter.get_view(&"open_settings")
 	expect_true(_is_press_routed(scene, &"confirm"), "按下 confirm 生成并派发意图")
 	_expect_active_page(scene, &"settings", 2, "确认设置入口")
@@ -246,7 +250,7 @@ func test_keyboard_push_and_cancel_restore_root_session_and_adopted_view() -> vo
 	expect_false(authored.is_inside_tree() == false, "预放视图仍留在场景树中等待复用")
 	expect_eq(root_view_open_settings, authored, "入栈前根页使用预放视图")
 	expect_null(presenter.get_view(&"open_settings"), "配置页活动时旧根视图不暴露为当前视图")
-	var volume_view: MenuEntryView = presenter.get_view(&"volume") as MenuEntryView
+	var volume_view: MenuEntryViewDefault = presenter.get_view(&"volume") as MenuEntryViewDefault
 	expect_not_null(volume_view, "设置页 volume 视图创建")
 	expect_true(volume_view.is_focused(), "volume 视图同步初始焦点")
 	expect_eq(volume_view.get_label_text(), "主音量 · Volume", "设置条目展示场景标签")
@@ -279,9 +283,9 @@ func test_settings_confirm_updates_values_in_place_and_reuses_session() -> void:
 	var presenter: MenuPresenter = _presenter(scene)
 	var settings_page: MenuPage = _controller(scene).get_page(&"settings")
 	var session: MenuSession = stack.get_active_session()
-	var volume_view: MenuEntryView = presenter.get_view(&"volume") as MenuEntryView
-	var music_view: MenuEntryView = presenter.get_view(&"music") as MenuEntryView
-	var sfx_view: MenuEntryView = presenter.get_view(&"sfx") as MenuEntryView
+	var volume_view: MenuEntryViewDefault = presenter.get_view(&"volume") as MenuEntryViewDefault
+	var music_view: MenuEntryViewDefault = presenter.get_view(&"music") as MenuEntryViewDefault
+	var sfx_view: MenuEntryViewDefault = presenter.get_view(&"sfx") as MenuEntryViewDefault
 	expect_eq(int(session.get_entry(&"volume").value), 75, "音量初始值来自场景声明")
 	expect_true(_is_press_routed(scene, &"confirm"), "确认 volume 生成意图")
 	expect_eq(int(session.get_entry(&"volume").value), 85, "确认一次音量增加 10")
@@ -324,9 +328,11 @@ func test_settings_confirm_updates_values_in_place_and_reuses_session() -> void:
 	_expect_active_page(scene, &"settings", 2, "再次进入设置页")
 	expect_same(stack.get_active_session() as Object, session as Object, "再次进入复用设置会话对象")
 	expect_eq(_focus_id(scene), &"back", "再次进入恢复离开前的最后焦点")
-	var reopened_volume: MenuEntryView = presenter.get_view(&"volume") as MenuEntryView
-	var reopened_music: MenuEntryView = presenter.get_view(&"music") as MenuEntryView
-	var reopened_sfx: MenuEntryView = presenter.get_view(&"sfx") as MenuEntryView
+	var reopened_volume: MenuEntryViewDefault = (
+		presenter.get_view(&"volume") as MenuEntryViewDefault
+	)
+	var reopened_music: MenuEntryViewDefault = presenter.get_view(&"music") as MenuEntryViewDefault
+	var reopened_sfx: MenuEntryViewDefault = presenter.get_view(&"sfx") as MenuEntryViewDefault
 	expect_eq(reopened_volume.get_value_text(), "0%", "重新进入时 volume 视图展示缓存值 0%")
 	expect_eq(reopened_music.get_value_text(), "OFF", "重新进入时 music 视图展示缓存 OFF")
 	expect_eq(reopened_sfx.get_value_text(), "OFF", "重新进入时 sfx 视图展示缓存 OFF")
@@ -347,8 +353,10 @@ func test_root_navigation_wrap_skip_unavailable_and_rejection_feedback() -> void
 	expect_true(_is_press_routed(scene, &"move_down"), "末项向下生成意图")
 	expect_eq(_focus_id(scene), &"open_settings", "末项向下回绕到首项")
 	expect_eq(_last_intent(scene), "MOVE(0,1)", "诊断记录向下移动向量")
-	var help_view: MenuEntryView = presenter.get_view(&"open_help") as MenuEntryView
-	var denied_view: MenuEntryView = presenter.get_view(&"report_denied") as MenuEntryView
+	var help_view: MenuEntryViewDefault = presenter.get_view(&"open_help") as MenuEntryViewDefault
+	var denied_view: MenuEntryViewDefault = (
+		presenter.get_view(&"report_denied") as MenuEntryViewDefault
+	)
 	expect_true(session.set_entry_enabled(&"open_help", false), "动态禁用 open_help 成功")
 	expect_false(help_view.is_enabled(), "禁用状态通过状态变化同步到现有视图")
 	expect_true(help_view.visible, "禁用条目仍可见")
@@ -404,8 +412,8 @@ func test_help_horizontal_navigation_tips_and_global_back_fallback() -> void:
 	var help_linear: LinearNavigationPolicy = help_session.policy as LinearNavigationPolicy
 	expect_true(help_linear != null, "帮助会话持有横向线性策略")
 	expect_eq(help_linear.layout_axis, LinearNavigationPolicy.LayoutAxis.HORIZONTAL, "帮助会话策略为横向")
-	var tips_view: MenuEntryView = presenter.get_view(&"tips") as MenuEntryView
-	var back_view: MenuEntryView = presenter.get_view(&"back") as MenuEntryView
+	var tips_view: MenuEntryViewDefault = presenter.get_view(&"tips") as MenuEntryViewDefault
+	var back_view: MenuEntryViewDefault = presenter.get_view(&"back") as MenuEntryViewDefault
 	expect_not_null(tips_view, "帮助页 tips 视图存在")
 	expect_not_null(back_view, "帮助页全局 back 条目视图存在")
 	expect_eq(
@@ -482,11 +490,11 @@ func test_playground_grid_navigation_wraps_rows_and_columns() -> void:
 	var active_session: MenuSession = _controller(scene).stack.get_active_session()
 	var grid_policy: GridNavigationPolicy = active_session.policy as GridNavigationPolicy
 	expect_not_null(grid_policy, "综合会话持有网格策略")
-	var view_a: MenuEntryView = presenter.get_view(&"cell_a") as MenuEntryView
-	var view_b: MenuEntryView = presenter.get_view(&"cell_b") as MenuEntryView
-	var view_c: MenuEntryView = presenter.get_view(&"cell_c") as MenuEntryView
-	var view_d: MenuEntryView = presenter.get_view(&"cell_d") as MenuEntryView
-	var view_back: MenuEntryView = presenter.get_view(&"back") as MenuEntryView
+	var view_a: MenuEntryViewDefault = presenter.get_view(&"cell_a") as MenuEntryViewDefault
+	var view_b: MenuEntryViewDefault = presenter.get_view(&"cell_b") as MenuEntryViewDefault
+	var view_c: MenuEntryViewDefault = presenter.get_view(&"cell_c") as MenuEntryViewDefault
+	var view_d: MenuEntryViewDefault = presenter.get_view(&"cell_d") as MenuEntryViewDefault
+	var view_back: MenuEntryViewDefault = presenter.get_view(&"back") as MenuEntryViewDefault
 	expect_not_null(view_a, "cell_a 视图存在")
 	expect_not_null(view_d, "cell_d 视图存在")
 	expect_eq(_visible_child_count(presenter.view_container), 5, "综合页展示五个可见条目视图")
@@ -542,9 +550,9 @@ func test_playground_grid_skips_hidden_disabled_and_nonfocusable_entries() -> vo
 	var session: MenuSession = _controller(scene).stack.get_active_session()
 	var presenter: MenuPresenter = _presenter(scene)
 	var router: MenuInputRouter = _router(scene)
-	var view_b: MenuEntryView = presenter.get_view(&"cell_b") as MenuEntryView
-	var view_c: MenuEntryView = presenter.get_view(&"cell_c") as MenuEntryView
-	var view_d: MenuEntryView = presenter.get_view(&"cell_d") as MenuEntryView
+	var view_b: MenuEntryViewDefault = presenter.get_view(&"cell_b") as MenuEntryViewDefault
+	var view_c: MenuEntryViewDefault = presenter.get_view(&"cell_c") as MenuEntryViewDefault
+	var view_d: MenuEntryViewDefault = presenter.get_view(&"cell_d") as MenuEntryViewDefault
 	expect_true(session.set_entry_visible(&"cell_b", false), "隐藏 cell_b")
 	expect_false(view_b.visible, "隐藏状态立即同步到 cell_b 视图")
 	var feedback_before_skip: String = _feedback(scene)
@@ -593,10 +601,10 @@ func test_playground_actions_preserve_views_and_override_back() -> void:
 	_open_playground(scene)
 	var playground_page: MenuPage = controller.get_page(&"playground")
 	var session: MenuSession = stack.get_active_session()
-	var view_a: MenuEntryView = presenter.get_view(&"cell_a") as MenuEntryView
-	var view_b: MenuEntryView = presenter.get_view(&"cell_b") as MenuEntryView
-	var view_c: MenuEntryView = presenter.get_view(&"cell_c") as MenuEntryView
-	var view_d: MenuEntryView = presenter.get_view(&"cell_d") as MenuEntryView
+	var view_a: MenuEntryViewDefault = presenter.get_view(&"cell_a") as MenuEntryViewDefault
+	var view_b: MenuEntryViewDefault = presenter.get_view(&"cell_b") as MenuEntryViewDefault
+	var view_c: MenuEntryViewDefault = presenter.get_view(&"cell_c") as MenuEntryViewDefault
+	var view_d: MenuEntryViewDefault = presenter.get_view(&"cell_d") as MenuEntryViewDefault
 	expect_eq(int(session.get_entry(&"cell_a").value), 0, "cell_a 初始计数为 0")
 	expect_eq(view_a.get_value_text(), "Count 0", "cell_a 视图显示初始计数")
 	expect_true(_is_press_routed(scene, &"confirm"), "确认 cell_a")
@@ -655,7 +663,7 @@ func test_playground_actions_preserve_views_and_override_back() -> void:
 	)
 	expect_eq(int(reopened.get_entry(&"cell_d").value), 0, "重进综合页时 cell_d 选项恢复初值")
 	expect_eq(reopened.state.focus_id, &"cell_a", "重进综合页时恢复初焦 cell_a")
-	var reopened_view: MenuEntryView = presenter.get_view(&"cell_a") as MenuEntryView
+	var reopened_view: MenuEntryViewDefault = presenter.get_view(&"cell_a") as MenuEntryViewDefault
 	expect_eq(reopened_view.get_value_text(), "Count 0", "新会话驱动的新视图恢复 Count 0")
 	_unmount_scene(scene)
 
@@ -667,8 +675,10 @@ func test_mouse_hover_click_and_disabled_presenter_feedback() -> void:
 	var stack: MenuStack = _controller(scene).stack
 	var presenter: MenuPresenter = _presenter(scene)
 	var root_session: MenuSession = stack.get_active_session()
-	var settings_view: MenuEntryView = presenter.get_view(&"open_settings") as MenuEntryView
-	var help_view: MenuEntryView = presenter.get_view(&"open_help") as MenuEntryView
+	var settings_view: MenuEntryViewDefault = (
+		presenter.get_view(&"open_settings") as MenuEntryViewDefault
+	)
+	var help_view: MenuEntryViewDefault = presenter.get_view(&"open_help") as MenuEntryViewDefault
 	expect_true(settings_view.is_focused(), "初始设置入口视图具有焦点")
 	help_view.mouse_entered.emit()
 	expect_eq(_focus_id(scene), &"open_help", "鼠标进入帮助条目发出 FOCUS 并使其实焦")
@@ -681,8 +691,10 @@ func test_mouse_hover_click_and_disabled_presenter_feedback() -> void:
 	expect_eq(_last_intent(scene), "ACTIVATE(open_help)", "左键点击意图为 ACTIVATE")
 	expect_eq(_feedback(scene), "Action: open_help · PUSH help", "点击激活调用了真实场景动作")
 	var help_session: MenuSession = stack.get_active_session()
-	var tips_view: MenuEntryView = presenter.get_view(&"tips") as MenuEntryView
-	var playground_view: MenuEntryView = presenter.get_view(&"open_playground") as MenuEntryView
+	var tips_view: MenuEntryViewDefault = presenter.get_view(&"tips") as MenuEntryViewDefault
+	var playground_view: MenuEntryViewDefault = (
+		presenter.get_view(&"open_playground") as MenuEntryViewDefault
+	)
 	expect_true(help_session.set_entry_enabled(&"tips", false), "禁用鼠标测试目标 tips")
 	expect_false(tips_view.is_enabled(), "被禁用的 tips 视图立即显示禁用状态")
 	expect_true(playground_view.is_focused(), "禁用非焦点条目不影响当前 open_playground 焦点")
@@ -715,8 +727,10 @@ func test_mouse_input_toggle_with_real_scene() -> void:
 	var router: MenuInputRouter = _router(scene)
 	var stack: MenuStack = _controller(scene).stack
 	var presenter: MenuPresenter = _presenter(scene)
-	var settings_view: MenuEntryView = presenter.get_view(&"open_settings") as MenuEntryView
-	var help_view: MenuEntryView = presenter.get_view(&"open_help") as MenuEntryView
+	var settings_view: MenuEntryViewDefault = (
+		presenter.get_view(&"open_settings") as MenuEntryViewDefault
+	)
+	var help_view: MenuEntryViewDefault = presenter.get_view(&"open_help") as MenuEntryViewDefault
 	expect_true(router.mouse_input_enabled, "真实场景默认允许鼠标操作")
 	router.mouse_input_enabled = false
 	var feedback_before: String = _feedback(scene)
@@ -738,8 +752,10 @@ func test_mouse_input_toggle_with_real_scene() -> void:
 	expect_eq(_last_intent(scene), "CONFIRM", "真实确认键生成并记录 CONFIRM 意图")
 	expect_eq(_feedback(scene), "Action: open_help · PUSH help", "键盘确认仍执行真实页面动作")
 	var help_session: MenuSession = stack.get_active_session()
-	var tips_view: MenuEntryView = presenter.get_view(&"tips") as MenuEntryView
-	var playground_view: MenuEntryView = presenter.get_view(&"open_playground") as MenuEntryView
+	var tips_view: MenuEntryViewDefault = presenter.get_view(&"tips") as MenuEntryViewDefault
+	var playground_view: MenuEntryViewDefault = (
+		presenter.get_view(&"open_playground") as MenuEntryViewDefault
+	)
 	expect_true(tips_view.is_focused() or playground_view.is_focused(), "帮助页存在键盘焦点")
 	expect_true(help_session.set_focus(&"open_playground"), "帮助页准备聚焦打开综合页")
 	playground_view.mouse_entered.emit()
@@ -755,14 +771,14 @@ func test_mouse_input_toggle_with_real_scene() -> void:
 	_expect_active_page(scene, &"root", 1, "综合页键盘取消返回根页")
 	expect_eq(_last_intent(scene), "CANCEL", "键盘取消生成并记录 CANCEL 意图")
 	router.mouse_input_enabled = true
-	help_view = presenter.get_view(&"open_help") as MenuEntryView
+	help_view = presenter.get_view(&"open_help") as MenuEntryViewDefault
 	help_view.mouse_entered.emit()
 	expect_eq(_focus_id(scene), &"open_help", "重新允许鼠标后根页悬停恢复")
 	expect_eq(_last_intent(scene), "FOCUS(open_help)", "恢复后的根页悬停生成 FOCUS 意图")
 	help_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_LEFT, true))
 	_expect_active_page(scene, &"help", 2, "恢复后的根页点击打开帮助")
 	expect_eq(_last_intent(scene), "ACTIVATE(open_help)", "恢复后的根页点击生成 ACTIVATE 意图")
-	tips_view = presenter.get_view(&"tips") as MenuEntryView
+	tips_view = presenter.get_view(&"tips") as MenuEntryViewDefault
 	tips_view.mouse_entered.emit()
 	expect_eq(_focus_id(scene), &"tips", "重新允许鼠标后子页悬停恢复")
 	expect_eq(_last_intent(scene), "FOCUS(tips)", "恢复后的悬停生成 FOCUS 意图")
@@ -783,7 +799,9 @@ func test_root_cancel_clears_stack_and_views_then_empty_dispatch_is_safe() -> vo
 	var scene: Control = _mount_scene()
 	var stack: MenuStack = _controller(scene).stack
 	var presenter: MenuPresenter = _presenter(scene)
-	var authored: MenuEntryView = scene.get_node("%OpenSettingsPreview") as MenuEntryView
+	var authored: MenuEntryViewDefault = (
+		scene.get_node("%OpenSettingsPreview") as MenuEntryViewDefault
+	)
 	var feedback_before_cancel: String = _feedback(scene)
 	expect_true(_is_press_routed(scene, &"cancel"), "根页取消仍被路由器接收")
 	expect_eq(stack.get_depth(), 1, "根页取消不会弹出最后一层")

@@ -7,8 +7,8 @@ extends RefCounted
 ##
 ## 交给菜单条目视图绘制的一次性显示快照。
 ##
-## [MenuEntryViewBase] 在每次 [method apply_state]、焦点切换或预览刷新时创建新快照，
-## 再交给 [method MenuEntryViewBase._render_entry_view]。视图只读本对象即可完成绘制，
+## [MenuEntryView] 在每次 [method apply_state]、焦点切换或预览刷新时创建新快照，
+## 再交给 [method MenuEntryView._render_entry_view]。视图只读本对象即可完成绘制，
 ## 不必反向查询 [MenuSession]；修改其中的字段也不会写回菜单状态。[br]
 ## [member metadata] 是浅拷贝，嵌套的数组、字典或对象仍与条目共享引用。
 ##

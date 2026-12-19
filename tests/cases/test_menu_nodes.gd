@@ -377,11 +377,11 @@ func test_menu_controller_uses_scene_page_factories() -> void:
 ## 展示器采用场景预放视图，按条目顺序重排、刷新状态并只隐藏而不销毁。
 func test_presenter_adopts_scene_views_in_entry_order() -> void:
 	var container: Control = Control.new()
-	var authored_b: MenuEntryView = MenuEntryView.new()
+	var authored_b: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	authored_b.entry_id = &"b"
 	authored_b.name = &"AuthoredB"
 	container.add_child(authored_b)
-	var authored_a: MenuEntryView = MenuEntryView.new()
+	var authored_a: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	authored_a.entry_id = &"a"
 	authored_a.name = &"AuthoredA"
 	container.add_child(authored_a)
@@ -432,11 +432,11 @@ func test_presenter_adopts_scene_views_in_entry_order() -> void:
 ## 展示器只在 id 与视图 kind 兼容时采用预放视图，否则回退受管默认视图。
 func test_presenter_rejects_wrong_kind_and_falls_back() -> void:
 	var container: Control = Control.new()
-	var authored_choice: MenuEntryView = CHOICE_ONLY_VIEW.new() as MenuEntryView
+	var authored_choice: MenuEntryViewDefault = CHOICE_ONLY_VIEW.new() as MenuEntryViewDefault
 	authored_choice.entry_id = &"choice"
 	authored_choice.name = &"AuthoredChoice"
 	container.add_child(authored_choice)
-	var authored_alpha: MenuEntryView = MenuEntryView.new()
+	var authored_alpha: MenuEntryViewDefault = MenuEntryViewDefault.new()
 	authored_alpha.entry_id = &"alpha"
 	authored_alpha.name = &"AuthoredAlpha"
 	container.add_child(authored_alpha)
@@ -456,8 +456,8 @@ func test_presenter_rejects_wrong_kind_and_falls_back() -> void:
 	expect_not_null(choice_view, "kind 不匹配时仍有可用视图")
 	expect_not_null(gamma_view, "无预放视图时生成受管视图")
 	expect_ne(choice_view, authored_choice, "类型化视图不接受 button 类型条目")
-	expect_true(choice_view is MenuEntryView, "kind 不匹配时回退默认 MenuEntryView")
-	expect_true(gamma_view is MenuEntryView, "无预放视图时回退默认 MenuEntryView")
+	expect_true(choice_view is MenuEntryViewDefault, "kind 不匹配时回退默认 MenuEntryViewDefault")
+	expect_true(gamma_view is MenuEntryViewDefault, "无预放视图时回退默认 MenuEntryViewDefault")
 	expect_false(authored_choice.visible, "未被采用的预放视图保持隐藏")
 	expect_eq(authored_choice.get_entry_id(), &"choice", "未被采用的视图保留原声明 id")
 	var dynamic_views: Array[Control] = [choice_view, gamma_view]
@@ -485,13 +485,13 @@ func test_presenter_instantiates_view_scene_when_not_preplaced() -> void:
 	expect_true(stack.push_session(session), "测试会话压栈")
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.entry_view_scene = load(
-		"res://addons/menu_box/views/menu_entry_view.tscn",
+		"res://addons/menu_box/views/menu_entry_view_default.tscn",
 	) as PackedScene
 	presenter.bind(stack, null, container)
 	var view: Control = presenter.get_view(&"only")
 	expect_not_null(view, "entry_view_scene 被实例化并绑定")
 	if view != null:
-		expect_true(view is MenuEntryView, "实例化出的模板是 MenuEntryView")
+		expect_true(view is MenuEntryViewDefault, "实例化出的模板是 MenuEntryViewDefault")
 		expect_eq(view.get_label_text(), "唯一", "模板实例收到状态标签")
 		expect_eq(view.get_value_text(), "3", "模板实例收到状态值")
 		expect_same(container.get_child(0), view, "模板视图挂到指定容器")

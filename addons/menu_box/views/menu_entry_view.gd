@@ -1,259 +1,208 @@
 @tool
 @icon("res://addons/menu_box/icons/menu_entry_view.svg")
 class_name MenuEntryView
-extends MenuEntryViewBase
+extends PanelContainer
 
 
 ##
-## 默认菜单条目视图：一个由面板、焦点标记、标题和值组成的 PanelContainer。
+## 菜单条目视图基类：处理状态接收、预览和皮肤引用，把绘制留给子类。
 ##
-## 继承 [MenuEntryViewBase] 后获得状态接收、焦点切换与预览逻辑，本类只负责绘制。[br]
-## 不带皮肤时保持原有深色外观；[MenuPresenter.skin] 匹配到 [MenuEntryStyle] 后，
-## 由样式覆盖本类的尺寸、间距、字体、颜色、面板与焦点标记。[br]
-## 自定义视图不必继承本类；继承 [MenuEntryViewBase] 并从零搭建节点通常更简单。
+## [MenuPresenter] 在创建或复用一个视图时调用 [method apply_state] 与
+## [method set_focused]，并在选中皮肤时调用 [method apply_skin_style]。
+## 子类覆写 [method _render_entry_view]，从 [MenuEntryViewState] 读取文本与状态，
+## 自行搭建节点、修改颜色或播放动画即可。基类默认不绘制任何可见内容。[br]
+## 场景预放的视图不必继承本类；展示器仍按鸭子类型调用这些同名方法。
+## 继承本类的视图则自动获得编辑器预览、统一快照和皮肤数据传递。[br]
+## 本类不读取输入、不申请键盘焦点，也不修改会话状态。
 ##
 
 
-## 未匹配到皮肤或样式未提供对应面板时使用的普通面板。
-var _normal_style: StyleBoxFlat
+## 场景中预先设置的条目标识，也由 [method apply_state] 更新。[br]
+## 展示器扫描预放视图时读取 [method get_entry_id]，预览标题为空时用它作回退。
+@export var entry_id: StringName = &"":
+	set(p_value):
+		entry_id = p_value
+		_refresh_standalone_preview()
 
-## 未匹配到皮肤或样式未提供对应面板时使用的焦点面板。
-var _focused_style: StyleBoxFlat
+## 编辑器独立预览的标题；为空时依次使用 [member entry_id] 和“菜单条目”。
+@export var preview_label: String = "":
+	set(p_value):
+		preview_label = p_value
+		_refresh_standalone_preview()
 
-## 未匹配到皮肤或样式未提供对应面板时使用的禁用面板。
-var _disabled_style: StyleBoxFlat
+## 编辑器独立预览的值文本，默认“预览”；为空时值文本为空。
+@export var preview_value_text: String = "预览":
+	set(p_value):
+		preview_value_text = p_value
+		_refresh_standalone_preview()
 
-## 皮肤关闭面板绘制时使用的透明样式。
-var _empty_style: StyleBoxEmpty
+## 编辑器独立预览是否显示焦点外观，默认 [code]true[/code]。
+@export var preview_focused: bool = true:
+	set(p_value):
+		preview_focused = p_value
+		_refresh_standalone_preview()
 
-## 包裹整行的边距容器，用于应用 MenuEntryStyle 的内边距。
-var _margin: MarginContainer
-
-## 横向排列焦点标记、标题和值的行容器。
-var _row: HBoxContainer
-
-## 显示焦点标记的标签；皮肤把 focus_marker 设为空时隐藏。
-var _arrow_label: Label
-
-## 显示标题文本的标签。
-var _name_label: Label
-
-## 显示右侧值文本的标签。
-var _value_label: Label
+## 编辑器独立预览是否显示为可用状态，默认 [code]true[/code]。
+@export var preview_enabled: bool = true:
+	set(p_value):
+		preview_enabled = p_value
+		_refresh_standalone_preview()
 
 
-## 构建默认布局和三套内置面板，并刷新一次运行时或编辑器外观。
+## 最近一次交给子类的显示快照；尚未收到状态或预览前为 null。
+var _view_state: MenuEntryViewState = null
+
+## 最近一次由展示器传入的样式，默认 null 表示沿用默认外观。
+var _skin_style: MenuEntryStyle = null
+
+## 当前视觉是否按聚焦状态绘制，不代表会话焦点或键盘焦点。
+var _is_focused: bool = false
+
+## 当前视觉是否按可用状态绘制，不代表业务条目的实时状态。
+var _is_enabled: bool = true
+
+## 是否已经收到真实条目状态；为 true 时导出属性不再触发独立预览。
+var _has_applied_state: bool = false
+
+
+## 初始化基础交互属性，并移除 PanelContainer 的默认可见面板。
+##
+## 子类若定义自己的 [code]_init[/code]，应先调用 [code]super()[/code]；[br]
+## 子类需要面板时自行添加子节点或覆盖 panel 样式，无需修改本类。
 func _init() -> void:
-	super()
-	custom_minimum_size = Vector2(420.0, 56.0)
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_NONE
-	_normal_style = _build_style(
-		Color(0.08, 0.09, 0.14, 0.95),
-		Color(0.35, 0.38, 0.48, 0.9),
-		2,
-	)
-	_focused_style = _build_style(
-		Color(0.19, 0.23, 0.38, 1.0),
-		Color(1.0, 0.85, 0.35, 1.0),
-		3,
-	)
-	_disabled_style = _build_style(
-		Color(0.07, 0.08, 0.11, 0.7),
-		Color(0.22, 0.24, 0.3, 0.7),
-		2,
-	)
-	_empty_style = StyleBoxEmpty.new()
-	_margin = MarginContainer.new()
-	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_margin.add_theme_constant_override("margin_left", 18)
-	_margin.add_theme_constant_override("margin_right", 18)
-	_margin.add_theme_constant_override("margin_top", 10)
-	_margin.add_theme_constant_override("margin_bottom", 10)
-	_row = HBoxContainer.new()
-	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row.add_theme_constant_override("separation", 12)
-	_arrow_label = Label.new()
-	_arrow_label.custom_minimum_size = Vector2(24.0, 0.0)
-	_arrow_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_arrow_label.add_theme_font_size_override("font_size", 26)
-	_name_label = Label.new()
-	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name_label.add_theme_font_size_override("font_size", 28)
-	_value_label = Label.new()
-	_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_value_label.add_theme_font_size_override("font_size", 24)
-	_row.add_child(_arrow_label)
-	_row.add_child(_name_label)
-	_row.add_child(_value_label)
-	_margin.add_child(_row)
-	add_child(_margin)
-	_refresh_visuals()
-	_refresh_standalone_preview()
 
 
-## 保存展示器给定的样式，重新布置三个文本标签，再按当前快照重绘。
+## 接收一份真实条目状态，更新可见性并重绘视图。
 ##
-## [param p_style] 为 null 时恢复默认尺寸、间距、字体和颜色配置。
+## [param p_entry] 为 null 时直接返回，保留现有显示与接管状态。[br]
+## 非 null 时替换显示快照，保留当前焦点外观，并调用 [method _render_entry_view]。[br]
+## 本方法不聚焦条目、不修改可用性或任何菜单状态。
+func apply_state(p_entry: MenuEntryState) -> void:
+	if p_entry == null:
+		return
+	_has_applied_state = true
+	entry_id = p_entry.id
+	_is_enabled = p_entry.is_enabled
+	visible = p_entry.is_visible
+	_view_state = MenuEntryViewState.new(p_entry, _is_focused)
+	_render_entry_view(_view_state)
+
+
+## 设置是否绘制焦点外观，只更新本地视觉并重绘。
+##
+## [param p_focused] 为 true 表示当前焦点；不申请键盘焦点，也不修改会话状态。
+func set_focused(p_focused: bool) -> void:
+	_is_focused = p_focused
+	if _view_state != null:
+		_view_state.focused = p_focused
+		_render_entry_view(_view_state)
+
+
+## 设置是否绘制为可用状态，只更新本地视觉并重绘。
+##
+## [param p_enabled] 为 false 时子类可降低透明度或改变颜色；不修改条目状态。
+func set_enabled(p_enabled: bool) -> void:
+	_is_enabled = p_enabled
+	if _view_state != null:
+		_view_state.enabled = p_enabled
+		_render_entry_view(_view_state)
+
+
+## 接收展示器解析后的皮肤样式，保存引用并触发一次重绘。
+##
+## [param p_style] 可为 null，表示恢复默认外观。基类只保存并重绘；[br]
+## 子类可覆写此方法先调整布局，或在 [method _render_entry_view] 中读取
+## [method get_skin_style]。样式资源由调用方拥有，本类不修改它。
 func apply_skin_style(p_style: MenuEntryStyle) -> void:
 	_skin_style = p_style
-	_apply_skin_layout()
 	if _view_state != null:
 		_render_entry_view(_view_state)
 
 
-## 把快照中的标题与值写入标签，并按当前皮肤决定是否显示值。
+## 退出真实状态接管，用 preview_* 属性生成模拟快照并重绘。
 ##
-## [param p_view_state] 是基类刚生成的快照，保证非 null。
-func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
-	_name_label.text = p_view_state.label
-	_value_label.text = p_view_state.value_text
-	var should_show_value: bool = not p_view_state.value_text.is_empty()
-	if _skin_style != null:
-		should_show_value = should_show_value and _skin_style.show_value
-	_value_label.visible = should_show_value
-	_refresh_visuals()
+## 不改变自身 visible、entry_id 或任何菜单状态；编辑器和运行时均可调用。
+func show_editor_preview() -> void:
+	_has_applied_state = false
+	_is_enabled = preview_enabled
+	_is_focused = preview_focused
+	var label_text: String = preview_label
+	if label_text.is_empty():
+		label_text = String(entry_id) if not entry_id.is_empty() else "菜单条目"
+	_view_state = MenuEntryViewState.new()
+	_view_state.entry_id = entry_id
+	_view_state.label = label_text
+	_view_state.value_text = preview_value_text
+	_view_state.focused = preview_focused
+	_view_state.enabled = preview_enabled
+	_view_state.visible = visible
+	_view_state.using_preview = true
+	_render_entry_view(_view_state)
 
 
-## 把当前样式的布局与字体写到内部容器和标签。
+## 返回最近的条目或场景预放标识，尚未设置时为 [code]&""[/code]。
+func get_entry_id() -> StringName:
+	return entry_id
+
+
+## 返回预放视图声明的 kind；默认 [code]&""[/code] 表示服务任意类型。
+func get_view_kind() -> StringName:
+	return &""
+
+
+## 返回最近快照中已经解析的标题文本，尚未收到状态时为空字符串。
+func get_label_text() -> String:
+	if _view_state == null:
+		return ""
+	return _view_state.label
+
+
+## 返回最近快照中已经解析的值文本，尚未收到状态时为空字符串。
+func get_value_text() -> String:
+	if _view_state == null:
+		return ""
+	return _view_state.value_text
+
+
+## 返回当前是否按焦点绘制；不代表会话焦点或键盘焦点。
+func is_focused() -> bool:
+	return _is_focused
+
+
+## 返回当前是否按可用状态绘制；不代表业务条目的实时状态。
+func is_enabled() -> bool:
+	return _is_enabled
+
+
+## 返回最近一次显示快照；尚无数据时为 null。
 ##
-## 无皮肤时逐项恢复内置默认值；只修改本实例的节点级覆盖和最小尺寸。
-func _apply_skin_layout() -> void:
-	var min_size: Vector2 = Vector2(420.0, 56.0)
-	var left: int = 18
-	var right: int = 18
-	var top: int = 10
-	var bottom: int = 10
-	var separation: int = 12
-	var marker: String = ">"
-	var marker_width: float = 24.0
-	var name_align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
-	var value_align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var name_font: Font = null
-	var value_font: Font = null
-	var marker_font: Font = null
-	var name_size: int = 28
-	var value_size: int = 24
-	var marker_size: int = 26
-	if _skin_style != null:
-		min_size = _skin_style.minimum_size
-		left = _skin_style.padding_left
-		right = _skin_style.padding_right
-		top = _skin_style.padding_top
-		bottom = _skin_style.padding_bottom
-		separation = _skin_style.content_separation
-		marker = _skin_style.focus_marker
-		marker_width = _skin_style.marker_min_width
-		name_align = _skin_style.name_alignment
-		value_align = _skin_style.value_alignment
-		name_font = _skin_style.name_font
-		value_font = _skin_style.value_font
-		marker_font = _skin_style.marker_font
-		name_size = _skin_style.name_font_size
-		value_size = _skin_style.value_font_size
-		marker_size = _skin_style.marker_font_size
-	custom_minimum_size = min_size
-	_margin.add_theme_constant_override("margin_left", left)
-	_margin.add_theme_constant_override("margin_right", right)
-	_margin.add_theme_constant_override("margin_top", top)
-	_margin.add_theme_constant_override("margin_bottom", bottom)
-	_row.add_theme_constant_override("separation", separation)
-	_arrow_label.custom_minimum_size = Vector2(marker_width, 0.0)
-	_arrow_label.visible = not marker.is_empty()
-	_name_label.horizontal_alignment = name_align
-	_value_label.horizontal_alignment = value_align
-	_apply_label_font(_arrow_label, marker_font, marker_size)
-	_apply_label_font(_name_label, name_font, name_size)
-	_apply_label_font(_value_label, value_font, value_size)
+## 返回对象归本视图所有，调用方只应读取，不应改写后期待菜单状态同步。
+func get_view_state() -> MenuEntryViewState:
+	return _view_state
 
 
-## 为 [param p_label] 设置字体与字号；字体为 null 时移除字体覆盖。
+## 返回展示器最近传入的皮肤样式；没有匹配样式时为 null。
+func get_skin_style() -> MenuEntryStyle:
+	return _skin_style
+
+
+## 子类覆写的绘制入口，接收本次状态、焦点和预览数据的统一快照。
 ##
-## [param p_size] 是直接写入标签覆盖项的字号，不做范围裁剪。
-func _apply_label_font(p_label: Label, p_font: Font, p_size: int) -> void:
-	if p_font == null:
-		p_label.remove_theme_font_override("font")
-	else:
-		p_label.add_theme_font_override("font", p_font)
-	p_label.add_theme_font_size_override("font_size", p_size)
+## [param _p_view_state] 是刚生成的新快照，调用方保证非 null。[br]
+## 基类实现为空。建议只在这里根据快照更新节点或自绘，不要修改条目状态。
+func _render_entry_view(_p_view_state: MenuEntryViewState) -> void:
+	pass
 
 
-## 创建一套新的圆角面板样式，供 [method _init] 初始化三种状态使用。
+## 在编辑器且尚未接管真实状态时，按 preview_* 字段刷新模拟显示。
 ##
-## [param p_background] 是背景色，写入 [member StyleBoxFlat.bg_color]。[br]
-## [param p_border] 是四边边框颜色，写入 [member StyleBoxFlat.border_color]。[br]
-## [param p_border_width] 同时用作上、下、左、右四条边框的宽度。[br]
-## 四角圆角半径固定为 8，不读取 Theme。无信号或其它状态副作用。[br]
-## [b]返回：[/b]每次调用都新建的独立 [StyleBoxFlat]，调用方负责其生命周期。
-func _build_style(
-	p_background: Color,
-	p_border: Color,
-	p_border_width: int,
-) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = p_background
-	style.border_color = p_border
-	style.border_width_left = p_border_width
-	style.border_width_top = p_border_width
-	style.border_width_right = p_border_width
-	style.border_width_bottom = p_border_width
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_left = 8
-	style.corner_radius_bottom_right = 8
-	return style
-
-
-## 根据本地焦点、可用状态和当前皮肤刷面板、标记与文字颜色。
-##
-## 无皮肤时保持原有配色；有皮肤时读取 MenuEntryStyle，未设置面板样式则回退内置样式。
-## 每次调用只更新节点覆盖项，不重建节点，也不改菜单状态。
-func _refresh_visuals() -> void:
-	var show_panel: bool = true
-	if _skin_style != null:
-		show_panel = _skin_style.show_panel
-	if not show_panel:
-		add_theme_stylebox_override("panel", _empty_style)
-	elif _skin_style != null and _is_focused and _skin_style.focused_panel != null:
-		add_theme_stylebox_override("panel", _skin_style.focused_panel)
-	elif _skin_style != null and _is_enabled and _skin_style.normal_panel != null:
-		add_theme_stylebox_override("panel", _skin_style.normal_panel)
-	elif _skin_style != null and not _is_enabled and _skin_style.disabled_panel != null:
-		add_theme_stylebox_override("panel", _skin_style.disabled_panel)
-	elif _is_focused:
-		add_theme_stylebox_override("panel", _focused_style)
-	elif _is_enabled:
-		add_theme_stylebox_override("panel", _normal_style)
-	else:
-		add_theme_stylebox_override("panel", _disabled_style)
-	var marker: String = ">"
-	var marker_color: Color = Color(1.0, 0.85, 0.35)
-	var name_color: Color = Color(0.93, 0.95, 1.0)
-	var value_color: Color = Color(0.72, 0.8, 1.0)
-	if _skin_style != null:
-		marker = _skin_style.focus_marker
-		marker_color = _skin_style.marker_color
-		name_color = _skin_style.name_color
-		value_color = _skin_style.value_color
-	_arrow_label.text = marker if _is_focused else " "
-	if not _is_enabled:
-		marker_color = Color(0.45, 0.48, 0.57)
-		name_color = Color(0.45, 0.48, 0.57)
-		value_color = Color(0.4, 0.44, 0.55)
-		if _skin_style != null:
-			marker_color = _skin_style.marker_disabled_color
-			name_color = _skin_style.name_disabled_color
-			value_color = _skin_style.value_disabled_color
-	elif _is_focused:
-		name_color = Color(1.0, 0.96, 0.8)
-		value_color = Color(1.0, 0.9, 0.62)
-		if _skin_style != null:
-			name_color = _skin_style.name_focused_color
-			value_color = _skin_style.value_focused_color
-	_arrow_label.add_theme_color_override("font_color", marker_color)
-	_name_label.add_theme_color_override("font_color", name_color)
-	_value_label.add_theme_color_override("font_color", value_color)
+## 运行时不执行；由导出属性 setter 和子类初始化末尾触发，不修改 visible。
+func _refresh_standalone_preview() -> void:
+	if not Engine.is_editor_hint() or _has_applied_state:
+		return
+	show_editor_preview()

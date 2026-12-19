@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://v18nghsaq4v"
-path="res://.godot/imported/menu_entry_view_base.svg-8660a29dc92e94319b81ba67608dfe2e.ctex"
+uid="uid://buh2xobjxf3bb"
+path="res://.godot/imported/menu_entry_view_default.svg-07f7f00ae167ad0e312b7dee310bf42b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/menu_box/icons/menu_entry_view_base.svg"
-dest_files=["res://.godot/imported/menu_entry_view_base.svg-8660a29dc92e94319b81ba67608dfe2e.ctex"]
+source_file="res://addons/menu_box/icons/menu_entry_view_default.svg"
+dest_files=["res://.godot/imported/menu_entry_view_default.svg-07f7f00ae167ad0e312b7dee310bf42b.ctex"]
 
 [params]
 
