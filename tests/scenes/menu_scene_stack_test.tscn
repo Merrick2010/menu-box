@@ -1,0 +1,361 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/menu_scene_stack_test.gd" id="1_main_script"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_controller.gd" id="2_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="PackedScene" path="res://addons/menu_box/views/menu_entry_view.tscn" id="5_entry_view"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_scene_host.gd" id="6_scene_host"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_page.gd" id="7_page"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_entry.gd" id="8_entry"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+bg_color = Color(0.055, 0.075, 0.12, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.31, 0.45, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_base_badge"]
+bg_color = Color(0.15, 0.12, 0.06, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.46, 0.2, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_return_panel"]
+bg_color = Color(0.04, 0.055, 0.095, 0.9)
+border_width_left = 2
+border_color = Color(0.4, 0.3, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[node name="MenuSceneStackTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.027, 0.039, 0.067, 1)
+
+[node name="BaseLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AccentBar" type="ColorRect" parent="BaseLayer"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.78, 0.32, 1)
+
+[node name="PageMargin" type="MarginContainer" parent="BaseLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 22
+
+[node name="PageColumn" type="VBoxContainer" parent="BaseLayer/PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="HeaderRow" type="HBoxContainer" parent="BaseLayer/PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EyebrowLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "MENU BOX / SCENE STACK DEMO"
+
+[node name="HeaderSpacer" type="Control" parent="BaseLayer/PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="BaseBadge" type="Label" parent="BaseLayer/PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_base_badge")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.82, 0.48, 1)
+text = "BASE LAYER · 永不销毁"
+
+[node name="StackLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.66, 0.74, 0.88, 1)
+text = "STACK 1 · root"
+
+[node name="TitleLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
+text = "场景式子菜单测试台"
+
+[node name="SubtitleLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.64, 0.72, 0.86, 1)
+text = "唯一的 MenuStack 与 MenuContext，叠加独立 Control 场景：父层保留视图，子层冻结或仅禁输入。"
+autowrap_mode = 3
+
+[node name="HeaderRule" type="ColorRect" parent="BaseLayer/PageMargin/PageColumn"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="BodyRow" type="HBoxContainer" parent="BaseLayer/PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="MenuColumn" type="VBoxContainer" parent="BaseLayer/PageMargin/PageColumn/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="FocusLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "FOCUS —"
+
+[node name="MenuEntries" type="VBoxContainer" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="OpenSettingsPreview" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries" instance=ExtResource("5_entry_view")]
+unique_name_in_owner = true
+layout_mode = 2
+entry_id = &"open_settings"
+preview_label = "设置 · Settings"
+preview_value_text = "PUSH →"
+
+[node name="OpenProfilePreview" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries" instance=ExtResource("5_entry_view")]
+layout_mode = 2
+entry_id = &"open_profile"
+preview_label = "档案 · Profile"
+preview_value_text = "PUSH →"
+
+[node name="OpenSettingsAgainPreview" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries" instance=ExtResource("5_entry_view")]
+layout_mode = 2
+entry_id = &"open_settings_again"
+preview_label = "再次打开设置 · Cached settings"
+preview_value_text = "PUSH →"
+
+[node name="ClearReturnLogPreview" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries" instance=ExtResource("5_entry_view")]
+layout_mode = 2
+entry_id = &"clear_return_log"
+preview_label = "清空返回记录 · Clear log"
+preview_value_text = "LOCAL"
+
+[node name="RootHint" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.57, 0.65, 0.8, 1)
+text = "提示：设置页保存的是同一会话与视图；档案页每次重建；在设置内再次打开设置会新建一层。"
+autowrap_mode = 3
+
+[node name="SidePanel" type="PanelContainer" parent="BaseLayer/PageMargin/PageColumn/BodyRow"]
+custom_minimum_size = Vector2(388, 0)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="InfoMargin" type="MarginContainer" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="InfoColumn" type="VBoxContainer" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StackTitle" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "LIVE STACK / 共享栈"
+
+[node name="StackDetails" type="RichTextLabel" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 14
+theme_override_colors/default_color = Color(0.82, 0.87, 0.95, 1)
+bbcode_enabled = true
+text = "等待共享栈状态"
+fit_content = true
+scroll_active = false
+
+[node name="InfoRuleA" type="ColorRect" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="ReturnTitle" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "LAST RETURN / 最近返回值"
+
+[node name="ReturnValueLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_return_panel")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.82, 0.88, 0.97, 1)
+text = "尚未从子菜单返回。"
+autowrap_mode = 3
+
+[node name="InfoRuleB" type="ColorRect" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="ControlsTitle" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.78, 0.32, 1)
+text = "CONTROLS / 操作"
+
+[node name="ControlsLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn/BodyRow/SidePanel/InfoMargin/InfoColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7, 0.77, 0.9, 1)
+text = "方向键 移动　　Z / Enter 确认
+X / Esc 请求取消　　鼠标 悬停 / 左键"
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.56, 0.9, 0.78, 1)
+text = "正在初始化场景宿主……"
+autowrap_mode = 3
+
+[node name="FooterRule" type="ColorRect" parent="BaseLayer/PageMargin/PageColumn"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="FooterLabel" type="Label" parent="BaseLayer/PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.56, 0.63, 0.78, 1)
+text = "SCENE HOST  →  SHARED STACK  →  SESSION STATE  →  ACTION  →  RETURN VALUE  →  PARENT VIEW"
+horizontal_alignment = 1
+
+[node name="MenuSceneHost" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_scene_host")
+
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("3_router")
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../BaseLayer/PageMargin/PageColumn/BodyRow/MenuColumn/MenuEntries")
+entry_view_scene = ExtResource("5_entry_view")
+
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter", "scene_host")]
+script = ExtResource("2_controller")
+auto_setup = false
+initial_page_id = &"root"
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+scene_host = NodePath("../MenuSceneHost")
+
+[node name="MenuPages" type="Node" parent="MenuController"]
+
+[node name="RootPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("7_page")
+page_id = &"root"
+initial_focus_id = &"open_settings"
+
+[node name="OpenSettings" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("8_entry")
+entry_id = &"open_settings"
+label = "设置 · Settings"
+value_text = "PUSH →"
+
+[node name="OpenProfile" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("8_entry")
+entry_id = &"open_profile"
+label = "档案 · Profile"
+value_text = "PUSH →"
+
+[node name="OpenSettingsAgain" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("8_entry")
+entry_id = &"open_settings_again"
+label = "再次打开设置 · Cached settings"
+value_text = "PUSH →"
+
+[node name="ClearReturnLog" type="Node" parent="MenuController/MenuPages/RootPage"]
+script = ExtResource("8_entry")
+entry_id = &"clear_return_log"
+label = "清空返回记录 · Clear log"
+value_text = "LOCAL"

@@ -39,6 +39,10 @@ signal setup_completed
 ## 不会调用 setup 或创建运行时栈。
 @export var preview_in_editor: bool = true
 
+## 可选的场景式子菜单宿主。[br]
+## 留空时查找后代中的第一个 MenuSceneHost；找到后由宿主接管展示与分层。
+@export var scene_host: MenuSceneHost = null
+
 
 ## 页面标识到已注册 MenuPage 的映射。
 var pages: Dictionary[StringName, MenuPage] = {}
@@ -135,6 +139,8 @@ func setup() -> bool:
 		presenter = _find_presenter(self)
 	if router == null:
 		router = _find_router(self)
+	if scene_host == null:
+		scene_host = _find_scene_host(self)
 	context = MenuContext.new()
 	stack = MenuStack.new(context)
 	pages.clear()
@@ -148,9 +154,15 @@ func setup() -> bool:
 			return false
 	if router != null:
 		router.stack = stack
-	if presenter != null:
-		presenter.bind(stack, router, presenter.view_container)
 	_is_setup = true
+	if scene_host != null and not scene_host.attach(self):
+		push_error("MenuController 无法连接场景式子菜单宿主。")
+		_is_setup = false
+		if presenter != null:
+			presenter.unbind()
+		return false
+	if scene_host == null and presenter != null:
+		presenter.bind(stack, router, presenter.view_container)
 	if not initial_page_id.is_empty() and not stack.push_page(initial_page_id):
 		push_error("MenuController 无法打开初始页面 '%s'。" % initial_page_id)
 	setup_completed.emit()
@@ -352,6 +364,17 @@ func _find_router(p_root: Node) -> MenuInputRouter:
 		if child is MenuInputRouter:
 			return child as MenuInputRouter
 		var found: MenuInputRouter = _find_router(child)
+		if found != null:
+			return found
+	return null
+
+
+## 在子树中查找第一个场景式子菜单宿主。
+func _find_scene_host(p_root: Node) -> MenuSceneHost:
+	for child: Node in p_root.get_children():
+		if child is MenuSceneHost:
+			return child as MenuSceneHost
+		var found: MenuSceneHost = _find_scene_host(child)
 		if found != null:
 			return found
 	return null

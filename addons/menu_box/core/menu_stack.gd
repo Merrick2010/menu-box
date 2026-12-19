@@ -26,6 +26,16 @@ signal focus_changed(previous_id: StringName, current_id: StringName)
 ## 转发会话拒绝，或报告栈级动作与页面错误。
 signal action_rejected(entry_id: StringName, reason: MenuResult.RejectionReason)
 
+## 活动子会话正常返回或被取消后发出，携带返回数据与父会话。[br]
+## 直接弹出根会话、替换会话与清空栈不会发出本通知。
+signal submenu_returned(
+	child_page_id: StringName,
+	child_session: MenuSession,
+	parent_session: MenuSession,
+	return_value: Variant,
+	cancelled: bool,
+)
+
 
 ## 栈共享的菜单上下文，默认使用新的空上下文。
 var context: MenuContext
@@ -89,7 +99,7 @@ func push_session(p_session: MenuSession) -> bool:
 func pop() -> bool:
 	if _is_processing or _sessions.is_empty():
 		return false
-	_pop_active_session()
+	_pop_active_session(MenuResult.pop())
 	return true
 
 
@@ -200,11 +210,11 @@ func _apply_result(p_result: MenuResult) -> MenuResult:
 			return _replace_result_page(p_result)
 		MenuResult.Kind.POP:
 			if _sessions.size() > 1:
-				_pop_active_session()
+				_pop_active_session(p_result)
 			return p_result
 		MenuResult.Kind.CANCEL_REQUESTED:
 			if _sessions.size() > 1:
-				_pop_active_session()
+				_pop_active_session(p_result)
 			return p_result
 	return p_result
 
@@ -240,8 +250,8 @@ func _replace_result_page(p_result: MenuResult) -> MenuResult:
 	return p_result
 
 
-## 在不检查重入的情况下弹出当前栈顶并通知活动会话变化。
-func _pop_active_session() -> void:
+## 在不检查重入的情况下弹出当前栈顶并通知活动会话变化及子菜单返回。
+func _pop_active_session(p_result: MenuResult = null) -> void:
 	var previous: MenuSession = get_active_session()
 	_disconnect_session(previous)
 	_sessions.remove_at(_sessions.size() - 1)
@@ -249,6 +259,18 @@ func _pop_active_session() -> void:
 	if current != null:
 		_connect_session(current)
 	_emit_active_session_changed(previous, current)
+	if p_result == null or previous == null or current == null:
+		return
+	var child_page_id: StringName = &""
+	if previous.state != null:
+		child_page_id = previous.state.page_id
+	submenu_returned.emit(
+		child_page_id,
+		previous,
+		current,
+		p_result.return_value,
+		p_result.kind == MenuResult.Kind.CANCEL_REQUESTED,
+	)
 
 
 ## 发出活动会话变化通知并随后发出通用变化通知。

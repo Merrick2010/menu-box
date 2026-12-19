@@ -1,0 +1,206 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://tests/scenes/menu_stack_submenu.gd" id="1_frame_script"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_page.gd" id="2_page"]
+[ext_resource type="Script" path="res://addons/menu_box/components/menu_entry.gd" id="3_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/views/menu_presenter.gd" id="4_presenter"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.048, 0.085, 0.12, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.86, 0.8, 0.55)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_payload"]
+bg_color = Color(0.025, 0.035, 0.06, 0.9)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.27, 0.4, 1)
+border_width_left = 3
+border_color = Color(0.35, 0.86, 0.8, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[node name="Submenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_frame_script")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.016, 0.025, 0.047, 0.76)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(744, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="Column" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EyebrowRow" type="HBoxContainer" parent="Center/Panel/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Eyebrow" type="Label" parent="Center/Panel/Margin/Column/EyebrowRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.35, 0.86, 0.8, 1)
+text = "SUBMENU SCENE · menu_stack_profile.tscn"
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/Column/EyebrowRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ReuseBadge" type="Label" parent="Center/Panel/Margin/Column/EyebrowRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.58, 0.66, 0.81, 1)
+text = "reuse_session = false"
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
+text = "档案"
+
+[node name="Description" type="Label" parent="Center/Panel/Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.67, 0.74, 0.87, 1)
+text = "本页 reuse_session = false。每次返回都会释放场景；下次打开恢复默认值。"
+autowrap_mode = 3
+
+[node name="PayloadPanel" type="PanelContainer" parent="Center/Panel/Margin/Column"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_payload")
+
+[node name="PayloadLabel" type="Label" parent="Center/Panel/Margin/Column/PayloadPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.8, 0.87, 0.97, 1)
+text = "PAYLOAD · 等待创建会话"
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="TopRule" type="ColorRect" parent="Center/Panel/Margin/Column"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="Entries" type="VBoxContainer" parent="Center/Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BottomRule" type="ColorRect" parent="Center/Panel/Margin/Column"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.19, 0.25, 0.37, 1)
+
+[node name="Footer" type="Label" parent="Center/Panel/Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.58, 0.66, 0.81, 1)
+text = "方向键选择 · Z / Enter 确认 · X / Esc 请求取消 · 关闭后上层返回值出现在根页右侧"
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../Center/Panel/Margin/Column/Entries")
+
+[node name="MenuPage" type="Node" parent="."]
+script = ExtResource("2_page")
+page_id = &"profile"
+initial_focus_id = &"public_profile"
+reuse_session = false
+
+[node name="PublicProfile" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"public_profile"
+kind = &"toggle"
+value = true
+label = "公开档案 · Public profile"
+value_text = "ON"
+
+[node name="ProfileVisibility" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"profile_visibility"
+kind = &"slider"
+value = 40
+label = "公开范围 · Visibility"
+value_text = "40%"
+
+[node name="SaveProfile" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"save_profile"
+kind = &"button"
+label = "保存并返回 · Save profile"
+value_text = "POP · 携带档案状态"
+
+[node name="CancelProfile" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"cancel_profile"
+kind = &"button"
+label = "取消并返回 · Cancel"
+value_text = "CANCEL · saved=false"
+
+[node name="OpenAdvanced" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"open_advanced"
+kind = &"button"
+label = "打开高级选项 · Advanced"
+value_text = "PUSH · 叠加到第三层"
+
+[node name="OpenProfileNested" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"open_profile_nested"
+kind = &"button"
+label = "递归打开档案 · Open profile again"
+value_text = "PUSH · 第二个场景实例"

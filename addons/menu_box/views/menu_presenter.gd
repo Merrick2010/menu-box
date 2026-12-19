@@ -33,6 +33,12 @@ var stack: MenuStack = null
 ## 可选的输入路由器，用于把鼠标悬停和左键点击转成菜单意图。
 var router: MenuInputRouter = null
 
+## 是否把展示器固定到一个指定会话，而不是跟随栈顶会话。
+var _is_pinned: bool = false
+
+## 固定展示的会话，仅在 [member _is_pinned] 为 true 时有效。
+var _pinned_session: MenuSession = null
+
 ## 可选的条目视图工厂，接收 MenuEntryState 并返回新的 Control。[br]
 ## 无效时使用默认视图。
 var entry_view_factory: Callable = Callable()
@@ -84,6 +90,53 @@ func bind(
 	p_router: MenuInputRouter = null,
 	p_container: Control = null,
 ) -> void:
+	_is_pinned = false
+	_pinned_session = null
+	_bind_stack(p_stack, p_router, p_container)
+
+
+## 绑定菜单栈并把展示器固定在指定会话，其他会话切换时保留当前视图。[br]
+## 固定会话为 null 时保持空视图，直到宿主重新绑定。[br]
+## 子菜单场景使用本方法让每层展示器只观察自己的会话。
+func bind_session(
+	p_stack: MenuStack,
+	p_session: MenuSession,
+	p_router: MenuInputRouter = null,
+	p_container: Control = null,
+) -> void:
+	_is_pinned = true
+	_pinned_session = p_session
+	_bind_stack(p_stack, p_router, p_container)
+
+
+## 返回固定展示的会话，未固定时返回 null。
+func get_pinned_session() -> MenuSession:
+	if not _is_pinned:
+		return null
+	return _pinned_session
+
+
+## 判断展示器当前是否固定在指定会话。[br]
+## 未固定的展示器始终返回 false。
+func is_pinned_to(p_session: MenuSession) -> bool:
+	return _is_pinned and _pinned_session == p_session
+
+
+## 返回展示器实际呈现的会话，固定时忽略栈顶，否则返回栈顶会话。
+func get_presented_session() -> MenuSession:
+	if _is_pinned:
+		return _pinned_session
+	if stack == null:
+		return null
+	return stack.get_active_session()
+
+
+## 完成旧绑定清理、信号连接与首次视图同步。
+func _bind_stack(
+	p_stack: MenuStack,
+	p_router: MenuInputRouter,
+	p_container: Control,
+) -> void:
 	clear_editor_preview()
 	_disconnect_stack()
 	_clear_views()
@@ -97,7 +150,7 @@ func bind(
 	stack.changed.connect(_on_stack_changed)
 	stack.focus_changed.connect(_on_stack_focus_changed)
 	stack.action_rejected.connect(_on_stack_action_rejected)
-	if stack.get_active_session() != null:
+	if get_presented_session() != null:
 		_sync_views()
 
 
@@ -109,6 +162,8 @@ func unbind() -> void:
 	_clear_views()
 	stack = null
 	router = null
+	_is_pinned = false
+	_pinned_session = null
 	_scene_views.clear()
 	_scene_view_kinds.clear()
 
@@ -202,7 +257,7 @@ func _sync_views() -> void:
 	if stack == null or view_container == null:
 		_clear_views()
 		return
-	var session: MenuSession = stack.get_active_session()
+	var session: MenuSession = get_presented_session()
 	if session == null or session.state == null:
 		_clear_views()
 		return
@@ -454,12 +509,19 @@ func _on_active_session_changed(
 	_p_previous_session: MenuSession,
 	_p_current_session: MenuSession,
 ) -> void:
+	if _is_pinned:
+		if _p_current_session == _pinned_session:
+			_sync_views()
+		return
 	_clear_views()
 	_sync_views()
 
 
 ## 活动会话的通用状态变化到达时，按最新状态校对视图。
 func _on_stack_changed() -> void:
+	if _is_pinned:
+		if stack == null or stack.get_active_session() != _pinned_session:
+			return
 	_sync_views()
 
 
@@ -468,6 +530,9 @@ func _on_stack_focus_changed(
 	p_previous_id: StringName,
 	p_current_id: StringName,
 ) -> void:
+	if _is_pinned:
+		if stack == null or stack.get_active_session() != _pinned_session:
+			return
 	var previous_view: Control = get_view(p_previous_id)
 	if previous_view != null:
 		_apply_view_focus(previous_view, false)
@@ -481,11 +546,17 @@ func _on_stack_action_rejected(
 	p_entry_id: StringName,
 	p_reason: MenuResult.RejectionReason,
 ) -> void:
+	if _is_pinned:
+		if stack == null or stack.get_active_session() != _pinned_session:
+			return
 	feedback_requested.emit(p_entry_id, p_reason)
 
 
 ## 鼠标进入可见条目视图时，通过路由器请求聚焦该条目。
 func _on_view_mouse_entered(p_entry_id: StringName) -> void:
+	if _is_pinned:
+		if stack == null or stack.get_active_session() != _pinned_session:
+			return
 	if router == null:
 		return
 	var view: Control = get_view(p_entry_id)
@@ -496,6 +567,9 @@ func _on_view_mouse_entered(p_entry_id: StringName) -> void:
 
 ## 左键按下可见条目视图时先消费事件，再通过路由器请求激活该条目。
 func _on_view_gui_input(p_event: InputEvent, p_entry_id: StringName) -> void:
+	if _is_pinned:
+		if stack == null or stack.get_active_session() != _pinned_session:
+			return
 	if not (p_event is InputEventMouseButton):
 		return
 	var mouse_event: InputEventMouseButton = p_event as InputEventMouseButton

@@ -4,11 +4,11 @@
 
 ## 目录结构
 
-- `addons/menu_box/components/`：`MenuController`、`MenuPage`、`MenuEntry`、`MenuInputRouter` 等场景组件。
+- `addons/menu_box/components/`：`MenuController`、`MenuPage`、`MenuEntry`、`MenuInputRouter`、`MenuSceneHost`、`MenuSceneRegistration` 等场景组件。
 - `addons/menu_box/core/`：菜单状态、会话、栈、上下文、意图与结果等运行时核心。
 - `addons/menu_box/navigation/`：线性、网格与空间导航策略。
 - `addons/menu_box/views/`：`MenuPresenter` 与可复用的 `MenuEntryView`。
-- `addons/menu_box/icons/`：通过 `@icon` 绑定到插件入口与全部脚本类的 18 枚 Godot 原生风格 SVG 图标。
+- `addons/menu_box/icons/`：通过 `@icon` 绑定到插件入口与全部脚本类的 20 枚 Godot 原生风格 SVG 图标。
 - `tests/`：无头单元测试及真实场景集成测试。
 
 ## 图标
@@ -26,6 +26,10 @@
 
 完整的页面定义、动作登记、线性与网格导航、会话复用、禁用与拒绝反馈、编辑器预览以及鼠标激活示例可参考 `tests/scenes/menu_box_test.tscn`。该场景已设为项目主场景，可在 Godot 中运行后用方向键移动、`Z` 或 `Enter` 确认、`X` 或 `Escape` 返回，也可用鼠标悬停聚焦并左键激活。
 
+需要在独立 `.tscn` 中实现叠加子菜单时，把 `MenuSceneHost` 接到控制器，并登记 `MenuSceneRegistration`。各层共用唯一的 `MenuStack` 和 `MenuContext`，宿主负责实例化、父层冻结或仅隔离输入、空闲复用、释放以及隔离的展示器绑定；`MenuResult.pop` / `cancel_requested` 可携带返回值，通过 `MenuStack.submenu_returned` 交还父层。可运行 `tests/scenes/menu_scene_stack_test.tscn` 体验多层嵌套、递归打开、缓存复用和返回值链路。
+
+**完整使用手册见 [usage.md](usage.md)**：涵盖安装、基础菜单、动作与结果、动态条目、导航、自定义视图、场景式子菜单、信号与常见配置问题。
+
 ## 测试
 
 使用 Godot 4.8 命令行运行全部无头测试：
@@ -34,4 +38,4 @@
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-测试覆盖核心状态、会话、栈、上下文、意图与结果、输入路由器、导航策略、节点、展示器、编辑器预览，以及真实场景中的完整交互链路。
+测试覆盖核心状态、会话、栈、上下文、意图与结果、输入路由器、导航策略、节点、展示器、编辑器预览，以及基础菜单和场景式子菜单真实场景中的完整交互链路。

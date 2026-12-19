@@ -55,6 +55,9 @@ var page_id: StringName = &""
 ## 压入或替换页面时传递给页面工厂的数据。
 var payload: Variant = null
 
+## 返回上一层时携带的数据，仅 [constant Kind.POP] 与 [constant Kind.CANCEL_REQUESTED] 使用。
+var return_value: Variant = null
+
 ## 拒绝原因，仅 [constant Kind.REJECTED] 使用。
 var reason: RejectionReason = RejectionReason.NONE
 
@@ -79,9 +82,11 @@ static func submitted(p_entry_id: StringName) -> MenuResult:
 	return result
 
 
-## 创建请求返回的结果。
-static func cancel_requested() -> MenuResult:
-	return MenuResult.new(Kind.CANCEL_REQUESTED)
+## 创建请求取消并返回上一层的结果，可携带返回数据。
+static func cancel_requested(p_return_value: Variant = null) -> MenuResult:
+	var result: MenuResult = MenuResult.new(Kind.CANCEL_REQUESTED)
+	result.return_value = p_return_value
+	return result
 
 
 ## 创建请求压入页面的结果。
@@ -92,9 +97,11 @@ static func push(p_page_id: StringName, p_payload: Variant = null) -> MenuResult
 	return result
 
 
-## 创建请求弹出页面的结果。
-static func pop() -> MenuResult:
-	return MenuResult.new(Kind.POP)
+## 创建请求正常返回上一层的结果，可携带返回数据。
+static func pop(p_return_value: Variant = null) -> MenuResult:
+	var result: MenuResult = MenuResult.new(Kind.POP)
+	result.return_value = p_return_value
+	return result
 
 
 ## 创建请求替换当前页面的结果。
