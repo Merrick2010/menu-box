@@ -22,15 +22,17 @@
 
 把 `addons/menu_box/` 复制到项目，然后在「项目设置 → 插件」中启用 MenuBox。插件没有外部依赖，不需要添加 autoload；`addons/menu_box/menu_box.gd` 只是编辑器插件入口，不用挂到菜单节点上。
 
-在「项目设置 → 输入映射」中建立以下动作，或把 `MenuInputRouter` 的六个动作名改成项目已有的动作：
+`MenuInputRouter` 默认不绑定任何输入。最简单的是直接填写逻辑键码：
 
-| 默认动作名 | 用途 |
-| --- | --- |
-| `confirm` | 确认当前条目 |
-| `cancel` | 请求返回上一页 |
-| `move_up` / `move_down` / `move_left` / `move_right` | 移动焦点 |
+| 直接按键槽位 | 示例 | 用途 |
+| --- | --- | --- |
+| `confirm_key` | `KEY_ENTER` | 确认当前条目 |
+| `cancel_key` | `KEY_ESCAPE` | 请求返回上一页 |
+| `move_up_key` / `move_down_key` / `move_left_key` / `move_right_key` | `KEY_W` / `KEY_S` / `KEY_A` / `KEY_D` | 移动焦点 |
 
-一个键可以绑定到多个动作，手柄按钮和方向轴也一样。鼠标不需要单独映射。
+也可以在「项目设置 → 输入映射」中建立工程动作，把动作名填入 `confirm_action`、`cancel_action` 和四个 `move_*_action`。手柄按钮、方向轴和自定义组合键映射成工程动作后，就能由动作名槽位接收。鼠标悬停、移出和左键不需要单独映射。
+
+动作名与直接按键六个槽位默认全为空，插件不会自动回退到 `confirm`、`ui_accept` 等名字或任何键位。六个旧工程动作名只保留在示例场景和集成测试的显式配置里；升级后的业务场景需自行设置动作名或直接按键。
 
 插件文件按职责分开：
 
@@ -65,7 +67,7 @@ MenuBox 把“配置”“运行时数据”和“显示”分开。场景节点
 
 一次确认的流程如下：
 
-1. `MenuInputRouter` 收到确认动作，生成 `MenuIntent.confirm()`，交给 `MenuStack.dispatch()`。
+1. `MenuInputRouter` 收到确认输入（命中动作名或直接按键），生成 `MenuIntent.confirm()`，交给 `MenuStack.dispatch()`。
 2. 栈把意图交给顶层 `MenuSession`。会话确认焦点条目，返回 `MenuResult.submitted(entry_id)`。
 3. 栈按“当前页面 id + 条目 id”查找动作处理器；找不到时再按“条目 id”查找全局处理器。
 4. 处理器返回新的 `MenuResult`。返回 `push`、`pop`、`replace` 等结果时，栈负责创建、压入或弹出会话；返回 `none` 时只保留处理器已经做的修改。
@@ -401,9 +403,11 @@ func _on_submenu_returned(
 | --- | --- |
 | `enabled` | 总开关，默认 `true`。关闭后所有内置入口直接返回 `false` |
 | `mouse_input_enabled` | 鼠标入口开关，默认 `true`。关闭时不影响键盘、手柄和程序调用 `route_intent` |
-| `confirm_action` / `cancel_action` | 确认和取消的 InputMap 动作名，默认 `confirm` / `cancel` |
-| `move_up_action` 等四项 | 四个移动方向的 InputMap 动作名，默认与属性同名 |
-| `route_event(event)` | 把按下的动作转为意图；释放、回显或不匹配时为 `false` |
+| `confirm_action` / `cancel_action` | 确认、取消的 InputMap 动作名，默认均为空 `&""` |
+| `move_up_action` 等四项 | 四个移动方向的 InputMap 动作名，默认均为空 `&""` |
+| `confirm_key` / `cancel_key` | 确认、取消的逻辑键码，默认均为 `KEY_NONE` |
+| `move_up_key` 等四项 | 四个移动方向的逻辑键码，默认均为 `KEY_NONE` |
+| `route_event(event)` | 把按下的动作名或直接按键转为意图；释放、回显或不匹配时为 `false` |
 | `route_intent(intent)` | 发出 `intent_generated` 并在有栈时派发该意图 |
 | `focus_entry(id)` / `activate_entry(id)` | 生成聚焦或激活意图；鼠标关闭时返回 `false` |
 | `intent_generated(intent)` | 处理一个意图前发出的信号，可用于提示音或调试 |
@@ -457,9 +461,25 @@ func _on_menu_feedback(_entry_id: StringName, reason: MenuResult.RejectionReason
 		$ErrorSound.play()
 ```
 
-### 6.4 自定义动作名
+### 6.4 动作名与直接按键
 
-`MenuInputRouter` 的六个 `*_action` 属性直接把意图映射到 InputMap：
+每个逻辑动作有两个独立的导出槽位：`*_action` 接收 InputMap 动作名，`*_key` 接收逻辑键码。不建立输入映射时，可在检查器或代码里直接填写按键。例如把移动设为 WASD，确认和取消设为回车、Esc：
+
+```gdscript
+func _ready() -> void:
+	if not controller.setup():
+		return
+	controller.router.move_up_key = KEY_W
+	controller.router.move_down_key = KEY_S
+	controller.router.move_left_key = KEY_A
+	controller.router.move_right_key = KEY_D
+	controller.router.confirm_key = KEY_ENTER
+	controller.router.cancel_key = KEY_ESCAPE
+```
+
+直接按键只处理键盘事件：要求 `pressed` 为 `true`、`echo` 为 `false`，并精确比较事件的逻辑 `keycode`，不读取 `physical_keycode`，也不检查 Ctrl、Shift、Alt 或 Meta。因此 Shift+A 仍按 A 的逻辑键码处理；不能靠这个槽位区分小写 a、Shift+A 或组合键，也不会按物理键位适配其他键盘布局。手柄方向轴和按钮、触屏或复杂组合键请先映射为工程动作，或由自己的代码调用 `route_intent()`。
+
+六个 `*_action` 属性仍可把逻辑动作接到项目已有的 InputMap 动作：
 
 ```gdscript
 controller.router.confirm_action = &"ui_accept"
@@ -470,7 +490,26 @@ controller.router.move_left_action = &"ui_left"
 controller.router.move_right_action = &"ui_right"
 ```
 
-如果手柄左摇杆只改了某个轴的死区，仍需把对应轴事件映射到这些动作。需要处理长按、组合键或触屏时，可以由自己的代码调用 `route_intent(MenuIntent.move(direction))`、`MenuIntent.confirm()`、`MenuIntent.cancel()`、`MenuIntent.focus(id)` 或 `MenuIntent.activate(id)`；这些入口与内置按键走同一个路由器和同一个菜单栈。
+两种槽位可同时填写，也可以只填其中一种。例如下面的路由器既接收工程里的 `ui_accept`，也直接接收回车键：
+
+```gdscript
+controller.router.confirm_action = &"ui_accept"
+controller.router.confirm_key = KEY_ENTER
+```
+
+动作名只有在非空、已经注册到 InputMap 且事件被该动作接受时才命中；未注册或后来被移除的名字会被跳过，不报错。动作名槽位接收 `InputEventAction` 以及映射到该动作的键、手柄事件，具体由 InputMap 决定。直接按键槽位不查询 InputMap，也不会响应 `InputEventAction`。空的动作名或 `KEY_NONE` 表示关闭该槽位，不会回退到工程里的同名动作或任何默认键。
+
+多个槽位同时命中一个事件时，仍只发出一个意图。选择顺序固定为确认、取消、上移、下移、左移、右移，与槽位是动作名还是直接按键无关。例如 `confirm_key` 与 `cancel_action` 都接受同一个事件时只会确认。`enabled = false` 会统一拦截动作名、直接按键和指针入口；`mouse_input_enabled = false` 只关闭指针入口，不影响前两种。把六个键盘槽位全部清空，鼠标悬停、点击及 `focus_entry()` / `activate_entry()` 仍可照常工作。
+
+槽位可以在运行时改绑或清空，新配置从下一事件起生效，无需重建路由器或菜单，也不会改动 InputMap。若手柄左摇杆只改了某个轴的死区，仍需把对应轴事件映射到所选工程动作。以下程序入口与内置输入走同一个路由器和菜单栈，适合长按、组合键或触屏：
+
+```gdscript
+controller.router.route_intent(MenuIntent.move(Vector2i.UP))
+controller.router.route_intent(MenuIntent.confirm())
+controller.router.route_intent(MenuIntent.cancel())
+controller.router.route_intent(MenuIntent.focus(&"settings"))
+controller.router.route_intent(MenuIntent.activate(&"settings"))
+```
 
 ## 7. 导航策略
 
@@ -1349,6 +1388,12 @@ class MenuInputRouter
     @export var move_down_action: StringName
     @export var move_left_action: StringName
     @export var move_right_action: StringName
+    @export var confirm_key: Key
+    @export var cancel_key: Key
+    @export var move_up_key: Key
+    @export var move_down_key: Key
+    @export var move_left_key: Key
+    @export var move_right_key: Key
     var stack: MenuStack
     func route_event(event: InputEvent) -> bool
     func route_intent(intent: MenuIntent) -> bool

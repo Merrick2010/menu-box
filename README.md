@@ -10,9 +10,9 @@ MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点�
 
 1. 将仓库里的 `addons/menu_box/` 复制到项目中。
 2. 打开「项目设置 → 插件」，启用 MenuBox。
-3. 在「项目设置 → 输入映射」中添加 `confirm`、`cancel`、`move_up`、`move_down`、`move_left`、`move_right`。如果项目已有同类动作，也可以直接修改 `MenuInputRouter` 上的动作名。
+3. 为 `MenuInputRouter` 配置输入。可以直接设 `confirm_key = KEY_ENTER`、`cancel_key = KEY_ESCAPE`、`move_up_key = KEY_W` 等逻辑键码，不必建立输入映射；也可以在「项目设置 → 输入映射」中建立工程动作，再把动作名填入 `confirm_action`、`cancel_action`、`move_up_action` 等槽位。
 
-键盘和手柄映射到这些动作后都会经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。
+动作名和直接按键默认都为空，插件不预设 `confirm` 或 `ui_accept` 等绑定。两种配置可以混用，同一事件只生成一个意图。键盘、手柄、鼠标和输入动作都经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。详见[输入、焦点与鼠标](usage.md#6-输入焦点与鼠标)。
 
 ## 一个普通菜单
 
@@ -129,7 +129,7 @@ func _ready() -> void:
 
 [usage.md](usage.md) 是完整手册，包含概念、可运行示例、常见扩展、排障和 API 速查。
 
-仓库里的 `tests/scenes/menu_box_test.tscn` 演示普通菜单和多种条目类型；`tests/scenes/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。在 Godot 中打开场景后按 F6 运行。
+仓库里的 `tests/scenes/menu_box_test.tscn` 演示普通菜单和多种条目类型；`tests/scenes/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。两个场景都在路由器上显式填写了六个工程动作名，便于直接沿用项目已有的输入映射。在 Godot 中打开场景后按 F6 运行。
 
 无头测试命令：
 

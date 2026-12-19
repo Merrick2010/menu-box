@@ -330,6 +330,8 @@ func test_mouse_input_toggle_blocks_view_pointer_but_not_keyboard() -> void:
 	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
 	var router: MenuInputRouter = MenuInputRouter.new()
 	router.stack = stack
+	router.move_down_action = &"move_down"
+	router.confirm_action = &"confirm"
 	router.mouse_input_enabled = false
 	var container: Control = Control.new()
 	var presenter: MenuPresenter = MenuPresenter.new()
@@ -380,6 +382,7 @@ func test_stack_feedback_lifecycle_and_refresh() -> void:
 	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
 	var router: MenuInputRouter = MenuInputRouter.new()
 	router.stack = stack
+	router.confirm_action = &"confirm"
 	var container: Control = Control.new()
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.feedback_requested.connect(_on_feedback_requested)

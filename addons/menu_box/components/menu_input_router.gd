@@ -7,9 +7,9 @@ extends Node
 ##
 ## 菜单输入路由器。
 ##
-## 从输入动作与指针入口生成 [MenuIntent]，再同步派发给 [member stack]。[br]
-## 只负责路由，不维护菜单状态。[br]
-## 派发被业务拒绝仍算路由成功。[br]
+## 把 InputMap 动作、直接按键与指针入口转换为 [MenuIntent]，再同步派发给 [member stack]。[br]
+## 每个逻辑动作有动作名和直接按键两个槽位，默认都为空，可单独或同时设置。[br]
+## 只负责路由，不维护菜单状态。派发被业务拒绝仍算路由成功。[br]
 ## [member enabled] 是全部入口的总开关，[member mouse_input_enabled] 只控制鼠标入口。
 ##
 
@@ -33,31 +33,65 @@ signal intent_generated(intent: MenuIntent)
 ## 下一次指针事件才读取新设置，且鼠标入口仍必须满足 [member enabled]。
 @export var mouse_input_enabled: bool = true
 
-## 确认动作的 InputMap 名称，默认 [code]&"confirm"[/code]。[br]
-## [method route_event] 用 [code]is_action_pressed[/code] 匹配。本插件不创建或注册输入映射。[br]
-## 名称未绑定或为空时不会命中，运行时修改对下一次事件生效。
-@export var confirm_action: StringName = &"confirm"
+@export_group("确认")
 
-## 取消动作的 InputMap 名称，默认 [code]&"cancel"[/code]。[br]
-## 命中后生成取消意图，仅在 [member confirm_action] 未命中时匹配。[br]
-## 名称未绑定或为空时不会命中，运行时修改对下一次事件生效。
-@export var cancel_action: StringName = &"cancel"
+## 确认的 InputMap 动作名，默认空。[br]
+## 非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。
+@export var confirm_action: StringName = &""
 
-## 向上移动的 InputMap 动作名称，默认 [code]&"move_up"[/code]。[br]
-## 命中后生成方向为 [code]Vector2i.UP[/code] 的移动意图。名称未绑定或为空时不会命中。
-@export var move_up_action: StringName = &"move_up"
+## 直接触发确认的按键，默认 [code]KEY_NONE[/code]。[br]
+## 只匹配 [InputEventKey] 的逻辑 [code]keycode[/code]，不检查修饰键。
+@export var confirm_key: Key = KEY_NONE
 
-## 向下移动的 InputMap 动作名称，默认 [code]&"move_down"[/code]。[br]
-## 命中后生成方向为 [code]Vector2i.DOWN[/code] 的移动意图。名称未绑定或为空时不会命中。
-@export var move_down_action: StringName = &"move_down"
+@export_group("取消")
 
-## 向左移动的 InputMap 动作名称，默认 [code]&"move_left"[/code]。[br]
-## 命中后生成方向为 [code]Vector2i.LEFT[/code] 的移动意图。名称未绑定或为空时不会命中。
-@export var move_left_action: StringName = &"move_left"
+## 取消的 InputMap 动作名，默认空。[br]
+## 非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。
+@export var cancel_action: StringName = &""
 
-## 向右移动的 InputMap 动作名称，默认 [code]&"move_right"[/code]。[br]
-## 命中后生成方向为 [code]Vector2i.RIGHT[/code] 的移动意图。名称未绑定或为空时不会命中。
-@export var move_right_action: StringName = &"move_right"
+## 直接触发取消的按键，默认 [code]KEY_NONE[/code]。[br]
+## 只匹配 [InputEventKey] 的逻辑 [code]keycode[/code]，不检查修饰键。
+@export var cancel_key: Key = KEY_NONE
+
+@export_group("上移")
+
+## 上移的 InputMap 动作名，默认空。[br]
+## 非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。
+@export var move_up_action: StringName = &""
+
+## 直接触发上移的按键，默认 [code]KEY_NONE[/code]。[br]
+## 只匹配 [InputEventKey] 的逻辑 [code]keycode[/code]，不检查修饰键。
+@export var move_up_key: Key = KEY_NONE
+
+@export_group("下移")
+
+## 下移的 InputMap 动作名，默认空。[br]
+## 非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。
+@export var move_down_action: StringName = &""
+
+## 直接触发下移的按键，默认 [code]KEY_NONE[/code]。[br]
+## 只匹配 [InputEventKey] 的逻辑 [code]keycode[/code]，不检查修饰键。
+@export var move_down_key: Key = KEY_NONE
+
+@export_group("左移")
+
+## 左移的 InputMap 动作名，默认空。[br]
+## 非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。
+@export var move_left_action: StringName = &""
+
+## 直接触发左移的按键，默认 [code]KEY_NONE[/code]。[br]
+## 只匹配 [InputEventKey] 的逻辑 [code]keycode[/code]，不检查修饰键。
+@export var move_left_key: Key = KEY_NONE
+
+@export_group("右移")
+
+## 右移的 InputMap 动作名，默认空。[br]
+## 非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。
+@export var move_right_action: StringName = &""
+
+## 直接触发右移的按键，默认 [code]KEY_NONE[/code]。[br]
+## 只匹配 [InputEventKey] 的逻辑 [code]keycode[/code]，不检查修饰键。
+@export var move_right_key: Key = KEY_NONE
 
 
 ## 可选的共享菜单栈，默认 null。[br]
@@ -86,25 +120,25 @@ func _unhandled_input(p_event: InputEvent) -> void:
 
 ## 把单个输入事件转换为菜单意图，并返回本次事件是否生成了意图。[br]
 ## [param p_event] 要检查的输入事件。总开关关闭或为 null 时直接返回 [code]false[/code]。[br]
-## 只响应按下动作，不响应释放、回显或未绑定的输入。同一事件命中多个动作时只处理首个，[br]
-## 匹配顺序为 [member confirm_action]、[member cancel_action]、[member move_up_action]、[br]
-## [member move_down_action]、[member move_left_action]、[member move_right_action]。[br]
+## 只响应按下事件，不响应释放、回显或未绑定的输入。同一事件只处理首个命中的逻辑动作，[br]
+## 顺序为确认、取消、上移、下移、左移、右移。每个动作先检查非空动作名，再检查非 [code]KEY_NONE[/code] 的按键，[br]
+## 两项都命中也只路由一次。动作名不存在时视为未命中，不修改工程输入映射。[br]
 ## 每个匹配动作生成对应 [MenuIntent] 后交给 [method route_intent]。不检查鼠标开关或标记事件。[br]
 ## 返回 [code]true[/code] 只表示已路由，目标是否存在及业务是否接受仍由菜单栈决定。
 func route_event(p_event: InputEvent) -> bool:
 	if not enabled or p_event == null:
 		return false
-	if p_event.is_action_pressed(confirm_action):
+	if _matches_binding(p_event, confirm_action, confirm_key):
 		return route_intent(MenuIntent.confirm())
-	if p_event.is_action_pressed(cancel_action):
+	if _matches_binding(p_event, cancel_action, cancel_key):
 		return route_intent(MenuIntent.cancel())
-	if p_event.is_action_pressed(move_up_action):
+	if _matches_binding(p_event, move_up_action, move_up_key):
 		return route_intent(MenuIntent.move(Vector2i.UP))
-	if p_event.is_action_pressed(move_down_action):
+	if _matches_binding(p_event, move_down_action, move_down_key):
 		return route_intent(MenuIntent.move(Vector2i.DOWN))
-	if p_event.is_action_pressed(move_left_action):
+	if _matches_binding(p_event, move_left_action, move_left_key):
 		return route_intent(MenuIntent.move(Vector2i.LEFT))
-	if p_event.is_action_pressed(move_right_action):
+	if _matches_binding(p_event, move_right_action, move_right_key):
 		return route_intent(MenuIntent.move(Vector2i.RIGHT))
 	return false
 
@@ -144,3 +178,18 @@ func activate_entry(p_entry_id: StringName) -> bool:
 	if not mouse_input_enabled:
 		return false
 	return route_intent(MenuIntent.activate(p_entry_id))
+
+
+## 检查事件是否命中一个逻辑动作的绑定槽位。[br]
+## 空动作名与 [code]KEY_NONE[/code] 表示槽位未配置，不查询输入映射或比较键码。[br]
+## 直接按键只接受已按下且非回显的 [InputEventKey]，比较逻辑 [code]keycode[/code]。
+func _matches_binding(p_event: InputEvent, p_action: StringName, p_key: Key) -> bool:
+	if p_action != &"" and InputMap.has_action(p_action):
+		if p_event.is_action_pressed(p_action):
+			return true
+	if p_key == KEY_NONE:
+		return false
+	var key_event: InputEventKey = p_event as InputEventKey
+	if key_event == null or not key_event.pressed or key_event.echo:
+		return false
+	return key_event.keycode == p_key
