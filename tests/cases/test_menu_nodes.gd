@@ -227,7 +227,7 @@ func test_menu_page_applies_focus_and_policy() -> void:
 	expect_not_null(default_session, "无效初始焦点不阻止创建")
 	if default_session != null:
 		expect_eq(default_session.state.focus_id, &"first", "无效初始焦点保留默认首个条目")
-		expect_true(default_session.policy is LinearNavigationPolicy, "未指定策略使用默认纵向线性策略")
+		expect_true(default_session.policy is LayoutNavigationPolicy, "未指定策略使用自动布局策略")
 	page.free()
 	fallback.free()
 

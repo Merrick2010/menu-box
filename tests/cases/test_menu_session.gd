@@ -6,12 +6,12 @@ extends MenuTestCase
 ##
 
 
-## 构造会话时使用默认空状态和纵向线性策略，并按策略修复焦点。
+## 构造会话时使用默认空状态和自动布局策略，并按策略修复焦点。
 func test_constructor_defaults_and_focus_policy() -> void:
 	var empty_session: MenuSession = MenuSession.new()
 	expect_eq(empty_session.state.entries.size(), 0, "空会话不带条目")
 	expect_eq(empty_session.state.focus_id, &"", "空会话没有焦点")
-	expect_true(empty_session.policy is LinearNavigationPolicy, "默认使用线性导航策略")
+	expect_true(empty_session.policy is LayoutNavigationPolicy, "默认使用自动布局导航策略")
 	var disabled_entry: MenuEntryState = _make_entry(&"disabled")
 	disabled_entry.is_enabled = false
 	var entries: Array[MenuEntryState] = [disabled_entry, _make_entry(&"enabled")]

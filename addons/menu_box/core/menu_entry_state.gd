@@ -56,6 +56,13 @@ var value: Variant = null
 ## 通过 [method MenuSession.set_entry_position] 修改后，导航策略在下一次移动时读取新值。
 var position: Vector2 = Vector2.ZERO
 
+## 条目视图最近一次布局后的局部矩形，默认 [code]Rect2()[/code]。[br]
+## 尺寸为空表示尚无运行时布局信息。绑定 [MenuPresenter] 后由它按视图在容器中的
+## 实际位置与尺寸自动写入，不使用 [member position] 的逻辑坐标。[br]
+## [GridNavigationPolicy] 优先按本矩形寻找同方向的邻居。
+## 它是展示信息，不是业务值，不触发 [signal MenuSession.changed] 或 [signal MenuSession.focus_changed]。
+var view_rect: Rect2 = Rect2()
+
 ## 条目附带的自定义数据，默认空字典，键为非空 [StringName]。[br]
 ## 默认视图读取 [code]&"label"[/code] 作为标题（缺省回退为 [member id]）和
 ## [code]&"value_text"[/code] 作为值文本（缺省回退为字符串化的 [member value]），

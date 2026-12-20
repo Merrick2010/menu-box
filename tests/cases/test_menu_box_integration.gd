@@ -153,7 +153,7 @@ func test_scene_mounts_with_complete_configuration() -> void:
 	expect_not_null(settings_page, "注册设置页面")
 	expect_not_null(help_page, "注册帮助页面")
 	expect_not_null(playground_page, "注册综合测试页面")
-	expect_null(root_page.navigation_policy, "根页使用默认线性策略")
+	expect_null(root_page.navigation_policy, "根页未显式指定策略")
 	expect_true(root_page.reuse_session, "根页默认复用会话")
 	expect_eq(settings_page.initial_focus_id, &"volume", "设置页初焦为 volume")
 	expect_true(settings_page.reuse_session, "设置页显式保持会话复用")
@@ -178,10 +178,11 @@ func test_scene_mounts_with_complete_configuration() -> void:
 	expect_same(controller.context.get_service(&"test_scene") as Object, scene, "根脚本登记场景服务")
 	_expect_active_page(scene, &"root", 1, "挂载后的根页")
 	var root_session: MenuSession = controller.stack.get_active_session()
-	expect_true(root_session.policy is LinearNavigationPolicy, "未声明策略时使用纵向线性策略")
-	var default_linear: LinearNavigationPolicy = root_session.policy as LinearNavigationPolicy
-	expect_eq(default_linear.layout_axis, LinearNavigationPolicy.LayoutAxis.VERTICAL, "默认线性策略为纵向")
-	expect_true(default_linear.wrap_navigation, "默认线性策略回绕")
+	expect_true(root_session.policy is LayoutNavigationPolicy, "未声明策略时使用自动布局策略")
+	var default_layout: LayoutNavigationPolicy = root_session.policy as LayoutNavigationPolicy
+	expect_not_null(default_layout, "默认策略是自动布局策略")
+	if default_layout != null:
+		expect_true(default_layout.wrap_navigation, "默认自动布局策略回绕")
 	expect_eq(_get_focus_id(scene), &"open_settings", "根页初始焦点为首个可聚焦条目")
 	expect_eq(
 		root_session.state.get_entry_ids(),

@@ -131,6 +131,10 @@ var _is_editor_preview_active: bool = false
 ## 预览同步用它检查父节点并调整顺序。重复预览时与当前 view_container 比较决定是否重启。
 var _preview_container: Control = null
 
+## 当前连接布局变化通知的运行时容器，初始为 [code]null[/code]。[br]
+## 绑定运行时容器时记录，重新绑定或解绑时断开旧通知。为 null 时不监听布局变化。
+var _layout_container: Control = null
+
 
 ## 绑定菜单栈、可选路由器和容器，取消固定并立即为当前活动会话建立视图。[br]
 ## 先结束预览、断开旧栈信号并清理旧运行时视图，再保存参数、扫描预放视图。
@@ -214,9 +218,11 @@ func _bind_stack(
 	clear_editor_preview()
 	_disconnect_stack()
 	_clear_views()
+	_disconnect_layout_container()
 	stack = p_stack
 	router = p_router
 	view_container = p_container
+	_connect_layout_container()
 	_scan_scene_views()
 	if stack == null:
 		return
@@ -236,6 +242,7 @@ func unbind() -> void:
 	clear_editor_preview()
 	_disconnect_stack()
 	_clear_views()
+	_disconnect_layout_container()
 	stack = null
 	router = null
 	_is_pinned = false
@@ -401,6 +408,72 @@ func _sync_views() -> void:
 	for entry_id: StringName in existing_ids:
 		if not valid_ids.has(entry_id):
 			_remove_view(entry_id)
+	call_deferred("_capture_view_layout")
+
+
+## 监听当前运行时容器的布局变化，无参数、无返回值。[br]
+## 记录 [member view_container] 为 [member _layout_container]。非 null 时连接
+## resized。[br]
+## 若它是 [Container]，还连接 sort_children。[br]
+## 两者都转为延后同步布局矩形。
+## 不扫描、不创建视图，也不修改菜单状态。
+func _connect_layout_container() -> void:
+	_layout_container = view_container
+	if _layout_container == null:
+		return
+	_layout_container.resized.connect(_on_view_layout_changed)
+	var container: Container = _layout_container as Container
+	if container != null:
+		container.sort_children.connect(_on_view_layout_changed)
+
+
+## 断开 [member _layout_container] 上本展示器连接的布局通知，无参数、无返回值。[br]
+## 实例已失效或引用为 null 时只清空引用。只断开仍连接的 resized 与 sort_children，
+## 保留其他监听者，不修改视图或菜单状态。
+func _disconnect_layout_container() -> void:
+	if _layout_container == null or not is_instance_valid(_layout_container):
+		_layout_container = null
+		return
+	if _layout_container.resized.is_connected(_on_view_layout_changed):
+		_layout_container.resized.disconnect(_on_view_layout_changed)
+	var container: Container = _layout_container as Container
+	if container != null and container.sort_children.is_connected(_on_view_layout_changed):
+		container.sort_children.disconnect(_on_view_layout_changed)
+	_layout_container = null
+
+
+## 容器尺寸或布局变化时延后同步视图矩形，无参数、无返回值。[br]
+## 只安排 [method _capture_view_layout] 延后执行，不立即写状态、不改焦点或发出信号。
+func _on_view_layout_changed() -> void:
+	call_deferred("_capture_view_layout")
+
+
+## 把当前展示会话各条目的实际视图矩形同步到状态，无参数、无返回值。[br]
+## 没有可展示会话或其状态时直接返回。否则委托 [method _capture_view_layout_for]，
+## 写入各条目的 [member MenuEntryState.view_rect]，不改焦点或业务字段。
+func _capture_view_layout() -> void:
+	var session: MenuSession = get_presented_session()
+	if session == null or session.state == null:
+		return
+	_capture_view_layout_for(session.state)
+
+
+## 按 [param p_state] 的条目从运行时视图映射采集布局矩形。[br]
+## [param p_state] 是当前呈现的状态。有受管视图且父节点为 [member view_container]
+## 时写入 [method Control.get_rect]，坐标相对该容器。[br]
+## 缺失或已无效时写入空矩形。[br]
+## 不修改视图布局、不发出菜单通知，也不读取编辑器预览映射。
+func _capture_view_layout_for(p_state: MenuState) -> void:
+	for entry: MenuEntryState in p_state.entries:
+		var view: Control = _views.get(entry.id) as Control
+		if (
+			view == null
+			or not is_instance_valid(view)
+			or view.get_parent() != view_container
+		):
+			entry.view_rect = Rect2()
+		else:
+			entry.view_rect = view.get_rect()
 
 
 ## 确保 [param p_view] 挂在当前 [member view_container] 的直接子节点下。[br]
@@ -577,6 +650,10 @@ func _scan_scene_views(p_hide: bool = true) -> void:
 ## 采用的预放视图隐藏并清除焦点，受管视图摘除延后释放。
 ## 不清理预览映射、[member _scene_views] 或 [member _scene_view_kinds]。
 func _clear_views() -> void:
+	var session: MenuSession = get_presented_session()
+	if session != null and session.state != null:
+		for entry: MenuEntryState in session.state.entries:
+			entry.view_rect = Rect2()
 	var existing_ids: Array[StringName] = []
 	for entry_id: StringName in _views.keys():
 		existing_ids.append(entry_id)

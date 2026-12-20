@@ -44,9 +44,9 @@
 addons/menu_box/
 ├── core/          状态、会话、上下文、动作结果、栈
 ├── components/    页面、条目、控制器、输入路由器、场景宿主
-├── navigation/    线性、网格、空间导航策略
+├── navigation/    自动布局、线性、网格与空间导航策略
 ├── views/         条目展示器、默认视图、自定义视图基类和显示快照
-├── skins/         内置菜单皮肤与文字样式预设
+├── resources/     菜单皮肤、外观资源和字体预设
 ├── icons/         所有脚本的编辑器图标
 ├── templates/     新建脚本模板源码，按适用的基类名分目录
 └── menu_box.gd    编辑器插件入口，负责补装模板
@@ -520,9 +520,21 @@ controller.router.route_intent(MenuIntent.activate(&"settings"))
 
 ## 7. 导航策略
 
-`MenuPage.navigation_policy` 决定上下左右怎样选择条目。留空时页面会话使用默认的纵向线性策略 `LinearNavigationPolicy`。策略资源可以在检查器创建，也可以由代码赋值；在页面创建会话前设置最直接。运行中的 `session.policy` 也是公开属性，修改它会立即影响该会话后续移动。多个页面共用同一份资源时，改动也会同时生效。
+`MenuPage.navigation_policy` 决定上下左右怎样选择条目。留空时页面会话使用默认的 `LayoutNavigationPolicy`，它会读取展示器中的实际控件布局。策略资源可以在检查器创建，也可以由代码赋值；在页面创建会话前设置最直接。运行中的 `session.policy` 也是公开属性，修改它会立即影响该会话后续移动。多个页面共用同一份资源时，改动也会同时生效。
 
-### 7.1 LinearNavigationPolicy
+### 7.1 LayoutNavigationPolicy（默认）
+
+页面没有显式指定策略时使用它。`MenuPresenter` 把各条目控件的矩形写入 `MenuEntryState.view_rect`，策略据此响应对应方向：
+
+- 横向排布时，左、右键寻找相邻项；纵向排布时，上、下键寻找相邻项。`GridContainer` 按实际行列移动，末行不满也能正确走到同一列或同一行，不会沿条目编号斜跳。
+- 两个条目在移动的交叉轴上有重叠关系时，视为同行或同列：横向移动比较纵向中心，纵向移动比较横向中心。允许高度或宽度不同的控件对齐，不只是等尺寸按钮。
+- 默认跳过已禁用、隐藏或不可聚焦的条目，继续沿当前方向寻找。把继承自 `NavigationPolicy` 的 `can_focus_disabled` 设为 `true` 后可以选中禁用项，但隐藏或不可聚焦的条目仍会跳过。
+- `wrap_navigation` 默认是 `true`。方向前方没有候选时，可以从同一行或同一列的另一端继续查找，仍然跳过不可用条目。包括起点在内一圈都没有其他可选条目时停在原地，不会把焦点移回自己。设为 `false` 后到达边界即停止。
+- 鼠标悬停和左键仍直接作用于指针所在的条目，不走方向扫描；键盘和手柄才按上述规则移动。
+
+尚未展示的会话没有有效的视图矩形，此时退回到按条目顺序的纵向导航：上、下移动，左、右不移动，同样支持跳过不可用条目和可选的越界回绕。这是为了兼容创建后尚未显示时的焦点修复。`LinearNavigationPolicy`、`GridNavigationPolicy` 和 `SpatialNavigationPolicy` 不会切换到这套自动布局规则。
+
+### 7.2 LinearNavigationPolicy
 
 单列或单行菜单用它：
 
@@ -533,17 +545,17 @@ controller.router.route_intent(MenuIntent.activate(&"settings"))
 
 顺序按照页面收集到的条目顺序，不由屏幕坐标决定。横排菜单记得把 `layout_axis` 改为 `HORIZONTAL`，否则左右键不起作用。
 
-### 7.2 GridNavigationPolicy
+### 7.3 GridNavigationPolicy
 
-用于行列对齐的按钮。为每个 `MenuEntry` 填 `position`，例如三列两行时使用 `Vector2(0, 0)`、`Vector2(1, 0)`、`Vector2(2, 0)`，第二行 y 为 1。坐标是比较用的逻辑坐标，不要求等于实际像素位置。
+用于按逻辑坐标组织的菜单。为每个 `MenuEntry` 填 `position`，例如三列两行时使用 `Vector2(0, 0)`、`Vector2(1, 0)`、`Vector2(2, 0)`，第二行 y 为 1。已展示且有有效 `view_rect` 的会话优先按上一节的实际控件矩形移动；下面的坐标规则用于没有有效矩形的数据或自定义场景。
 
 - 水平移动只在 y 坐标差不超过 `alignment_tolerance`（默认 1.0）的条目里找。
 - 竖直移动只在 x 坐标差不超过容差的范围里找。
 - 优先选沿按键方向距离最近（正向距离最小）的可聚焦条目。
-- `wrap_navigation = true` 时，如果该方向没有正向候选，会在同一行或同一列里取反向最远的位置，形成绕回；`false` 时不绕回。
+- `wrap_navigation = true` 时，如果该方向没有正向候选，会在同一行或同一列里取反向最远的位置，形成绕回；`false` 时不绕回。回绕仍会跳过禁用项，没有其他可用条目时停在当前项，不会把焦点移回自己。
 - 同一格子或与源坐标完全等距的候选不会被选中；重合格子的行为不应作为布局依赖。
 
-### 7.3 SpatialNavigationPolicy
+### 7.4 SpatialNavigationPolicy
 
 条目位置不规则时用它。它按“方向锥”和横向偏差评分，不要求严格的行列。
 
@@ -552,7 +564,7 @@ controller.router.route_intent(MenuIntent.activate(&"settings"))
 - `cross_penalty` 默认 2.0，数值越大越偏好正对按键方向的条目。评分是前进距离加上横向偏差乘该系数，取最小分。
 - 没有正向候选时返回 `null`，不绕回。同分时保留页面顺序中较早的条目。
 
-### 7.4 自定义导航策略
+### 7.5 自定义导航策略
 
 继承 `NavigationPolicy`，重写 `find_candidate(p_state, p_from_entry, p_direction)`，返回要聚焦的 `MenuEntryState` 或 `null`。基类已提供方向校验 `is_valid_direction()`、可聚焦性检查 `can_focus_entry()` 和整体检查 `is_valid_move()`。
 
@@ -607,7 +619,7 @@ func find_candidate(
 | 想做的事 | 使用的入口 | 要写脚本吗 |
 | --- | --- | --- |
 | 给内置条目换底色、字色、字号、间距、焦点标记 | `MenuPresenter.skin` 指向一个 `MenuSkin` | 不用，检查器里配置即可 |
-| 所有条目只显示文字，焦点经过时文字变色 | 内置 `plain_text.tres`，或复制一份改颜色 | 不用 |
+| 所有条目只显示文字，焦点经过时文字变色 | 内置 Deltarune 预设，或自建一份纯文字样式 | 不用 |
 | 某一条或某一类条目改成卡片、图标、徽章等不同布局 | 给 `MenuEntry.view_scene` 指定场景，或设置 `entry_view_factory` | 写条目视图脚本 |
 | 页面里所有条目都用同一种自制控件 | `MenuPresenter.entry_view_scene` | 写条目视图脚本 |
 | 每一条都手动摆节点，做成完全不同的控件 | 直接把控件放在 `view_container` 下，由展示器接管 | 按需 |
@@ -638,7 +650,7 @@ func find_candidate(
 | `focus_marker` | `">"` | 聚焦时左侧的标记。设为空字符串就不显示标记 |
 | `marker_min_width` | `24.0` | 标记占位宽度。不显示标记时一并设为 `0`，标题可以从最左边开始 |
 
-关闭底板并不会自动隐藏数值或左侧标记。想要“只有标题，没有其他东西”，需要同时设 `show_panel = false`、`show_value = false`、`focus_marker = ""`。内置的 `plain_text.tres` 已经把这些配好。
+关闭底板并不会自动隐藏数值或左侧标记。想要“只有标题，没有其他东西”，需要同时设 `show_panel = false`、`show_value = false`、`focus_marker = ""`。内置的 Deltarune 预设已经把这些配好，并把标记占位宽度设为零、标题和值居中。
 
 **字体**
 
@@ -717,36 +729,24 @@ controller.presenter.refresh()
 想让多份样式共用大部分配置时，不必每份都从零填。`duplicate()` 可以复制资源，再修改差异字段。直接修改一个共享资源会同时影响所有引用它的展示器。
 
 
-### 8.3 纯文本选项
+### 8.3 Deltarune 预设
 
-插件自带 `addons/menu_box/skins/plain_text.tres`。它隐藏面板、右侧值和焦点标记，只留下标题。普通标题是灰色，获得焦点的标题变成暖黄色，因此方向键移动时依然能看清选中了哪一项。
+插件自带 `addons/menu_box/resources/skins/presets/deltarune.tres`。它把条目做成白色普通项、黄色焦点项和暗灰色禁用项，隐藏面板、右侧值和焦点标记，只留下居中的标题。预设使用 `resources/fonts/determination_mono.otf` 字体，字号为 32，最小尺寸为 `100 × 56`。
 
 最省事的用法是把这份资源直接赋给展示器的 `skin`。检查器里拖入即可；代码里设置后记得刷新：
 
 ```gdscript
-const PLAIN_TEXT: MenuSkin = preload(
-	"res://addons/menu_box/skins/plain_text.tres"
+const DELTARUNE_SKIN: MenuSkin = preload(
+	"res://addons/menu_box/resources/skins/presets/deltarune.tres"
 )
 
 
-func _use_plain_text() -> void:
-	controller.presenter.skin = PLAIN_TEXT
+func _use_deltarune_skin() -> void:
+	controller.presenter.skin = DELTARUNE_SKIN
 	controller.presenter.refresh()
 ```
 
-这份预设的配置是：
-
-```text
-show_panel = false          # 不画底板
-show_value = false          # 不显示右侧值
-focus_marker = ""           # 不要 > 箭头
-marker_min_width = 0        # 也不留箭头的位置
-name_color = 灰色           # 未聚焦
-name_focused_color = 暖黄色 # 选中项
-name_disabled_color = 暗灰
-```
-
-想换成自己的两种文字颜色，可以在项目里新建一个 `MenuEntryStyle`，照着上面的字段设置，再放进自己的 `MenuSkin.default_style`；也可以复制内置 `plain_text.tres` 到项目目录后改颜色。注意“纯文本模式”仍然是一个 `MenuSkin`，它不是独立的展示器，也不会关闭鼠标或改变导航策略。
+这份预设只有一个 `default_style`。需要按条目 id 或类型突出某一项时，可以在副本上添加 `id_styles` 或 `kind_styles`，让未匹配的条目继续回退到默认样式。想换成自己的普通和焦点文字颜色，也可以新建一个 `MenuEntryStyle`，按 8.1 节的字段配置后放进自己的 `MenuSkin.default_style`；或者复制内置资源到项目目录后修改。注意“纯文本外观”仍然由 `MenuSkin` 控制，它不是独立的展示器，也不会关闭鼠标或改变导航策略。
 
 如果只想让某几项变成纯文字，而其他项保留原来的底板，可以在同一个 `MenuSkin` 里把默认样式设为普通条目样式，再把这些条目的 id 或 kind 放进 `id_styles` / `kind_styles`，值指向一份关闭面板的样式。
 
@@ -1049,7 +1049,7 @@ func set_focused(focused: bool) -> void:
 
 ### 8.11 怎样组合，出问题先查这里
 
-- **只想看起来不一样**：先配 `MenuSkin`，大多数情况不用写视图脚本。纯文字直接放 `plain_text.tres`。
+- **只想看起来不一样**：先配 `MenuSkin`，大多数情况不用写视图脚本。要白字、黄字高亮的纯文字列表，直接放内置的 Deltarune 预设。
 - **只想让一个条目特别**：优先给这个条目指定 `view_scene`；想按类型批量替换就用工厂；想让每一条都手摆控件才用预放视图。
 - **同一个视图既换皮肤又保留自己的画法**：继承 `MenuEntryView`，在 `_render_entry_view()` 里读取 `get_skin_style()`。只想改默认行的颜色，就直接用内置 `MenuEntryViewDefault` 加 `MenuSkin`。
 - **改了外观没反应**：先确认修改后是否调用 `presenter.refresh()`；再确认那个条目实际使用的视图是否读取皮肤。普通 `Control` 没写 `apply_skin_style`，就不会收到 `MenuSkin`。
@@ -1259,7 +1259,7 @@ func _ready() -> void:
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、三种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复、父层暗化遮罩和键盘模式，也覆盖 `MenuSkin` 查找、纯文本预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryView` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
+如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、四种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复、父层暗化遮罩和键盘模式，也覆盖 `MenuSkin` 查找、Deltarune 预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryView` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
 
 ## 12. 排查问题
 
@@ -1279,7 +1279,8 @@ godot --headless --path . --script res://tests/run_tests.gd
 | 给了 `MenuSkin` 但外观没变 | 赋值或修改样式字段后是否调用 `presenter.refresh()`；条目当前使用的视图是否实现了 `apply_skin_style`；是否把样式放错了 `id_styles`、`kind_styles` 或 `default_style`。内置条目直接用 `MenuSkin`，继承基类的自定义视图要自己读取 `get_skin_style()`。 |
 | 自定义视图是空白、没有焦点效果或点不动 | 根节点是否为 `Control` 且已挂到展示器的 `view_container`；`_render_entry_view()` 是否在 `is_node_ready()` 后更新了节点；根节点 `mouse_filter` 是否允许鼠标；子控件是否把事件截走。继承 `MenuEntryView` 时如果重写了 `_init()`，先调用 `super()`。 |
 | 禁用条目仍能被选中 | 策略资源里的 `can_focus_disabled` 是否为 `true`；想完全跳过则设条目的 `can_focus = false` 或 `is_visible = false`。 |
-| `MouseButton` 或方向键没反应 | 线性纵向策略不响应左右；线性横向策略不响应上下；网格/空间策略依赖 `position`。确认 `navigation_policy` 设在了正确页面。另检查是否有其他 Control 在 `_unhandled_input` 前消耗了按键。 |
+| `MouseButton` 或方向键没反应 | 线性策略只响应它的轴；默认布局策略在条目展示后按实际控件位置移动，不要求填写 `position`。显式使用网格且没有有效视图矩形时需要 `position`，空间策略始终依赖逻辑坐标。确认 `navigation_policy` 设在了正确页面。另检查是否有其他 Control 在 `_unhandled_input` 前消耗了按键。 |
+| 禁用项挡住方向键，或到边缘不绕回 | 默认布局和网格策略会沿方向跳过禁用项，`wrap_navigation` 默认开启；如果想在边界停住，将它设为 `false`。要允许焦点落在禁用项上，再开启 `can_focus_disabled`。鼠标仍直接操作指针所在的条目。 |
 
 `MenuResult.RejectionReason` 的取值有：`NONE`、`NO_FOCUS`、`ENTRY_NOT_FOUND`、`ENTRY_HIDDEN`、`ENTRY_NOT_FOCUSABLE`、`ENTRY_DISABLED`、`INVALID_DIRECTION`、`PAGE_NOT_FOUND`、`BUSY`、`ACTION_NOT_FOUND`、`INVALID_ACTION_RESULT`。在拒绝信号里打印原因通常比只看界面更快定位问题。
 
@@ -1369,7 +1370,7 @@ class MenuSession
     func refresh_focus() -> void
 ```
 
-`MenuState` 字段包括 `page_id`、`entries: Array[MenuEntryState]`、`focus_id`；常用方法为 `find_entry(id)`、`get_entry_ids()`、`get_focused_entry()`、`can_focus_entry(entry, allow_disabled_focus = false)`、`set_focus(id, allow_disabled_focus = false)`、`ensure_valid_focus(anchor_index = -1, allow_disabled_focus = false)`、`replace_entries(entries, allow_disabled_focus = false)`、`upsert_entry(entry, allow_disabled_focus = false)`、`remove_entry(id, allow_disabled_focus = false)`。业务代码优先调用会话的对应方法，让通知和焦点修复一起完成。
+`MenuEntryState` 的 `view_rect: Rect2` 是展示器自动写入的实际视图矩形，用于默认布局导航；没有展示或视图未绑定时为空。它不属于业务值，业务代码不必手动设置。`MenuState` 字段包括 `page_id`、`entries: Array[MenuEntryState]`、`focus_id`；常用方法为 `find_entry(id)`、`get_entry_ids()`、`get_focused_entry()`、`can_focus_entry(entry, allow_disabled_focus = false)`、`set_focus(id, allow_disabled_focus = false)`、`ensure_valid_focus(anchor_index = -1, allow_disabled_focus = false)`、`replace_entries(entries, allow_disabled_focus = false)`、`upsert_entry(entry, allow_disabled_focus = false)`、`remove_entry(id, allow_disabled_focus = false)`。业务代码优先调用会话的对应方法，让通知和焦点修复一起完成。
 
 ```gdscript
 class MenuStack
@@ -1547,6 +1548,9 @@ class NavigationPolicy
     func can_focus_entry(state: MenuState, entry: MenuEntryState) -> bool
     func is_valid_move(state: MenuState, from_entry: MenuEntryState, direction: Vector2i) -> bool
 
+class LayoutNavigationPolicy extends GridNavigationPolicy
+    # 默认策略；复用 wrap_navigation 和 can_focus_disabled，无新增导出属性。
+
 class LinearNavigationPolicy
     enum LayoutAxis { HORIZONTAL, VERTICAL }
     @export var layout_axis: LayoutAxis
@@ -1561,7 +1565,7 @@ class SpatialNavigationPolicy
     @export var cross_penalty: float
 ```
 
-前三者都继承 `NavigationPolicy`，都支持 `can_focus_disabled`。`LinearNavigationPolicy` 默认纵向，另外两种必须为条目设置有意义的 `position`。
+上述策略都继承 `NavigationPolicy`，都支持 `can_focus_disabled`。`LayoutNavigationPolicy` 继承 `GridNavigationPolicy`，是未指定策略时的默认值：有实际 `view_rect` 时四方向按布局移动，没有时只按条目顺序上下移动；`wrap_navigation` 默认开启。`LinearNavigationPolicy` 显式选择固定轴向，默认纵向。显式 `GridNavigationPolicy` 在没有有效矩形的数据中使用 `position` 和 `alignment_tolerance`；`SpatialNavigationPolicy` 始终按逻辑坐标工作。
 
 ```gdscript
 class MenuSceneHost
@@ -1615,14 +1619,19 @@ class MenuSceneRegistration
 | `addons/menu_box/components/menu_input_router.gd` | 输入路由器 |
 | `addons/menu_box/components/menu_scene_host.gd` | 场景子菜单宿主 |
 | `addons/menu_box/components/menu_scene_registration.gd` | 子菜单登记资源 |
-| `addons/menu_box/navigation/` | 导航策略基类与三种内置策略 |
+| `addons/menu_box/navigation/layout_navigation_policy.gd` | 默认策略：按实际布局或条目顺序导航 |
+| `addons/menu_box/navigation/linear_navigation_policy.gd` | 固定单轴的线性策略 |
+| `addons/menu_box/navigation/grid_navigation_policy.gd` | 实际矩形或逻辑坐标网格策略 |
+| `addons/menu_box/navigation/spatial_navigation_policy.gd` | 自由布局方向评分策略 |
+| `addons/menu_box/navigation/navigation_policy.gd` | 导航策略基类 |
 | `addons/menu_box/views/menu_presenter.gd` | 展示器 |
 | `addons/menu_box/views/menu_entry_view_default.gd` | 默认条目视图 |
 | `addons/menu_box/views/menu_entry_view.gd` | 自定义条目视图基类 |
 | `addons/menu_box/views/menu_entry_view_state.gd` | 每次绘制收到的只读快照 |
-| `addons/menu_box/skins/menu_entry_style.gd` | 内置条目的外观参数 |
-| `addons/menu_box/skins/menu_skin.gd` | 按默认、类型和 id 分配样式 |
-| `addons/menu_box/skins/plain_text.tres` | 纯文本、高亮选中的内置预设 |
+| `addons/menu_box/resources/skins/menu_entry_style.gd` | 内置条目的外观参数 |
+| `addons/menu_box/resources/skins/menu_skin.gd` | 按默认、类型和 id 分配样式 |
+| `addons/menu_box/resources/skins/presets/deltarune.tres` | 白字、黄色焦点字的 Deltarune 预设 |
+| `addons/menu_box/resources/fonts/determination_mono.otf` | Deltarune 预设使用的字体 |
 | `tests/cases/` | 单元与集成测试 |
 | `tests/scenes/` | 可操作的示例场景 |
 

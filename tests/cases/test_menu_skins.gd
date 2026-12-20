@@ -88,23 +88,25 @@ func test_entry_to_state_copies_view_scene() -> void:
 	entry.free()
 
 
-## 内置纯文本皮肤默认隐藏面板、值和标记，只显示按焦点变色的标题。
-func test_plain_text_preset_and_fallback_to_default_view() -> void:
+## 内置 deltarune 预设使用像素字体配色，只显示随焦点变色的标题，并且可以撤销。
+func test_deltarune_preset_and_fallback_to_default_view() -> void:
 	var preset: MenuSkin = load(
-		"res://addons/menu_box/skins/plain_text.tres",
+		"res://addons/menu_box/resources/skins/presets/deltarune.tres",
 	) as MenuSkin
-	expect_not_null(preset, "纯文本皮肤资源可以加载")
+	expect_not_null(preset, "deltarune 皮肤资源可以加载")
 	if preset == null:
 		return
 	var style: MenuEntryStyle = preset.default_style
-	expect_not_null(style, "纯文本皮肤带有默认样式")
+	expect_not_null(style, "deltarune 皮肤带有默认样式")
 	if style == null:
 		return
-	expect_false(style.show_panel, "纯文本皮肤不绘制面板")
-	expect_false(style.show_value, "纯文本皮肤不显示右侧值")
-	expect_eq(style.focus_marker, "", "纯文本皮肤不使用文本之外的焦点标记")
-	expect_eq(style.name_font_size, 28, "纯文本皮肤保留清晰的标题字号")
-	expect_true(style.name_focused_color != style.name_color, "聚焦和普通标题使用不同颜色")
+	expect_false(style.show_panel, "deltarune 皮肤不绘制面板")
+	expect_false(style.show_value, "deltarune 皮肤不显示右侧值")
+	expect_eq(style.focus_marker, "", "deltarune 皮肤不使用文本之外的焦点标记")
+	expect_eq(style.name_font_size, 32, "deltarune 皮肤使用较大的像素标题字号")
+	expect_not_null(style.name_font, "deltarune 皮肤指定像素字体")
+	expect_eq(style.name_color, Color(1.0, 1.0, 1.0), "普通标题为白色")
+	expect_eq(style.name_focused_color, Color(1.0, 1.0, 0.0), "聚焦标题为黄色")
 	var entries: Array[MenuEntryState] = [
 		_make_entry(&"play", "开始游戏", "开始游戏"),
 		_make_entry(&"volume", "主音量", "60%", 0.6),
@@ -517,13 +519,13 @@ func test_entry_view_base_state_focus_skin_and_preview() -> void:
 	view.free()
 
 
-## 展示器预览通道同样把条目专用场景与皮肤传给受管视图。
+## 展示器预览通道同样把条目专用场景与 deltarune 皮肤传给受管视图。
 func test_editor_preview_uses_entry_view_scene_and_skin() -> void:
 	var preset: MenuSkin = load(
-		"res://addons/menu_box/skins/plain_text.tres",
+		"res://addons/menu_box/resources/skins/presets/deltarune.tres",
 	) as MenuSkin
 	if preset == null:
-		expect_not_null(preset, "编辑器预览测试需要纯文本皮肤")
+		expect_not_null(preset, "编辑器预览测试需要 deltarune 皮肤")
 		return
 	var probe_scene: PackedScene = _pack_scene(SKIN_PROBE_VIEW.new(), "测试专用场景可以打包")
 	var state: MenuEntryState = _make_entry(&"play", "开始", "进入")

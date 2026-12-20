@@ -35,7 +35,8 @@ signal session_created(session: MenuSession, payload: Variant)
 @export var initial_focus_id: StringName = &""
 
 ## 页面导航策略。[br]
-## 默认 null，构造新 [MenuSession] 时传入，并由会话回退为默认纵向的 [LinearNavigationPolicy]。[br]
+## 默认 null，构造新 [MenuSession] 时传入，并由会话回退为按实际控件布局导航的
+## [LayoutNavigationPolicy]。[br]
 ## 只在新会话构造时读取。之后修改本属性不会替换已缓存会话的 [member MenuSession.policy]，[br]
 ## 可修改活动会话的 policy，或调用 [method invalidate] 后重建会话。
 @export var navigation_policy: NavigationPolicy = null
@@ -103,7 +104,7 @@ func create_session(_p_context: MenuContext, p_payload: Variant = null) -> MenuS
 ## [member page_id] 为空时改用 [code]&"__preview__"[/code] 作为临时页面标识，仍可预览。[br]
 ## 条目收集失败（空或重复 id）时返回 null。[MenuState] 的条目数量校验失败时也返回 null。[br]
 ## 成功时返回新建 [MenuSession]，按 [member initial_focus_id] 尝试设置焦点，[br]
-## [member navigation_policy] 为 null 时使用默认纵向线性策略。结果不进入任何缓存。
+## [member navigation_policy] 为 null 时使用默认布局导航策略。结果不进入任何缓存。
 func create_preview_session() -> MenuSession:
 	var entries: Array[MenuEntryState] = []
 	var seen: Dictionary[StringName, bool] = {}

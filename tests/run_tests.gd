@@ -20,11 +20,11 @@ func _initialize() -> void:
 ## 等待根窗口进入场景树后再运行，使真实场景的 _ready 与节点装配能够同步完成。
 func _run_after_tree_enters() -> void:
 	await process_frame
-	var exit_code: int = _run_all_tests()
+	var exit_code: int = await _run_all_tests()
 	quit(exit_code)
 
 
-## 发现并同步运行全部测试，返回进程退出码。
+## 发现并顺序运行全部测试，等待异步用例完成并返回进程退出码。
 func _run_all_tests() -> int:
 	var total_checks: int = 0
 	var total_tests: int = 0
@@ -55,7 +55,7 @@ func _run_all_tests() -> int:
 				failure_count += 1
 				continue
 			var test_case: MenuTestCase = instance as MenuTestCase
-			test_case.call(method_name)
+			await test_case.call(method_name)
 			total_tests += 1
 			total_checks += test_case.checks
 			if test_case.failures.is_empty():
