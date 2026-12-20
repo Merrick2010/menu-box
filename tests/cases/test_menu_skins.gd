@@ -46,7 +46,8 @@ func _create_factory_view(p_entry: MenuEntryState) -> Control:
 	return null
 
 
-## 解绑并释放展示器和容器；受管动态视图由展示器负责清理。
+## 解绑并释放展示器和容器。[br]
+## 受管动态视图由展示器负责清理。
 func _dispose(p_presenter: MenuPresenter, p_container: Control) -> void:
 	p_presenter.unbind()
 	p_presenter.free()
@@ -311,7 +312,11 @@ func test_default_view_applies_style_overrides_and_resets() -> void:
 		expect_eq(restored._value_label.horizontal_alignment, HORIZONTAL_ALIGNMENT_RIGHT, "恢复值对齐")
 		expect_eq(restored._arrow_label.text, ">", "恢复默认标记文本")
 		expect_eq(restored._arrow_label.custom_minimum_size, Vector2(24.0, 0.0), "恢复默认标记宽度")
-		expect_same(restored._name_label.get_theme_font("font"), restored.get_theme_font("font"), "移除字体覆盖")
+		expect_same(
+			restored._name_label.get_theme_font("font"),
+			restored.get_theme_font("font"),
+			"移除字体覆盖",
+		)
 		expect_false(restored._name_label.has_theme_font_override("font"), "标题不再保留字体覆盖")
 	_dispose(presenter, container)
 

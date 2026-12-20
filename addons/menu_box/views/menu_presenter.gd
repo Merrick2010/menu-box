@@ -39,7 +39,8 @@ signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReas
 
 ## 可选的菜单皮肤，默认 [code]null[/code]。[br]
 ## 每次同步视图时通过 [method MenuSkin.get_style_for] 为条目选择样式，
-## 再调用视图可选的 apply_skin_style(style) 方法；未匹配时传入 null。[br]
+## 再调用视图可选的 apply_skin_style(style) 方法。[br]
+## 未匹配时传入 null。[br]
 ## 皮肤只影响实现了该方法的视图，预放视图和自定义脚本都可以采用。[br]
 ## 修改本字段后需调用 [method refresh] 才会重新应用已存在的视图。
 @export var skin: MenuSkin = null
@@ -70,7 +71,8 @@ var _pinned_session: MenuSession = null
 ## 可选的条目视图工厂，初始为无效的 [code]Callable()[/code]。[br]
 ## 需要新视图且无兼容预放视图时，以 [code](p_entry: MenuEntryState)[/code] 同步调用它。[br]
 ## 示例参数名：[code]p_entry[/code] 是待创建视图的完整条目状态，可按实现需要改名。[br]
-## 返回类型须为 [Control]；只有返回 Control 才采用，null 或其它返回值都继续回退。[br]
+## 返回类型须为 [Control]。[br]
+## 只有返回 Control 才采用，null 或其它返回值都继续回退。[br]
 ## 已复用的视图不会再次调用工厂。运行时可赋值，变更后需 refresh 才重建现有视图。
 var entry_view_factory: Callable = Callable()
 
@@ -421,12 +423,12 @@ func _attach_view(p_view: Control) -> void:
 ## [param p_adopted_ids] 是所属通道的采用标记字典。采用预放视图时把该 id 写入。[br]
 ## 优先级依次为：[br]
 ## 1. [member _scene_views] 中同 id 的候选：须非 null、仍有效、父节点就是
-##    view_container，且声明 kind 为空或等于 entry.kind。满足则标记采用并返回原实例。[br]
+## view_container，且声明 kind 为空或等于 entry.kind。满足则标记采用并返回原实例。[br]
 ## 2. 条目的 [member MenuEntryState.view_scene] 非 null：实例化，根为 Control 则返回。
-##    根为其它 Node 时释放该实例、push_warning 后继续回退。[br]
+## 根为其它 Node 时释放该实例、push_warning 后继续回退。[br]
 ## 3. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
 ## 4. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
-##    时释放该实例、push_warning 后回退。实例化为 null 时也回退。[br]
+## 时释放该实例、push_warning 后回退。实例化为 null 时也回退。[br]
 ## 5. 新建并返回默认 [MenuEntryViewDefault]。[br]
 ## 不设置 owner、父节点或 visible，不隐藏不采用的候选。无信号或状态副作用。
 func _create_view(

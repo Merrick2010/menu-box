@@ -66,13 +66,13 @@ var metadata: Dictionary[StringName, Variant] = {}
 
 ## 条目专用的视图场景，默认 null。[br]
 ## [method MenuEntry.to_state] 从 [member MenuEntry.view_scene] 复制此引用。
-## [MenuPresenter] 创建该条目的视图时优先实例化它；根节点必须是 Control，[br]
+## [MenuPresenter] 创建该条目的视图时优先实例化它。[br]
+## 根节点必须是 Control，[br]
 ## 实例化失败会释放无效节点并回退到工厂、全局场景或默认视图。
 var view_scene: PackedScene = null
 
 
-## 创建条目运行时状态。
-##
+## 创建条目运行时状态。[br]
 ## 只设置 [member id]、[member kind] 与 [member value]。[br]
 ## 其余字段保持初始值：[member is_enabled]、[member is_visible] 与 [member can_focus]
 ## 均为 [code]true[/code]，[member position] 为 [code]Vector2.ZERO[/code]，

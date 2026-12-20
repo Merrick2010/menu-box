@@ -6,7 +6,8 @@ extends EditorPlugin
 ##
 ## MenuBox 的编辑器插件入口。
 ##
-## 启用时向项目安装新建脚本模板；停用后保留已安装的模板。
+## 启用时向项目安装新建脚本模板。[br]
+## 停用后保留已安装的模板。
 ##
 
 
@@ -26,7 +27,8 @@ const TEMPLATE_FILES: Array[String] = [
 ## 把指定源目录的缺失模板补到目标目录，已有文件一律跳过，不覆盖或删除。[br]
 ## [param p_source_root] 模板源根目录，默认 [constant TEMPLATE_SOURCE_ROOT]。[br]
 ## [param p_destination_root] 目标根目录，默认 [constant TEMPLATE_DESTINATION_ROOT]。[br]
-## 全部模板已存在或复制成功时返回 [code]true[/code]；读取源文件、建目录或写入失败时
+## 全部模板已存在或复制成功时返回 [code]true[/code]。[br]
+## 读取源文件、建目录或写入失败时
 ## 发出警告并返回 [code]false[/code]，已经完成的复制不会回滚。
 static func install_script_templates(
 	p_source_root: String = TEMPLATE_SOURCE_ROOT,
@@ -71,21 +73,25 @@ static func _globalize_path(p_path: String) -> String:
 	return p_path
 
 
-## 插件进入编辑器时调用；补装消费项目中缺失的模板。
+## 插件进入编辑器时调用。[br]
+## 补装消费项目中缺失的模板。
 func _enter_tree() -> void:
 	install_script_templates()
 
 
-## 插件离开编辑器时调用；不删除消费项目中已安装的模板。
+## 插件离开编辑器时调用。[br]
+## 不删除消费项目中已安装的模板。
 func _exit_tree() -> void:
 	pass
 
 
-## 项目启用插件时调用；补装缺失的模板，不覆盖已有文件。
+## 项目启用插件时调用。[br]
+## 补装缺失的模板，不覆盖已有文件。
 func _enable_plugin() -> void:
 	install_script_templates()
 
 
-## 项目停用插件时调用；保留模板，便于项目继续使用或自行修改。
+## 项目停用插件时调用。[br]
+## 保留模板，便于项目继续使用或自行修改。
 func _disable_plugin() -> void:
 	pass

@@ -12,9 +12,9 @@ func test_constructor_defaults_and_focus_policy() -> void:
 	expect_eq(empty_session.state.entries.size(), 0, "空会话不带条目")
 	expect_eq(empty_session.state.focus_id, &"", "空会话没有焦点")
 	expect_true(empty_session.policy is LinearNavigationPolicy, "默认使用线性导航策略")
-	var disabled_entry: MenuEntryState = _entry(&"disabled")
+	var disabled_entry: MenuEntryState = _make_entry(&"disabled")
 	disabled_entry.is_enabled = false
-	var entries: Array[MenuEntryState] = [disabled_entry, _entry(&"enabled")]
+	var entries: Array[MenuEntryState] = [disabled_entry, _make_entry(&"enabled")]
 	var state: MenuState = MenuState.new(&"page", entries)
 	expect_eq(state.focus_id, &"enabled", "默认状态先选中可用条目")
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
@@ -29,8 +29,8 @@ func test_constructor_defaults_and_focus_policy() -> void:
 
 ## 方向移动更新焦点并依次发出焦点通知与变化通知。
 func test_move_updates_focus_and_emits_notifications() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.move(Vector2i.DOWN))
 	expect_eq(result.kind, MenuResult.Kind.FOCUS_MOVED, "移动结果为 FOCUS_MOVED")
@@ -55,10 +55,10 @@ func test_move_updates_focus_and_emits_notifications() -> void:
 
 ## 正常移动会跳过禁用条目并在首尾回绕，且不改动条目数据。
 func test_move_wraps_and_skips_disabled_entries() -> void:
-	var disabled: MenuEntryState = _entry(&"b")
+	var disabled: MenuEntryState = _make_entry(&"b")
 	disabled.is_enabled = false
-	var entries: Array[MenuEntryState] = [_entry(&"a"), disabled, _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), disabled, _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.move(Vector2i.DOWN))
 	expect_eq(result.entry_id, &"c", "向下跳过禁用的 b 到 c")
@@ -72,10 +72,10 @@ func test_move_wraps_and_skips_disabled_entries() -> void:
 
 ## 禁止禁用条目聚焦时，没有可用候选则返回 NONE。
 func test_move_with_only_current_focusable_returns_none() -> void:
-	var disabled: MenuEntryState = _entry(&"b")
+	var disabled: MenuEntryState = _make_entry(&"b")
 	disabled.is_enabled = false
-	var entries: Array[MenuEntryState] = [_entry(&"a"), disabled]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), disabled]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.move(Vector2i.DOWN))
 	expect_eq(result.kind, MenuResult.Kind.NONE, "回绕只能回到自身时返回 NONE")
@@ -86,16 +86,16 @@ func test_move_with_only_current_focusable_returns_none() -> void:
 
 ## 允许禁用焦点时可以先聚焦禁用条目，但确认会被拒绝。
 func test_disabled_focus_policy_rejects_confirm() -> void:
-	var disabled: MenuEntryState = _entry(&"b")
+	var disabled: MenuEntryState = _make_entry(&"b")
 	disabled.is_enabled = false
 	var entries: Array[MenuEntryState] = [
-		_entry(&"a"),
+		_make_entry(&"a"),
 		disabled,
-		_entry(&"c"),
+		_make_entry(&"c"),
 	]
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	policy.can_focus_disabled = true
-	var session: MenuSession = MenuSession.new(_state(entries), policy)
+	var session: MenuSession = MenuSession.new(_make_state(entries), policy)
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.move(Vector2i.DOWN))
 	expect_eq(result.kind, MenuResult.Kind.FOCUS_MOVED, "允许禁用焦点时移动到禁用条目")
@@ -131,7 +131,7 @@ func test_move_invalid_direction_and_no_focus() -> void:
 	expect_eq(result.reason, MenuResult.RejectionReason.INVALID_DIRECTION, "零方向被拒绝")
 	expect_eq(log["rejected"].size(), 3, "三次拒绝均发出拒绝通知")
 	expect_eq(log["changed"][0], 0, "拒绝不会发出状态变化通知")
-	var session: MenuSession = MenuSession.new(_state([_entry(&"a")]))
+	var session: MenuSession = MenuSession.new(_make_state([_make_entry(&"a")]))
 	log = _record(session)
 	result = session.handle_intent(MenuIntent.move(Vector2i(2, 0)))
 	expect_eq(result.reason, MenuResult.RejectionReason.INVALID_DIRECTION, "长度为二的方向被拒绝")
@@ -145,8 +145,8 @@ func test_move_invalid_direction_and_no_focus() -> void:
 
 ## 直接聚焦有效目标会更新焦点并返回 FOCUS_MOVED。
 func test_focus_intent_updates_focus() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.focus(&"b"))
 	expect_eq(result.kind, MenuResult.Kind.FOCUS_MOVED, "直接聚焦返回 FOCUS_MOVED")
@@ -162,20 +162,20 @@ func test_focus_intent_updates_focus() -> void:
 
 ## 直接聚焦对缺失、隐藏、禁聚焦与禁用目标给出准确原因。
 func test_focus_intent_rejections() -> void:
-	var hidden: MenuEntryState = _entry(&"hidden")
+	var hidden: MenuEntryState = _make_entry(&"hidden")
 	hidden.is_visible = false
-	var unfocusable: MenuEntryState = _entry(&"unfocusable")
+	var unfocusable: MenuEntryState = _make_entry(&"unfocusable")
 	unfocusable.can_focus = false
-	var disabled: MenuEntryState = _entry(&"disabled")
+	var disabled: MenuEntryState = _make_entry(&"disabled")
 	disabled.is_enabled = false
 	var entries: Array[MenuEntryState] = [
-		_entry(&"a"),
+		_make_entry(&"a"),
 		hidden,
 		unfocusable,
 		disabled,
-		_entry(&"e"),
+		_make_entry(&"e"),
 	]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var missing: MenuResult = session.handle_intent(MenuIntent.focus(&"missing"))
 	expect_eq(missing.kind, MenuResult.Kind.REJECTED, "缺失目标被拒绝")
@@ -196,7 +196,7 @@ func test_focus_intent_rejections() -> void:
 	expect_eq(log["rejected"].size(), 4, "四次拒绝均发出拒绝通知")
 	var allow_policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	allow_policy.can_focus_disabled = true
-	var allowed_session: MenuSession = MenuSession.new(_state(entries), allow_policy)
+	var allowed_session: MenuSession = MenuSession.new(_make_state(entries), allow_policy)
 	var allowed: MenuResult = allowed_session.handle_intent(MenuIntent.focus(&"disabled"))
 	expect_eq(allowed.kind, MenuResult.Kind.FOCUS_MOVED, "允许禁用焦点时可以聚焦禁用目标")
 	expect_eq(allowed_session.state.focus_id, &"disabled", "禁用目标获得焦点")
@@ -209,8 +209,8 @@ func test_focus_intent_rejections() -> void:
 
 ## 确认当前焦点返回 SUBMITTED 且不产生状态通知。
 func test_confirm_returns_submitted_without_state_change() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.confirm())
 	expect_eq(result.kind, MenuResult.Kind.SUBMITTED, "确认可用条目返回 SUBMITTED")
@@ -240,8 +240,8 @@ func test_confirm_without_focus_is_rejected() -> void:
 
 ## 激活其他条目先聚焦并返回 SUBMITTED，再次激活已聚焦条目保持安静。
 func test_activate_focuses_target_then_submits() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.activate(&"b"))
 	expect_eq(result.kind, MenuResult.Kind.SUBMITTED, "激活返回 SUBMITTED")
@@ -256,19 +256,19 @@ func test_activate_focuses_target_then_submits() -> void:
 
 ## 激活缺失、隐藏、禁聚焦或禁用条目被拒绝且不移动焦点。
 func test_activate_rejections_do_not_move_focus() -> void:
-	var hidden: MenuEntryState = _entry(&"hidden")
+	var hidden: MenuEntryState = _make_entry(&"hidden")
 	hidden.is_visible = false
-	var unfocusable: MenuEntryState = _entry(&"unfocusable")
+	var unfocusable: MenuEntryState = _make_entry(&"unfocusable")
 	unfocusable.can_focus = false
-	var disabled: MenuEntryState = _entry(&"disabled")
+	var disabled: MenuEntryState = _make_entry(&"disabled")
 	disabled.is_enabled = false
 	var entries: Array[MenuEntryState] = [
-		_entry(&"a"),
+		_make_entry(&"a"),
 		hidden,
 		unfocusable,
 		disabled,
 	]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.activate(&"missing"))
 	expect_eq(result.reason, MenuResult.RejectionReason.ENTRY_NOT_FOUND, "激活缺失条目被拒绝")
@@ -286,8 +286,8 @@ func test_activate_rejections_do_not_move_focus() -> void:
 
 ## 取消意图原样返回请求，空意图返回 NONE，两者都不修改状态。
 func test_cancel_and_null_intent_are_passthrough() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var cancel: MenuResult = session.handle_intent(MenuIntent.cancel())
 	expect_eq(cancel.kind, MenuResult.Kind.CANCEL_REQUESTED, "取消意图返回 CANCEL_REQUESTED")
@@ -300,8 +300,8 @@ func test_cancel_and_null_intent_are_passthrough() -> void:
 
 ## 会话处理意图期间的重入调用被拒绝，结束后可以继续正常处理。
 func test_reentrant_handle_intent_is_rejected_as_busy() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	var nested_results: Array[MenuResult] = []
 	var reentrant_handler: Callable = (
@@ -326,8 +326,8 @@ func test_reentrant_handle_intent_is_rejected_as_busy() -> void:
 
 ## 禁用当前焦点条目会在策略不允许时修复到后继，并通知焦点变化。
 func test_disable_focused_entry_repairs_focus() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	expect_true(session.set_focus(&"b"), "可以程序化聚焦 b")
 	expect_eq(session.state.focus_id, &"b", "焦点已设为 b")
 	var log: Dictionary[String, Variant] = _record(session)
@@ -347,10 +347,10 @@ func test_disable_focused_entry_repairs_focus() -> void:
 
 ## 允许禁用焦点时禁用当前条目会保留焦点，但仍发出变化通知。
 func test_disable_focused_entry_keeps_focus_when_disabled_focus_allowed() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	policy.can_focus_disabled = true
-	var session: MenuSession = MenuSession.new(_state(entries), policy)
+	var session: MenuSession = MenuSession.new(_make_state(entries), policy)
 	expect_true(session.set_focus(&"b"), "聚焦 b")
 	var log: Dictionary[String, Variant] = _record(session)
 	expect_true(session.set_entry_enabled(&"b", false), "禁用 b")
@@ -364,8 +364,8 @@ func test_disable_focused_entry_keeps_focus_when_disabled_focus_allowed() -> voi
 
 ## 隐藏或改为不可聚焦会按顺序寻找后继或前驱，无效写入不改变状态。
 func test_visibility_and_focusable_changes_repair_focus() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	expect_true(session.set_focus(&"b"), "先聚焦 b")
 	var log: Dictionary[String, Variant] = _record(session)
 	expect_true(session.set_entry_visible(&"b", false), "隐藏 b 成功")
@@ -388,8 +388,8 @@ func test_visibility_and_focusable_changes_repair_focus() -> void:
 
 ## 值或位置变化只发出通用变化通知，不改变焦点。
 func test_value_and_position_updates_notify_changed_only() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	expect_true(session.set_entry_value(&"b", 7), "设置 b 的值成功")
 	expect_eq(session.get_entry(&"b").value, 7, "b 的值已更新")
@@ -411,13 +411,13 @@ func test_value_and_position_updates_notify_changed_only() -> void:
 
 ## 整体替换可按标识保留焦点、修复无效焦点，并拒绝非法输入。
 func test_replace_entries_preserves_and_repairs_focus() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	expect_true(session.set_focus(&"b"), "先聚焦 b")
 	var log: Dictionary[String, Variant] = _record(session)
-	var b_replacement: MenuEntryState = _entry(&"b")
+	var b_replacement: MenuEntryState = _make_entry(&"b")
 	b_replacement.value = 42
-	var d: MenuEntryState = _entry(&"d")
+	var d: MenuEntryState = _make_entry(&"d")
 	var replacement: Array[MenuEntryState] = [b_replacement, d]
 	expect_true(session.replace_entries(replacement), "替换为 [b, d] 成功")
 	expect_eq(session.state.get_entry_ids(), [&"b", &"d"] as Array[StringName], "条目标识已替换")
@@ -425,18 +425,18 @@ func test_replace_entries_preserves_and_repairs_focus() -> void:
 	expect_eq(session.get_focused_entry().value, 42, "新焦点对象携带新数据")
 	expect_eq(log["changed"][0], 1, "替换发出一次变化通知")
 	expect_eq(log["focus"].size(), 0, "标识仍有效不发出焦点通知")
-	var hidden: MenuEntryState = _entry(&"hidden")
+	var hidden: MenuEntryState = _make_entry(&"hidden")
 	hidden.is_visible = false
-	var e: MenuEntryState = _entry(&"e")
-	var f: MenuEntryState = _entry(&"f")
+	var e: MenuEntryState = _make_entry(&"e")
+	var f: MenuEntryState = _make_entry(&"f")
 	var next_entries: Array[MenuEntryState] = [hidden, e, f]
 	expect_true(session.replace_entries(next_entries), "替换为不含 b 的条目成功")
 	expect_eq(session.state.focus_id, &"e", "原索引处先找到可用后继 e")
 	expect_eq(log["focus"], ["b>e"] as Array[String], "修复焦点时发出焦点通知")
 	expect_eq(log["changed"][0], 2, "修复焦点仍只发出一次额外变化通知")
 	expect_eq(log["order"], ["changed", "focus", "changed"] as Array[String], "各次通知顺序正确")
-	var duplicate_a: MenuEntryState = _entry(&"dup")
-	var duplicate_b: MenuEntryState = _entry(&"dup")
+	var duplicate_a: MenuEntryState = _make_entry(&"dup")
+	var duplicate_b: MenuEntryState = _make_entry(&"dup")
 	var invalid: Array[MenuEntryState] = [duplicate_a, duplicate_b]
 	expect_false(session.replace_entries(invalid), "含重复标识的替换返回 false")
 	expect_eq(session.state.get_entry_ids(), [&"hidden", &"e", &"f"] as Array[StringName], "非法替换不改变条目")
@@ -453,16 +453,16 @@ func test_replace_entries_preserves_and_repairs_focus() -> void:
 func test_upsert_entry_adds_replaces_and_repairs_focus() -> void:
 	var session: MenuSession = MenuSession.new()
 	var log: Dictionary[String, Variant] = _record(session)
-	expect_true(session.upsert_entry(_entry(&"a")), "空页面新增 a 成功")
+	expect_true(session.upsert_entry(_make_entry(&"a")), "空页面新增 a 成功")
 	expect_eq(session.state.focus_id, &"a", "空页面获得首个焦点 a")
 	expect_eq(log["focus"], [">a"] as Array[String], "发出从空到 a 的焦点通知")
 	expect_eq(log["order"], ["focus", "changed"] as Array[String], "新增首个条目先焦点后变化")
-	expect_true(session.upsert_entry(_entry(&"b")), "追加 b 成功")
+	expect_true(session.upsert_entry(_make_entry(&"b")), "追加 b 成功")
 	expect_eq(session.state.get_entry_ids(), [&"a", &"b"] as Array[StringName], "新条目追加在末尾")
 	expect_eq(session.state.focus_id, &"a", "追加条目不改变焦点")
 	expect_eq(log["changed"][0], 2, "追加条目发出变化通知")
 	expect_eq(log["focus"].size(), 1, "追加非焦点条目不发出焦点通知")
-	var disabled_a: MenuEntryState = _entry(&"a")
+	var disabled_a: MenuEntryState = _make_entry(&"a")
 	disabled_a.is_enabled = false
 	expect_true(session.upsert_entry(disabled_a), "按相同标识替换 a 成功")
 	expect_same(session.get_entry(&"a"), disabled_a, "a 的原位置被新对象替换")
@@ -479,8 +479,8 @@ func test_upsert_entry_adds_replaces_and_repairs_focus() -> void:
 ## 移除条目后优先选择原位置后继，找不到时选择前驱。[br]
 ## 缺失标识返回 false。
 func test_remove_entry_repairs_focus_and_reports_missing() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	expect_true(session.set_focus(&"b"), "先聚焦 b")
 	var log: Dictionary[String, Variant] = _record(session)
 	expect_true(session.remove_entry(&"b"), "移除当前焦点 b 成功")
@@ -501,17 +501,17 @@ func test_remove_entry_repairs_focus_and_reports_missing() -> void:
 
 ## 程序化设置焦点会校验目标，可清除焦点并由刷新操作重新选择。
 func test_set_focus_clear_and_refresh_focus() -> void:
-	var hidden: MenuEntryState = _entry(&"hidden")
+	var hidden: MenuEntryState = _make_entry(&"hidden")
 	hidden.is_visible = false
-	var disabled: MenuEntryState = _entry(&"disabled")
+	var disabled: MenuEntryState = _make_entry(&"disabled")
 	disabled.is_enabled = false
 	var entries: Array[MenuEntryState] = [
-		_entry(&"a"),
-		_entry(&"b"),
+		_make_entry(&"a"),
+		_make_entry(&"b"),
 		hidden,
 		disabled,
 	]
-	var session: MenuSession = MenuSession.new(_state(entries))
+	var session: MenuSession = MenuSession.new(_make_state(entries))
 	var log: Dictionary[String, Variant] = _record(session)
 	expect_true(session.set_focus(&"b"), "聚焦 b 成功")
 	expect_eq(session.state.focus_id, &"b", "焦点已设为 b")
@@ -540,12 +540,12 @@ func test_set_focus_clear_and_refresh_focus() -> void:
 
 
 ## 创建带默认布局的条目，可通过返回对象继续调整字段。
-func _entry(p_id: StringName) -> MenuEntryState:
+func _make_entry(p_id: StringName) -> MenuEntryState:
 	return MenuEntryState.new(p_id)
 
 
 ## 使用指定条目创建测试状态。
-func _state(p_entries: Array[MenuEntryState]) -> MenuState:
+func _make_state(p_entries: Array[MenuEntryState]) -> MenuState:
 	return MenuState.new(&"test", p_entries)
 
 

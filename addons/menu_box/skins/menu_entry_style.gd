@@ -51,13 +51,16 @@ extends Resource
 ## 值文本的水平对齐方式，默认右对齐。
 @export var value_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-## 标题字体；为 null 时使用 Control 继承的主题字体。
+## 标题字体。[br]
+## 为 null 时使用 Control 继承的主题字体。
 @export var name_font: Font = null
 
-## 值文本字体；为 null 时使用 Control 继承的主题字体。
+## 值文本字体。[br]
+## 为 null 时使用 Control 继承的主题字体。
 @export var value_font: Font = null
 
-## 焦点标记字体；为 null 时使用 Control 继承的主题字体。
+## 焦点标记字体。[br]
+## 为 null 时使用 Control 继承的主题字体。
 @export var marker_font: Font = null
 
 ## 标题字号，默认 28。
@@ -93,11 +96,14 @@ extends Resource
 ## 禁用条目的焦点标记颜色。
 @export var marker_disabled_color: Color = Color(0.45, 0.48, 0.57)
 
-## 普通可用条目使用的面板样式；为 null 时使用内置深色面板。
+## 普通可用条目使用的面板样式。[br]
+## 为 null 时使用内置深色面板。
 @export var normal_panel: StyleBox = null
 
-## 聚焦条目使用的面板样式；为 null 时使用内置金色描边焦点面板。
+## 聚焦条目使用的面板样式。[br]
+## 为 null 时使用内置金色描边焦点面板。
 @export var focused_panel: StyleBox = null
 
-## 未聚焦且禁用条目使用的面板样式；为 null 时使用内置暗色禁用面板。
+## 未聚焦且禁用条目使用的面板样式。[br]
+## 为 null 时使用内置暗色禁用面板。
 @export var disabled_panel: StyleBox = null

@@ -7,12 +7,12 @@ extends MenuTestCase
 
 
 ## 创建启用、可见、可聚焦的测试条目。
-func _entry(entry_id: StringName) -> MenuEntryState:
+func _make_entry(entry_id: StringName) -> MenuEntryState:
 	return MenuEntryState.new(entry_id)
 
 
 ## 创建带禁用、隐藏或不可聚焦标记的测试条目。
-func _flags(
+func _make_flagged_entry(
 	entry_id: StringName,
 	is_enabled: bool = true,
 	is_visible: bool = true,
@@ -44,9 +44,9 @@ func test_entry_defaults_and_data() -> void:
 
 ## 构造状态时保留条目顺序并聚焦第一个可聚焦条目。
 func test_constructor_initializes_focus() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
-	var third: MenuEntryState = _entry(&"third")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
+	var third: MenuEntryState = _make_entry(&"third")
 	var state: MenuState = MenuState.new(&"main", [first, second, third])
 	expect_eq(state.page_id, &"main", "构造参数保存页面标识")
 	expect_eq(state.get_entry_ids(), [&"first", &"second", &"third"], "条目顺序保持")
@@ -56,10 +56,10 @@ func test_constructor_initializes_focus() -> void:
 
 ## 构造状态会拒绝重复标识与空标识。
 func test_constructor_rejects_invalid_entries() -> void:
-	var duplicate: MenuState = MenuState.new(&"main", [_entry(&"same"), _entry(&"same")])
+	var duplicate: MenuState = MenuState.new(&"main", [_make_entry(&"same"), _make_entry(&"same")])
 	expect_true(duplicate.entries.is_empty(), "重复标识的构造输入被整体拒绝")
 	expect_eq(duplicate.focus_id, &"", "无效构造输入不会产生焦点")
-	var empty_id: MenuState = MenuState.new(&"main", [_entry(&"")])
+	var empty_id: MenuState = MenuState.new(&"main", [_make_entry(&"")])
 	expect_true(empty_id.entries.is_empty(), "空标识的构造输入被整体拒绝")
 
 
@@ -78,8 +78,8 @@ func test_empty_state_has_no_focus() -> void:
 
 ## 查找、索引与焦点对象查询保持一致。
 func test_lookup_and_focus_object() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
 	var state: MenuState = MenuState.new(&"main", [first, second])
 	state.set_focus(&"second")
 	expect_eq(state.focus_id, &"second", "焦点可切换到存在的条目")
@@ -94,9 +94,9 @@ func test_lookup_and_focus_object() -> void:
 
 ## 焦点切换会拒绝隐藏、不可聚焦或未知条目。
 func test_focus_validation() -> void:
-	var first: MenuEntryState = _flags(&"first")
-	var hidden: MenuEntryState = _flags(&"hidden", true, false, true)
-	var locked: MenuEntryState = _flags(&"locked", true, true, false)
+	var first: MenuEntryState = _make_flagged_entry(&"first")
+	var hidden: MenuEntryState = _make_flagged_entry(&"hidden", true, false, true)
+	var locked: MenuEntryState = _make_flagged_entry(&"locked", true, true, false)
 	var state: MenuState = MenuState.new(&"main", [first, hidden, locked])
 	expect_false(state.set_focus(&"hidden"), "隐藏条目不能获得焦点")
 	expect_false(state.set_focus(&"locked"), "不可聚焦条目不能获得焦点")
@@ -109,9 +109,9 @@ func test_focus_validation() -> void:
 
 ## 默认跳过禁用条目，允许时可聚焦禁用条目。
 func test_disabled_focus_policy() -> void:
-	var disabled_first: MenuEntryState = _flags(&"disabled_first", false)
-	var disabled_second: MenuEntryState = _flags(&"disabled_second", false)
-	var enabled: MenuEntryState = _flags(&"enabled")
+	var disabled_first: MenuEntryState = _make_flagged_entry(&"disabled_first", false)
+	var disabled_second: MenuEntryState = _make_flagged_entry(&"disabled_second", false)
+	var enabled: MenuEntryState = _make_flagged_entry(&"enabled")
 	var strict_state: MenuState = MenuState.new(
 		&"strict",
 		[disabled_first, disabled_second, enabled],
@@ -135,9 +135,9 @@ func test_disabled_focus_policy() -> void:
 
 ## 焦点失效时先向列表末尾查找，再向开头查找。
 func test_ensure_valid_focus_direction() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
-	var third: MenuEntryState = _entry(&"third")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
+	var third: MenuEntryState = _make_entry(&"third")
 	var state: MenuState = MenuState.new(&"main", [first, second, third])
 	state.set_focus(&"second")
 	second.is_enabled = false
@@ -153,8 +153,8 @@ func test_ensure_valid_focus_direction() -> void:
 
 ## 锚点越界时能夹取到最后一个条目并从后向前修复焦点。
 func test_ensure_valid_focus_clamps_anchor() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _flags(&"second", false)
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_flagged_entry(&"second", false)
 	var state: MenuState = MenuState.new(&"main", [first, second])
 	state.set_focus(&"second", true)
 	expect_true(state.has_valid_focus(true), "允许禁用焦点时第二个条目有效")
@@ -164,9 +164,9 @@ func test_ensure_valid_focus_clamps_anchor() -> void:
 
 ## 整体替换按标识保留焦点，而不是按数组下标保留。
 func test_replace_entries_preserves_focus_by_id() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
-	var third: MenuEntryState = _entry(&"third")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
+	var third: MenuEntryState = _make_entry(&"third")
 	var state: MenuState = MenuState.new(&"main", [first, second, third])
 	state.set_focus(&"second")
 	var moved_second: Array[MenuEntryState] = [third, first, second]
@@ -175,24 +175,24 @@ func test_replace_entries_preserves_focus_by_id() -> void:
 	expect_eq(state.get_entry_ids(), [&"third", &"first", &"second"], "条目新顺序生效")
 	expect_true(state.replace_entries([third, first]), "移除原焦点条目的替换成功")
 	expect_eq(state.focus_id, &"first", "原焦点消失后选择原索引处的后继条目")
-	var replacement: MenuEntryState = _entry(&"replacement")
+	var replacement: MenuEntryState = _make_entry(&"replacement")
 	expect_true(state.replace_entries([replacement]), "替换为单个无关条目成功")
 	expect_eq(state.focus_id, &"replacement", "原索引越界时夹取后选择可用条目")
 
 
 ## 无效的整体替换不会改动已有状态，替换会复制外部数组。
 func test_replace_entries_rejects_invalid_without_changes() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
 	var state: MenuState = MenuState.new(&"main", [first, second])
 	state.set_focus(&"second")
-	var duplicate: Array[MenuEntryState] = [_entry(&"dup"), _entry(&"dup")]
+	var duplicate: Array[MenuEntryState] = [_make_entry(&"dup"), _make_entry(&"dup")]
 	expect_false(state.replace_entries(duplicate), "重复标识替换返回 false")
 	expect_eq(state.get_entry_ids(), [&"first", &"second"], "失败替换不改动条目")
 	expect_eq(state.focus_id, &"second", "失败替换不改动焦点")
 	var with_null: Array[MenuEntryState] = [first, null]
 	expect_false(state.replace_entries(with_null), "包含 null 的替换返回 false")
-	var with_empty_id: Array[MenuEntryState] = [_entry(&"")]
+	var with_empty_id: Array[MenuEntryState] = [_make_entry(&"")]
 	expect_false(state.replace_entries(with_empty_id), "包含空标识的替换返回 false")
 	expect_eq(state.get_entry_ids(), [&"first", &"second"], "多次失败替换均不改动条目")
 	var provided: Array[MenuEntryState] = [first]
@@ -206,30 +206,30 @@ func test_replace_entries_rejects_invalid_without_changes() -> void:
 
 ## 新增条目追加到末尾，已有条目替换时保持原顺序。
 func test_upsert_entry_updates_and_appends() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
 	var state: MenuState = MenuState.new(&"main", [first, second])
 	state.set_focus(&"second")
-	var replacement: MenuEntryState = _flags(&"second", false)
+	var replacement: MenuEntryState = _make_flagged_entry(&"second", false)
 	expect_true(state.upsert_entry(replacement), "替换已有标识成功")
 	expect_eq(state.get_entry_ids(), [&"first", &"second"], "替换已有条目保持原顺序")
 	expect_same(state.find_entry(&"second"), replacement, "查找得到替换后的对象")
 	expect_eq(state.focus_id, &"first", "替换后原焦点被禁用时回退到前一个条目")
-	var third: MenuEntryState = _entry(&"third")
+	var third: MenuEntryState = _make_entry(&"third")
 	expect_true(state.upsert_entry(third), "新增条目成功")
 	expect_eq(state.get_entry_ids(), [&"first", &"second", &"third"], "新条目追加到末尾")
 	expect_eq(state.focus_id, &"first", "新增条目不抢占有效焦点")
 	expect_same(state.find_entry(&"third"), third, "可按标识查找新条目")
 	expect_false(state.upsert_entry(null), "upsert null 返回 false")
-	expect_false(state.upsert_entry(_entry(&"")), "upsert 空标识返回 false")
+	expect_false(state.upsert_entry(_make_entry(&"")), "upsert 空标识返回 false")
 	expect_eq(state.entries.size(), 3, "失败的 upsert 不改变条目数量")
 
 
 ## 删除条目后优先选择原索引处的后继条目，再考虑前驱。
 func test_remove_entry_repairs_focus() -> void:
-	var first: MenuEntryState = _entry(&"first")
-	var second: MenuEntryState = _entry(&"second")
-	var third: MenuEntryState = _entry(&"third")
+	var first: MenuEntryState = _make_entry(&"first")
+	var second: MenuEntryState = _make_entry(&"second")
+	var third: MenuEntryState = _make_entry(&"third")
 	var state: MenuState = MenuState.new(&"main", [first, second, third])
 	state.set_focus(&"second")
 	expect_false(state.remove_entry(&"missing"), "删除未知条目返回 false")
@@ -246,15 +246,15 @@ func test_remove_entry_repairs_focus() -> void:
 
 ## 允许禁用焦点时，替换与 upsert 都能保留禁用条目的焦点。
 func test_mutations_respect_disabled_focus_policy() -> void:
-	var first: MenuEntryState = _flags(&"first", false)
-	var second: MenuEntryState = _flags(&"second", false)
+	var first: MenuEntryState = _make_flagged_entry(&"first", false)
+	var second: MenuEntryState = _make_flagged_entry(&"second", false)
 	var state: MenuState = MenuState.new(&"main")
 	expect_true(state.replace_entries([first, second], true), "允许时替换成功")
 	expect_eq(state.focus_id, &"first", "允许时聚焦首个禁用条目")
-	var replacement: MenuEntryState = _flags(&"first", false)
+	var replacement: MenuEntryState = _make_flagged_entry(&"first", false)
 	expect_true(state.upsert_entry(replacement, true), "允许时替换禁用焦点条目成功")
 	expect_eq(state.focus_id, &"first", "允许时替换后仍保持禁用焦点")
 	expect_true(state.remove_entry(&"first", true), "允许时移除禁用焦点条目成功")
 	expect_eq(state.focus_id, &"second", "允许时后继禁用条目接管焦点")
-	expect_true(state.replace_entries([_flags(&"only", false)], false), "严格替换成功")
+	expect_true(state.replace_entries([_make_flagged_entry(&"only", false)], false), "严格替换成功")
 	expect_eq(state.focus_id, &"", "严格模式下没有可聚焦条目时焦点为空")

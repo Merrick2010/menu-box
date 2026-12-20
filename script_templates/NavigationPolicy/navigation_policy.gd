@@ -10,7 +10,8 @@ extends NavigationPolicy
 
 
 ## 返回沿 [param p_direction] 从 [param p_from_entry] 移动时要聚焦的候选条目。
-## [param p_state] 提供当前页面状态；暂无合适候选时返回 [code]null[/code]。
+## [param p_state] 提供当前页面状态。[br]
+## 暂无合适候选时返回 [code]null[/code]。
 func find_candidate(
 	p_state: MenuState,
 	p_from_entry: MenuEntryState,

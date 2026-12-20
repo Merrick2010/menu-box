@@ -29,7 +29,8 @@ var _margin: MarginContainer
 ## 横向排列焦点标记、标题和值的行容器。
 var _row: HBoxContainer
 
-## 显示焦点标记的标签；皮肤把 focus_marker 设为空时隐藏。
+## 显示焦点标记的标签。[br]
+## 皮肤把 focus_marker 设为空时隐藏。
 var _arrow_label: Label
 
 ## 显示标题文本的标签。
@@ -93,8 +94,7 @@ func _init() -> void:
 	_refresh_standalone_preview()
 
 
-## 保存展示器给定的样式，重新布置三个文本标签，再按当前快照重绘。
-##
+## 保存展示器给定的样式，重新布置三个文本标签，再按当前快照重绘。[br]
 ## [param p_style] 为 null 时恢复默认尺寸、间距、字体和颜色配置。
 func apply_skin_style(p_style: MenuEntryStyle) -> void:
 	_skin_style = p_style
@@ -103,8 +103,7 @@ func apply_skin_style(p_style: MenuEntryStyle) -> void:
 		_render_entry_view(_view_state)
 
 
-## 把快照中的标题与值写入标签，并按当前皮肤决定是否显示值。
-##
+## 把快照中的标题与值写入标签，并按当前皮肤决定是否显示值。[br]
 ## [param p_view_state] 是基类刚生成的快照，保证非 null。
 func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
 	_name_label.text = p_view_state.label
@@ -116,9 +115,9 @@ func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
 	_refresh_visuals()
 
 
-## 把当前样式的布局与字体写到内部容器和标签。
-##
-## 无皮肤时逐项恢复内置默认值；只修改本实例的节点级覆盖和最小尺寸。
+## 把当前样式的布局与字体写到内部容器和标签。[br]
+## 无皮肤时逐项恢复内置默认值。[br]
+## 只修改本实例的节点级覆盖和最小尺寸。
 func _apply_skin_layout() -> void:
 	var min_size: Vector2 = Vector2(420.0, 56.0)
 	var left: int = 18
@@ -168,8 +167,8 @@ func _apply_skin_layout() -> void:
 	_apply_label_font(_value_label, value_font, value_size)
 
 
-## 为 [param p_label] 设置字体与字号；字体为 null 时移除字体覆盖。
-##
+## 为 [param p_label] 设置字体与字号。[br]
+## 字体为 null 时移除字体覆盖。[br]
 ## [param p_size] 是直接写入标签覆盖项的字号，不做范围裁剪。
 func _apply_label_font(p_label: Label, p_font: Font, p_size: int) -> void:
 	if p_font == null:
@@ -179,8 +178,7 @@ func _apply_label_font(p_label: Label, p_font: Font, p_size: int) -> void:
 	p_label.add_theme_font_size_override("font_size", p_size)
 
 
-## 创建一套新的圆角面板样式，供 [method _init] 初始化三种状态使用。
-##
+## 创建一套新的圆角面板样式，供 [method _init] 初始化三种状态使用。[br]
 ## [param p_background] 是背景色，写入 [member StyleBoxFlat.bg_color]。[br]
 ## [param p_border] 是四边边框颜色，写入 [member StyleBoxFlat.border_color]。[br]
 ## [param p_border_width] 同时用作上、下、左、右四条边框的宽度。[br]
@@ -205,9 +203,9 @@ func _build_style(
 	return style
 
 
-## 根据本地焦点、可用状态和当前皮肤刷面板、标记与文字颜色。
-##
-## 无皮肤时保持原有配色；有皮肤时读取 MenuEntryStyle，未设置面板样式则回退内置样式。
+## 根据本地焦点、可用状态和当前皮肤刷面板、标记与文字颜色。[br]
+## 无皮肤时保持原有配色。[br]
+## 有皮肤时读取 MenuEntryStyle，未设置面板样式则回退内置样式。
 ## 每次调用只更新节点覆盖项，不重建节点，也不改菜单状态。
 func _refresh_visuals() -> void:
 	var show_panel: bool = true

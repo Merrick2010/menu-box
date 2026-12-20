@@ -60,6 +60,7 @@ signal layer_released(page_id: StringName, scene_root: Control)
 @export_range(0.0, 1.0, 0.01, "suffix:%") var parent_dim_opacity: float = 0.0:
 	set = _set_parent_dim_opacity
 
+
 ## 当前连接并在其中登记页面的控制器，未连接时为 null。
 ## 接入成功后指向控制器，接入失败、detach 成功或退出节点树清理后被清空。宿主不取得其所有权。
 var controller: MenuController = null
@@ -93,11 +94,10 @@ var _registered_page_ids: Dictionary[StringName, bool] = {}
 ## 键存在也表示该会话归属于宿主，根展示器据此排除场景会话。
 var _layers_by_session: Dictionary[MenuSession, MenuSceneLayer] = {}
 
-## 页面标识到空闲可复用场景层的列表，采用后进先出顺序。
-## 默认空字典。各数组尾部是最近归还、优先取用的层。
-## 只含 reuse_session 为 true、已离栈并隐藏停用的记录，
-## 不含活动层。取空或清理时移除空数组。
-var _idle_layers: Dictionary[StringName, Array] = {}
+## 空闲可复用场景层的列表，同一页面按后进先出顺序取用。
+## 默认空数组。列表尾部是最近归还的层。
+## 只含 reuse_session 为 true、已离栈并隐藏停用的记录，不含活动层。取空或清理时移除记录。
+var _idle_layers: Array[MenuSceneLayer] = []
 
 ## 当前存活的活动层与空闲层记录。
 ## 默认空数组。新层追加到末尾，释放时移除，因而顺序通常是创建顺序。遍历时可能因信号回调而变动，
@@ -165,8 +165,8 @@ class MenuSceneLayer:
 	var page_id: StringName = &""
 
 	## 实例化得到的场景根节点。
-## 默认 null。新层隐藏加入宿主，活动时按层显示，
-## 空闲或释放前隐藏停用，释放时摘除并 queue_free。
+	## 默认 null。新层隐藏加入宿主，活动时按层显示，
+	## 空闲或释放前隐藏停用，释放时摘除并 queue_free。
 	var scene_root: Control = null
 
 	## 场景内声明菜单条目的页面。
@@ -187,8 +187,8 @@ class MenuSceneLayer:
 	var reuse_session: bool = true
 
 	## 进入停用或空闲前场景根节点原本的节点处理模式。
-## 默认 PROCESS_MODE_INHERIT。创建时保存。顶层或 INPUT_ONLY 下层恢复此值，
-## 空闲或释放前设为 DISABLED。
+	## 默认 PROCESS_MODE_INHERIT。创建时保存。顶层或 INPUT_ONLY 下层恢复此值，
+	## 空闲或释放前设为 DISABLED。
 	var original_process_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 
 	## 是否位于空闲复用池中。
@@ -201,6 +201,14 @@ class MenuSceneLayer:
 	var is_top_active: bool = false
 
 
+## 退出节点树时，若尚连接控制器则执行不可拒绝的清理。
+## 等价于 _teardown(false)：释放全部活动与空闲层，注销宿主页面并恢复基础层，
+## 但不会把根展示器重新绑定到普通栈。宿主不尝试修改树外节点的归属。
+func _exit_tree() -> void:
+	if _is_attached:
+		_teardown(false)
+
+
 ## 非编辑器运行时让宿主自身忽略鼠标。若接入早于入树，此时补齐内部拦截层。
 ## 不连接控制器，也不创建或绑定会话。已存在有效拦截层时不会重复创建。
 func _ready() -> void:
@@ -210,14 +218,6 @@ func _ready() -> void:
 	if _is_attached:
 		_ensure_input_blocker()
 		_ensure_parent_dim_overlay()
-
-
-## 退出节点树时，若尚连接控制器则执行不可拒绝的清理。
-## 等价于 _teardown(false)：释放全部活动与空闲层，注销宿主页面并恢复基础层，
-## 但不会把根展示器重新绑定到普通栈。宿主不尝试修改树外节点的归属。
-func _exit_tree() -> void:
-	if _is_attached:
-		_teardown(false)
 
 
 ## 连接控制器，把 [member submenus] 整批登记为上下文中的场景页面工厂。[br]
@@ -467,7 +467,7 @@ func _teardown(p_restore_presenter: bool) -> void:
 	if old_stack != null:
 		if old_stack.active_session_changed.is_connected(_on_active_session_changed):
 			old_stack.active_session_changed.disconnect(_on_active_session_changed)
-	var layers: Array = _all_layers.duplicate()
+	var layers: Array[MenuSceneLayer] = _all_layers.duplicate()
 	for entry: Variant in layers:
 		var layer: MenuSceneLayer = entry as MenuSceneLayer
 		_release_layer(layer)
@@ -705,20 +705,19 @@ func _create_submenu_session(
 ## 清理失效层时会调用 [method _release_layer]，因此可能同步发出 [signal layer_released]。
 ## 取回的层要在后续同步中才会显示并设置处理模式。
 func _take_idle_layer(p_page_id: StringName) -> MenuSceneLayer:
-	var pool: Array = _idle_layers.get(p_page_id, [])
-	while not pool.is_empty():
-		var layer: MenuSceneLayer = pool.pop_back() as MenuSceneLayer
-		if layer == null:
+	var index: int = _idle_layers.size() - 1
+	while index >= 0:
+		var layer: MenuSceneLayer = _idle_layers[index]
+		if layer.page_id != p_page_id:
+			index -= 1
 			continue
+		_idle_layers.remove_at(index)
 		if layer.scene_root == null or not is_instance_valid(layer.scene_root):
 			_release_layer(layer)
+			index -= 1
 			continue
 		layer.is_idle = false
-		if pool.is_empty():
-			_idle_layers.erase(p_page_id)
 		return layer
-	if _idle_layers.has(p_page_id):
-		_idle_layers.erase(p_page_id)
 	return null
 
 
@@ -733,10 +732,8 @@ func _put_layer_idle(p_layer: MenuSceneLayer) -> void:
 	if p_layer.scene_root != null and is_instance_valid(p_layer.scene_root):
 		p_layer.scene_root.visible = false
 		p_layer.scene_root.process_mode = Node.PROCESS_MODE_DISABLED
-	var pool: Array = _idle_layers.get(p_layer.page_id, [])
-	if not pool.has(p_layer):
-		pool.append(p_layer)
-	_idle_layers[p_layer.page_id] = pool
+	if not _idle_layers.has(p_layer):
+		_idle_layers.append(p_layer)
 
 
 ## 从全部索引摘除一个场景层，并隐藏、停用和延迟释放其有效根节点。
@@ -754,11 +751,8 @@ func _release_layer(p_layer: MenuSceneLayer) -> void:
 	var layer_index: int = _all_layers.find(p_layer)
 	if layer_index >= 0:
 		_all_layers.remove_at(layer_index)
-	var pool: Array = _idle_layers.get(p_layer.page_id, [])
-	if pool.has(p_layer):
-		pool.erase(p_layer)
-		if pool.is_empty():
-			_idle_layers.erase(p_layer.page_id)
+	if _idle_layers.has(p_layer):
+		_idle_layers.erase(p_layer)
 	p_layer.is_top_active = false
 	p_layer.is_idle = true
 	var root: Control = p_layer.scene_root
@@ -901,7 +895,7 @@ func _sync_layers_once() -> void:
 			else:
 				layer.scene_root.process_mode = layer.original_process_mode
 	var to_release: Array[MenuSceneLayer] = []
-	var layers: Array = _all_layers.duplicate()
+	var layers: Array[MenuSceneLayer] = _all_layers.duplicate()
 	for entry: Variant in layers:
 		var layer: MenuSceneLayer = entry as MenuSceneLayer
 		if layer.is_idle or current_set.has(layer.session):

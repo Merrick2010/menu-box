@@ -271,14 +271,14 @@ func test_pointer_routes_intents_and_feedback() -> void:
 	expect_true(b_view.is_focused(), "悬停聚焦后 b 显示焦点外观")
 	expect_false(a_view.is_focused(), "悬停聚焦后 a 熄灭")
 	expect_true(_action_calls.is_empty(), "仅悬停不激活动作")
-	a_view.gui_input.emit(_left_click_event(true))
+	a_view.gui_input.emit(_make_left_click_event(true))
 	var expected_calls: Array[StringName] = [&"a"]
 	expect_eq(_action_calls, expected_calls, "左键按下 a 通过路由器执行 a 的动作")
 	expect_eq(session.state.focus_id, &"a", "点击激活 a 同时聚焦 a")
 	expect_true(a_view.is_focused(), "点击聚焦后 a 显示焦点外观")
 	expect_false(b_view.is_focused(), "点击聚焦后 b 熄灭")
-	b_view.gui_input.emit(_mouse_button_event(MOUSE_BUTTON_RIGHT, true))
-	b_view.gui_input.emit(_left_click_event(false))
+	b_view.gui_input.emit(_make_mouse_button_event(MOUSE_BUTTON_RIGHT, true))
+	b_view.gui_input.emit(_make_left_click_event(false))
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	b_view.gui_input.emit(motion)
 	expect_eq(session.state.focus_id, &"a", "右键、左键释放和移动不改变焦点")
@@ -297,7 +297,7 @@ func test_pointer_routes_intents_and_feedback() -> void:
 	expect_eq(session.state.focus_id, &"a", "拒绝悬停不改变原焦点")
 	_feedback_entry_ids.clear()
 	_feedback_reasons.clear()
-	b_view.gui_input.emit(_left_click_event(true))
+	b_view.gui_input.emit(_make_left_click_event(true))
 	expect_eq(_feedback_entry_ids, disabled_ids, "点击禁用条目被拒绝并报告该 id")
 	expect_eq(_feedback_reasons, disabled_reasons, "点击禁用条目的原因正确")
 	expect_eq(_action_calls, expected_calls, "禁用条目点击不会执行动作")
@@ -306,7 +306,7 @@ func test_pointer_routes_intents_and_feedback() -> void:
 	_feedback_entry_ids.clear()
 	_feedback_reasons.clear()
 	b_view.mouse_entered.emit()
-	b_view.gui_input.emit(_left_click_event(true))
+	b_view.gui_input.emit(_make_left_click_event(true))
 	expect_true(_feedback_entry_ids.is_empty(), "不可见视图的悬停和点击被忽略且不报反馈")
 	expect_eq(_action_calls, expected_calls, "不可见视图不触发动作")
 	expect_eq(session.state.focus_id, &"a", "不可见视图不改变焦点")
@@ -342,27 +342,27 @@ func test_mouse_input_toggle_blocks_view_pointer_but_not_keyboard() -> void:
 	var b_view: Control = _track_view(presenter.get_view(&"b"), views_needing_free)
 	expect_eq(session.state.focus_id, &"a", "初始焦点在 a")
 	b_view.mouse_entered.emit()
-	a_view.gui_input.emit(_left_click_event(true))
+	a_view.gui_input.emit(_make_left_click_event(true))
 	expect_eq(session.state.focus_id, &"a", "关闭鼠标后悬停和点击不改变焦点")
 	expect_true(_action_calls.is_empty(), "关闭鼠标后点击当前条目也不执行动作")
 	expect_true(_feedback_entry_ids.is_empty(), "关闭鼠标时不产生拒绝反馈")
 	expect_eq(stack.get_depth(), 1, "关闭鼠标时菜单栈保持不变")
-	expect_true(router.route_event(_action_event(&"move_down")), "关闭鼠标后键盘下移仍可路由")
+	expect_true(router.route_event(_make_action_event(&"move_down")), "关闭鼠标后键盘下移仍可路由")
 	expect_eq(session.state.focus_id, &"b", "键盘下移仍聚焦 b")
-	expect_true(router.route_event(_action_event(&"confirm")), "关闭鼠标后键盘确认仍可路由")
+	expect_true(router.route_event(_make_action_event(&"confirm")), "关闭鼠标后键盘确认仍可路由")
 	var keyboard_calls: Array[StringName] = [&"b"]
 	expect_eq(_action_calls, keyboard_calls, "键盘确认仍执行当前条目的动作")
 	expect_true(_feedback_entry_ids.is_empty(), "键盘确认成功不产生拒绝反馈")
 	router.mouse_input_enabled = true
 	b_view.mouse_entered.emit()
 	expect_eq(session.state.focus_id, &"b", "重新启用鼠标后悬停恢复")
-	a_view.gui_input.emit(_left_click_event(true))
+	a_view.gui_input.emit(_make_left_click_event(true))
 	var pointer_calls: Array[StringName] = [&"b", &"a"]
 	expect_eq(_action_calls, pointer_calls, "重新启用鼠标后左键恢复激活")
 	expect_eq(session.state.focus_id, &"a", "恢复后的点击同时更新焦点")
 	router.mouse_input_enabled = false
 	b_view.mouse_entered.emit()
-	a_view.gui_input.emit(_left_click_event(true))
+	a_view.gui_input.emit(_make_left_click_event(true))
 	expect_eq(session.state.focus_id, &"a", "运行时再次关闭后焦点保持不变")
 	expect_eq(_action_calls, pointer_calls, "运行时再次关闭后点击不再执行动作")
 	expect_true(_feedback_entry_ids.is_empty(), "运行时再次关闭后不产生拒绝反馈")
@@ -392,7 +392,7 @@ func test_stack_feedback_lifecycle_and_refresh() -> void:
 		presenter.get_view(&"a"),
 		views_needing_free,
 	)
-	expect_true(router.route_event(_action_event(&"confirm")), "路由器接受确认事件")
+	expect_true(router.route_event(_make_action_event(&"confirm")), "路由器接受确认事件")
 	var missing_ids: Array[StringName] = [&"a"]
 	var missing_reasons: Array[MenuResult.RejectionReason] = [
 		MenuResult.RejectionReason.ACTION_NOT_FOUND,
@@ -481,7 +481,7 @@ func test_factory_fallback_rebuild_and_null_router_guards() -> void:
 	expect_true(rebuilt_a.has_meta(&"from_presenter_test_factory"), "重建的 a 仍是工厂视图")
 	expect_eq(rebuilt_a.get_value_text(), "11", "重建视图获得当前值")
 	b_view.mouse_entered.emit()
-	var left_click: InputEventMouseButton = _left_click_event(true)
+	var left_click: InputEventMouseButton = _make_left_click_event(true)
 	rebuilt_a.gui_input.emit(left_click)
 	expect_eq(session.state.focus_id, &"a", "未绑定路由器时悬停和点击不改变焦点")
 	expect_eq(container.get_child_count(), 2, "未绑定路由器时视图仍正常存在")
@@ -582,7 +582,7 @@ func _create_from_factory(p_entry: MenuEntryState) -> Control:
 
 
 ## 创建指定按键、是否按下的鼠标按钮事件。
-func _mouse_button_event(p_button: MouseButton, p_pressed: bool) -> InputEventMouseButton:
+func _make_mouse_button_event(p_button: MouseButton, p_pressed: bool) -> InputEventMouseButton:
 	var event: InputEventMouseButton = InputEventMouseButton.new()
 	event.button_index = p_button
 	event.pressed = p_pressed
@@ -590,12 +590,12 @@ func _mouse_button_event(p_button: MouseButton, p_pressed: bool) -> InputEventMo
 
 
 ## 创建左键按下或释放事件。
-func _left_click_event(p_pressed: bool) -> InputEventMouseButton:
-	return _mouse_button_event(MOUSE_BUTTON_LEFT, p_pressed)
+func _make_left_click_event(p_pressed: bool) -> InputEventMouseButton:
+	return _make_mouse_button_event(MOUSE_BUTTON_LEFT, p_pressed)
 
 
 ## 创建按下状态的 InputEventAction。
-func _action_event(p_action: StringName) -> InputEventAction:
+func _make_action_event(p_action: StringName) -> InputEventAction:
 	var event: InputEventAction = InputEventAction.new()
 	event.action = p_action
 	event.pressed = true

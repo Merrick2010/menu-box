@@ -33,8 +33,7 @@ var entries: Array[MenuEntryState] = []
 var focus_id: StringName = &""
 
 
-## 创建页面状态并自动选择初始焦点。
-##
+## 创建页面状态并自动选择初始焦点。[br]
 ## 先写入 [member page_id]，再以 [param p_entries] 调用 [method replace_entries]，
 ## [code]allow_disabled_focus[/code] 取默认的 [code]false[/code]。[br]
 ## 列表合法时会从第一个可聚焦条目开始选中焦点，列表为空或没有可聚焦条目时

@@ -23,7 +23,8 @@ extends Node
 @export var kind: StringName = &"button"
 
 ## 该条目专用视图的场景，默认 null，使用展示器的常规视图优先级。[br]
-## 非 null 时由 [method to_state] 复制到 [member MenuEntryState.view_scene]；[br]
+## 非 null 时由 [method to_state] 复制到 [member MenuEntryState.view_scene]。[br]
+## [br]
 ## [MenuPresenter] 为每个条目实例化一次，根节点必须是 Control。自定义根脚本可继承
 ## [MenuEntryView] 并实现 [method MenuEntryView._render_entry_view]。[br]
 ## 无效场景会被释放并回退到工厂、全局视图场景或默认视图。

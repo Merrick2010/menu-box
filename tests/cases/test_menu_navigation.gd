@@ -8,8 +8,8 @@ extends MenuTestCase
 
 ## 基础策略只校验方向，不提供任何候选。
 func test_base_policy_has_no_candidate() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b")]
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b")]
+	var state: MenuState = _make_state(entries)
 	var policy: NavigationPolicy = NavigationPolicy.new()
 	expect_null(
 		policy.find_candidate(state, entries[0], Vector2i.DOWN),
@@ -41,11 +41,11 @@ func test_direction_validation() -> void:
 
 ## 纵向线性策略按数组顺序响应上下移动，不响应左右移动。
 func test_linear_vertical_movement() -> void:
-	var a: MenuEntryState = _entry(&"a")
-	var b: MenuEntryState = _entry(&"b")
-	var c: MenuEntryState = _entry(&"c")
+	var a: MenuEntryState = _make_entry(&"a")
+	var b: MenuEntryState = _make_entry(&"b")
+	var c: MenuEntryState = _make_entry(&"c")
 	var entries: Array[MenuEntryState] = [a, b, c]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	policy.wrap_navigation = false
 	expect_same(policy.find_candidate(state, a, Vector2i.DOWN), b, "a 向下到 b")
@@ -60,8 +60,8 @@ func test_linear_vertical_movement() -> void:
 
 ## 纵向线性策略开启回绕后从首尾两端循环。
 func test_linear_vertical_wrap() -> void:
-	var entries: Array[MenuEntryState] = [_entry(&"a"), _entry(&"b"), _entry(&"c")]
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
+	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	expect_same(
 		policy.find_candidate(state, entries[2], Vector2i.DOWN),
@@ -77,11 +77,11 @@ func test_linear_vertical_wrap() -> void:
 
 ## 横向线性策略响应左右移动，左方向向前、右方向向后。
 func test_linear_horizontal_movement() -> void:
-	var a: MenuEntryState = _entry(&"a")
-	var b: MenuEntryState = _entry(&"b")
-	var c: MenuEntryState = _entry(&"c")
+	var a: MenuEntryState = _make_entry(&"a")
+	var b: MenuEntryState = _make_entry(&"b")
+	var c: MenuEntryState = _make_entry(&"c")
 	var entries: Array[MenuEntryState] = [a, b, c]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	policy.layout_axis = LinearNavigationPolicy.LayoutAxis.HORIZONTAL
 	policy.wrap_navigation = false
@@ -95,16 +95,16 @@ func test_linear_horizontal_movement() -> void:
 
 ## 线性策略跳过隐藏、不可聚焦与未允许聚焦的禁用条目。
 func test_linear_skips_unavailable_entries() -> void:
-	var a: MenuEntryState = _entry(&"a")
-	var disabled: MenuEntryState = _entry(&"b")
+	var a: MenuEntryState = _make_entry(&"a")
+	var disabled: MenuEntryState = _make_entry(&"b")
 	disabled.is_enabled = false
-	var hidden: MenuEntryState = _entry(&"c")
+	var hidden: MenuEntryState = _make_entry(&"c")
 	hidden.is_visible = false
-	var unfocusable: MenuEntryState = _entry(&"d")
+	var unfocusable: MenuEntryState = _make_entry(&"d")
 	unfocusable.can_focus = false
-	var e: MenuEntryState = _entry(&"e")
+	var e: MenuEntryState = _make_entry(&"e")
 	var entries: Array[MenuEntryState] = [a, disabled, hidden, unfocusable, e]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	expect_same(
 		policy.find_candidate(state, a, Vector2i.DOWN),
@@ -126,12 +126,12 @@ func test_linear_skips_unavailable_entries() -> void:
 
 ## 线性回绕不会把唯一可聚焦的当前条目当成移动结果。
 func test_linear_wrap_skips_disabled_and_self() -> void:
-	var a: MenuEntryState = _entry(&"a")
-	var b: MenuEntryState = _entry(&"b")
-	var c: MenuEntryState = _entry(&"c")
+	var a: MenuEntryState = _make_entry(&"a")
+	var b: MenuEntryState = _make_entry(&"b")
+	var c: MenuEntryState = _make_entry(&"c")
 	b.is_enabled = false
 	var entries: Array[MenuEntryState] = [a, b, c]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	expect_same(
 		policy.find_candidate(state, a, Vector2i.DOWN),
@@ -154,14 +154,14 @@ func test_linear_wrap_skips_disabled_and_self() -> void:
 
 ## 线性策略不修改状态，无效参数返回 null。
 func test_linear_invalid_arguments_and_read_only() -> void:
-	var a: MenuEntryState = _entry(&"a")
-	var b: MenuEntryState = _entry(&"b")
+	var a: MenuEntryState = _make_entry(&"a")
+	var b: MenuEntryState = _make_entry(&"b")
 	var entries: Array[MenuEntryState] = [a, b]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
 	expect_null(policy.find_candidate(null, a, Vector2i.DOWN), "空状态没有候选")
 	expect_null(policy.find_candidate(state, null, Vector2i.DOWN), "空起始条目没有候选")
-	var outsider: MenuEntryState = _entry(&"b")
+	var outsider: MenuEntryState = _make_entry(&"b")
 	expect_null(policy.find_candidate(state, outsider, Vector2i.DOWN), "同标识但非状态内对象无效")
 	expect_null(policy.find_candidate(state, a, Vector2i.ZERO), "零方向没有候选")
 	expect_null(policy.find_candidate(state, a, Vector2i(1, 1)), "对角方向没有候选")
@@ -171,8 +171,8 @@ func test_linear_invalid_arguments_and_read_only() -> void:
 
 ## 网格策略在未开启回绕时只沿同行或同列的前向移动。
 func test_grid_forward_movement() -> void:
-	var entries: Array[MenuEntryState] = _grid_entries()
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = _make_grid_entries()
+	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
 	policy.wrap_navigation = false
 	var b: MenuEntryState = state.find_entry(&"b")
@@ -189,8 +189,8 @@ func test_grid_forward_movement() -> void:
 
 ## 网格策略默认在同行内左右回绕、在同列内上下回绕。
 func test_grid_wrap_within_row_and_column() -> void:
-	var entries: Array[MenuEntryState] = _grid_entries()
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = _make_grid_entries()
+	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
 	var a: MenuEntryState = state.find_entry(&"a")
 	var c: MenuEntryState = state.find_entry(&"c")
@@ -220,11 +220,11 @@ func test_grid_wrap_within_row_and_column() -> void:
 ## 网格策略不会选择不在同一行或同一列的条目。
 func test_grid_ignores_diagonal_entries() -> void:
 	var entries: Array[MenuEntryState] = [
-		_entry(&"a", Vector2(0, 50)),
-		_entry(&"b", Vector2(100, 100)),
-		_entry(&"c", Vector2(0, 100)),
+		_make_entry(&"a", Vector2(0, 50)),
+		_make_entry(&"b", Vector2(100, 100)),
+		_make_entry(&"c", Vector2(0, 100)),
 	]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
 	expect_null(
 		policy.find_candidate(state, entries[0], Vector2i.RIGHT),
@@ -243,10 +243,10 @@ func test_grid_ignores_diagonal_entries() -> void:
 
 ## 网格策略允许同一行或同一列存在容差内的坐标误差。
 func test_grid_alignment_tolerance() -> void:
-	var a: MenuEntryState = _entry(&"a", Vector2(0, 0))
-	var b: MenuEntryState = _entry(&"b", Vector2(100, 0.5))
+	var a: MenuEntryState = _make_entry(&"a", Vector2(0, 0))
+	var b: MenuEntryState = _make_entry(&"b", Vector2(100, 0.5))
 	var entries: Array[MenuEntryState] = [a, b]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
 	policy.wrap_navigation = false
 	expect_eq(policy.alignment_tolerance, 1.0, "默认容差为一像素")
@@ -260,10 +260,10 @@ func test_grid_alignment_tolerance() -> void:
 
 ## 网格策略跳过无效条目，并遵循禁用条目是否可聚焦的规则。
 func test_grid_skips_unavailable_entries() -> void:
-	var entries: Array[MenuEntryState] = _grid_entries()
+	var entries: Array[MenuEntryState] = _make_grid_entries()
 	entries[1].is_enabled = false
 	entries[4].is_visible = false
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
 	var a: MenuEntryState = state.find_entry(&"a")
 	var b: MenuEntryState = state.find_entry(&"b")
@@ -295,12 +295,12 @@ func test_grid_skips_unavailable_entries() -> void:
 
 ## 网格策略不修改状态，无效参数返回 null。
 func test_grid_invalid_arguments_and_read_only() -> void:
-	var entries: Array[MenuEntryState] = _grid_entries()
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = _make_grid_entries()
+	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
 	expect_null(policy.find_candidate(null, entries[0], Vector2i.RIGHT), "空状态没有候选")
 	expect_null(policy.find_candidate(state, null, Vector2i.RIGHT), "空起始条目没有候选")
-	var outsider: MenuEntryState = _entry(&"b", Vector2(100, 50))
+	var outsider: MenuEntryState = _make_entry(&"b", Vector2(100, 50))
 	expect_null(policy.find_candidate(state, outsider, Vector2i.RIGHT), "同标识的新对象不属于状态")
 	expect_null(policy.find_candidate(state, entries[0], Vector2i.ZERO), "零方向没有候选")
 	expect_null(policy.find_candidate(state, entries[0], Vector2i(1, 1)), "对角方向没有候选")
@@ -310,8 +310,8 @@ func test_grid_invalid_arguments_and_read_only() -> void:
 
 ## 自由空间策略选择指定方向锥形范围内评分最低的条目。
 func test_spatial_selects_best_candidate() -> void:
-	var entries: Array[MenuEntryState] = _spatial_entries()
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = _make_spatial_entries()
+	var state: MenuState = _make_state(entries)
 	var policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	var center: MenuEntryState = state.find_entry(&"center")
 	expect_same(
@@ -338,11 +338,11 @@ func test_spatial_selects_best_candidate() -> void:
 ## 自由空间策略的横向偏移权重会改变评分结果。
 func test_spatial_cross_penalty_changes_score() -> void:
 	var entries: Array[MenuEntryState] = [
-		_entry(&"center", Vector2(0, 0)),
-		_entry(&"straight", Vector2(10, 0)),
-		_entry(&"diagonal", Vector2(6, 4)),
+		_make_entry(&"center", Vector2(0, 0)),
+		_make_entry(&"straight", Vector2(10, 0)),
+		_make_entry(&"diagonal", Vector2(6, 4)),
 	]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	expect_same(
 		policy.find_candidate(state, entries[0], Vector2i.RIGHT),
@@ -360,10 +360,10 @@ func test_spatial_cross_penalty_changes_score() -> void:
 ## 自由空间策略按锥形斜率限制可选择的偏斜角度。
 func test_spatial_cone_slope() -> void:
 	var entries: Array[MenuEntryState] = [
-		_entry(&"center", Vector2(0, 0)),
-		_entry(&"off_axis", Vector2(2, 10)),
+		_make_entry(&"center", Vector2(0, 0)),
+		_make_entry(&"off_axis", Vector2(2, 10)),
 	]
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	expect_null(
 		policy.find_candidate(state, entries[0], Vector2i.RIGHT),
@@ -380,15 +380,15 @@ func test_spatial_cone_slope() -> void:
 ## 自由空间策略跳过隐藏条目，并按策略处理禁用条目。
 func test_spatial_skips_unavailable_entries() -> void:
 	var entries: Array[MenuEntryState] = [
-		_entry(&"center", Vector2(0, 0)),
-		_entry(&"disabled_right", Vector2(10, 0)),
-		_entry(&"hidden_down", Vector2(0, 5)),
-		_entry(&"far_right", Vector2(20, 0)),
-		_entry(&"far_down", Vector2(0, 20)),
+		_make_entry(&"center", Vector2(0, 0)),
+		_make_entry(&"disabled_right", Vector2(10, 0)),
+		_make_entry(&"hidden_down", Vector2(0, 5)),
+		_make_entry(&"far_right", Vector2(20, 0)),
+		_make_entry(&"far_down", Vector2(0, 20)),
 	]
 	entries[1].is_enabled = false
 	entries[2].is_visible = false
-	var state: MenuState = _state(entries)
+	var state: MenuState = _make_state(entries)
 	var policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	var center: MenuEntryState = state.find_entry(&"center")
 	expect_same(
@@ -416,11 +416,11 @@ func test_spatial_skips_unavailable_entries() -> void:
 
 ## 自由空间策略评分相同时按条目列表顺序取先出现的条目。
 func test_spatial_tie_uses_entry_order() -> void:
-	var first: MenuEntryState = _entry(&"first", Vector2(10, -5))
-	var second: MenuEntryState = _entry(&"second", Vector2(10, 5))
-	var center: MenuEntryState = _entry(&"center")
+	var first: MenuEntryState = _make_entry(&"first", Vector2(10, -5))
+	var second: MenuEntryState = _make_entry(&"second", Vector2(10, 5))
+	var center: MenuEntryState = _make_entry(&"center")
 	var forward_entries: Array[MenuEntryState] = [center, first, second]
-	var forward_state: MenuState = _state(forward_entries)
+	var forward_state: MenuState = _make_state(forward_entries)
 	var forward_policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	expect_same(
 		forward_policy.find_candidate(forward_state, center, Vector2i.RIGHT),
@@ -428,7 +428,7 @@ func test_spatial_tie_uses_entry_order() -> void:
 		"同分时取列表中先出现的 first",
 	)
 	var reverse_entries: Array[MenuEntryState] = [center, second, first]
-	var reverse_state: MenuState = _state(reverse_entries)
+	var reverse_state: MenuState = _make_state(reverse_entries)
 	var reverse_policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	expect_same(
 		reverse_policy.find_candidate(reverse_state, center, Vector2i.RIGHT),
@@ -439,12 +439,12 @@ func test_spatial_tie_uses_entry_order() -> void:
 
 ## 自由空间策略不修改状态，无效参数返回 null。
 func test_spatial_invalid_arguments_and_read_only() -> void:
-	var entries: Array[MenuEntryState] = _spatial_entries()
-	var state: MenuState = _state(entries)
+	var entries: Array[MenuEntryState] = _make_spatial_entries()
+	var state: MenuState = _make_state(entries)
 	var policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
 	expect_null(policy.find_candidate(null, entries[0], Vector2i.RIGHT), "空状态没有候选")
 	expect_null(policy.find_candidate(state, null, Vector2i.RIGHT), "空起始条目没有候选")
-	var outsider: MenuEntryState = _entry(&"right", Vector2(10, 0))
+	var outsider: MenuEntryState = _make_entry(&"right", Vector2(10, 0))
 	expect_null(policy.find_candidate(state, outsider, Vector2i.RIGHT), "同标识的新对象不属于状态")
 	expect_null(policy.find_candidate(state, entries[0], Vector2i.ZERO), "零方向没有候选")
 	expect_null(policy.find_candidate(state, entries[0], Vector2i(2, 0)), "非单位方向没有候选")
@@ -453,36 +453,36 @@ func test_spatial_invalid_arguments_and_read_only() -> void:
 
 
 ## 创建无位置数据的默认条目。
-func _entry(p_id: StringName, p_position: Vector2 = Vector2.ZERO) -> MenuEntryState:
+func _make_entry(p_id: StringName, p_position: Vector2 = Vector2.ZERO) -> MenuEntryState:
 	var entry: MenuEntryState = MenuEntryState.new(p_id)
 	entry.position = p_position
 	return entry
 
 
 ## 使用指定条目创建测试状态。
-func _state(p_entries: Array[MenuEntryState]) -> MenuState:
+func _make_state(p_entries: Array[MenuEntryState]) -> MenuState:
 	return MenuState.new(&"test", p_entries)
 
 
 ## 创建按 a 至 f 排列的两行三列网格条目。
-func _grid_entries() -> Array[MenuEntryState]:
+func _make_grid_entries() -> Array[MenuEntryState]:
 	return [
-		_entry(&"a", Vector2(0, 0)),
-		_entry(&"b", Vector2(100, 0)),
-		_entry(&"c", Vector2(200, 0)),
-		_entry(&"d", Vector2(0, 50)),
-		_entry(&"e", Vector2(100, 50)),
-		_entry(&"f", Vector2(200, 50)),
+		_make_entry(&"a", Vector2(0, 0)),
+		_make_entry(&"b", Vector2(100, 0)),
+		_make_entry(&"c", Vector2(200, 0)),
+		_make_entry(&"d", Vector2(0, 50)),
+		_make_entry(&"e", Vector2(100, 50)),
+		_make_entry(&"f", Vector2(200, 50)),
 	]
 
 
 ## 创建用于空间策略的六向条目集合。
-func _spatial_entries() -> Array[MenuEntryState]:
+func _make_spatial_entries() -> Array[MenuEntryState]:
 	return [
-		_entry(&"center", Vector2(0, 0)),
-		_entry(&"right", Vector2(10, 0)),
-		_entry(&"far_right", Vector2(30, 3)),
-		_entry(&"diagonal", Vector2(8, 8)),
-		_entry(&"down", Vector2(0, 10)),
-		_entry(&"left", Vector2(-10, 0)),
+		_make_entry(&"center", Vector2(0, 0)),
+		_make_entry(&"right", Vector2(10, 0)),
+		_make_entry(&"far_right", Vector2(30, 3)),
+		_make_entry(&"diagonal", Vector2(8, 8)),
+		_make_entry(&"down", Vector2(0, 10)),
+		_make_entry(&"left", Vector2(-10, 0)),
 	]

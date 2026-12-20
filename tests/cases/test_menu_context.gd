@@ -86,9 +86,9 @@ func test_creation_rejects_invalid_factories() -> void:
 func test_global_actions_registration_and_resolution() -> void:
 	var context: MenuContext = MenuContext.new()
 	expect_false(context.has_action(&"submit"), "开始没有全局动作")
-	expect_false(context.register_action(&"", _action_submit), "空动作标识注册失败")
+	expect_false(context.register_action(&"", _handle_submit_action), "空动作标识注册失败")
 	expect_false(context.register_action(&"submit", Callable()), "无效动作注册失败")
-	expect_true(context.register_action(&"submit", _action_submit), "注册全局动作成功")
+	expect_true(context.register_action(&"submit", _handle_submit_action), "注册全局动作成功")
 	expect_true(context.has_action(&"submit"), "可查询已注册全局动作")
 	var handler: Callable = context.resolve_action(&"any_page", &"submit")
 	expect_true(handler.is_valid(), "任意页面可按条目标识解析全局动作")
@@ -96,7 +96,7 @@ func test_global_actions_registration_and_resolution() -> void:
 	var result: MenuResult = handler.call(context, entry)
 	expect_eq(result.kind, MenuResult.Kind.SUBMITTED, "回调收到上下文与条目并正常返回")
 	expect_eq(result.entry_id, &"submit", "返回结果保留条目提交信息")
-	expect_true(context.register_action(&"submit", _action_none), "重复注册覆盖全局动作")
+	expect_true(context.register_action(&"submit", _handle_none_action), "重复注册覆盖全局动作")
 	expect_eq(
 		context.resolve_action(&"any_page", &"submit").call(context, entry).kind,
 		MenuResult.Kind.NONE,
@@ -111,11 +111,11 @@ func test_global_actions_registration_and_resolution() -> void:
 ## 页面动作优先于同名全局动作，注销页面动作后自动回退到全局动作。
 func test_page_actions_override_global_and_removal_restores_fallback() -> void:
 	var context: MenuContext = MenuContext.new()
-	expect_false(context.register_page_action(&"", &"save", _action_none), "空页面标识失败")
-	expect_false(context.register_page_action(&"pause", &"", _action_none), "空条目标识失败")
+	expect_false(context.register_page_action(&"", &"save", _handle_none_action), "空页面标识失败")
+	expect_false(context.register_page_action(&"pause", &"", _handle_none_action), "空条目标识失败")
 	expect_false(context.register_page_action(&"pause", &"save", Callable()), "无效回调失败")
-	expect_true(context.register_action(&"save", _action_none), "先注册全局 save 动作")
-	expect_true(context.register_page_action(&"pause", &"save", _action_submit), "注册页面内动作")
+	expect_true(context.register_action(&"save", _handle_none_action), "先注册全局 save 动作")
+	expect_true(context.register_page_action(&"pause", &"save", _handle_submit_action), "注册页面内动作")
 	expect_true(context.has_page_action(&"pause", &"save"), "可查询页面内动作")
 	expect_false(context.has_page_action(&"main", &"save"), "其它页面没有同名页面动作")
 	var entry: MenuEntryState = MenuEntryState.new(&"save")
@@ -129,7 +129,7 @@ func test_page_actions_override_global_and_removal_restores_fallback() -> void:
 		MenuResult.Kind.NONE,
 		"main 页面回退到全局动作",
 	)
-	expect_true(context.register_page_action(&"pause", &"save", _action_none), "覆盖页面内动作")
+	expect_true(context.register_page_action(&"pause", &"save", _handle_none_action), "覆盖页面内动作")
 	expect_eq(
 		context.resolve_action(&"pause", &"save").call(context, entry).kind,
 		MenuResult.Kind.NONE,
@@ -181,10 +181,10 @@ func _create_other(_p_context: MenuContext, _p_payload: Variant) -> MenuSession:
 
 
 ## 动作回调：返回空操作结果。
-func _action_none(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
+func _handle_none_action(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.none()
 
 
 ## 动作回调：提交当前条目。
-func _action_submit(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_submit_action(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.submitted(p_entry.id)

@@ -89,8 +89,7 @@ static func cancel() -> MenuIntent:
 	return MenuIntent.new(Kind.CANCEL)
 
 
-## 创建指定种类的意图。
-##
+## 创建指定种类的意图。[br]
 ## 只设置 [member kind]，不设置 [member direction] 或 [member entry_id]，
 ## 也不校验这两个字段是否适合该种类。[br]
 ## 创建 MOVE、FOCUS 或 ACTIVATE 意图时应优先使用对应的静态工厂，以同时填入所需字段。[br]

@@ -42,6 +42,7 @@ const SUCCESS_COLOR: Color = Color(0.56, 0.9, 0.78, 1.0)
 ## 警告反馈颜色。
 const WARNING_COLOR: Color = Color(1.0, 0.58, 0.52, 1.0)
 
+
 ## 控制器引用。
 var _controller: MenuController
 
@@ -59,6 +60,7 @@ var _last_return_cancelled: bool = false
 
 ## 已收到的子菜单返回次数。
 var _return_count: int = 0
+
 
 ## 根页的基础层，包含全部根界面控件。
 @onready var _base_layer: Control = $BaseLayer
@@ -178,7 +180,8 @@ func _on_root_action(
 
 
 ## 处理设置子菜单的滑条、开关和返回动作。[br]
-## 滑条每次加 10 并在 100 后回到 0；开关翻转后同步刷新 value_text。
+## 滑条每次加 10 并在 100 后回到 0。[br]
+## 开关翻转后同步刷新 value_text。
 func _on_settings_action(
 	p_context: MenuContext,
 	p_entry: MenuEntryState,
@@ -243,7 +246,7 @@ func _on_profile_action(
 			_set_feedback("profile.profile_visibility = %d%%。" % next_visibility)
 			return MenuResult.none()
 		&"save_profile":
-			var profile_value: Dictionary = {
+			var profile_value: Dictionary[String, Variant] = {
 				"saved": true,
 				"source": "profile",
 				"public_profile": bool(session.get_entry(&"public_profile").value),

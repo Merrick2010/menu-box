@@ -61,8 +61,8 @@ func test_constructor_and_empty_stack_dispatch() -> void:
 ## 压栈与弹栈遵循后进先出，返回下层时保留原会话和焦点。
 func test_push_pop_preserves_sessions_and_notifies() -> void:
 	var stack: MenuStack = MenuStack.new()
-	var main_session: MenuSession = _session(&"main", [&"a", &"b"])
-	var child_session: MenuSession = _session(&"child", [&"c"])
+	var main_session: MenuSession = _make_session(&"main", [&"a", &"b"])
+	var child_session: MenuSession = _make_session(&"child", [&"c"])
 	var log: Dictionary[String, Variant] = _record(stack)
 	main_session.set_focus(&"b")
 	expect_true(stack.push_session(main_session), "压入主页面成功")
@@ -102,8 +102,8 @@ func test_push_pop_preserves_sessions_and_notifies() -> void:
 ## 重复会话、null 和替换栈顶为下层已有会话都会被拒绝且不改变栈。
 func test_duplicate_and_invalid_session_mutations_are_rejected() -> void:
 	var stack: MenuStack = MenuStack.new()
-	var main_session: MenuSession = _session(&"main", [&"a"])
-	var child_session: MenuSession = _session(&"child", [&"c"])
+	var main_session: MenuSession = _make_session(&"main", [&"a"])
+	var child_session: MenuSession = _make_session(&"child", [&"c"])
 	expect_true(stack.push_session(main_session), "先压入主页面")
 	expect_true(stack.push_session(child_session), "再压入子页面")
 	var log: Dictionary[String, Variant] = _record(stack)
@@ -122,9 +122,9 @@ func test_duplicate_and_invalid_session_mutations_are_rejected() -> void:
 ## 替换栈顶保留下层，清空栈移除全部会话，两者都发出准确通知。
 func test_replace_session_and_clear_notify_active_changes() -> void:
 	var stack: MenuStack = MenuStack.new()
-	var main_session: MenuSession = _session(&"main", [&"a"])
-	var child_session: MenuSession = _session(&"child", [&"c"])
-	var panel_session: MenuSession = _session(&"panel", [&"p"])
+	var main_session: MenuSession = _make_session(&"main", [&"a"])
+	var child_session: MenuSession = _make_session(&"child", [&"c"])
+	var panel_session: MenuSession = _make_session(&"panel", [&"p"])
 	expect_false(stack.replace_session(child_session), "空栈不能替换")
 	expect_true(stack.push_session(main_session), "先压入主页面")
 	var log: Dictionary[String, Variant] = _record(stack)
@@ -181,8 +181,8 @@ func test_page_factories_receive_payload_and_failures_are_silent() -> void:
 ## 派发只作用于活动会话，提交后动作收到上下文与栈顶页面中的真实条目。
 func test_dispatch_targets_active_and_action_receives_entry() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"main", &"a", _action_capture), "注册主页面动作")
-	expect_true(context.register_page_action(&"child", &"c", _action_capture), "注册子页面动作")
+	expect_true(context.register_page_action(&"main", &"a", _handle_action_capture), "注册主页面动作")
+	expect_true(context.register_page_action(&"child", &"c", _handle_action_capture), "注册子页面动作")
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	var main_session: MenuSession = stack.get_active_session()
@@ -208,7 +208,7 @@ func test_dispatch_targets_active_and_action_receives_entry() -> void:
 ## 提交动作返回 PUSH 时新页面携带载荷入栈，完成后弹栈可恢复旧焦点。
 func test_submitted_action_push_preserves_previous_session() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"main", &"a", _action_push_child), "注册 push 动作")
+	expect_true(context.register_page_action(&"main", &"a", _handle_action_push_child), "注册 push 动作")
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	var main_session: MenuSession = stack.get_active_session()
@@ -238,7 +238,7 @@ func test_submitted_action_push_preserves_previous_session() -> void:
 ## 提交动作返回 REPLACE 时只替换栈顶会话，栈底和深度保持不变。
 func test_replace_result_replaces_only_active_session() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"child", &"c", _action_replace_panel), "注册替换动作")
+	expect_true(context.register_page_action(&"child", &"c", _handle_action_replace_panel), "注册替换动作")
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	var main_session: MenuSession = stack.get_active_session()
@@ -282,7 +282,7 @@ func test_cancel_requested_pops_nested_and_root_returns_to_owner() -> void:
 	expect_same(stack.get_active_session(), main_session, "根页面会话保持不变")
 	expect_eq(log["changed"][0], changed_before, "根页面取消不产生栈变化")
 	expect_eq(log["active"].size(), active_before, "根页面取消不产生活动会话通知")
-	expect_true(context.register_page_action(&"child", &"c", _action_cancel), "注册返回动作")
+	expect_true(context.register_page_action(&"child", &"c", _handle_action_cancel), "注册返回动作")
 	expect_true(stack.push_page(&"child"), "重新压入子页面")
 	changed_before = log["changed"][0]
 	result = stack.dispatch(MenuIntent.confirm())
@@ -296,8 +296,8 @@ func test_cancel_requested_pops_nested_and_root_returns_to_owner() -> void:
 ## POP 指令只在嵌套时弹出一层，根页面动作的 POP 原样返回且不改变栈。
 func test_pop_results_respect_root_and_nested_boundaries() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"main", &"a", _action_pop), "注册根页面 pop 动作")
-	expect_true(context.register_page_action(&"child", &"c", _action_pop), "注册子页面 pop 动作")
+	expect_true(context.register_page_action(&"main", &"a", _handle_action_pop), "注册根页面 pop 动作")
+	expect_true(context.register_page_action(&"child", &"c", _handle_action_pop), "注册子页面 pop 动作")
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	var main_session: MenuSession = stack.get_active_session()
@@ -320,9 +320,9 @@ func test_pop_results_respect_root_and_nested_boundaries() -> void:
 ## 缺失动作和切页失败返回明确拒绝，发出栈级通知但不改变当前页面。
 func test_missing_action_and_page_errors_are_rejected_without_mutation() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"main", &"a", _action_push_missing), "注册失败 push")
+	expect_true(context.register_page_action(&"main", &"a", _handle_action_push_missing), "注册失败 push")
 	expect_true(
-		context.register_page_action(&"main", &"b", _action_replace_missing),
+		context.register_page_action(&"main", &"b", _handle_action_replace_missing),
 		"注册失败 replace",
 	)
 	var stack: MenuStack = MenuStack.new(context)
@@ -369,8 +369,8 @@ func test_missing_action_and_page_errors_are_rejected_without_mutation() -> void
 ## 动作返回非 MenuResult 或返回拒绝结果时，栈透传或拒绝并只通知一次。
 func test_invalid_and_rejected_action_results_emit_notifications() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"main", &"a", _action_invalid), "注册非法返回动作")
-	expect_true(context.register_page_action(&"main", &"b", _action_rejected), "注册拒绝动作")
+	expect_true(context.register_page_action(&"main", &"a", _handle_action_invalid), "注册非法返回动作")
+	expect_true(context.register_page_action(&"main", &"b", _handle_action_rejected), "注册拒绝动作")
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	var main_session: MenuSession = stack.get_active_session()
@@ -411,11 +411,11 @@ func test_invalid_and_rejected_action_results_emit_notifications() -> void:
 func test_non_transition_action_results_pass_through_without_redispatch() -> void:
 	var context: MenuContext = _prepare_context()
 	expect_true(
-		context.register_page_action(&"main", &"a", _action_focus_result),
+		context.register_page_action(&"main", &"a", _handle_action_focus_result),
 		"注册返回 FOCUS_MOVED 的动作",
 	)
 	expect_true(
-		context.register_page_action(&"main", &"b", _action_resubmit),
+		context.register_page_action(&"main", &"b", _handle_action_resubmit),
 		"注册返回 SUBMITTED 的动作",
 	)
 	var stack: MenuStack = MenuStack.new(context)
@@ -439,7 +439,7 @@ func test_non_transition_action_results_pass_through_without_redispatch() -> voi
 ## 动作内同步再次派发返回 BUSY，外层动作正常结束且栈随后可继续工作。
 func test_reentrant_dispatch_returns_busy_and_outer_finishes() -> void:
 	var context: MenuContext = _prepare_context()
-	expect_true(context.register_page_action(&"main", &"a", _action_reenter_dispatch), "注册重入动作")
+	expect_true(context.register_page_action(&"main", &"a", _handle_action_reenter_dispatch), "注册重入动作")
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	_stack = stack
@@ -469,7 +469,7 @@ func test_reentrant_dispatch_returns_busy_and_outer_finishes() -> void:
 func test_stack_mutators_are_blocked_while_dispatch_is_processing() -> void:
 	var context: MenuContext = _prepare_context()
 	expect_true(
-		context.register_page_action(&"child", &"c", _action_try_stack_mutations),
+		context.register_page_action(&"child", &"c", _handle_action_try_stack_mutations),
 		"注册尝试修改栈的动作",
 	)
 	var stack: MenuStack = MenuStack.new(context)
@@ -570,14 +570,14 @@ func test_reentrant_dispatch_from_change_signal_returns_busy() -> void:
 ## 创建注册了 main、child、panel 三个页面工厂的上下文。
 func _prepare_context() -> MenuContext:
 	var context: MenuContext = MenuContext.new()
-	context.register_page(&"main", _factory_main)
-	context.register_page(&"child", _factory_child)
-	context.register_page(&"panel", _factory_panel)
+	context.register_page(&"main", _create_main_session)
+	context.register_page(&"child", _create_child_session)
+	context.register_page(&"panel", _create_panel_session)
 	return context
 
 
 ## 用指定页面标识和条目列表创建默认线性策略的会话。
-func _session(p_page_id: StringName, p_entry_ids: Array[StringName]) -> MenuSession:
+func _make_session(p_page_id: StringName, p_entry_ids: Array[StringName]) -> MenuSession:
 	var entries: Array[MenuEntryState] = []
 	for entry_id: StringName in p_entry_ids:
 		entries.append(MenuEntryState.new(entry_id))
@@ -585,28 +585,28 @@ func _session(p_page_id: StringName, p_entry_ids: Array[StringName]) -> MenuSess
 
 
 ## 记录工厂参数并创建 main 页面的两个条目。
-func _factory_main(p_context: MenuContext, p_payload: Variant) -> MenuSession:
+func _create_main_session(p_context: MenuContext, p_payload: Variant) -> MenuSession:
 	_factory_context = p_context
 	_factory_payload = p_payload
-	return _session(&"main", [&"a", &"b"])
+	return _make_session(&"main", [&"a", &"b"])
 
 
 ## 记录工厂参数并创建 child 页面的单个条目。
-func _factory_child(p_context: MenuContext, p_payload: Variant) -> MenuSession:
+func _create_child_session(p_context: MenuContext, p_payload: Variant) -> MenuSession:
 	_factory_context = p_context
 	_factory_payload = p_payload
-	return _session(&"child", [&"c"])
+	return _make_session(&"child", [&"c"])
 
 
 ## 记录工厂参数并创建 panel 页面的两个条目。
-func _factory_panel(p_context: MenuContext, p_payload: Variant) -> MenuSession:
+func _create_panel_session(p_context: MenuContext, p_payload: Variant) -> MenuSession:
 	_factory_context = p_context
 	_factory_payload = p_payload
-	return _session(&"panel", [&"p1", &"p2"])
+	return _make_session(&"panel", [&"p1", &"p2"])
 
 
 ## 动作回调：记录收到的参数并返回 NONE。
-func _action_capture(p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_capture(p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_captured_context = p_context
 	_captured_entry = p_entry
 	_action_calls.append(p_entry.id)
@@ -614,73 +614,79 @@ func _action_capture(p_context: MenuContext, p_entry: MenuEntryState) -> MenuRes
 
 
 ## 动作回调：请求压入 child 页面并携带来源条目标识。
-func _action_push_child(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_push_child(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_action_calls.append(p_entry.id)
 	return MenuResult.push(&"child", {"from": p_entry.id})
 
 
 ## 动作回调：请求用 panel 页面替换当前页面。
-func _action_replace_panel(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_replace_panel(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_action_calls.append(p_entry.id)
 	return MenuResult.replace(&"panel", {"from": p_entry.id})
 
 
 ## 动作回调：请求弹出当前页面。
-func _action_pop(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_pop(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_action_calls.append(p_entry.id)
 	return MenuResult.pop()
 
 
 ## 动作回调：请求取消当前页面。
-func _action_cancel(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_cancel(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_action_calls.append(p_entry.id)
 	return MenuResult.cancel_requested()
 
 
 ## 动作回调：返回一个并非菜单结果的字符串。
-func _action_invalid(_p_context: MenuContext, _p_entry: MenuEntryState) -> Variant:
+func _handle_action_invalid(_p_context: MenuContext, _p_entry: MenuEntryState) -> Variant:
 	return "not a menu result"
 
 
 ## 动作回调：返回带自定义原因的拒绝结果。
-func _action_rejected(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_rejected(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.rejected(p_entry.id, MenuResult.RejectionReason.ENTRY_DISABLED)
 
 
 ## 动作回调：返回不经栈状态同步的 FOCUS_MOVED 结果以验证透传。
-func _action_focus_result(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_focus_result(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.focus_moved(p_entry.id, &"b")
 
 
 ## 动作回调：再次返回 SUBMITTED，用于证明栈不会递归派发同一提交。
-func _action_resubmit(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_resubmit(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_action_calls.append(p_entry.id)
 	return MenuResult.submitted(p_entry.id)
 
 
 ## 动作回调：请求压入未注册的 missing 页面。
-func _action_push_missing(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_push_missing(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.push(&"missing", {"from": &"a"})
 
 
 ## 动作回调：请求替换为未注册的 missing_panel 页面。
-func _action_replace_missing(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_replace_missing(
+	_p_context: MenuContext,
+	_p_entry: MenuEntryState,
+) -> MenuResult:
 	return MenuResult.replace(&"missing_panel", {"from": &"b"})
 
 
 ## 动作回调：在动作执行期间尝试再次派发确认并记录结果。
-func _action_reenter_dispatch(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
+func _handle_action_reenter_dispatch(
+	_p_context: MenuContext,
+	p_entry: MenuEntryState,
+) -> MenuResult:
 	_action_calls.append(p_entry.id)
 	_nested_result = _stack.dispatch(MenuIntent.confirm())
 	return MenuResult.none()
 
 
 ## 动作回调：在派发期间尝试所有公共栈修改并记录各返回值。
-func _action_try_stack_mutations(
+func _handle_action_try_stack_mutations(
 	_p_context: MenuContext,
 	_p_entry: MenuEntryState,
 ) -> MenuResult:
-	var extra: MenuSession = _session(&"extra", [&"x"])
+	var extra: MenuSession = _make_session(&"extra", [&"x"])
 	_mutation_results = []
 	_mutation_results.append(_stack.push_session(extra))
 	_mutation_results.append(_stack.push_page(&"main"))
@@ -705,7 +711,7 @@ func _record(p_stack: MenuStack) -> Dictionary[String, Variant]:
 	)
 	p_stack.active_session_changed.connect(
 		func(previous_session: MenuSession, current_session: MenuSession) -> void:
-			active_log.append("%s>%s" % [_label(previous_session), _label(current_session)])
+			active_log.append("%s>%s" % [_get_label(previous_session), _get_label(current_session)])
 			order.append("active")
 	)
 	p_stack.focus_changed.connect(
@@ -728,7 +734,7 @@ func _record(p_stack: MenuStack) -> Dictionary[String, Variant]:
 
 
 ## 返回会话页面标识，null 会话显示为 <none>。
-func _label(p_session: MenuSession) -> String:
+func _get_label(p_session: MenuSession) -> String:
 	if p_session == null:
 		return "<none>"
 	return String(p_session.state.page_id)

@@ -20,16 +20,17 @@ const TEST_ROOT: String = "user://menu_box_script_template_tests"
 
 
 ## 返回模板源文件应读取的 res:// 路径。
-func _source_path(p_relative_path: String) -> String:
+func _get_source_path(p_relative_path: String) -> String:
 	return String(PLUGIN_SCRIPT.TEMPLATE_SOURCE_ROOT).path_join(p_relative_path)
 
 
 ## 返回随项目提交、供本项目新建脚本对话框读取的模板路径。
-func _project_template_path(p_relative_path: String) -> String:
+func _get_project_template_path(p_relative_path: String) -> String:
 	return String(PLUGIN_SCRIPT.TEMPLATE_DESTINATION_ROOT).path_join(p_relative_path)
 
 
-## 递归删除测试专用的目录树；目录不存在时直接返回。
+## 递归删除测试专用的目录树。[br]
+## 目录不存在时直接返回。
 func _remove_tree(p_path: String) -> void:
 	var directory: DirAccess = DirAccess.open(p_path)
 	if directory == null:
@@ -83,8 +84,8 @@ func test_templates_ship_with_plugin_and_project() -> void:
 	]
 	expect_eq(PLUGIN_SCRIPT.TEMPLATE_FILES.size(), files.size(), "插件登记两份模板源文件")
 	for relative_path: String in files:
-		var source_path: String = _source_path(relative_path)
-		var project_path: String = _project_template_path(relative_path)
+		var source_path: String = _get_source_path(relative_path)
+		var project_path: String = _get_project_template_path(relative_path)
 		expect_true(FileAccess.file_exists(source_path), "插件包含模板源码：%s" % relative_path)
 		expect_true(FileAccess.file_exists(project_path), "项目已安装模板：%s" % relative_path)
 		expect_eq(
@@ -108,7 +109,7 @@ func test_install_copies_both_templates_to_empty_destination() -> void:
 		expect_true(FileAccess.file_exists(destination_path), "安装后模板存在：%s" % relative_path)
 		expect_eq(
 			FileAccess.get_file_as_bytes(destination_path),
-			FileAccess.get_file_as_bytes(_source_path(relative_path)),
+			FileAccess.get_file_as_bytes(_get_source_path(relative_path)),
 			"安装后的模板内容与源码一致：%s" % relative_path,
 		)
 	_remove_tree(destination_root)
@@ -134,7 +135,7 @@ func test_install_keeps_existing_files_and_fills_only_missing() -> void:
 	var policy_path: String = destination_root.path_join(NAVIGATION_POLICY_FILE)
 	expect_eq(
 		_read_text(policy_path),
-		_read_text(_source_path(NAVIGATION_POLICY_FILE)),
+		_read_text(_get_source_path(NAVIGATION_POLICY_FILE)),
 		"缺少的导航策略模板被安装",
 	)
 	var second_result: bool = PLUGIN_SCRIPT.install_script_templates(
@@ -153,7 +154,7 @@ func test_install_reports_partial_failure_without_overwriting() -> void:
 	var source_root: String = case_root.path_join("source")
 	var destination_root: String = case_root.path_join("destination")
 	_remove_tree(case_root)
-	var source_text: String = _read_text(_source_path(ENTRY_VIEW_FILE))
+	var source_text: String = _read_text(_get_source_path(ENTRY_VIEW_FILE))
 	expect_true(
 		_write_text(source_root.path_join(ENTRY_VIEW_FILE), source_text),
 		"可以构造只缺第二份模板的源目录",
@@ -176,7 +177,7 @@ func test_plugin_entry_exposes_editor_lifecycle_hooks() -> void:
 	expect_eq(PLUGIN_SCRIPT.get_instance_base_type(), &"EditorPlugin", "入口继承编辑器插件基类")
 	var methods: Array[Dictionary] = PLUGIN_SCRIPT.get_script_method_list()
 	var method_names: Array[StringName] = []
-	for method: Dictionary in methods:
+	for method: Dictionary[String, Variant] in methods:
 		method_names.append(method["name"])
 	for expected: StringName in [
 		&"_enable_plugin",
@@ -188,7 +189,7 @@ func test_plugin_entry_exposes_editor_lifecycle_hooks() -> void:
 		expect_true(method_names.has(expected), "入口提供所需方法：%s" % expected)
 	for relative_path: String in PLUGIN_SCRIPT.TEMPLATE_FILES:
 		expect_true(
-			FileAccess.file_exists(_project_template_path(relative_path)),
+			FileAccess.file_exists(_get_project_template_path(relative_path)),
 			"插件启用前项目已可使用模板：%s" % relative_path,
 		)
 
@@ -196,7 +197,7 @@ func test_plugin_entry_exposes_editor_lifecycle_hooks() -> void:
 ## 条目视图模板以空覆写编译，保留元数据且不含难清理的示例类名。
 func test_entry_view_template_is_empty_override_skeleton() -> void:
 	var relative_path: String = ENTRY_VIEW_FILE
-	var text: String = _read_text(_project_template_path(relative_path))
+	var text: String = _read_text(_get_project_template_path(relative_path))
 	expect_true(text.begins_with("# meta-name:"), "条目视图模板声明显示名称")
 	expect_true(text.contains("# meta-description:"), "条目视图模板声明说明")
 	expect_true(text.contains("@tool\nextends MenuEntryView\n"), "条目视图模板继承正确基类")
@@ -205,7 +206,7 @@ func test_entry_view_template_is_empty_override_skeleton() -> void:
 		"条目视图模板提供空绘制覆写",
 	)
 	expect_false(text.contains("class_name "), "模板不保留需要替换的 class_name 占位符")
-	var script: GDScript = load(_project_template_path(relative_path)) as GDScript
+	var script: GDScript = load(_get_project_template_path(relative_path)) as GDScript
 	expect_not_null(script, "条目视图模板可以解析")
 	if script == null:
 		return
@@ -223,13 +224,13 @@ func test_entry_view_template_is_empty_override_skeleton() -> void:
 ## 导航策略模板可以直接编译，初始实现返回 null 表示暂无候选。
 func test_navigation_policy_template_is_empty_override_skeleton() -> void:
 	var relative_path: String = NAVIGATION_POLICY_FILE
-	var text: String = _read_text(_project_template_path(relative_path))
+	var text: String = _read_text(_get_project_template_path(relative_path))
 	expect_true(text.begins_with("# meta-name:"), "导航策略模板声明显示名称")
 	expect_true(text.contains("# meta-description:"), "导航策略模板声明说明")
 	expect_true(text.contains("@tool\nextends NavigationPolicy\n"), "导航策略模板继承正确基类")
 	expect_true(text.contains(") -> MenuEntryState:\n\treturn null\n"), "导航策略模板提供初始候选实现")
 	expect_false(text.contains("class_name "), "导航策略模板不保留 class_name 占位符")
-	var script: GDScript = load(_project_template_path(relative_path)) as GDScript
+	var script: GDScript = load(_get_project_template_path(relative_path)) as GDScript
 	expect_not_null(script, "导航策略模板可以解析")
 	if script == null:
 		return

@@ -12,6 +12,7 @@ extends Control
 ## 最近一次创建本层会话时收到的载荷。
 var _received_payload: Variant = null
 
+
 ## 本场景所拥有的菜单页面。
 @onready var _page: MenuPage = $MenuPage
 

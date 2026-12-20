@@ -51,8 +51,7 @@ var policy: NavigationPolicy
 var _is_processing: bool = false
 
 
-## 使用指定状态与策略初始化页面会话。
-##
+## 使用指定状态与策略初始化页面会话。[br]
 ## [param p_state] 是会话接管的状态。传 null 时新建空的 [MenuState]，否则直接使用
 ## 原对象，不复制条目或页面标识。[br]
 ## [param p_policy] 是导航与焦点修复策略。传 null 时新建使用默认纵向配置的
@@ -72,8 +71,7 @@ func _init(p_state: MenuState = null, p_policy: NavigationPolicy = null) -> void
 	state.ensure_valid_focus(-1, policy.can_focus_disabled)
 
 
-## 同步处理一条菜单意图，返回结果但不切页，也不执行业务动作。
-##
+## 同步处理一条菜单意图，返回结果但不切页，也不执行业务动作。[br]
 ## [param p_intent] 是要处理的 [MenuIntent]。传 null 直接返回 NONE，不占用或检查
 ## 重入标志，即使正处于处理中也只返回 NONE，而不会得到 BUSY。[br]
 ## 处理期间再次调用本方法会立即以当前焦点标识和 BUSY 拒绝，向
@@ -106,8 +104,7 @@ func handle_intent(p_intent: MenuIntent) -> MenuResult:
 	return result
 
 
-## 设置指定条目的启用标记，并按策略修复焦点。
-##
+## 设置指定条目的启用标记，并按策略修复焦点。[br]
 ## [param p_entry_id] 是目标条目标识。条目不存在时返回 false，不写状态也不发通知。[br]
 ## [param p_enabled] 是新的 [member MenuEntryState.is_enabled] 值。与原值相同时返回
 ## true，不修复焦点也不发通知。[br]
@@ -129,8 +126,7 @@ func set_entry_enabled(p_entry_id: StringName, p_enabled: bool) -> bool:
 	return true
 
 
-## 设置指定条目的可见标记，并按策略修复焦点。
-##
+## 设置指定条目的可见标记，并按策略修复焦点。[br]
 ## [param p_entry_id] 是目标条目标识。条目不存在时返回 false，不写状态也不发通知。[br]
 ## [param p_visible] 是新的 [member MenuEntryState.is_visible] 值。与原值相同时返回
 ## true，不修复焦点也不发通知。[br]
@@ -152,8 +148,7 @@ func set_entry_visible(p_entry_id: StringName, p_visible: bool) -> bool:
 	return true
 
 
-## 设置指定条目是否允许获得焦点，并按策略修复焦点。
-##
+## 设置指定条目是否允许获得焦点，并按策略修复焦点。[br]
 ## [param p_entry_id] 是目标条目标识。条目不存在时返回 false，不写状态也不发通知。[br]
 ## [param p_focusable] 是新的 [member MenuEntryState.can_focus] 值。与原值相同时返回
 ## true，不修复焦点也不发通知。[br]
@@ -175,8 +170,7 @@ func set_entry_focusable(p_entry_id: StringName, p_focusable: bool) -> bool:
 	return true
 
 
-## 设置指定条目的值，不移动焦点，也不调用策略。
-##
+## 设置指定条目的值，不移动焦点，也不调用策略。[br]
 ## [param p_entry_id] 是目标条目标识。条目不存在时返回 false，不写状态也不发通知。[br]
 ## [param p_value] 是写入 [member MenuEntryState.value] 的新值，可为任意 Variant，
 ## 对象引用原样保存。与原值用 [code]==[/code] 比较为相等时返回 true，不写状态，
@@ -195,8 +189,7 @@ func set_entry_value(p_entry_id: StringName, p_value: Variant) -> bool:
 	return true
 
 
-## 设置指定条目的逻辑位置，不移动焦点，也不立即重新选择候选。
-##
+## 设置指定条目的逻辑位置，不移动焦点，也不立即重新选择候选。[br]
 ## [param p_entry_id] 是目标条目标识。条目不存在时返回 false，不写状态也不发通知。[br]
 ## [param p_position] 是写入 [member MenuEntryState.position] 的新位置。与原值满足
 ## [method Vector2.is_equal_approx] 时返回 true，不写状态也不发通知。[br]
@@ -214,8 +207,7 @@ func set_entry_position(p_entry_id: StringName, p_position: Vector2) -> bool:
 	return true
 
 
-## 用给定集合整体替换条目，校验失败时不做修改。
-##
+## 用给定集合整体替换条目，校验失败时不做修改。[br]
 ## [param p_entries] 是完整的新条目数组，可为空以清空页面。对象引用原样保存。
 ## [method MenuState.replace_entries] 会拒绝 null 条目、空标识或重复标识，失败时
 ## 返回 false，不修改条目或焦点，也不发通知。[br]
@@ -229,8 +221,7 @@ func replace_entries(p_entries: Array[MenuEntryState]) -> bool:
 	return true
 
 
-## 新增条目或按标识替换已有条目，并同步修复焦点。
-##
+## 新增条目或按标识替换已有条目，并同步修复焦点。[br]
 ## [param p_entry] 是要保存的 [MenuEntryState]，对象引用原样存储。为 null 或标识为空
 ## 时返回 false，不修改状态也不发通知。已有同标识条目时原位替换，否则追加到末尾。[br]
 ## 写入后按策略调用 [method MenuState.ensure_valid_focus]：新条目可能补上缺失或失效
@@ -244,8 +235,7 @@ func upsert_entry(p_entry: MenuEntryState) -> bool:
 	return true
 
 
-## 按标识移除条目，并同步修复可能失效的焦点。
-##
+## 按标识移除条目，并同步修复可能失效的焦点。[br]
 ## [param p_entry_id] 是要移除的条目标识。不存在时返回 false，不修改状态也不发通知。[br]
 ## 成功后按策略调用 [method MenuState.ensure_valid_focus]：移除当前焦点时从原位向后
 ## 补选，不再有后继则向前查找。随后先按需发 [signal focus_changed]，再发
@@ -258,8 +248,7 @@ func remove_entry(p_entry_id: StringName) -> bool:
 	return true
 
 
-## 直接设置或清除焦点，成功后按需通知，不自动补选替代焦点。
-##
+## 直接设置或清除焦点，成功后按需通知，不自动补选替代焦点。[br]
 ## [param p_entry_id] 是目标条目标识。传空标识直接清除焦点，无论原焦点是否有效。
 ## 非空目标必须存在、可见、可聚焦，且已启用或允许策略聚焦禁用条目。否则返回 false，
 ## 不改变状态、不发任何通知，也不发出 [signal action_rejected]。[br]
@@ -275,8 +264,7 @@ func set_focus(p_entry_id: StringName) -> bool:
 	return true
 
 
-## 按当前策略检查焦点，仅在无效时将其修复为可用条目或空标识。
-##
+## 按当前策略检查焦点，仅在无效时将其修复为可用条目或空标识。[br]
 ## 状态本身已有效时不做任何事，也不发通知。无效时按策略的禁用焦点规则调用
 ## [method MenuState.ensure_valid_focus]：优先从当前焦点位置向后查找，再向前查找。
 ## 焦点不存在时从列表开头查找，没有合格条目则清空焦点。[br]
@@ -289,8 +277,7 @@ func refresh_focus() -> void:
 		_emit_state_changed(previous_focus_id)
 
 
-## 按标识返回状态中实际保存的条目对象引用，不复制，也不发通知。
-##
+## 按标识返回状态中实际保存的条目对象引用，不复制，也不发通知。[br]
 ## [param p_entry_id] 是要查找的条目标识。找不到时返回 null。
 func get_entry(p_entry_id: StringName) -> MenuEntryState:
 	return state.find_entry(p_entry_id)
@@ -303,8 +290,7 @@ func get_focused_entry() -> MenuEntryState:
 	return state.get_focused_entry()
 
 
-## 处理方向移动意图：校验方向、查询策略候选并更新焦点。
-##
+## 处理方向移动意图：校验方向、查询策略候选并更新焦点。[br]
 ## [param p_direction] 是期望移动方向，必须满足 |x| + |y| == 1，否则以当前焦点标识和
 ## INVALID_DIRECTION 拒绝。四方向合法后再交给当前策略解析。当前没有焦点条目时以
 ## NO_FOCUS 拒绝。策略返回 null 或返回当前焦点自身时返回 NONE，不发拒绝或变化通知。[br]
@@ -331,8 +317,7 @@ func _handle_move(p_direction: Vector2i) -> MenuResult:
 	return MenuResult.focus_moved(previous_focus_id, state.focus_id)
 
 
-## 处理直接聚焦意图：校验目标后聚焦并通知，已聚焦时安静返回 NONE。
-##
+## 处理直接聚焦意图：校验目标后聚焦并通知，已聚焦时安静返回 NONE。[br]
 ## [param p_entry_id] 是要聚焦的条目标识。调用 [_get_unavailable_reason] 检查目标
 ## 是否存在、可见、可聚焦以及启用。是否允许禁用条目入选由当前策略决定。校验失败
 ## 按原因拒绝并发出 [signal action_rejected]。通过校验且已聚焦目标时返回 NONE。[br]
@@ -356,8 +341,7 @@ func _handle_focus(p_entry_id: StringName) -> MenuResult:
 	return MenuResult.focus_moved(previous_focus_id, state.focus_id)
 
 
-## 处理确认当前焦点的意图，只校验并返回提交结果，不修改状态或执行动作。
-##
+## 处理确认当前焦点的意图，只校验并返回提交结果，不修改状态或执行动作。[br]
 ## 没有焦点条目时以空标识和 NO_FOCUS 拒绝。焦点条目必须可见、启用且可聚焦。
 ## 此处始终不允许禁用条目通过，与策略的禁用聚焦设置无关。校验失败发出
 ## [signal action_rejected]。通过后返回携带该条目标识的 SUBMITTED。[br]
@@ -372,8 +356,7 @@ func _handle_confirm() -> MenuResult:
 	return MenuResult.submitted(entry.id)
 
 
-## 处理激活指定条目的意图：必要时先聚焦目标，再返回提交结果，不执行动作。
-##
+## 处理激活指定条目的意图：必要时先聚焦目标，再返回提交结果，不执行动作。[br]
 ## [param p_entry_id] 是要激活的条目标识。目标必须存在、可见、启用且可聚焦。
 ## 与确认一样始终不接受禁用条目，即使策略允许禁用焦点。校验失败按原因拒绝并发出
 ## [signal action_rejected]，且不移动焦点。[br]
@@ -394,8 +377,7 @@ func _handle_activate(p_entry_id: StringName) -> MenuResult:
 	return MenuResult.submitted(p_entry_id)
 
 
-## 按固定优先级返回条目为何不能聚焦或确认，可用时返回 NONE。
-##
+## 按固定优先级返回条目为何不能聚焦或确认，可用时返回 NONE。[br]
 ## [param p_entry] 是待检查的条目。为 null 时返回 ENTRY_NOT_FOUND。[br]
 ## [param p_allow_disabled_focus] 为 true 时允许禁用的可见且可聚焦条目通过。
 ## 它不放宽可见性或 [member MenuEntryState.can_focus]，确认与激活始终传 false。[br]
@@ -416,8 +398,7 @@ func _get_unavailable_reason(
 	return MenuResult.RejectionReason.NONE
 
 
-## 在状态已写入后统一同步发出变更通知。
-##
+## 在状态已写入后统一同步发出变更通知。[br]
 ## [param p_previous_focus_id] 是调用方在写入前保存的旧焦点标识。只有它与当前
 ## [member MenuState.focus_id] 不同时才发出 [signal focus_changed]，随后总会发出
 ## [signal changed]。本方法不修改状态、不防重入，也不检查旧标识是否仍指向条目。
@@ -427,8 +408,7 @@ func _emit_state_changed(p_previous_focus_id: StringName) -> void:
 	changed.emit()
 
 
-## 创建拒绝结果、同步发出拒绝通知，然后返回该结果。
-##
+## 创建拒绝结果、同步发出拒绝通知，然后返回该结果。[br]
 ## [param p_entry_id] 写入拒绝结果并传给 [signal action_rejected]，可为空标识。[br]
 ## [param p_reason] 写入拒绝结果并传给 [signal action_rejected]，由调用方给出具体原因。[br]
 ## 先同步发信号，再返回新建的 REJECTED [MenuResult]。不修改状态，也不发变化通知。

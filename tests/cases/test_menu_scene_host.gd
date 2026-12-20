@@ -129,7 +129,11 @@ func _mount_fixture() -> Dictionary[String, Variant]:
 	var registrations: Array[MenuSceneRegistration] = [
 		MenuSceneRegistration.create(&"detail", detail_scene),
 		MenuSceneRegistration.create(&"fresh", fresh_scene),
-		MenuSceneRegistration.create(&"ambient", ambient_scene, MenuSceneRegistration.ParentMode.INPUT_ONLY),
+		MenuSceneRegistration.create(
+			&"ambient",
+			ambient_scene,
+			MenuSceneRegistration.ParentMode.INPUT_ONLY,
+		),
 	]
 	var host: MenuSceneHost = MenuSceneHost.new()
 	host.name = "SceneHost"
@@ -180,7 +184,11 @@ func _unmount_fixture(p_fixture: Dictionary[String, Variant]) -> void:
 
 
 ## 压入一个已登记页面并返回新的活动会话。
-func _push_page(p_stack: MenuStack, p_page_id: StringName, p_payload: Variant = null) -> MenuSession:
+func _push_page(
+	p_stack: MenuStack,
+	p_page_id: StringName,
+	p_payload: Variant = null,
+) -> MenuSession:
 	expect_true(p_stack.push_page(p_page_id, p_payload), "成功压入页面 '%s'" % p_page_id)
 	return p_stack.get_active_session()
 
@@ -195,12 +203,12 @@ func _get_live_dim_overlay(p_host: MenuSceneHost) -> ColorRect:
 
 
 ## 场景式宿主返回正常结果及字典数据。
-func _action_pop_value(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
-	return MenuResult.pop({"saved": true, "level": 42} as Dictionary)
+func _handle_pop_value_action(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
+	return MenuResult.pop({"saved": true, "level": 42})
 
 
 ## 场景式宿主取消并返回字符串数据。
-func _action_cancel_value(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
+func _handle_cancel_value_action(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
 	return MenuResult.cancel_requested(&"cancelled_value")
 
 
@@ -300,7 +308,8 @@ func test_pop_restores_parent_and_reuses_same_layer() -> void:
 	expect_same(host.get_layer_root(second_session), first_root, "再次打开取回同一场景根")
 	expect_true(second_session.state.find_entry(&"value_toggle").value, "复用后条目值保留")
 	expect_eq(second_session.state.focus_id, &"value_toggle", "复用后焦点保留")
-	expect_true(second_session.handle_intent(MenuIntent.move(Vector2i.DOWN)).kind != MenuResult.Kind.NONE, "复用会话仍可导航")
+	var move_result: MenuResult = second_session.handle_intent(MenuIntent.move(Vector2i.DOWN))
+	expect_true(move_result.kind != MenuResult.Kind.NONE, "复用会话仍可导航")
 	expect_eq(activated.size(), 2, "复用时再次发出激活通知")
 	expect_eq(host.get_layer_count(&"detail"), 1, "复用不会新增实例")
 	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_DISABLED, "再次打开重新冻结基础层")
@@ -457,13 +466,13 @@ func test_payload_is_delivered_when_new_scene_session_is_created() -> void:
 	var fixture: Dictionary[String, Variant] = _mount_fixture()
 	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
 	var stack: MenuStack = fixture["stack"] as MenuStack
-	var payload: Dictionary = {"tab": &"audio", "levels": [30, 80]}
+	var payload: Dictionary[String, Variant] = {"tab": &"audio", "levels": [30, 80]}
 	var session: MenuSession = _push_page(stack, &"detail", payload)
 	var root: Control = host.get_layer_root(session)
 	expect_eq(root.call("get_received_payload"), payload, "新场景收到完整 payload")
 	expect_true(session.set_entry_value(&"value_toggle", true), "保存已分配状态")
 	expect_true(stack.pop(), "先返回根页")
-	var other_payload: Dictionary = {"tab": &"video"}
+	var other_payload: Dictionary[String, Variant] = {"tab": &"video"}
 	var reused: MenuSession = _push_page(stack, &"detail", other_payload)
 	expect_same(reused, session, "复用模式仍返回原会话")
 	var reused_root: Control = host.get_layer_root(reused)
@@ -484,11 +493,11 @@ func test_return_values_and_cancelled_flag_reach_parent() -> void:
 	var stack: MenuStack = fixture["stack"] as MenuStack
 	var root_session: MenuSession = fixture["root_session"] as MenuSession
 	expect_true(
-		controller.context.register_page_action(&"detail", &"continue", _action_pop_value),
+		controller.context.register_page_action(&"detail", &"continue", _handle_pop_value_action),
 		"注册正常返回值动作",
 	)
 	expect_true(
-		controller.context.register_page_action(&"detail", &"back", _action_cancel_value),
+		controller.context.register_page_action(&"detail", &"back", _handle_cancel_value_action),
 		"注册取消返回值动作",
 	)
 	var events: Array[Dictionary] = []
@@ -601,7 +610,8 @@ func test_registration_and_attach_failures_roll_back_cleanly() -> void:
 	_unmount_fixture(fixture)
 
 
-## 活动层阻止注销与断开；回到空闲后可清理、重新登记并完整重连。
+## 活动层阻止注销与断开。[br]
+## 回到空闲后可清理、重新登记并完整重连。
 func test_unregister_detach_and_reattach_lifecycle() -> void:
 	var fixture: Dictionary[String, Variant] = _mount_fixture()
 	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
@@ -647,7 +657,8 @@ func test_unregister_detach_and_reattach_lifecycle() -> void:
 	_unmount_fixture(fixture)
 
 
-## 默认不暗化；设置浓度后，遮罩随场景栈显示并位于下层与拦截层之间。
+## 默认不暗化。[br]
+## 设置浓度后，遮罩随场景栈显示并位于下层与拦截层之间。
 func test_parent_dim_overlay_follows_active_scene_layers() -> void:
 	var fixture: Dictionary[String, Variant] = _mount_fixture()
 	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
@@ -748,7 +759,8 @@ func test_parent_dim_opacity_updates_while_child_is_open() -> void:
 	_unmount_fixture(fixture)
 
 
-## 仅禁输入模式也可暗化；断开连接释放遮罩，重连创建独立的新实例。
+## 仅禁输入模式也可暗化。[br]
+## 断开连接释放遮罩，重连创建独立的新实例。
 func test_parent_dim_overlay_supports_input_only_and_reattach() -> void:
 	var fixture: Dictionary[String, Variant] = _mount_fixture()
 	var host: MenuSceneHost = fixture["host"] as MenuSceneHost

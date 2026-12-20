@@ -300,7 +300,7 @@ func _on_global_back(
 
 
 ## 把拒绝枚举转换为界面可读名称。
-func _reason_text(p_reason: MenuResult.RejectionReason) -> String:
+func _format_reason_text(p_reason: MenuResult.RejectionReason) -> String:
 	match p_reason:
 		MenuResult.RejectionReason.NO_FOCUS:
 			return "NO_FOCUS"
@@ -326,7 +326,7 @@ func _reason_text(p_reason: MenuResult.RejectionReason) -> String:
 
 
 ## 把意图种类转换为界面可读名称。
-func _intent_text(p_intent: MenuIntent) -> String:
+func _format_intent_text(p_intent: MenuIntent) -> String:
 	match p_intent.kind:
 		MenuIntent.Kind.FOCUS:
 			return "FOCUS(%s)" % String(p_intent.entry_id)
@@ -359,7 +359,7 @@ func _on_stack_action_rejected(
 	p_entry_id: StringName,
 	p_reason: MenuResult.RejectionReason,
 ) -> void:
-	var reason_text: String = _reason_text(p_reason)
+	var reason_text: String = _format_reason_text(p_reason)
 	_last_rejection = "%s · %s" % [String(p_entry_id), reason_text]
 	_last_feedback = "Rejected %s — %s" % [String(p_entry_id), reason_text]
 	_refresh_diagnostics()
@@ -370,7 +370,7 @@ func _on_presenter_feedback_requested(
 	p_entry_id: StringName,
 	p_reason: MenuResult.RejectionReason,
 ) -> void:
-	var reason_text: String = _reason_text(p_reason)
+	var reason_text: String = _format_reason_text(p_reason)
 	_last_rejection = "%s · %s" % [String(p_entry_id), reason_text]
 	_last_feedback = "Presenter feedback: %s — %s" % [String(p_entry_id), reason_text]
 	_refresh_diagnostics()
@@ -379,5 +379,5 @@ func _on_presenter_feedback_requested(
 ## 记录路由器生成的意图并刷新诊断。
 func _on_intent_generated(p_intent: MenuIntent) -> void:
 	_intent_count += 1
-	_last_intent = _intent_text(p_intent)
+	_last_intent = _format_intent_text(p_intent)
 	_refresh_diagnostics()

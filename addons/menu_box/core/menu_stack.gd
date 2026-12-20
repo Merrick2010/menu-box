@@ -77,8 +77,7 @@ var _sessions: Array[MenuSession] = []
 var _is_processing: bool = false
 
 
-## 使用指定上下文初始化空栈。
-##
+## 使用指定上下文初始化空栈。[br]
 ## [param p_context] 是共享的 [MenuContext]。传 null 时新建空上下文，否则直接使用原
 ## 对象而不复制。构造只保存引用，不注册页面或动作，不连接会话，也不发通知。
 func _init(p_context: MenuContext = null) -> void:
@@ -117,8 +116,7 @@ func get_sessions() -> Array[MenuSession]:
 	return copy
 
 
-## 直接把现有会话压入栈顶，并使其成为活动会话。
-##
+## 直接把现有会话压入栈顶，并使其成为活动会话。[br]
 ## [param p_session] 是要压入的 [MenuSession]。为 null 或已在栈中任意位置时返回
 ## false，不改变连接、顺序或状态，也不发通知。[br]
 ## 派发期间同样返回 false。成功后断开原栈顶的三个信号，把新会话追加到栈顶并连接，
@@ -136,8 +134,7 @@ func push_session(p_session: MenuSession) -> bool:
 	return true
 
 
-## 直接弹出栈顶会话，并恢复下层会话为活动会话。
-##
+## 直接弹出栈顶会话，并恢复下层会话为活动会话。[br]
 ## 没有参数。处理派发期间或空栈时返回 false，不发通知。成功弹出后返回 true。[br]
 ## 弹出时断开被移除会话，恢复并连接新栈顶，依次发 [signal active_session_changed]、
 ## [signal changed]。若弹出后仍有父会话，再发 [signal submenu_returned]。[br]
@@ -151,8 +148,7 @@ func pop() -> bool:
 	return true
 
 
-## 用另一个已创建的会话替换栈顶，并保留下层全部会话。
-##
+## 用另一个已创建的会话替换栈顶，并保留下层全部会话。[br]
 ## [param p_session] 是新的栈顶会话。为 null、已在栈中任意位置（含当前栈顶）时返回
 ## false，不改变连接或栈，也不发通知。[br]
 ## 处理派发期间或空栈时同样返回 false。成功后断开旧栈顶，将末项原位替换为
@@ -173,8 +169,7 @@ func replace_session(p_session: MenuSession) -> bool:
 	return true
 
 
-## 清空整个会话栈，一次性移除包括下层在内的全部会话。
-##
+## 清空整个会话栈，一次性移除包括下层在内的全部会话。[br]
 ## 没有参数。处理派发期间或空栈时返回 false，不改变状态也不发通知。[br]
 ## 成功时断开当前栈顶（下层此前已断开）并清空列表，随后依次发一次
 ## [signal active_session_changed]（旧栈顶变为 null）和 [signal changed]，返回 true。[br]
@@ -189,8 +184,7 @@ func clear() -> bool:
 	return true
 
 
-## 通过 [member context] 的页面工厂创建会话并压入栈顶。
-##
+## 通过 [member context] 的页面工厂创建会话并压入栈顶。[br]
 ## [param p_page_id] 是注册的页面标识，原样交给 [method MenuContext.create_session]。
 ## 未注册、工厂无效或返回的会话不是同标识的有效页面时，创建失败并返回 false。[br]
 ## [param p_payload] 是传给页面工厂的任意载荷，默认 null，原样传递而不复制。[br]
@@ -206,8 +200,7 @@ func push_page(p_page_id: StringName, p_payload: Variant = null) -> bool:
 	return push_session(session)
 
 
-## 通过 [member context] 的页面工厂创建新会话，并替换当前栈顶。
-##
+## 通过 [member context] 的页面工厂创建新会话，并替换当前栈顶。[br]
 ## [param p_page_id] 是注册的页面标识。未注册、工厂无效或未返回同标识的有效会话时，
 ## 创建失败并返回 false。创建成功但会话已在栈中时，[method replace_session] 失败。[br]
 ## [param p_payload] 是传给页面工厂的任意载荷，默认 null，原样传递而不复制。[br]
@@ -223,8 +216,7 @@ func replace_page(p_page_id: StringName, p_payload: Variant = null) -> bool:
 	return replace_session(session)
 
 
-## 向活动会话派发一条意图，并同步处理提交结果，返回最终的 [MenuResult]。
-##
+## 向活动会话派发一条意图，并同步处理提交结果，返回最终的 [MenuResult]。[br]
 ## [param p_intent] 是要派发的 [MenuIntent]。传 null 时无论是否正在处理、是否空栈，
 ## 都直接返回 NONE，不发信号，也不检查重入锁。[br]
 ## 重入锁生效时，以当前活动会话的焦点标识（无活动会话或状态则为空）和 BUSY 拒绝，
@@ -245,8 +237,7 @@ func dispatch(p_intent: MenuIntent) -> MenuResult:
 	return result
 
 
-## 把一次意图交给当前栈顶会话处理，并应用其返回结果。不检查或修改重入锁。
-##
+## 把一次意图交给当前栈顶会话处理，并应用其返回结果。不检查或修改重入锁。[br]
 ## [param p_intent] 是待处理的非 null 意图，直接传给栈顶的
 ## [method MenuSession.handle_intent]。空栈没有可转发的会话，返回 NONE 且不发通知。[br]
 ## 会话返回 SUBMITTED 时转入 [_dispatch_submitted] 查找并执行动作。其他结果交由
@@ -261,8 +252,7 @@ func _dispatch_to_active(p_intent: MenuIntent) -> MenuResult:
 	return _apply_result(result)
 
 
-## 为已提交条目解析并同步调用一次业务动作，再解释动作返回的结果。
-##
+## 为已提交条目解析并同步调用一次业务动作，再解释动作返回的结果。[br]
 ## [param p_session] 是提交来源的活动会话。其 [member MenuSession.state] 为 null 时，
 ## 以 p_result.entry_id 和 ENTRY_NOT_FOUND 拒绝。否则从 state 中按条目标识取实际
 ## 条目引用，条目不存在也作相同拒绝。[br]
@@ -299,8 +289,7 @@ func _dispatch_submitted(p_session: MenuSession, p_result: MenuResult) -> MenuRe
 	return _apply_result(typed_result)
 
 
-## 解释会话或动作返回的结果，只对切页与返回类结果执行栈操作。
-##
+## 解释会话或动作返回的结果，只对切页与返回类结果执行栈操作。[br]
 ## [param p_result] 是要解释的结果，调用方保证非 null。按 kind 分派：PUSH 与 REPLACE
 ## 分别交给对应私有方法创建会话并切页，失败时返回新的 PAGE_NOT_FOUND 拒绝。
 ## POP 与 CANCEL_REQUESTED 仅在深度大于 1 时弹出栈顶一层，根会话不弹出。其余种类
@@ -325,8 +314,7 @@ func _apply_result(p_result: MenuResult) -> MenuResult:
 	return p_result
 
 
-## 按 PUSH 结果创建目标页面会话并压入栈顶，成功后透传该结果。
-##
+## 按 PUSH 结果创建目标页面会话并压入栈顶，成功后透传该结果。[br]
 ## [param p_result] 是动作返回的 PUSH 结果，从中读取目标 page_id、payload，并在
 ## 成功后原样返回。调用方不应传入其他种类或 null。[br]
 ## [member context] 为 null、[method MenuContext.create_session] 返回 null，或返回的
@@ -350,8 +338,7 @@ func _push_result_page(p_result: MenuResult) -> MenuResult:
 	return p_result
 
 
-## 按 REPLACE 结果创建目标页面会话并替换栈顶，成功后透传该结果。
-##
+## 按 REPLACE 结果创建目标页面会话并替换栈顶，成功后透传该结果。[br]
 ## [param p_result] 是动作返回的 REPLACE 结果，从中读取目标 page_id、payload，并在
 ## 成功后原样返回。调用方不应传入其他种类或 null。[br]
 ## [member context] 为 null、[method MenuContext.create_session] 返回 null，或返回的
@@ -374,8 +361,7 @@ func _replace_result_page(p_result: MenuResult) -> MenuResult:
 	return p_result
 
 
-## 弹出当前栈顶并通知活动变化，按传入结果决定是否发出子菜单返回通知。
-##
+## 弹出当前栈顶并通知活动变化，按传入结果决定是否发出子菜单返回通知。[br]
 ## [param p_result] 是弹出所依据的结果。为 null 时只做弹出与栈通知，不发子菜单返回。
 ## 非 null 且弹出后仍有父会话时，读取 return_value 发出 [signal submenu_returned]。
 ## 仅当 kind 为 CANCEL_REQUESTED 时 cancelled 为 true，POP 等其他种类均为 false。
@@ -407,8 +393,7 @@ func _pop_active_session(p_result: MenuResult = null) -> void:
 	)
 
 
-## 在栈成员或栈顶已更新后，同步发出活动会话变化与通用变化通知。
-##
+## 在栈成员或栈顶已更新后，同步发出活动会话变化与通用变化通知。[br]
 ## [param p_previous_session] 是变更前的活动会话，可为 null。[br]
 ## [param p_current_session] 是变更后的活动会话或 null。[br]
 ## 先发 [signal active_session_changed] 并传入两个参数，随后总会发出 [signal changed]。
@@ -421,8 +406,7 @@ func _emit_active_session_changed(
 	changed.emit()
 
 
-## 创建栈级拒绝结果、同步发出拒绝通知，然后返回该结果。
-##
+## 创建栈级拒绝结果、同步发出拒绝通知，然后返回该结果。[br]
 ## [param p_entry_id] 写入结果的 entry_id 并原样传给 [signal action_rejected]。
 ## 调用方按场景传条目标识、目标页面标识或当前焦点标识。[br]
 ## [param p_reason] 写入结果的 reason 并原样传给 [signal action_rejected]。结果为
@@ -446,8 +430,7 @@ func _get_active_focus_id() -> StringName:
 	return session.state.focus_id
 
 
-## 连接会话对栈可见的三个信号，使其变化、焦点与拒绝通知可由栈转发。
-##
+## 连接会话对栈可见的三个信号，使其变化、焦点与拒绝通知可由栈转发。[br]
 ## [param p_session] 是要连接的会话，调用方保证它非 null 且当前未连接。本方法连接
 ## [signal MenuSession.changed]、[signal MenuSession.focus_changed] 与
 ## [signal MenuSession.action_rejected]，不修改会话状态，也不发出栈通知。
@@ -457,8 +440,7 @@ func _connect_session(p_session: MenuSession) -> void:
 	p_session.action_rejected.connect(_on_session_action_rejected)
 
 
-## 断开会话在栈上注册的三个转发连接，不影响会话自身状态。
-##
+## 断开会话在栈上注册的三个转发连接，不影响会话自身状态。[br]
 ## [param p_session] 是要断开的会话，调用方保证它非 null。仅当各信号确有连接时分别
 ## 断开 changed、focus_changed 与 action_rejected。可重复调用而不报错，也不发栈通知。[br]
 ## 断开后该会话的变化不再影响栈监听者。再次成为栈顶时由 [_connect_session] 重连。
@@ -471,15 +453,13 @@ func _disconnect_session(p_session: MenuSession) -> void:
 		p_session.action_rejected.disconnect(_on_session_action_rejected)
 
 
-## 接收已连接活动会话的 [signal MenuSession.changed]，原样发出 [signal changed]。
-##
+## 接收已连接活动会话的 [signal MenuSession.changed]，原样发出 [signal changed]。[br]
 ## 没有参数。不处理下层会话。在派发路径中同步转发时，栈的重入锁仍为 true。
 func _on_session_changed() -> void:
 	changed.emit()
 
 
-## 接收活动会话的 [signal MenuSession.focus_changed]，同步转发为栈的同名信号。
-##
+## 接收活动会话的 [signal MenuSession.focus_changed]，同步转发为栈的同名信号。[br]
 ## [param p_previous_id] 是会话传出的变化前焦点标识，从无焦点获得焦点时可为空。[br]
 ## [param p_current_id] 是会话传出的变化后焦点标识，清除或无可聚焦条目时可为空。[br]
 ## 不修改会话状态，也不解释标识。仅活动会话已连接，因此下层通知不会到达此处。
@@ -488,8 +468,7 @@ func _on_session_focus_changed(p_previous_id: StringName, p_current_id: StringNa
 
 
 ## 接收活动会话的 [signal MenuSession.action_rejected] 并原样转发为栈的
-## [signal action_rejected]，不修改会话或栈。
-##
+## [signal action_rejected]，不修改会话或栈。[br]
 ## [param p_entry_id] 是会话拒绝关联的条目标识，可为空。[br]
 ## [param p_reason] 是会话给出的具体拒绝原因，原样转发。不补发变化通知。
 func _on_session_action_rejected(

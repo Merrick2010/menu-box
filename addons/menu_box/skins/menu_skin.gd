@@ -23,10 +23,10 @@ extends Resource
 @export var id_styles: Dictionary[StringName, MenuEntryStyle] = {}
 
 
-## 返回 [param p_entry] 最终应使用的样式。
-##
+## 返回 [param p_entry] 最终应使用的样式。[br]
 ## 查找顺序是 [member id_styles]、[member kind_styles]、[member default_style]。
-## [param p_entry] 为 null 时直接返回默认样式；所有匹配都为空时返回 null。
+## [param p_entry] 为 null 时直接返回默认样式。[br]
+## 所有匹配都为空时返回 null。
 func get_style_for(p_entry: MenuEntryState) -> MenuEntryStyle:
 	if p_entry == null:
 		return default_style

@@ -97,7 +97,8 @@ func create_session(p_page_id: StringName, p_payload: Variant = null) -> MenuSes
 ## [param p_handler] 动作回调，须为有效 [Callable]，由 [MenuStack] 同步调用。[br]
 ## 回调接收 [code](p_context: MenuContext, p_entry: MenuEntryState)[/code]。[br]
 ## 示例参数名：[code]p_context[/code] 是当前上下文，[code]p_entry[/code] 是本次提交的条目。[br]
-## 回调须返回 [MenuResult]；其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。[br]
+## 回调须返回 [MenuResult]。[br]
+## 其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。[br]
 ## 成功返回 [code]true[/code]。标识为空或回调无效时返回 [code]false[/code] 且不修改已有注册。
 func register_action(p_action_id: StringName, p_handler: Callable) -> bool:
 	if p_action_id.is_empty() or not p_handler.is_valid():
@@ -130,7 +131,8 @@ func has_action(p_action_id: StringName) -> bool:
 ## [param p_handler] 条目动作回调，须为有效 [Callable]，由 [MenuStack] 同步调用。[br]
 ## 回调接收 [code](p_context: MenuContext, p_entry: MenuEntryState)[/code]。[br]
 ## 示例参数名：[code]p_context[/code] 是当前上下文，[code]p_entry[/code] 是本次提交的条目。[br]
-## 回调须返回 [MenuResult]；其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。[br]
+## 回调须返回 [MenuResult]。[br]
+## 其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。[br]
 ## 成功返回 [code]true[/code]。任一标识为空或回调无效时返回 [code]false[/code] 且不修改已有注册。
 func register_page_action(
 	p_page_id: StringName,

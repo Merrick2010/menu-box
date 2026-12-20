@@ -175,8 +175,7 @@ static func rejected(p_entry_id: StringName, p_reason: RejectionReason) -> MenuR
 	return result
 
 
-## 创建指定种类的结果。
-##
+## 创建指定种类的结果。[br]
 ## 只设置 [member kind]，不填充该种类使用的其他字段，也不校验两者是否匹配。[br]
 ## 应优先用 [method none]、[method push] 等静态工厂，以保证对应字段已写入。[br]
 ## [param p_kind] 结果种类，默认 [constant Kind.NONE]。
