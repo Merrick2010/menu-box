@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MenuSkin" format=3 uid="uid://c0nu8043euaas"]
+
+[ext_resource type="Script" uid="uid://c5mra7o2iewox" path="res://addons/menu_box/resources/skins/menu_entry_style.gd" id="1_1obbw"]
+[ext_resource type="FontFile" uid="uid://byumaabupe40o" path="res://addons/menu_box/resources/fonts/determination_mono.otf" id="1_16y1j"]
+[ext_resource type="Script" uid="uid://d04jn8g3l0fwt" path="res://addons/menu_box/resources/skins/menu_skin.gd" id="2_16y1j"]
+
+[sub_resource type="Resource" id="Resource_2nqo1"]
+script = ExtResource("1_1obbw")
+minimum_size = Vector2(100, 56)
+show_panel = false
+show_value = false
+focus_marker = ""
+name_alignment = 1
+value_alignment = 1
+name_font = ExtResource("1_16y1j")
+value_font = ExtResource("1_16y1j")
+marker_font = ExtResource("1_16y1j")
+name_font_size = 32
+name_color = Color(1, 1, 1, 1)
+name_focused_color = Color(1, 1, 0, 1)
+name_disabled_color = Color(0.3779188, 0.37791887, 0.37791884, 1)
+value_color = Color(0, 0, 0, 1)
+value_focused_color = Color(0, 0, 0, 1)
+value_disabled_color = Color(0, 0, 0, 1)
+marker_color = Color(0, 0, 0, 1)
+marker_disabled_color = Color(0, 0, 0, 1)
+metadata/_custom_type_script = "uid://c5mra7o2iewox"
+
+[resource]
+script = ExtResource("2_16y1j")
+default_style = SubResource("Resource_2nqo1")
+metadata/_custom_type_script = "uid://d04jn8g3l0fwt"

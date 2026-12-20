@@ -20,6 +20,10 @@ boot_splash/show_image=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/menu_box/plugin.cfg")
+
 [gui]
 
 common/auto_focus_strategy=1
