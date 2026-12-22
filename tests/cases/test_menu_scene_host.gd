@@ -809,3 +809,293 @@ func test_parent_dim_overlay_supports_input_only_and_reattach() -> void:
 	expect_eq(reattached_blocker.get_index() + 1, detail_root.get_index(), "重连后顶层仍在最上方")
 	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_DISABLED, "重连后暂停策略正常工作")
 	_unmount_fixture(fixture)
+
+
+## 工厂返回节点的构造次数，供新建副本测试核对调用时机。
+var _factory_build_count: int = 0
+
+
+## 为工厂测试实例化一份独立的子菜单节点树。
+## [param p_page_id] 与 [param p_reuse_session] 写入生成树的菜单页。
+func _create_factory_subtree(p_page_id: StringName, p_reuse_session: bool) -> Control:
+	_factory_build_count += 1
+	return _build_submenu_scene(p_page_id, p_reuse_session).instantiate() as Control
+
+
+## 返回非法值的工厂，用于验证创建失败不留下登记和层。
+func _make_invalid_factory_value() -> Variant:
+	return "not a control"
+
+
+## 返回调用方已有父节点的非 Control 节点，用于核对非法工厂的所有权边界。
+## [param p_node] 是交给宿主检查的调用方节点，仅原样返回，不由本方法释放。
+func _make_parented_non_control(p_node: Node) -> Variant:
+	return p_node
+
+
+## 打包场景登记为常驻预览时，实例立即创建并始终显示，但不加入会话栈。[br]
+## 弹出层出现时预览仍显示且保持停用。[br]
+## 注销后由宿主释放。
+func test_persistent_scene_is_shown_without_entering_stack() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var stack: MenuStack = fixture["stack"] as MenuStack
+	var base_layer: Control = fixture["base_layer"] as Control
+	var registered: bool = host.register_submenu(
+		&"preview",
+		_build_submenu_scene(&"preview", true),
+		MenuSceneRegistration.ParentMode.FROZEN,
+		MenuSceneRegistration.DisplayMode.PERSISTENT,
+	)
+	expect_true(registered, "可登记打包场景作为常驻预览")
+	var session: MenuSession = host.get_layer_session(&"preview")
+	expect_not_null(session, "登记成功后能取得常驻会话")
+	if session == null:
+		_unmount_fixture(fixture)
+		return
+	var root: Control = host.get_layer_root(session)
+	expect_not_null(root, "常驻会话拥有自己的场景根")
+	expect_eq(host.get_layer_count(&"preview"), 1, "常驻页只创建一个预览实例")
+	expect_eq(stack.get_sessions().size(), 1, "常驻预览不会自动压入共享栈")
+	expect_true(stack.get_active_session() != session, "常驻预览不取得活动会话")
+	expect_true(root.visible, "根页活动时常驻预览已经可见")
+	expect_eq(root.process_mode, Node.PROCESS_MODE_DISABLED, "未聚焦的预览不处理输入")
+	expect_eq(root.get_parent(), host, "预览根直接由宿主持有")
+	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_INHERIT, "无弹出层时不冻结基础层")
+	var detail_session: MenuSession = _push_page(stack, &"detail")
+	var detail_root: Control = host.get_layer_root(detail_session)
+	expect_true(detail_root.visible, "弹出页显示")
+	expect_true(root.visible, "弹出页覆盖时常驻预览仍显示")
+	expect_eq(root.process_mode, Node.PROCESS_MODE_DISABLED, "预览被弹出页冻结")
+	expect_eq(detail_root.process_mode, Node.PROCESS_MODE_INHERIT, "弹出页保持原处理模式")
+	expect_true(root.get_index() < detail_root.get_index(), "预览位于弹出页下方")
+	expect_true(stack.pop(), "弹出页可正常返回根页")
+	expect_true(root.visible, "返回后常驻预览仍保持可见")
+	expect_eq(root.process_mode, Node.PROCESS_MODE_DISABLED, "返回后预览依旧不处理输入")
+	expect_eq(stack.get_active_session(), fixture["root_session"], "焦点回到根页会话")
+	expect_true(host.unregister_submenu(&"preview"), "无活动层时可注销常驻页")
+	expect_null(host.get_layer_session(&"preview"), "注销后查询不到常驻会话")
+	expect_eq(host.get_layer_count(&"preview"), 0, "注销后移除常驻层记录")
+	expect_true(root.is_queued_for_deletion(), "打包场景的常驻实例由宿主释放")
+	_unmount_fixture(fixture)
+
+
+## 预先存在的 Control 可作为常驻预览，断开时归还而不释放。[br]
+## 原父节点、序号、可见性和处理模式均恢复，重连会为该固定节点建立新会话。
+func test_persistent_borrowed_node_is_restored_on_detach() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var controller: MenuController = fixture["controller"] as MenuController
+	var root: Control = fixture["root"] as Control
+	expect_true(host.detach(), "无活动子页时可先断开")
+	var holder: Control = Control.new()
+	holder.name = "OriginalHolder"
+	root.add_child(holder)
+	var before: Control = Control.new()
+	before.name = "Before"
+	holder.add_child(before)
+	var node: Control = _build_submenu_scene(&"equipment", true).instantiate() as Control
+	node.name = "EquipmentPreview"
+	node.process_mode = Node.PROCESS_MODE_ALWAYS
+	holder.add_child(node)
+	var after: ColorRect = ColorRect.new()
+	after.name = "After"
+	holder.add_child(after)
+	expect_true(host.register_submenu_node(
+		&"equipment",
+		node,
+		MenuSceneRegistration.ParentMode.FROZEN,
+		MenuSceneRegistration.DisplayMode.PERSISTENT,
+	), "断开时登记固定节点")
+	expect_eq(node.get_parent(), holder, "未接入的登记不会移动调用方节点")
+	expect_true(host.attach(controller), "接入时为常驻登记建立预览")
+	expect_eq(node.get_parent(), host, "预览期间节点由宿主借用")
+	expect_true(node.visible, "借用的预览保持可见")
+	expect_eq(node.process_mode, Node.PROCESS_MODE_DISABLED, "借用的预览停用处理")
+	expect_false(node.is_queued_for_deletion(), "借用的节点不会排队释放")
+	var first_session: MenuSession = host.get_layer_session(&"equipment")
+	expect_not_null(first_session, "可为借用节点查询预览会话")
+	expect_true(host.detach(), "没有弹出层时可断开会归还常驻预览")
+	expect_eq(node.get_parent(), holder, "断开后恢复到原父节点")
+	expect_eq(node.get_index(), 1, "断开后恢复到原子节点序号")
+	expect_true(node.visible, "断开后恢复接管前的可见性")
+	expect_eq(node.process_mode, Node.PROCESS_MODE_ALWAYS, "断开后恢复接管前的处理模式")
+	expect_false(node.is_queued_for_deletion(), "断开不会释放调用方的固定节点")
+	expect_true(is_equal_approx(node.modulate.a, 1.0), "断开不会把节点调成透明")
+	expect_true(host.attach(controller), "固定节点登记可在重连时再次使用")
+	expect_eq(node.get_parent(), host, "重连再次借用同一固定节点")
+	var second_session: MenuSession = host.get_layer_session(&"equipment")
+	expect_not_null(second_session, "重连为固定节点重新建立预览会话")
+	expect_true(second_session != first_session, "重连后的预览会话是新的对象")
+	expect_eq(host.get_layer_count(&"equipment"), 1, "重连后仅保留一个新预览层")
+	expect_true(host.detach(), "再次断开仍能归还节点")
+	expect_eq(holder.get_children(), [before, node, after] as Array[Node], "原位置完整保留")
+	expect_false(node.is_queued_for_deletion(), "重复接管和归还不消耗固定节点")
+	_unmount_fixture(fixture)
+
+
+## 固定节点也可登记为弹出页，实例延迟接管，复用结束仍保留同一节点。[br]
+## 空隙期间节点留在调用方手下。[br]
+## 注销空闲层时恢复接管前状态。
+func test_popup_borrowed_node_reuses_same_session_and_returns() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var controller: MenuController = fixture["controller"] as MenuController
+	var stack: MenuStack = fixture["stack"] as MenuStack
+	var root: Control = fixture["root"] as Control
+	expect_true(host.detach(), "无活动层时先断开")
+	var holder: Control = Control.new()
+	root.add_child(holder)
+	var before: ColorRect = ColorRect.new()
+	holder.add_child(before)
+	var node: Control = _build_submenu_scene(&"drawer", true).instantiate() as Control
+	node.process_mode = Node.PROCESS_MODE_ALWAYS
+	holder.add_child(node)
+	expect_true(host.register_submenu_node(&"drawer", node), "默认登记为弹出式")
+	expect_true(host.attach(controller), "重新接入")
+	expect_eq(node.get_parent(), holder, "弹出式固定节点在打开前不搬动")
+	expect_eq(host.get_layer_count(&"drawer"), 0, "弹出式登记不会预建层")
+	var first_session: MenuSession = _push_page(stack, &"drawer")
+	expect_eq(node.get_parent(), host, "打开时借用节点")
+	expect_eq(host.get_layer_root(first_session), node, "活动会话展示原固定节点")
+	expect_true(node.visible, "打开后节点可见")
+	expect_eq(node.process_mode, Node.PROCESS_MODE_ALWAYS, "顶层恢复接管前的处理模式")
+	expect_true(stack.pop(), "固定节点页面可返回")
+	expect_eq(host.get_layer_count(&"drawer"), 1, "reuse_session 为 true 时保留空闲层")
+	expect_eq(host.get_layer_root(host.get_layer_session(&"drawer")), node, "空闲层仍对应同一节点")
+	expect_false(node.visible, "空闲后隐藏节点")
+	expect_eq(node.process_mode, Node.PROCESS_MODE_DISABLED, "空闲后停用节点")
+	var second_session: MenuSession = _push_page(stack, &"drawer")
+	expect_eq(second_session, first_session, "再次打开复用同一会话")
+	expect_true(node.visible, "再次打开恢复可见性")
+	expect_eq(node.process_mode, Node.PROCESS_MODE_ALWAYS, "再次打开恢复原处理模式")
+	expect_true(stack.pop(), "再次返回成功")
+	expect_true(host.unregister_submenu(&"drawer"), "空闲时可注销弹出式固定节点")
+	expect_eq(node.get_parent(), holder, "注销后回到调用方的父节点")
+	expect_eq(holder.get_children(), [before, node] as Array[Node], "借用节点的相对顺序保持不变")
+	expect_true(node.visible, "注销后恢复借用前可见性")
+	expect_eq(node.process_mode, Node.PROCESS_MODE_ALWAYS, "注销后恢复借用前处理模式")
+	expect_false(node.is_queued_for_deletion(), "注销不会释放借用的固定节点")
+	expect_eq(host.get_layer_count(&"drawer"), 0, "注销后不再保留层")
+	_unmount_fixture(fixture)
+
+
+## 工厂登记不急于创建弹出页，每次新建都得到独立会话与副本。[br]
+## 常驻工厂页接入时创建一次，断开释放，重连创建另一份新实例。
+func test_factory_registrations_create_fresh_popup_and_persistent_copies() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var stack: MenuStack = fixture["stack"] as MenuStack
+	_factory_build_count = 0
+	var popup_factory: Callable = Callable(self, &"_create_factory_subtree").bind(&"crafted", false)
+	expect_true(host.register_submenu_factory(&"crafted", popup_factory), "可登记独立副本工厂")
+	expect_eq(_factory_build_count, 0, "弹出式工厂在登记时不调用")
+	expect_eq(host.get_layer_count(&"crafted"), 0, "登记弹出式工厂不创建实例")
+	var first_session: MenuSession = _push_page(stack, &"crafted")
+	expect_eq(_factory_build_count, 1, "首次打开调用一次工厂")
+	var first_root: Control = host.get_layer_root(first_session)
+	expect_not_null(first_root, "工厂创建的实例已归入会话")
+	expect_true(first_root.visible, "首次打开的新副本可见")
+	expect_true(stack.pop(), "新副本可返回")
+	expect_eq(host.get_layer_count(&"crafted"), 0, "reuse_session 为 false 时返回即释放")
+	expect_true(first_root.is_queued_for_deletion(), "宿主释放工厂创建的副本")
+	expect_null(host.get_layer_session(&"crafted"), "释放后查询不到空闲会话")
+	var second_session: MenuSession = _push_page(stack, &"crafted")
+	expect_eq(_factory_build_count, 2, "再次打开重新调用工厂")
+	expect_true(second_session != first_session, "再次打开得到新会话")
+	var second_root: Control = host.get_layer_root(second_session)
+	expect_not_null(second_root, "第二份副本成为活动层根")
+	expect_true(second_root != first_root, "再次打开得到独立节点")
+	expect_eq(second_root.get_parent(), host, "新副本由宿主持有")
+	expect_true(stack.pop(), "第二份副本也可返回")
+	expect_true(second_root.is_queued_for_deletion(), "第二份非复用副本也会释放")
+	var preview_factory: Callable = (
+		Callable(self, &"_create_factory_subtree").bind(&"badge", false)
+	)
+	var preview_registered: bool = host.register_submenu_factory(
+		&"badge",
+		preview_factory,
+		MenuSceneRegistration.ParentMode.FROZEN,
+		MenuSceneRegistration.DisplayMode.PERSISTENT,
+	)
+	expect_true(preview_registered, "可登记常驻预览的节点工厂")
+	expect_eq(_factory_build_count, 3, "接入时立即调用常驻工厂")
+	var first_preview_session: MenuSession = host.get_layer_session(&"badge")
+	expect_not_null(first_preview_session, "常驻工厂页立即可取得预览会话")
+	var first_preview_root: Control = host.get_layer_root(first_preview_session)
+	expect_true(first_preview_root.visible, "工厂生成的预览立即显示")
+	expect_eq(first_preview_root.process_mode, Node.PROCESS_MODE_DISABLED, "工厂预览不处理输入")
+	expect_true(host.detach(), "无弹出层时可断开并释放工厂预览")
+	expect_true(first_preview_root.is_queued_for_deletion(), "常驻工厂预览由宿主释放")
+	expect_true(host.attach(controller_of(fixture)), "保留工厂登记后可重新接入")
+	expect_eq(_factory_build_count, 4, "重连为常驻工厂重新调用一次")
+	var second_preview_session: MenuSession = host.get_layer_session(&"badge")
+	expect_true(second_preview_session != first_preview_session, "重连的预览使用新会话")
+	var second_preview_root: Control = host.get_layer_root(second_preview_session)
+	expect_true(second_preview_root != first_preview_root, "重连的预览使用新节点")
+	expect_true(second_preview_root.visible, "重连后的新预览照样可见")
+	expect_eq(second_preview_root.process_mode, Node.PROCESS_MODE_DISABLED, "新预览保持停用")
+	expect_eq(stack.get_sessions().size(), 1, "两种工厂页都不污染会话栈")
+	_unmount_fixture(fixture)
+
+
+## 从夹具字典中取出控制器，供工厂重连测试使用。
+## [param p_fixture] 是当前测试已挂载的夹具。
+func controller_of(p_fixture: Dictionary[String, Variant]) -> MenuController:
+	return p_fixture["controller"] as MenuController
+
+
+## 无效的工厂值、重复标识和重复固定节点都应被拒绝且不留半成品。[br]
+## 常驻创建失败会撤销页面登记，之后仍可用同一标识重新登记。
+func test_tree_source_registration_rejects_conflicts_and_rolls_back() -> void:
+	var fixture: Dictionary[String, Variant] = _mount_fixture()
+	var host: MenuSceneHost = fixture["host"] as MenuSceneHost
+	var initial_count: int = host.submenus.size()
+	expect_false(host.register_submenu_node(&"", null), "拒绝空标识和空节点")
+	expect_false(host.register_submenu_factory(&"", Callable()), "拒绝空标识和无效工厂")
+	expect_false(host.register_submenu_factory(&"bad", Callable()), "拒绝无效工厂")
+	var broken_factory: Callable = Callable(self, &"_make_invalid_factory_value")
+	var broken_registered: bool = host.register_submenu_factory(
+		&"broken",
+		broken_factory,
+		MenuSceneRegistration.ParentMode.FROZEN,
+		MenuSceneRegistration.DisplayMode.PERSISTENT,
+	)
+	expect_false(broken_registered, "常驻预览创建失败时拒绝登记")
+	expect_null(host.get_layer_session(&"broken"), "失败登记不留下预览会话")
+	expect_eq(host.get_layer_count(&"broken"), 0, "失败登记不留下层记录")
+	expect_eq(host.submenus.size(), initial_count, "失败登记不残留在登记列表")
+	var replacement: Control = _build_submenu_scene(&"broken", true).instantiate() as Control
+	expect_true(host.register_submenu_node(
+		&"broken", replacement, MenuSceneRegistration.ParentMode.FROZEN,
+		MenuSceneRegistration.DisplayMode.PERSISTENT,
+	), "回滚后可重新使用该标识")
+	expect_not_null(host.get_layer_session(&"broken"), "重新登记后正常创建预览")
+	var other: Control = _build_submenu_scene(&"other", true).instantiate() as Control
+	expect_false(host.register_submenu_node(&"other", replacement), "同一固定节点不能登记两次")
+	expect_false(host.register_submenu_node(&"broken", other), "已占用标识拒绝另一节点")
+	expect_eq(other.get_parent(), null, "被拒绝的节点不会被宿主接管")
+	expect_true(host.unregister_submenu(&"broken"), "可注销已成功登记的固定节点")
+	expect_eq(replacement.get_parent(), null, "无原父节点的借用节点归还后保持自由")
+	expect_true(replacement.visible, "无原父节点的借用节点保持可见")
+	expect_eq(replacement.process_mode, Node.PROCESS_MODE_INHERIT, "归还自由节点恢复原处理模式")
+	expect_false(replacement.is_queued_for_deletion(), "注销不释放调用方节点")
+	replacement.free()
+	other.free()
+	var holder: Control = Control.new()
+	var parented_node: Node = Node.new()
+	holder.add_child(parented_node)
+	var parented_factory: Callable = Callable(self, &"_make_parented_non_control").bind(parented_node)
+	expect_false(host.register_submenu_factory(
+		&"invalid_owned", parented_factory,
+		MenuSceneRegistration.ParentMode.FROZEN,
+		MenuSceneRegistration.DisplayMode.PERSISTENT,
+	), "工厂返回已有父节点的非 Control 节点时拒绝登记")
+	expect_true(is_instance_valid(parented_node), "拒绝非法工厂不会释放调用方已有父节点的节点")
+	expect_eq(parented_node.get_parent(), holder, "调用方节点的父节点保持不变")
+	expect_eq(host.get_layer_count(&"invalid_owned"), 0, "非法节点不产生层记录")
+	holder.remove_child(parented_node)
+	parented_node.free()
+	holder.free()
+	expect_eq(host.submenus.size(), initial_count, "注销后恢复原有登记项数")
+	_unmount_fixture(fixture)

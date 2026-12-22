@@ -33,6 +33,9 @@ var _row: HBoxContainer
 ## 皮肤把 focus_marker 设为空时隐藏。
 var _arrow_label: Label
 
+## 显示焦点图标并替代文字标记的纹理矩形。
+var _focus_icon: TextureRect
+
 ## 显示标题文本的标签。
 var _name_label: Label
 
@@ -77,6 +80,12 @@ func _init() -> void:
 	_arrow_label.custom_minimum_size = Vector2(24.0, 0.0)
 	_arrow_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrow_label.add_theme_font_size_override("font_size", 26)
+	_focus_icon = TextureRect.new()
+	_focus_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_focus_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_focus_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_focus_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_focus_icon.visible = false
 	_name_label = Label.new()
 	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,6 +94,7 @@ func _init() -> void:
 	_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_value_label.add_theme_font_size_override("font_size", 24)
+	_row.add_child(_focus_icon)
 	_row.add_child(_arrow_label)
 	_row.add_child(_name_label)
 	_row.add_child(_value_label)
@@ -127,6 +137,8 @@ func _apply_skin_layout() -> void:
 	var separation: int = 12
 	var marker: String = ">"
 	var marker_width: float = 24.0
+	var icon_texture: Texture2D = null
+	var icon_extent: Vector2 = Vector2(24.0, 24.0)
 	var name_align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
 	var value_align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var name_font: Font = null
@@ -144,6 +156,8 @@ func _apply_skin_layout() -> void:
 		separation = _skin_style.content_separation
 		marker = _skin_style.focus_marker
 		marker_width = _skin_style.marker_min_width
+		icon_texture = _skin_style.focus_icon
+		icon_extent = _skin_style.focus_icon_size
 		name_align = _skin_style.name_alignment
 		value_align = _skin_style.value_alignment
 		name_font = _skin_style.name_font
@@ -159,7 +173,10 @@ func _apply_skin_layout() -> void:
 	_margin.add_theme_constant_override("margin_bottom", bottom)
 	_row.add_theme_constant_override("separation", separation)
 	_arrow_label.custom_minimum_size = Vector2(marker_width, 0.0)
-	_arrow_label.visible = not marker.is_empty()
+	_focus_icon.texture = icon_texture
+	_focus_icon.visible = icon_texture != null
+	_focus_icon.custom_minimum_size = Vector2(maxf(icon_extent.x, 0.0), maxf(icon_extent.y, 0.0))
+	_arrow_label.visible = not _focus_icon.visible and not marker.is_empty()
 	_name_label.horizontal_alignment = name_align
 	_value_label.horizontal_alignment = value_align
 	_apply_label_font(_arrow_label, marker_font, marker_size)
@@ -234,7 +251,11 @@ func _refresh_visuals() -> void:
 		marker_color = _skin_style.marker_color
 		name_color = _skin_style.name_color
 		value_color = _skin_style.value_color
-	_arrow_label.text = marker if _is_focused else " "
+	if _focus_icon.visible:
+		_focus_icon.modulate = Color(1.0, 1.0, 1.0, 1.0 if _is_focused else 0.0)
+		_arrow_label.text = ""
+	else:
+		_arrow_label.text = marker if _is_focused else " "
 	if not _is_enabled:
 		marker_color = Color(0.45, 0.48, 0.57)
 		name_color = Color(0.45, 0.48, 0.57)

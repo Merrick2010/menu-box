@@ -7,8 +7,8 @@ extends Control
 ##
 ## 场景式子菜单宿主。
 ##
-## 把登记的独立场景接入共享 [MenuStack] 与 [MenuContext]，并管理场景会话的生命周期。[br]
-## 同步分层显示、暂停、父层暗化、释放与下层输入隔离。[br]
+## 把打包场景、固定节点或工厂节点接入共享 [MenuStack]，并管理分层显示、暂停与释放。[br]
+## 支持弹出式与常驻预览层、父层暗化以及下层输入隔离。[br]
 ## 父层暂停策略由最上方场景子页的登记项决定。[br]
 ## 页面是否复用由 [member MenuPage.reuse_session] 决定，递归打开同一页面仍创建新实例。
 ##
@@ -200,13 +200,26 @@ class MenuSceneLayer:
 	## 默认 false。只有共享栈当前会话对应的非空闲层为 true，用于识别激活/停用边沿并发信号。
 	var is_top_active: bool = false
 
+	## 场景根是否由调用方提供。默认 false，打包场景和工厂创建的节点由宿主释放。
+	## 为 true 时宿主只借用节点，归还时恢复原父节点、顺序、可见性与处理模式。
+	var is_borrowed: bool = false
+
+	## 借用节点的原父节点。默认 null，仅在 is_borrowed 为 true 时有效。
+	var original_parent: Node = null
+
+	## 借用节点在原父节点中的序号。默认 -1，表示原来没有父节点。
+	var original_index: int = -1
+
+	## 借用节点使用前的可见性。默认 true，归还时写回。
+	var original_visible: bool = true
+
 
 ## 退出节点树时，若尚连接控制器则执行不可拒绝的清理。
-## 等价于 _teardown(false)：释放全部活动与空闲层，注销宿主页面并恢复基础层，
+## 等价于 _teardown(false, true)：释放全部活动与空闲层，注销宿主页面并恢复基础层，
 ## 但不会把根展示器重新绑定到普通栈。宿主不尝试修改树外节点的归属。
 func _exit_tree() -> void:
 	if _is_attached:
-		_teardown(false)
+		_teardown(false, true)
 
 
 ## 非编辑器运行时让宿主自身忽略鼠标。若接入早于入树，此时补齐内部拦截层。
@@ -260,10 +273,51 @@ func attach(p_controller: MenuController) -> bool:
 	_root_has_pinned = false
 	_resolve_base_control()
 	_is_attached = true
+	for registration: MenuSceneRegistration in _registrations.values():
+		if (
+			registration.display_mode == MenuSceneRegistration.DisplayMode.PERSISTENT
+			and not _create_persistent_layer(registration)
+		):
+			_teardown(false)
+			return false
 	if not _stack.active_session_changed.is_connected(_on_active_session_changed):
 		_stack.active_session_changed.connect(_on_active_session_changed)
 	_sync_layers()
 	return true
+
+
+## 为一个常驻显示页面建立预览层，不出现在会话栈也不获得焦点。
+## [param p_registration] 是已登记并拥有来源的常驻登记。
+## 已存在实例时直接返回 true。创建失败返回 false，调用方决定回滚或保持原状。
+func _create_persistent_layer(p_registration: MenuSceneRegistration) -> bool:
+	if (
+		p_registration == null
+		or p_registration.display_mode != MenuSceneRegistration.DisplayMode.PERSISTENT
+	):
+		return false
+	for existing: MenuSceneLayer in _all_layers:
+		if existing.page_id == p_registration.page_id:
+			return true
+	var session: MenuSession = _create_submenu_session(_context, null, p_registration.page_id)
+	if session == null:
+		return false
+	var layer: MenuSceneLayer = _layers_by_session.get(session) as MenuSceneLayer
+	if layer == null:
+		return false
+	_put_layer_idle(layer)
+	return true
+
+
+## 判断记录是否属于始终显示的页面。
+## [param p_layer] 是要查询的层记录。登记已不存在时返回 false。
+func _is_persistent_layer(p_layer: MenuSceneLayer) -> bool:
+	var registration: MenuSceneRegistration = (
+		_registrations.get(p_layer.page_id) as MenuSceneRegistration
+	)
+	return (
+		registration != null
+		and registration.display_mode == MenuSceneRegistration.DisplayMode.PERSISTENT
+	)
 
 
 ## 断开控制器并清理全部场景层，恢复基础层、根展示器和上下文登记。[br]
@@ -297,28 +351,84 @@ func is_attached() -> bool:
 ## 由下一次 [method attach] 注册。此时不检查上下文冲突，也不登记工厂。
 ## 已接入时还须标识未被宿主登记且未被上下文占用，成功后立即登记页面工厂并追加列表。
 ## 任一检查失败返回 false 且不追加、不覆盖已有登记。运行中注册的页面同样受清理流程管理。
+## [param p_display_mode] 选择弹出式或常驻预览式，默认弹出式。
 func register_submenu(
 	p_page_id: StringName,
 	p_scene: PackedScene,
 	p_parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN,
+	p_display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,
 ) -> bool:
 	if p_page_id.is_empty() or p_scene == null:
 		return false
-	if _is_attached:
-		if _registrations.has(p_page_id) or _context.has_page(p_page_id):
-			return false
-		var registration: MenuSceneRegistration = MenuSceneRegistration.create(
-			p_page_id,
-			p_scene,
-			p_parent_mode,
-		)
-		if not _register_page(registration):
-			return false
-		submenus.append(registration)
-		return true
-	if _has_authored_page_id(p_page_id):
+	var registration: MenuSceneRegistration = MenuSceneRegistration.create(
+		p_page_id, p_scene, p_parent_mode, p_display_mode,
+	)
+	return _append_registration(registration)
+
+
+## 登记一棵已经实例化的固定节点树作为子菜单。
+## [param p_page_id] 是页面标识，须与节点内唯一 [MenuPage.page_id] 相同。
+## [param p_instance] 是预放在宿主下或场景树其他位置的 Control 根节点，宿主借用而不释放。
+## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 默认弹出式。
+## 节点在每次打开时会先归还旧会话，再以原节点重新建立会话。返回是否登记成功。
+func register_submenu_node(
+	p_page_id: StringName,
+	p_instance: Control,
+	p_parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN,
+	p_display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,
+) -> bool:
+	if p_page_id.is_empty() or p_instance == null or not is_instance_valid(p_instance):
 		return false
-	submenus.append(MenuSceneRegistration.create(p_page_id, p_scene, p_parent_mode))
+	for existing: MenuSceneRegistration in _registrations.values():
+		if existing != null and existing.instance == p_instance:
+			return false
+	for existing: MenuSceneRegistration in submenus:
+		if existing != null and existing.instance == p_instance:
+			return false
+	var registration: MenuSceneRegistration = MenuSceneRegistration.create_from_node(
+		p_page_id, p_instance, p_parent_mode, p_display_mode,
+	)
+	return _append_registration(registration)
+
+
+## 登记一个按需创建子菜单节点树的工厂。
+## [param p_page_id] 是页面标识。[param p_factory] 是无参 Callable，每次调用返回新的 Control。
+## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 默认弹出式。
+## 页面 reuse_session 为 false 时每次打开都会调用工厂并释放旧节点。返回是否登记成功。
+func register_submenu_factory(
+	p_page_id: StringName,
+	p_factory: Callable,
+	p_parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN,
+	p_display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,
+) -> bool:
+	if p_page_id.is_empty() or not p_factory.is_valid():
+		return false
+	var registration: MenuSceneRegistration = MenuSceneRegistration.create_from_factory(
+		p_page_id, p_factory, p_parent_mode, p_display_mode,
+	)
+	return _append_registration(registration)
+
+
+## 把一份已创建的登记加入宿主，接入后立即登记页面工厂并建立常驻预览。
+## [param p_registration] 是待追加的登记资源，调用方已校验来源和标识。
+## 返回是否成功。失败不留下页面注册、映射或列表项。
+func _append_registration(p_registration: MenuSceneRegistration) -> bool:
+	if _registrations.has(p_registration.page_id) or _has_authored_page_id(p_registration.page_id):
+		return false
+	if _is_attached:
+		if _context.has_page(p_registration.page_id):
+			return false
+		if not _register_page(p_registration):
+			return false
+		submenus.append(p_registration)
+		if p_registration.display_mode == MenuSceneRegistration.DisplayMode.PERSISTENT:
+			if not _create_persistent_layer(p_registration):
+				submenus.erase(p_registration)
+				_unregister_registered_page(p_registration.page_id)
+				return false
+			_sync_layers()
+		return true
+	submenus.append(p_registration)
 	return true
 
 
@@ -362,6 +472,22 @@ func get_layer_root(p_session: MenuSession) -> Control:
 	return layer.scene_root
 
 
+## 返回一个页面当前保留的会话，包括正在栈中或仅作常驻预览的会话。
+## [param p_page_id] 是要查询的页面标识。配对到未空闲层时优先返回它，否则返回最近保留的层。[br]
+## 尚未创建、已释放或没有该页面时返回 null。此方法不创建实例，也不改变焦点。
+func get_layer_session(p_page_id: StringName) -> MenuSession:
+	var fallback: MenuSession = null
+	for index: int in range(_all_layers.size() - 1, -1, -1):
+		var layer: MenuSceneLayer = _all_layers[index]
+		if layer.page_id != p_page_id or layer.session == null:
+			continue
+		if not layer.is_idle:
+			return layer.session
+		if fallback == null:
+			fallback = layer.session
+	return fallback
+
+
 ## 返回指定页面当前仍保留的实例数量，包含活动层与空闲复用层。
 ## [param p_page_id] 要统计的页面标识。
 ## 返回 [member _all_layers] 中标识匹配的记录数，0 表示没有该页面的记录。
@@ -391,8 +517,8 @@ func get_input_blocker() -> Control:
 ## 上下文自身拒绝注册也返回 false，失败时不写入任何宿主映射，并保留上下文原有页面。
 func _register_page(p_registration: MenuSceneRegistration) -> bool:
 	var page_id: StringName = p_registration.page_id
-	if page_id.is_empty() or p_registration.scene == null:
-		push_error("MenuSceneHost 发现缺少页面标识或场景的登记。")
+	if page_id.is_empty() or not _has_registration_source(p_registration):
+		push_error("MenuSceneHost 发现缺少页面标识、场景或节点来源的登记。")
 		return false
 	if _registrations.has(page_id):
 		push_error("MenuSceneHost 发现重复登记页面 '%s'。" % page_id)
@@ -406,6 +532,26 @@ func _register_page(p_registration: MenuSceneRegistration) -> bool:
 	_registrations[page_id] = p_registration
 	_registered_page_ids[page_id] = true
 	return true
+
+
+## 判断登记是否提供可用的子菜单来源。
+## [param p_registration] 是待检查的登记，三种来源按工厂、固定节点、打包场景优先。
+## 返回是否有有效的工厂、节点引用或打包场景，不校验节点内部结构。
+func _has_registration_source(p_registration: MenuSceneRegistration) -> bool:
+	if p_registration.factory.is_valid():
+		return true
+	if p_registration.instance != null and is_instance_valid(p_registration.instance):
+		return true
+	return p_registration.scene != null
+
+
+## 注销单个已登记页面并清理宿主映射。
+## [param p_page_id] 是已注册的页面标识。无返回值，不释放调用方节点或发出信号。
+func _unregister_registered_page(p_page_id: StringName) -> void:
+	if _context != null and _registered_page_ids.has(p_page_id):
+		_context.unregister_page(p_page_id)
+	_registered_page_ids.erase(p_page_id)
+	_registrations.erase(p_page_id)
 
 
 ## 回滚本次 [method attach] 已创建的页面登记与临时引用。
@@ -456,11 +602,12 @@ func _resolve_base_control() -> void:
 ## 断开所有信号、释放场景层、恢复展示器与处理模式并注销宿主页面。
 ## [param p_restore_presenter] 为 true 且根展示器仍有效时，有旧栈就以保存的原路由器重新
 ## bind_session，无旧栈则 unbind。为 false 时跳过根展示器重绑，仍解除其余连接与宿主状态。
+## [param p_exiting_tree] 为 true 时不归还借用节点，由宿主所在子树一并释放。
 ## 先把 _is_attached 设为 false，再断开旧栈的活动会话信号，释放记录中的全部活动层与空闲层。
 ## 有效根发出 [signal layer_released]，不补发停用信号。之后恢复基础层模式、注销本宿主登记的页面、
 ## 释放拦截层，并清空同步与连接字段。不改共享栈会话，也不清 [member submenus]。
 ## 重入的回调会看到已断开的宿主，释放回调中不得假设栈还会再同步本宿主。
-func _teardown(p_restore_presenter: bool) -> void:
+func _teardown(p_restore_presenter: bool, p_exiting_tree: bool = false) -> void:
 	var old_stack: MenuStack = _stack
 	var old_context: MenuContext = _context
 	_is_attached = false
@@ -470,7 +617,7 @@ func _teardown(p_restore_presenter: bool) -> void:
 	var layers: Array[MenuSceneLayer] = _all_layers.duplicate()
 	for entry: Variant in layers:
 		var layer: MenuSceneLayer = entry as MenuSceneLayer
-		_release_layer(layer)
+		_release_layer(layer, p_exiting_tree)
 	_layers_by_session.clear()
 	_idle_layers.clear()
 	_all_layers.clear()
@@ -641,40 +788,75 @@ func _create_submenu_session(
 	if not _is_attached or _context == null or _stack == null:
 		return null
 	var registration: MenuSceneRegistration = _registrations.get(p_page_id) as MenuSceneRegistration
-	if registration == null or registration.scene == null:
+	if registration == null or not _has_registration_source(registration):
 		return null
 	var reused: MenuSceneLayer = _take_idle_layer(p_page_id)
 	if reused != null:
 		return reused.session
-	var instance: Node = registration.scene.instantiate()
-	if instance == null:
-		push_error("MenuSceneHost 无法实例化子菜单场景 '%s'。" % p_page_id)
-		return null
-	if not (instance is Control):
-		push_error("MenuSceneHost 的子菜单 '%s' 根节点不是 Control。" % p_page_id)
-		instance.free()
-		return null
-	var root: Control = instance as Control
+	var root: Control = null
+	var is_borrowed: bool = false
+	if registration.factory.is_valid():
+		var created: Variant = registration.factory.call()
+		if not (created is Control):
+			if created is Node:
+				var created_node: Node = created as Node
+				if created_node.get_parent() == null:
+					created_node.free()
+			push_error("MenuSceneHost 的子菜单工厂 '%s' 未返回 Control。" % p_page_id)
+			return null
+		root = created as Control
+		if root.get_parent() != null:
+			push_error("MenuSceneHost 的子菜单工厂 '%s' 返回了已在树中的节点。" % p_page_id)
+			return null
+	elif registration.instance != null and is_instance_valid(registration.instance):
+		root = registration.instance
+		is_borrowed = true
+	else:
+		var instance: Node = registration.scene.instantiate()
+		if instance == null:
+			push_error("MenuSceneHost 无法实例化子菜单场景 '%s'。" % p_page_id)
+			return null
+		if not (instance is Control):
+			push_error("MenuSceneHost 的子菜单 '%s' 根节点不是 Control。" % p_page_id)
+			instance.free()
+			return null
+		root = instance as Control
+	var original_parent: Node = root.get_parent()
+	var original_index: int = root.get_index() if original_parent != null else -1
 	var original_mode: Node.ProcessMode = root.process_mode
-	root.visible = false
-	add_child(root)
+	var original_visible: bool = root.visible
+	if is_borrowed:
+		if original_parent != self:
+			if original_parent != null:
+				original_parent.remove_child(root)
+			add_child(root)
+		root.visible = false
+	else:
+		add_child(root)
+		root.visible = false
 	var page: MenuPage = _find_single_page(root)
 	if page == null:
 		push_error("MenuSceneHost 的子菜单 '%s' 必须恰好包含一个 MenuPage。" % p_page_id)
-		_discard_root(root)
+		_discard_candidate(
+			root, is_borrowed, original_parent, original_index, original_visible, original_mode
+		)
 		return null
 	if page.page_id != p_page_id:
 		push_error(
 			"MenuSceneHost 的子菜单 '%s' 中 MenuPage.page_id 为 '%s'，两者必须一致。"
 			% [p_page_id, page.page_id],
 		)
-		_discard_root(root)
+		_discard_candidate(
+			root, is_borrowed, original_parent, original_index, original_visible, original_mode
+		)
 		return null
 	var presenters: Array[MenuPresenter] = []
 	_collect_presenters(root, presenters)
 	var session: MenuSession = page.create_session(_context, p_payload)
 	if session == null:
-		_discard_root(root)
+		_discard_candidate(
+			root, is_borrowed, original_parent, original_index, original_visible, original_mode
+		)
 		return null
 	var layer: MenuSceneLayer = MenuSceneLayer.new()
 	layer.page_id = p_page_id
@@ -684,6 +866,10 @@ func _create_submenu_session(
 	layer.presenters = presenters
 	layer.reuse_session = page.reuse_session
 	layer.original_process_mode = original_mode
+	layer.is_borrowed = is_borrowed
+	layer.original_parent = original_parent
+	layer.original_index = original_index
+	layer.original_visible = original_visible
 	layer.is_idle = false
 	layer.is_top_active = false
 	_all_layers.append(layer)
@@ -730,7 +916,8 @@ func _put_layer_idle(p_layer: MenuSceneLayer) -> void:
 	p_layer.is_idle = true
 	p_layer.is_top_active = false
 	if p_layer.scene_root != null and is_instance_valid(p_layer.scene_root):
-		p_layer.scene_root.visible = false
+		var is_preview: bool = _is_persistent_layer(p_layer)
+		p_layer.scene_root.visible = is_preview
 		p_layer.scene_root.process_mode = Node.PROCESS_MODE_DISABLED
 	if not _idle_layers.has(p_layer):
 		_idle_layers.append(p_layer)
@@ -738,11 +925,12 @@ func _put_layer_idle(p_layer: MenuSceneLayer) -> void:
 
 ## 从全部索引摘除一个场景层，并隐藏、停用和延迟释放其有效根节点。
 ## [param p_layer] 要释放的层记录。null 时直接返回，不做任何事。
+## [param p_exiting_tree] 为 true 时不归还借用节点，随宿主所在子树释放。
 ## 根据记录所在映射、列表和空闲池移除索引，标记为空闲且不再顶层。不会清空场景根引用或会话。
 ## 根仍有效时先隐藏并禁用处理，再发出 [signal layer_released]。回调返回后从当前父节点摘除并
 ## queue_free，因此回调中根仍有效，但查询映射已返回 null。根本来为空或已失效时不发信号也不释放节点。
 ## 本方法不防止对同一记录重复调用，调用方应按记录所属索引保证每层只释放一次。
-func _release_layer(p_layer: MenuSceneLayer) -> void:
+func _release_layer(p_layer: MenuSceneLayer, p_exiting_tree: bool = false) -> void:
 	if p_layer == null:
 		return
 	var mapped: MenuSceneLayer = _layers_by_session.get(p_layer.session) as MenuSceneLayer
@@ -755,15 +943,74 @@ func _release_layer(p_layer: MenuSceneLayer) -> void:
 		_idle_layers.erase(p_layer)
 	p_layer.is_top_active = false
 	p_layer.is_idle = true
+	for presenter: MenuPresenter in p_layer.presenters:
+		presenter.unbind()
+	if p_layer.page != null and is_instance_valid(p_layer.page):
+		p_layer.page.invalidate()
 	var root: Control = p_layer.scene_root
 	if root != null and is_instance_valid(root):
 		root.visible = false
 		root.process_mode = Node.PROCESS_MODE_DISABLED
 		layer_released.emit(p_layer.page_id, root)
-		var parent: Node = root.get_parent()
-		if parent != null:
-			parent.remove_child(root)
-		root.queue_free()
+		if p_layer.is_borrowed:
+			if is_instance_valid(root) and not p_exiting_tree:
+				_restore_borrowed_root(
+					root, p_layer.original_parent, p_layer.original_index,
+					p_layer.original_visible, p_layer.original_process_mode,
+				)
+		else:
+			var parent: Node = root.get_parent()
+			if parent != null:
+				parent.remove_child(root)
+			root.queue_free()
+
+
+## 在结构校验失败时归还候选根节点。
+## [param p_root] 是未建层的根。[param p_is_borrowed] 表示调用方提供的固定节点。
+## [param p_parent]、[param p_index]、[param p_visible]、[param p_mode] 是借用前的状态。[br]
+## 临时打包或工厂节点直接释放，借用节点恢复原状态，无返回值。
+func _discard_candidate(
+	p_root: Control,
+	p_is_borrowed: bool,
+	p_parent: Node,
+	p_index: int,
+	p_visible: bool,
+	p_mode: Node.ProcessMode,
+) -> void:
+	if not p_is_borrowed:
+		_discard_root(p_root)
+		return
+	_restore_borrowed_root(p_root, p_parent, p_index, p_visible, p_mode)
+
+
+## 将借用的固定节点恢复到宿主接管前的父节点、顺序、可见性与处理模式。
+## [param p_root] 是借用的根。[param p_parent]、[param p_index]、[param p_visible]、
+## [param p_mode] 是接管前状态。[br]
+## 节点已被外部释放时直接返回。只恢复树位置和状态，不释放、不清空其脚本数据，无返回值。
+func _restore_borrowed_root(
+	p_root: Control,
+	p_parent: Node,
+	p_index: int,
+	p_visible: bool,
+	p_mode: Node.ProcessMode,
+) -> void:
+	if p_root == null or not is_instance_valid(p_root):
+		return
+	if p_parent == null or not is_instance_valid(p_parent):
+		var detached_parent: Node = p_root.get_parent()
+		if detached_parent != null:
+			detached_parent.remove_child(p_root)
+		p_root.visible = p_visible
+		p_root.process_mode = p_mode
+		return
+	if p_root.get_parent() != p_parent:
+		var current_parent: Node = p_root.get_parent()
+		if current_parent != null:
+			current_parent.remove_child(p_root)
+		p_parent.add_child(p_root)
+	p_parent.move_child(p_root, clampi(p_index, 0, maxi(p_parent.get_child_count() - 1, 0)))
+	p_root.visible = p_visible
+	p_root.process_mode = p_mode
 
 
 ## 立即摘除并 free 一个尚未成为层的临时根节点。
@@ -883,14 +1130,17 @@ func _sync_layers_once() -> void:
 			to_activate.append(layer)
 		layer.is_top_active = is_top
 		if top_hosted == null:
-			layer.scene_root.visible = false
+			layer.scene_root.visible = _is_persistent_layer(layer)
 			layer.scene_root.process_mode = Node.PROCESS_MODE_DISABLED
 		elif is_top:
 			layer.scene_root.visible = true
 			layer.scene_root.process_mode = layer.original_process_mode
 		else:
 			layer.scene_root.visible = true
-			if parent_mode == MenuSceneRegistration.ParentMode.FROZEN:
+			if (
+				_is_persistent_layer(layer)
+				or parent_mode == MenuSceneRegistration.ParentMode.FROZEN
+			):
 				layer.scene_root.process_mode = Node.PROCESS_MODE_DISABLED
 			else:
 				layer.scene_root.process_mode = layer.original_process_mode
@@ -903,7 +1153,7 @@ func _sync_layers_once() -> void:
 		if layer.is_top_active:
 			layer.is_top_active = false
 			to_deactivate.append(layer)
-		if layer.reuse_session:
+		if _is_persistent_layer(layer) or layer.reuse_session:
 			_put_layer_idle(layer)
 		else:
 			layer.scene_root.visible = false

@@ -41,6 +41,16 @@ extends Resource
 ## 设为空字符串时不创建标记占位，标题从内容区左侧开始。
 @export var focus_marker: String = ">"
 
+## 聚焦时替代文字标记的图标纹理，默认 null。[br]
+## 可传入单张图片或 [AtlasTexture]。[br]
+## 设置后忽略 [member focus_marker] 的文字，
+## 未聚焦时仍保留占位，避免标题跳动。
+@export var focus_icon: Texture2D = null
+
+## 聚焦图标在条目中的显示尺寸，默认 [code](24, 24)[/code]。[br]
+## 图标保持比例居中显示，不改变纹理资源本身。
+@export var focus_icon_size: Vector2 = Vector2(24.0, 24.0)
+
 ## 聚焦标记的最小宽度，默认 24 像素。[br]
 ## 未聚焦时用空白占位，避免焦点变化引起标题横向跳动。
 @export var marker_min_width: float = 24.0

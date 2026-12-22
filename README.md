@@ -1,6 +1,6 @@
 # MenuBox
 
-MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点搭建，焦点、值、启用状态与页面栈由插件管理。需要独立 `.tscn` 作为子菜单时，新场景可以叠在当前界面上，下方的页面会保留原状。条目外观既可以配置皮肤，也可以换成自己的场景或控件。
+MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点搭建，焦点、值、启用状态与页面栈由插件管理。需要独立 `.tscn`、预放的节点树或工厂生成的节点树作为子菜单时，都可以压入同一个栈，让下方的界面保留原状。子菜单既能作为弹层，也能作为始终可见的常驻面板。条目外观既可以配置皮肤，也可以换成自己的场景或控件。
 
 它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件自带深色条目和 Deltarune 预设，不包含整套界面美术；它不依赖 autoload，菜单场景也不必继承某个基类。
 
@@ -80,7 +80,7 @@ func _on_volume(_context: MenuContext, entry: MenuEntryState) -> MenuResult:
 
 ## 独立场景的子菜单
 
-设置、背包或确认框也可以各自做成 `.tscn`。把 `MenuSceneHost` 放在根界面上方，在它的 `submenus` 中登记页面标识和场景，并将 `base_layer` 指定为根菜单所在的 `Control`。控制器仍然只有一个 `MenuStack`；宿主为每层场景绑定各自的 `MenuPresenter`，压入时暂停或隔离父层，弹出时隐藏、复用或释放子层。
+设置、背包或确认框也可以各自做成 `.tscn`，或使用已经实例化的节点树与工厂。把 `MenuSceneHost` 放在根界面上方，在它的 `submenus` 中登记页面标识和来源，并将 `base_layer` 指定为根菜单所在的 `Control`。控制器仍然只有一个 `MenuStack`；宿主为每层绑定各自的 `MenuPresenter`，压入时暂停或隔离父层，弹出后按设置隐藏、保留或释放子层。
 
 ```text
 MenuRoot（Control，全屏）
@@ -100,6 +100,25 @@ MenuRoot（Control，全屏）
 子菜单打开时默认不会压暗父层。设置宿主的 `parent_dim_opacity` 可调整黑色遮罩的浓度：`0.0` 无遮罩，`0.5` 为半透明暗化，`1.0` 为纯黑。它只影响显示，在 `FROZEN` 和 `INPUT_ONLY` 两种模式下都生效。
 
 完整的登记方式、子场景脚本、返回值处理和层级行为见[场景式子菜单](usage.md#10-独立场景的子菜单)。
+
+## 多级可见菜单与图标焦点
+
+角色选择和装备栏可以同时留在屏幕上，只有持有焦点的层接收输入。把装备栏节点预放在场景树中，用 `register_submenu_node()` 借用它并选择 `DisplayMode.PERSISTENT`。在角色页压入装备栏后，角色选择暂停但继续显示；装备栏弹出返回角色页后仍留在屏幕上，可继续展示最近高亮的角色所对应的装备。
+
+```gdscript
+if not controller.setup():
+	return
+host.register_submenu_node(
+	&"equipment",
+	$EquipmentRoot,
+	MenuSceneRegistration.ParentMode.FROZEN,
+	MenuSceneRegistration.DisplayMode.PERSISTENT,
+)
+```
+
+常驻层在宿主接入时就会建立预览，不需要先压栈；空闲时不占焦点，也不遮挡角色页的输入。角色焦点变化时，可以用 `session.set_entry_value()` 更新装备栏的值与文本，它的展示器会立即刷新。节点由调用方所有，注销或卸载宿主时归还；弹出式层仍可使用独立 `.tscn` 或 `register_submenu_factory()`，每次需要新实例时再创建节点树。
+
+内置默认条目用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[多级可见菜单与常驻预览](usage.md#106-多级可见菜单与常驻预览)。
 
 ## 换外观
 
@@ -131,7 +150,7 @@ func _ready() -> void:
 
 [usage.md](usage.md) 是完整手册，包含概念、可运行示例、常见扩展、排障和 API 速查。
 
-仓库里的 `tests/scenes/menu_box_test.tscn` 演示普通菜单和多种条目类型；`tests/scenes/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。两个场景都在路由器上显式填写了六个工程动作名，便于直接沿用项目已有的输入映射。在 Godot 中打开场景后按 F6 运行。
+仓库里的 `tests/scenes/menu_box_test.tscn` 演示普通菜单和多种条目类型；`tests/scenes/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。`tests/scenes/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。
 
 无头测试命令：
 

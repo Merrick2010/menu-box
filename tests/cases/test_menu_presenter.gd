@@ -508,6 +508,82 @@ func test_factory_fallback_rebuild_and_null_router_guards() -> void:
 	_cleanup_presenter(presenter, container, views_needing_free)
 
 
+## 固定的空闲会话直接刷新文本与焦点，且不会混入栈顶活动层或受其变化影响。
+func test_pinned_idle_session_refreshes_views_and_focus() -> void:
+	var active_entries: Array[MenuEntryState] = [_make_entry(&"active", &"button", 1, "活动层")]
+	var active_session: MenuSession = _create_session(&"active", active_entries)
+	var stack: MenuStack = MenuStack.new()
+	expect_true(stack.push_session(active_session), "测试菜单栈压入活动会话")
+	var idle_entries: Array[MenuEntryState] = [
+		_make_entry(&"weapon", &"button", 1, "武器"),
+		_make_entry(&"armor", &"button", 2, "护甲"),
+	]
+	var idle_session: MenuSession = _create_session(&"equipment", idle_entries)
+	expect_true(idle_session.set_focus(&"weapon"), "空闲会话初始聚焦武器")
+	var container: Control = Control.new()
+	var presenter: MenuPresenter = MenuPresenter.new()
+	var views_needing_free: Array[Control] = []
+	presenter.bind_session(stack, idle_session, null, container)
+	var weapon_view: Control = _track_view(presenter.get_view(&"weapon"), views_needing_free)
+	var armor_view: Control = _track_view(presenter.get_view(&"armor"), views_needing_free)
+	expect_true(presenter.is_pinned_to(idle_session), "展示器记录固定目标")
+	expect_same(presenter.get_presented_session(), idle_session, "固定目标不是栈顶也作为呈现来源")
+	expect_true(stack.get_active_session() != idle_session, "固定会话保持空闲而非栈顶")
+	expect_true(weapon_view.is_focused(), "空闲会话的初始焦点显示在武器视图")
+	expect_false(armor_view.is_focused(), "非焦点护甲视图不显示聚焦")
+	expect_true(idle_session.set_entry_value(&"weapon", 11), "空闲会话修改条目值")
+	expect_eq(weapon_view.get_value_text(), "11", "暂停层视图直接显示新值")
+	expect_same(presenter.get_view(&"weapon"), weapon_view, "文本更新保留原视图实例")
+	expect_true(idle_session.set_focus(&"armor"), "空闲会话切换焦点")
+	expect_false(weapon_view.is_focused(), "旧武器焦点外观立即熄灭")
+	expect_true(armor_view.is_focused(), "新护甲焦点外观立即点亮")
+	expect_true(active_session.set_entry_value(&"active", 21), "栈顶活动会话独立修改")
+	expect_eq(weapon_view.get_value_text(), "11", "活动层变化不污染固定层文本")
+	var expected_views: Array[Control] = [weapon_view, armor_view]
+	_expect_container_views(container, expected_views, "固定层仅呈现自己的条目")
+	_cleanup_presenter(presenter, container, views_needing_free)
+
+
+## 重新绑定会断开旧固定会话并跟随新目标，解绑后两个会话的变化都不再驱动展示器。
+func test_pinned_rebind_and_unbind_disconnect_old_session() -> void:
+	var active_entries: Array[MenuEntryState] = [_make_entry(&"active", &"button", 0, "活动层")]
+	var active_session: MenuSession = _create_session(&"active", active_entries)
+	var stack: MenuStack = MenuStack.new()
+	expect_true(stack.push_session(active_session), "测试菜单栈压入活动会话")
+	var first_entries: Array[MenuEntryState] = [_make_entry(&"slot", &"button", 1, "槽位")]
+	var first_session: MenuSession = _create_session(&"first", first_entries)
+	var second_entries: Array[MenuEntryState] = [_make_entry(&"slot", &"button", 2, "槽位")]
+	var second_session: MenuSession = _create_session(&"second", second_entries)
+	var container: Control = Control.new()
+	var presenter: MenuPresenter = MenuPresenter.new()
+	var views_needing_free: Array[Control] = []
+	presenter.bind_session(stack, first_session, null, container)
+	var first_view: Control = _track_view(presenter.get_view(&"slot"), views_needing_free)
+	var state_listener: Callable = Callable(presenter, &"_on_pinned_session_changed")
+	var focus_listener: Callable = Callable(presenter, &"_on_pinned_session_focus_changed")
+	expect_eq(first_view.get_value_text(), "1", "首次绑定显示第一层的值")
+	expect_true(first_session.changed.is_connected(state_listener), "首次绑定监听第一层变化")
+	expect_true(first_session.focus_changed.is_connected(focus_listener), "首次绑定监听第一层焦点")
+	presenter.bind_session(stack, second_session, null, container)
+	var second_view: Control = _track_view(presenter.get_view(&"slot"), views_needing_free)
+	expect_eq(second_view.get_value_text(), "2", "重新固定后显示第二层的值")
+	expect_false(first_session.changed.is_connected(state_listener), "重新固定断开第一层状态监听")
+	expect_false(first_session.focus_changed.is_connected(focus_listener), "重新固定断开第一层焦点监听")
+	expect_true(second_session.changed.is_connected(state_listener), "重新固定监听第二层状态")
+	expect_true(second_session.focus_changed.is_connected(focus_listener), "重新固定监听第二层焦点")
+	expect_true(first_session.set_entry_value(&"slot", 10), "已解绑的第一层仍可自行更新")
+	expect_eq(second_view.get_value_text(), "2", "第一层的更新不影响当前固定视图")
+	expect_true(second_session.set_entry_value(&"slot", 20), "当前第二层更新触发刷新")
+	expect_eq(second_view.get_value_text(), "20", "重新固定后跟随第二层的新值")
+	presenter.unbind()
+	expect_false(second_session.changed.is_connected(state_listener), "解绑断开第二层状态监听")
+	expect_false(second_session.focus_changed.is_connected(focus_listener), "解绑断开第二层焦点监听")
+	expect_true(second_session.set_entry_value(&"slot", 30), "解绑后第二层仍可自行更新")
+	expect_true(first_session.set_focus(&""), "解绑后第一层仍可切换焦点")
+	expect_eq(presenter.get_view(&"slot"), null, "解绑释放视图映射且不因旧会话通知重建")
+	_cleanup_presenter(presenter, container, views_needing_free)
+
+
 ## 创建带名称与可选值文本的测试条目。
 func _make_entry(
 	p_id: StringName,

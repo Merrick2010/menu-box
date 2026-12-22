@@ -70,7 +70,7 @@ MenuBox 把“配置”“运行时数据”和“显示”分开。场景节点
 | `MenuInputRouter` | 把输入事件换成移动、聚焦、确认、取消意图 | 场景节点 |
 | `MenuPresenter` | 按条目状态创建和更新视图，显示焦点，处理条目上的鼠标操作 | 场景节点 |
 | `MenuController` | 找到并连接页面、栈、路由器、展示器和场景宿主 | 场景节点，通常只有一个 |
-| `MenuSceneHost` | 给场景式子菜单创建独立层，控制层级、暂停、隐藏和释放 | 只有使用独立场景子菜单时需要 |
+| `MenuSceneHost` | 给打包场景、固定节点树或工厂生成的子菜单建立独立层，控制层级、暂停、隐藏和释放 | 只有使用多级子菜单时需要 |
 
 一次确认的流程如下：
 
@@ -648,9 +648,18 @@ func find_candidate(
 | `show_panel` | `true` | 是否画底板。设为 `false` 后普通、聚焦、禁用三种底板都不画，只剩文字 |
 | `show_value` | `true` | 是否显示右侧值文本。设为 `false` 后即使条目有值文本也不显示 |
 | `focus_marker` | `">"` | 聚焦时左侧的标记。设为空字符串就不显示标记 |
+| `focus_icon` | `null` | 聚焦时左侧的图标，可传单张 `Texture2D` 或 `AtlasTexture`。设置后不再绘制 `focus_marker` 的文字 |
+| `focus_icon_size` | `Vector2(24, 24)` | 焦点图标的显示尺寸。大于零的宽高会保持图片比例并居中，不修改原资源 |
 | `marker_min_width` | `24.0` | 标记占位宽度。不显示标记时一并设为 `0`，标题可以从最左边开始 |
 
 关闭底板并不会自动隐藏数值或左侧标记。想要“只有标题，没有其他东西”，需要同时设 `show_panel = false`、`show_value = false`、`focus_marker = ""`。内置的 Deltarune 预设已经把这些配好，并把标记占位宽度设为零、标题和值居中。
+
+`focus_icon` 适合用菱形、星形或图集中的一格标记当前角色。图标设好后，`focus_marker` 的文字不再显示，焦点标记的宽度由 `focus_icon_size` 决定；未聚焦时图标透明但仍占位，所以焦点移动不会让标题左右跳动。只有内置 `MenuEntryViewDefault` 会直接绘制它，自定义条目视图需要自行读取样式里的这两个字段。`marker_min_width` 和 `marker_font` 只作用于文字标记，有图标时无需再改它们。
+
+```gdscript
+style.focus_icon = preload("res://ui/diamond_focus.svg")
+style.focus_icon_size = Vector2(28.0, 28.0)
+```
 
 **字体**
 
@@ -1035,7 +1044,7 @@ func set_focused(focused: bool) -> void:
 `MenuController.setup()` 在 `presenter` 已指定且没有场景宿主接管时，会执行 `presenter.bind(stack, router, view_container)`。手动使用时：
 
 - `bind(stack, router = null, view_container = null)`：跟随栈顶会话，重复调用先清理旧绑定和旧视图。
-- `bind_session(stack, session, router = null, view_container = null)`：固定观察指定会话。场景子菜单每一层靠它只显示自己那一层的状态。
+- `bind_session(stack, session, router = null, view_container = null)`：固定观察指定会话，不要求它位于栈顶或栈内。展示器直接监听目标的状态与焦点变化，所以空闲的常驻预览也能立即刷新。重新绑定会断开旧目标的直连，`unbind()` 也会解除；`stack` 传 `null` 时只保存会话，不建立监听，也不会首次同步。
 - `get_presented_session()`：当前实际显示的会话；未固定时通常是栈顶会话。
 - `get_pinned_session()` / `is_pinned_to(session)`：查看固定绑定。
 - `get_view(entry_id)`：取该条目现在的视图；没有则返回 `null`。
@@ -1071,7 +1080,7 @@ func set_focused(focused: bool) -> void:
 
 ## 10. 独立场景的子菜单
 
-普通 `MenuPage` 适合一页页替换的菜单。独立场景子菜单适合设置面板、详情页或确认框：每一层是一个自己的 `.tscn`，父界面还在下面显示，各层有自己的 `MenuPresenter`，但都使用同一个 `MenuStack` 和 `MenuContext`。
+普通 `MenuPage` 适合一页页替换的菜单。多级子菜单适合设置面板、详情页、确认框或常驻装备栏：各层有自己的 `MenuPresenter`，但都使用同一个 `MenuStack` 和 `MenuContext`。子菜单的来源不限于 `.tscn`，也可以是场景里已实例化的节点树，或在需要时由工厂新建的节点树。
 
 ### 10.1 父场景
 
@@ -1196,7 +1205,7 @@ func _on_session_created(session: MenuSession, payload: Variant) -> void:
 
 ### 10.3 注册、打开和返回值
 
-推荐在 `controller.setup()` 前调用 `host.register_submenu()`，或者在宿主的 `submenus` 数组里填 `MenuSceneRegistration`。控制器的 `scene_host` 必须指向宿主，`setup()` 才会让宿主附着并接管页面。
+推荐在 `controller.setup()` 前登记，或者在宿主的 `submenus` 数组里填 `MenuSceneRegistration`。控制器的 `scene_host` 必须指向宿主，`setup()` 才会让宿主附着并接管页面。三个登记入口分别接收打包场景、固定节点引用和无参工厂：
 
 ```gdscript
 # 第三个参数可省略，默认完全冻结父层
@@ -1208,15 +1217,32 @@ if not host.register_submenu(&"pause", PAUSE_SCENE, MenuSceneRegistration.Parent
 	return
 ```
 
-登记要求：`page_id` 非空、场景非空、不能与控制器里已有的普通页面 id 或其他登记重复。宿主附着到控制器时还会在上下文中登记这个页面，所以返回 `MenuResult.push(&"settings", payload)` 时，栈就能创建子会话。`MenuContext.create_session()` 对场景页面使用宿主提供的工厂，而不是调用普通 `MenuPage.create_session()`。
+```gdscript
+# 借用已经建好的节点树，并让它成为始终可见的常驻面板
+if not host.register_submenu_node(
+	&"equipment",
+	$EquipmentRoot,
+	MenuSceneRegistration.ParentMode.FROZEN,
+	MenuSceneRegistration.DisplayMode.PERSISTENT,
+):
+	return
 
-场景在第一次需要时才实例化并加入宿主。实例化后，宿主先查找那一个 `MenuPage` 并核对 id，再收集展示器，然后调用 `MenuPage.create_session(context, payload)`。如果根不是 `Control`、缺少页面、页面 id 不匹配或创建会话失败，本次 `push` 会被拒绝，已显示的菜单和栈保持不变；错误会输出到 Godot 调试器。可以在开发阶段直接运行场景查看节点结构，但只有在宿主中压入时才会得到业务上下文。
+# 到真正需要新实例时才调用；工厂返回一棵新的 Control 节点树
+if not host.register_submenu_factory(&"upgrade", _build_upgrade_panel):
+	return
+```
 
-`unregister_submenu(page_id)` 在页面没有任何活动层或空闲缓存层时可以注销；仍有活动层时返回 `false`。`host.detach()` 在所有场景子层都退出后才能成功。`MenuSceneHost.get_layer_count(page_id)` 返回该页正在活动的层与空闲缓存层之和，`get_layer_root(session)` 可以取得某会话对应的 `Control`。
+登记要求：`page_id` 非空，三种来源至少有一个有效，且不能与控制器里已有的普通页面 id 或其他登记重复。同一固定节点只能登记一次。若一个登记同时提供多种来源，按工厂、固定节点、打包场景的顺序取用，但建议只提供一种。宿主附着到控制器时会把页面登记到上下文里，返回 `MenuResult.push(&"equipment", payload)` 时，栈就能创建或取回对应会话。`MenuContext.create_session()` 对子菜单页面使用宿主提供的工厂，而不是调用普通 `MenuPage.create_session()`。
+
+打包场景在第一次需要时才实例化；工厂也只在需要新实例时调用，必须返回新创建且尚未入树的 `Control`，宿主接管它的归属并在释放时销毁。固定节点由调用方预先实例化，它原本可以在宿主下，也可以在场景树的其他位置；宿主借用而不拥有它，接管时保存原来的父节点、顺序、可见性和处理模式，注销或卸载时完整归还。宿主释放自己创建的实例时不会误删这个预放节点。
+
+不论来源是什么，根下都必须恰好有一个 `MenuPage`，它的 `page_id` 要与登记一致，并且至少有一个可绑定的 `MenuPresenter`。宿主核对结构后创建会话，并把每个展示器固定到自己的会话。根不是 `Control`、来源无效、工厂返回 `null` 或其他节点、页面缺失或 id 不匹配时，这次 `push` 会被拒绝，已经显示的菜单和栈保持不变；宿主自己创建的失败实例会被清理，调试器会输出原因。
+
+`unregister_submenu(page_id)` 在页面没有活动层，也没有空闲的弹出式缓存层时可以注销；仍有活动层时返回 `false`。对于 `PERSISTENT` 页面，空闲预览不算活动层，但注销会结束并归还或释放它，之后再次登记会重新创建预览。`host.detach()` 只在没有子层处于活动状态时成功，卸载后会归还借用的节点并释放托管的弹出式实例。`get_layer_count(page_id)` 返回活动层、弹出式空闲缓存与常驻预览的数量之和。`get_layer_root(session)` 取得某会话对应的 `Control`，`get_layer_session(page_id)` 取得该页当前活动或保留的会话。
 
 ### 10.4 层级暂停、隐藏和输入
 
-场景子页可以全屏，也可以是居中的弹窗；宿主只处理层级，不规定子场景的内部布局。每压入一个场景子页：
+子菜单可以是全屏场景、居中的弹窗、预放节点树或工厂生成的界面；宿主只处理层级，不规定内部布局。每压入一个托管的子页：
 
 - 新的场景根显示，只有它对应的会话在共享栈顶，方向、确认、取消和鼠标都只作用于它。
 - 下方层的视图仍保留，但不可接收输入。宿主会自动放置输入拦截层，不需要自己加遮罩按钮。
@@ -1240,18 +1266,53 @@ func _ready() -> void:
 
 ### 10.5 保持状态和递归打开
 
-返回后子场景的去留由子场景 `MenuPage.reuse_session` 决定：
+默认的 `DisplayMode.POPUP` 像弹层一样在离栈后隐藏，去留由该层 `MenuPage.reuse_session` 决定：
 
-- `reuse_session = true`（默认）：弹出后该层隐藏并停止处理，保留在空闲缓存里，`layer_released` 不发出。再次压入同一 id 时，宿主优先取回一个空闲层，复用原场景、原会话与原展示器。焦点、值、动画状态都保持，`session_created` 不会再次触发，新传入的 payload 也不会自动覆盖旧状态。
-- `reuse_session = false`：弹出后隐藏、发出 `layer_released` 并释放场景；下次压入重新实例化，重新创建会话和展示器，得到初始状态。
+- `reuse_session = true`（默认）：弹出后该层隐藏并停止处理，保留在空闲缓存里，`layer_released` 不发出。再次压入同一 id 时，宿主优先取回一个空闲层，复用原场景或节点、原会话与原展示器。焦点、值、动画状态都保持，`session_created` 不会再次触发，新传入的 payload 也不会自动覆盖旧状态。若来源是工厂，缓存命中时不会再次调用它。
+- `reuse_session = false`：弹出后隐藏、发出 `layer_released` 并释放该层；下次压入重新实例化场景或调用工厂，重新创建会话和展示器，得到初始状态。借用的固定节点不会被销毁，而是回到空闲状态，下一次压入可继续使用同一节点树。
 
 同一个页面正处于活动状态时再次 `push` 同一个 page_id，不会占用原活动层。宿主会实例化另一个场景和 `MenuPage`，创建独立的 `MenuSession`，因此“设置里再次打开设置”这类递归可以任意继续，每层可分别取消、返回和带不同数据。等各层依次弹出后，空闲层按照后进先出的顺序被下次打开取用。
 
 父页的返回值不要求子层一定自己发；父控制器连接 `stack.submenu_returned` 即可，调用 `MenuResult.pop(data)` 或 `cancel_requested(data)` 的子层会带上自己的结果。注意普通页面也共用这个信号，最好用 `child_page_id` 过滤。
 
+### 10.6 多级可见菜单与常驻预览
+
+角色选择与装备栏是一个“多级可见”的例子：角色页在左，装备栏在右，角色页高亮哪个角色，装备栏就显示谁的装备。在角色页确认后压入装备栏，注意力移到装备栏操作；角色页冻结但仍留在屏幕上。从装备栏返回后，角色页恢复焦点，装备栏继续保持可见，等待下一次选择。
+
+把装备栏做成一个普通的 `MenuPage` 节点树，预放在场景里并指定它的 `page_id`、`initial_focus_id`、条目和独立的 `MenuPresenter`。用 `register_submenu_node()` 登记，并把显示模式设为 `DisplayMode.PERSISTENT`。它不需要是单独的 `.tscn`，也不需要进入栈才会创建展示器：
+
+- `POPUP`（默认）：压栈时可见并接收焦点，离栈后按 `reuse_session` 隐藏缓存或释放；未压栈时不计入可见画面。
+- `PERSISTENT`：宿主一接入就建立预览并保持可见。空闲时整层冻结、不可交互且不占焦点；压栈成为顶层后才接收输入，离栈又回到空闲预览。它始终保留同一个会话与节点，`reuse_session` 对它不起作用，可以用 `get_layer_session(page_id)` 取得并修改预览数据。
+
+直接观察空闲会话的展示器已由宿主自动绑定，更新后不需要手动 `refresh()`，也不要为了刷新预览而压栈。例如角色焦点的业务回调可以这样同步装备栏：
+
+```gdscript
+func _on_party_focus_changed(_previous_id: StringName, p_current_id: StringName) -> void:
+	var equipment: MenuSession = host.get_layer_session(&"equipment")
+	if equipment == null:
+		return
+	var weapon_profile: Dictionary = SELECTION_BY_HERO[p_current_id]
+	equipment.set_entry_value(&"weapon", weapon_profile["weapon"])
+	equipment.set_entry_value(&"armor", weapon_profile["armor"])
+```
+
+`SELECTION_BY_HERO` 只是业务数据。`set_entry_value()` 会发出状态变化，常驻装备栏的展示器和焦点显示随之更新。要改标题、标签或其他元数据，按第 4.3 节重新生成状态并调用 `upsert_entry()`。可运行的角色、装备、强化三层示例在 `tests/scenes/menu_persistent_demo.tscn`，它的脚本展示菱形焦点图标、无焦点的装备栏展示器、固定节点和工厂生成的临时强化面板。
+
+演示的交互流程如下：
+
+1. 启动后角色页在栈顶，装备栏是唯一且可见的常驻层，但整层冻结；焦点在角色页，左右键选人时装备栏数据实时变化。角色页上的高亮用菱形精灵图，不使用文字箭头。
+2. 在角色页确认会返回 `MenuResult.push(&"equipment")`。栈中仍是同一个装备栏会话，此时它是活动层，可以上下选择武器、防具、饰品或离开；下方的角色页按 `FROZEN` 暂停，仍可见。
+3. 装备栏的离开项返回 `MenuResult.pop()`。装备栏没有被隐藏或释放，而是进入空闲冻结；栈顶回到角色页，角色页原来的焦点、选中标记和值都保留。
+4. 在装备栏选择装备强化会返回 `MenuResult.push(&"upgrade", payload)`。强化页由工厂在需要时创建临时节点树，是普通弹出层；这时角色选择和装备栏都在下面暂停，但仍然可见，强化页获得全部焦点。
+5. 强化页确认或取消后用 `MenuResult.pop(result)` 或 `cancel_requested(result)` 返回。宿主发出 `submenu_returned`，业务根据结果更新装备值；装备栏继续显示，直到业务更新数据或用户离开装备栏。
+
+`PERSISTENT` 页面也可以直接 `unregister_submenu(page_id)` 注销，即使它处于空闲预览；注销会移除预览，并归还借用的固定节点或释放宿主创建的实例。若它正作为活动层参与栈，就先返回或切换到别的页面再注销。宿主卸载时同样会结束预览。
+
+选择来源时，已经存在于场景树、每次都要使用同一份对象与状态的界面用 `register_submenu_node()`；数量不定、每层需要独立状态的界面用 `register_submenu_factory()`。想让多级界面随场景设计器直接摆放时，节点树方式不需要先打包成场景，也不需要额外的加载步骤。
+
 ## 11. 内置示例和测试
 
-`tests/scenes/menu_box_test.tscn` 是一个普通菜单示例，包含多种条目和页面切换；`tests/scenes/menu_scene_stack_test.tscn` 展示场景式子菜单：根页 → 设置/档案 → 高级选项，包含返回数据、取消、递归、子页 `reuse_session = false`、背景动画继续的 `INPUT_ONLY` 模式和鼠标开关。两个场景都可以在 Godot 中打开后按 F6 运行，也可以用主场景运行。
+`tests/scenes/menu_box_test.tscn` 是一个普通菜单示例，包含多种条目和页面切换；`tests/scenes/menu_scene_stack_test.tscn` 展示场景式子菜单：根页 → 设置/档案 → 高级选项，包含返回数据、取消、递归、子页 `reuse_session = false`、背景动画继续的 `INPUT_ONLY` 模式和鼠标开关。`tests/scenes/menu_persistent_demo.tscn` 展示多级可见式菜单：角色页的菱形焦点图标、预放的常驻装备栏、无焦点的装备栏展示器，以及每次从工厂新建的强化弹层。三个场景都可以在 Godot 中打开后按 F6 运行，也可以用主场景运行。
 
 在项目根目录执行无头测试：
 
@@ -1259,7 +1320,7 @@ func _ready() -> void:
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、四种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复、父层暗化遮罩和键盘模式，也覆盖 `MenuSkin` 查找、Deltarune 预设、`MenuEntryStyle` 面板与文字覆盖、条目独立视图场景、`MenuEntryView` 的预览和皮肤读取，以及模型变更后的视图重建。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
+如果 `godot` 不在 PATH 中，把命令开头的 `godot` 换成编辑器可执行文件的完整路径。测试覆盖状态与会话、动作结果、四种导航策略、展示器、输入路由、普通菜单集成、场景子菜单的冻结/返回值/递归/释放/鼠标恢复、父层暗化遮罩和键盘模式，也覆盖 `MenuSkin` 查找、Deltarune 预设、`MenuEntryStyle` 面板与文字覆盖、精灵图焦点、固定节点借用与工厂生成、常驻预览刷新和演示场景。新增功能时优先在 `tests/cases/` 添加对应测试，确保该命令仍以退出码 0 完成。
 
 ## 12. 排查问题
 
@@ -1277,6 +1338,9 @@ godot --headless --path . --script res://tests/run_tests.gd
 | 鼠标点击没有反应但键盘正常 | `router.enabled` 与 `enabled` 总开关是否为 `true`，`mouse_input_enabled` 是否为 `true`，展示器是否与当前顶层会话绑定；`Input` 是否被上层其他 Control 消费。只用键盘时关闭 `mouse_input_enabled` 即可。 |
 | 改了条目显示文本但界面不刷新 | 值变化用 `session.set_entry_value()`。改标题、值文本或其他 `metadata` 时，从节点调用 `to_state()` 生成新状态，再交给 `session.upsert_entry(entry)`；直接写运行时 `MenuEntryState` 的字段或 `metadata` 字典不会自动通知。 |
 | 给了 `MenuSkin` 但外观没变 | 赋值或修改样式字段后是否调用 `presenter.refresh()`；条目当前使用的视图是否实现了 `apply_skin_style`；是否把样式放错了 `id_styles`、`kind_styles` 或 `default_style`。内置条目直接用 `MenuSkin`，继承基类的自定义视图要自己读取 `get_skin_style()`。 |
+| 设置了 `focus_icon` 却没有菱形或图标 | 确认样式实际被条目采用，赋的是有效 `Texture2D`；再把 `focus_icon_size` 的两维设得大于零。内置默认视图会绘制图标，自定义视图需要自己读取该字段；此时文字标记被图标取代是预期行为。 |
+| 常驻装备栏不出现、不刷新或抢走了焦点 | 确认登记时选择了 `DisplayMode.PERSISTENT`，页面内有且仅有一个匹配的 `MenuPage` 和一个负责装备内容的展示器。它在栈外只预览、不接收输入；更新时用 `get_layer_session(page_id)` 修改该预览会话，直接监听已由宿主绑定。不要靠压栈来刷新它。 |
+| 工厂在第二次打开时又被调用，或固定节点在返回后消失 | 前者是 `reuse_session = true` 时缓存未命中或页面设为了 `false`；要复用实例就保留 `true` 并等弹出层离栈。后者先确认来源是借用节点而不是工厂创建的临时实例，再确认它没有被业务手工释放；常驻层空闲时仍应可见。 |
 | 自定义视图是空白、没有焦点效果或点不动 | 根节点是否为 `Control` 且已挂到展示器的 `view_container`；`_render_entry_view()` 是否在 `is_node_ready()` 后更新了节点；根节点 `mouse_filter` 是否允许鼠标；子控件是否把事件截走。继承 `MenuEntryView` 时如果重写了 `_init()`，先调用 `super()`。 |
 | 禁用条目仍能被选中 | 策略资源里的 `can_focus_disabled` 是否为 `true`；想完全跳过则设条目的 `can_focus = false` 或 `is_visible = false`。 |
 | `MouseButton` 或方向键没反应 | 线性策略只响应它的轴；默认布局策略在条目展示后按实际控件位置移动，不要求填写 `position`。显式使用网格且没有有效视图矩形时需要 `position`，空间策略始终依赖逻辑坐标。确认 `navigation_policy` 设在了正确页面。另检查是否有其他 Control 在 `_unhandled_input` 前消耗了按键。 |
@@ -1471,6 +1535,8 @@ class MenuEntryStyle extends Resource
     @export var show_panel: bool
     @export var show_value: bool
     @export var focus_marker: String
+    @export var focus_icon: Texture2D
+    @export var focus_icon_size: Vector2
     @export var marker_min_width: float
     @export var name_alignment: HorizontalAlignment
     @export var value_alignment: HorizontalAlignment
@@ -1582,21 +1648,41 @@ class MenuSceneHost
         page_id: StringName,
         scene: PackedScene,
         parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN,
+        display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,
+    ) -> bool
+    func register_submenu_node(
+        page_id: StringName,
+        instance: Control,
+        parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN,
+        display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,
+    ) -> bool
+    func register_submenu_factory(
+        page_id: StringName,
+        factory: Callable,
+        parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN,
+        display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,
     ) -> bool
     func unregister_submenu(page_id: StringName) -> bool
     func get_layer_root(session: MenuSession) -> Control
+    func get_layer_session(page_id: StringName) -> MenuSession
     func get_layer_count(page_id: StringName) -> int
     func get_input_blocker() -> Control
 
 class MenuSceneRegistration
     enum ParentMode { FROZEN, INPUT_ONLY }
+    enum DisplayMode { POPUP, PERSISTENT }
     @export var page_id: StringName
     @export var scene: PackedScene
     @export var parent_mode: ParentMode
-    static func create(page_id: StringName, scene: PackedScene, parent_mode: ParentMode = ParentMode.FROZEN) -> MenuSceneRegistration
+    @export var display_mode: DisplayMode
+    var instance: Control
+    var factory: Callable
+    static func create(page_id: StringName, scene: PackedScene, parent_mode: ParentMode = ParentMode.FROZEN, display_mode: DisplayMode = DisplayMode.POPUP) -> MenuSceneRegistration
+    static func create_from_node(page_id: StringName, instance: Control, parent_mode: ParentMode = ParentMode.FROZEN, display_mode: DisplayMode = DisplayMode.POPUP) -> MenuSceneRegistration
+    static func create_from_factory(page_id: StringName, factory: Callable, parent_mode: ParentMode = ParentMode.FROZEN, display_mode: DisplayMode = DisplayMode.POPUP) -> MenuSceneRegistration
 ```
 
-宿主附着后也可以继续调用 `register_submenu`，新登记会立即写入当前上下文；但正在存在活动层时不能注销该子页。`attach()` 通常不用手动调用，给控制器设置 `scene_host` 后 `setup()` 会完成附着。`parent_dim_opacity` 默认为 `0.0`，范围是 `0.0` 到 `1.0`；只在最上方是场景子页时显示遮罩，只影响显示。
+宿主附着后也可以继续调用三个 `register_submenu*` 入口，新登记会立即写入当前上下文；`PERSISTENT` 页面还会马上建立预览。仍存在活动层时不能注销该页面。`attach()` 通常不用手动调用，给控制器设置 `scene_host` 后 `setup()` 会完成附着。`scene`、`instance`、`factory` 至少一个有效，同时存在时按工厂、节点、场景的优先级使用。`factory` 必须是无参 `Callable`，返回宿主可接管的新 `Control`；`instance` 是调用方所有、由宿主借用的固定节点。`get_layer_session(page_id)` 返回当前活动或保留的会话，`PERSISTENT` 在空闲时也能取得。`parent_dim_opacity` 默认为 `0.0`，范围是 `0.0` 到 `1.0`；只在最上方是托管子页时显示遮罩，例如常驻装备栏或强化弹层获得焦点时，只影响显示。
 
 ### 13.5 插件文件
 

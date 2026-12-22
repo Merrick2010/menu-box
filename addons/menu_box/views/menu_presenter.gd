@@ -68,6 +68,12 @@ var _is_pinned: bool = false
 ## 它不必是栈顶，展示器也不拥有其生命周期。
 var _pinned_session: MenuSession = null
 
+## 当前直接监听变化的固定会话，初始为 [code]null[/code]。[br]
+## 只由 [_connect_pinned_session] 写入、[_disconnect_pinned_session] 清空。[br]
+## 重绑时仍用本字段断开旧会话，不依赖已经写入的新目标。它只为不在栈顶的固定会话
+## 补发同步通知，不拥有会话。
+var _signal_session: MenuSession = null
+
 ## 可选的条目视图工厂，初始为无效的 [code]Callable()[/code]。[br]
 ## 需要新视图且无兼容预放视图时，以 [code](p_entry: MenuEntryState)[/code] 同步调用它。[br]
 ## 示例参数名：[code]p_entry[/code] 是待创建视图的完整条目状态，可按实现需要改名。[br]
@@ -156,7 +162,9 @@ func bind(
 
 ## 绑定菜单栈并把展示器固定到指定会话，其他会话成为活动会话时保留当前视图。[br]
 ## 先置固定标志并设置目标，再执行与 [method bind] 相同的清理、保存和扫描。
-## 不验证目标是否在栈中，也不监听它的直接信号。[br]
+## 不验证目标是否在栈中。栈非 null 时会直接监听固定会话的状态与焦点信号，
+## 因此目标即使空闲，其视图仍会刷新。[br]
+## 重新绑定或解绑会断开旧目标的直连。
 ## [param p_stack] 是菜单栈，可为 null。为 null 时保存字段后直接返回，
 ## 不连接信号，即使固定会话非 null 也不会首次同步视图。[br]
 ## [param p_session] 是要固定展示的会话，可为 null。为 null 时不建立视图，
@@ -230,6 +238,7 @@ func _bind_stack(
 	stack.changed.connect(_on_stack_changed)
 	stack.focus_changed.connect(_on_stack_focus_changed)
 	stack.action_rejected.connect(_on_stack_action_rejected)
+	_connect_pinned_session()
 	if get_presented_session() != null:
 		_sync_views()
 
@@ -338,11 +347,12 @@ func get_view(p_entry_id: StringName) -> Control:
 	return _views.get(p_entry_id) as Control
 
 
-## 从当前 [member stack] 断开本展示器曾连接的四个通知信号。[br]
-## 仅检查并断开 active_session_changed、changed、focus_changed、action_rejected
-## 上本实例的回调。stack 为 null 时直接返回，无参数、无返回值。[br]
-## 不移除其他监听者，不清理视图，也不清空 stack 引用。
+## 断开本展示器连接的全部通知信号，并清空直接监听会话的引用。[br]
+## 先经 [_disconnect_pinned_session] 解除固定会话的直连，再在当前 [member stack] 非 null 时
+## 仅检查并断开 active_session_changed、changed、focus_changed、action_rejected 上本实例的回调。[br]
+## 不移除其他监听者，不清理视图，也不清空 stack 或固定目标。重复调用安全，无参数、无返回值。
 func _disconnect_stack() -> void:
+	_disconnect_pinned_session()
 	if stack == null:
 		return
 	if stack.active_session_changed.is_connected(_on_active_session_changed):
@@ -353,6 +363,30 @@ func _disconnect_stack() -> void:
 		stack.focus_changed.disconnect(_on_stack_focus_changed)
 	if stack.action_rejected.is_connected(_on_stack_action_rejected):
 		stack.action_rejected.disconnect(_on_stack_action_rejected)
+
+
+## 为固定会话连接不经过菜单栈的状态与焦点通知，无参数、无返回值。[br]
+## [member stack] 已由调用方保存，未固定或固定目标为 null 时不连接。成功连接后把目标写入
+## [member _signal_session]。[br]
+## 活动会话仍由栈转发，这两个回调会跳过它，避免重复同步。
+func _connect_pinned_session() -> void:
+	if not _is_pinned or _pinned_session == null:
+		return
+	_signal_session = _pinned_session
+	_signal_session.changed.connect(_on_pinned_session_changed)
+	_signal_session.focus_changed.connect(_on_pinned_session_focus_changed)
+
+
+## 断开展示器对 [_signal_session] 的两个直连，并把记录清空，无参数、无返回值。[br]
+## 会话已被释放时不访问其信号，只清除记录。[br]
+## 没有记录时直接返回，不改变固定目标或栈。
+func _disconnect_pinned_session() -> void:
+	if _signal_session != null and is_instance_valid(_signal_session):
+		if _signal_session.changed.is_connected(_on_pinned_session_changed):
+			_signal_session.changed.disconnect(_on_pinned_session_changed)
+		if _signal_session.focus_changed.is_connected(_on_pinned_session_focus_changed):
+			_signal_session.focus_changed.disconnect(_on_pinned_session_focus_changed)
+	_signal_session = null
 
 
 ## 按当前运行时会话的条目状态校对视图实例、顺序与显示内容。[br]
@@ -808,12 +842,46 @@ func _on_stack_focus_changed(
 	if _is_pinned:
 		if stack == null or stack.get_active_session() != _pinned_session:
 			return
+	_apply_session_focus_change(p_previous_id, p_current_id)
+
+
+## 把一次会话焦点变化应用到旧的与新的条目视图，无返回值。[br]
+## [param p_previous_id] 是变化前的条目标识，[param p_current_id] 是变化后的条目标识。[br]
+## 缺失的视图忽略。先清除旧焦点外观，再设置新焦点外观，不对条目或会话状态作修改。
+func _apply_session_focus_change(p_previous_id: StringName, p_current_id: StringName) -> void:
 	var previous_view: Control = get_view(p_previous_id)
 	if previous_view != null:
 		_apply_view_focus(previous_view, false)
 	var current_view: Control = get_view(p_current_id)
 	if current_view != null:
 		_apply_view_focus(current_view, true)
+
+
+## 固定会话直接报告状态变化时刷新该会话的视图，无参数、无返回值。[br]
+## 未固定、记录已更换或会话正处于栈顶时不处理。[br]
+## 栈顶变化由 [_on_stack_changed] 转发同步。
+## 其余情况调用 [method _sync_views]，使常驻可见的暂停层也能更新文本、布局和焦点外观。
+func _on_pinned_session_changed() -> void:
+	if not _is_pinned or _signal_session == null or _pinned_session != _signal_session:
+		return
+	if stack == null or stack.get_active_session() == _pinned_session:
+		return
+	_sync_views()
+
+
+## 固定会话直接报告焦点变化时更新暂停层视图，无参数、无返回值。[br]
+## [param p_previous_id] 是变化前的条目标识，[param p_current_id] 是变化后的条目标识。[br]
+## 未固定、记录已更换或会话正处于栈顶时不处理。[br]
+## 其余情况调用 [_apply_session_focus_change]。
+func _on_pinned_session_focus_changed(
+	p_previous_id: StringName,
+	p_current_id: StringName,
+) -> void:
+	if not _is_pinned or _signal_session == null or _pinned_session != _signal_session:
+		return
+	if stack == null or stack.get_active_session() == _pinned_session:
+		return
+	_apply_session_focus_change(p_previous_id, p_current_id)
 
 
 ## 把菜单栈的拒绝通知转为 [signal feedback_requested]，无返回值。[br]
