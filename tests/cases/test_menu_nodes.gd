@@ -485,7 +485,7 @@ func test_presenter_instantiates_view_scene_when_not_preplaced() -> void:
 	expect_true(stack.push_session(session), "测试会话压栈")
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.entry_view_scene = load(
-		"res://addons/menu_box/views/menu_entry_view_default.tscn",
+		"res://addons/menu_box/nodes/views/menu_entry_view_default.tscn",
 	) as PackedScene
 	presenter.bind(stack, null, container)
 	var view: Control = presenter.get_view(&"only")

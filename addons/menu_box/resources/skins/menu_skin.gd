@@ -8,7 +8,7 @@ extends Resource
 ## 菜单外观配置资源。
 ##
 ## 由 [MenuPresenter] 按条目标识、业务类型和默认样式的顺序匹配 [MenuEntryStyle]。[br]
-## 默认样式为空时保留 [MenuEntryViewDefault] 的原始外观。
+## 默认样式为空时使用 [MenuEntryViewDefault] 的中性默认外观。
 ##
 
 

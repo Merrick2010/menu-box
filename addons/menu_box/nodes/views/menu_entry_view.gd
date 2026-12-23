@@ -63,8 +63,13 @@ var _is_enabled: bool = true
 ## 为 true 时导出属性不再触发独立预览。
 var _has_applied_state: bool = false
 
+## 本视图自己的提示音播放器。[br]
+## 创建视图时加入为子节点，由 [method play_feedback_sound] 使用。
+var _feedback_player: AudioStreamPlayer = null
+
 
 ## 初始化基础交互属性，并移除 PanelContainer 的默认可见面板。[br]
+## 同时创建本视图的提示音播放器。[br]
 ## 子类若定义自己的 [code]_init[/code]，应先调用 [code]super()[/code]。[br]
 ## [br]
 ## 子类需要面板时自行添加子节点或覆盖 panel 样式，无需修改本类。
@@ -74,6 +79,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_NONE
+	_feedback_player = AudioStreamPlayer.new()
+	_feedback_player.name = "MenuFeedbackPlayer"
+	add_child(_feedback_player)
 
 
 ## 接收一份真实条目状态，更新可见性并重绘视图。[br]
@@ -83,6 +91,8 @@ func _init() -> void:
 func apply_state(p_entry: MenuEntryState) -> void:
 	if p_entry == null:
 		return
+	if entry_id != p_entry.id:
+		stop_feedback_sound()
 	_has_applied_state = true
 	entry_id = p_entry.id
 	_is_enabled = p_entry.is_enabled
@@ -172,6 +182,46 @@ func get_value_text() -> String:
 ## 不代表会话焦点或键盘焦点。
 func is_focused() -> bool:
 	return _is_focused
+
+
+## 返回本视图自己的提示音播放器。[br]
+## 播放器随视图创建，默认没有音频流。[br]
+## 视图离开场景树后若由展示器派发提示音，会改用临时的场景根播放器，
+## 此时本方法仍返回原播放器。
+func get_feedback_player() -> AudioStreamPlayer:
+	return _feedback_player
+
+
+## 播放本条目的一次提示音。[br]
+## [param p_stream] 是要播放的 WAV，为 null 时等价于停止当前提示音。[br]
+## 正常持有时复用自身播放器并从头播放。视图已被移除时，
+## 在场景根创建一次性播放器，播放结束自动释放。无返回值。
+func play_feedback_sound(p_stream: AudioStreamWAV) -> void:
+	if p_stream == null:
+		stop_feedback_sound()
+		return
+	if _feedback_player != null and _feedback_player.is_inside_tree():
+		_feedback_player.stop()
+		_feedback_player.stream = p_stream
+		_feedback_player.play()
+		return
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	var player: AudioStreamPlayer = AudioStreamPlayer.new()
+	player.name = "MenuFeedbackPlayer"
+	player.stream = p_stream
+	player.add_to_group("menu_box_feedback_players")
+	tree.root.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+## 停止本视图自己的提示音，无返回值。[br]
+## 没有音频流或播放器已释放时也安全。不影响其他视图的声音。
+func stop_feedback_sound() -> void:
+	if _feedback_player != null and is_instance_valid(_feedback_player):
+		_feedback_player.stop()
 
 
 ## 返回当前是否按可用状态绘制。[br]

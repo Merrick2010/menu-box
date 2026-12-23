@@ -1,17 +1,17 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://tests/scenes/menu_stack_submenu.gd" id="1_frame_script"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_page.gd" id="2_page"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_entry.gd" id="3_entry"]
-[ext_resource type="Script" path="res://addons/menu_box/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="Script" path="res://scenes/examples/menu_scene_stack_test/menu_stack_submenu.gd" id="1_frame_script"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="2_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="3_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="4_presenter"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.055, 0.075, 0.12, 0.98)
+bg_color = Color(0.048, 0.085, 0.12, 0.98)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1.0, 0.78, 0.32, 0.55)
+border_color = Color(0.35, 0.86, 0.8, 0.55)
 corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
@@ -27,7 +27,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.2, 0.27, 0.4, 1)
 border_width_left = 3
-border_color = Color(1.0, 0.78, 0.32, 0.55)
+border_color = Color(0.35, 0.86, 0.8, 0.55)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -88,8 +88,8 @@ theme_override_constants/separation = 8
 [node name="Eyebrow" type="Label" parent="Center/Panel/Margin/Column/EyebrowRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(1.0, 0.78, 0.32, 1)
-text = "SUBMENU SCENE · menu_stack_settings.tscn"
+theme_override_colors/font_color = Color(0.35, 0.86, 0.8, 1)
+text = "SUBMENU SCENE · menu_stack_profile.tscn"
 
 [node name="Spacer" type="Control" parent="Center/Panel/Margin/Column/EyebrowRow"]
 layout_mode = 2
@@ -100,19 +100,19 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.58, 0.66, 0.81, 1)
-text = "reuse_session = true"
+text = "reuse_session = false"
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-text = "设置"
+text = "档案"
 
 [node name="Description" type="Label" parent="Center/Panel/Margin/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.67, 0.74, 0.87, 1)
-text = "根页动作返回 PUSH 后由宿主实例化本场景。同一个栈继续承载会话与焦点。"
+text = "本页 reuse_session = false。每次返回都会释放场景；下次打开恢复默认值。"
 autowrap_mode = 3
 
 [node name="PayloadPanel" type="PanelContainer" parent="Center/Panel/Margin/Column"]
@@ -157,51 +157,50 @@ view_container = NodePath("../Center/Panel/Margin/Column/Entries")
 
 [node name="MenuPage" type="Node" parent="."]
 script = ExtResource("2_page")
-page_id = &"settings"
-initial_focus_id = &"volume"
-reuse_session = true
+page_id = &"profile"
+initial_focus_id = &"public_profile"
+reuse_session = false
 
-[node name="Volume" type="Node" parent="MenuPage"]
+[node name="PublicProfile" type="Node" parent="MenuPage"]
 script = ExtResource("3_entry")
-entry_id = &"volume"
-kind = &"slider"
-value = 60
-label = "主音量 · Volume"
-value_text = "60%"
-
-[node name="Music" type="Node" parent="MenuPage"]
-script = ExtResource("3_entry")
-entry_id = &"music"
+entry_id = &"public_profile"
 kind = &"toggle"
 value = true
-label = "背景音乐 · Music"
+label = "公开档案 · Public profile"
 value_text = "ON"
 
-[node name="ReduceMotion" type="Node" parent="MenuPage"]
+[node name="ProfileVisibility" type="Node" parent="MenuPage"]
 script = ExtResource("3_entry")
-entry_id = &"reduce_motion"
-kind = &"toggle"
-value = false
-label = "减弱动态效果 · Reduce motion"
-value_text = "OFF"
+entry_id = &"profile_visibility"
+kind = &"slider"
+value = 40
+label = "公开范围 · Visibility"
+value_text = "40%"
 
-[node name="ConfirmSettings" type="Node" parent="MenuPage"]
+[node name="SaveProfile" type="Node" parent="MenuPage"]
 script = ExtResource("3_entry")
-entry_id = &"confirm_settings"
+entry_id = &"save_profile"
 kind = &"button"
-label = "确认并返回 · Confirm"
-value_text = "POP · 返回完整设置"
+label = "保存并返回 · Save profile"
+value_text = "POP · 携带档案状态"
 
-[node name="CancelSettings" type="Node" parent="MenuPage"]
+[node name="CancelProfile" type="Node" parent="MenuPage"]
 script = ExtResource("3_entry")
-entry_id = &"cancel_settings"
+entry_id = &"cancel_profile"
 kind = &"button"
 label = "取消并返回 · Cancel"
 value_text = "CANCEL · saved=false"
 
-[node name="OpenSettingsNested" type="Node" parent="MenuPage"]
+[node name="OpenAdvanced" type="Node" parent="MenuPage"]
 script = ExtResource("3_entry")
-entry_id = &"open_settings_nested"
+entry_id = &"open_advanced"
 kind = &"button"
-label = "递归打开设置 · Open this scene again"
-value_text = "PUSH · 新实例与新会话"
+label = "打开高级选项 · Advanced"
+value_text = "PUSH · 叠加到第三层"
+
+[node name="OpenProfileNested" type="Node" parent="MenuPage"]
+script = ExtResource("3_entry")
+entry_id = &"open_profile_nested"
+kind = &"button"
+label = "递归打开档案 · Open profile again"
+value_text = "PUSH · 第二个场景实例"

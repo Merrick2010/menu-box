@@ -7,10 +7,10 @@ extends MenuTestCase
 
 
 ## MenuContext 的文档注释源文件。
-const CONTEXT_PATH: String = "res://addons/menu_box/core/menu_context.gd"
+const CONTEXT_PATH: String = "res://addons/menu_box/refcounted/core/menu_context.gd"
 
 ## MenuPresenter 的文档注释源文件。
-const PRESENTER_PATH: String = "res://addons/menu_box/views/menu_presenter.gd"
+const PRESENTER_PATH: String = "res://addons/menu_box/nodes/views/menu_presenter.gd"
 
 ## 页面工厂回调的示例类型签名。
 const PAGE_SIGNATURE: String = "回调接收 [code](p_context: MenuContext, p_payload: Variant)[/code]"

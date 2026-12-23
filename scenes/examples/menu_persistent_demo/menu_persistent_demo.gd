@@ -20,7 +20,9 @@ const PAGE_EQUIPMENT: StringName = &"equipment"
 const PAGE_UPGRADE: StringName = &"upgrade_preview"
 
 ## 菱形焦点标记，仅作为 Texture2D 交给条目样式。
-const DIAMOND_TEXTURE: Texture2D = preload("res://tests/scenes/diamond_focus.svg")
+const DIAMOND_TEXTURE: Texture2D = preload(
+	"res://scenes/examples/menu_persistent_demo/diamond_focus.svg"
+)
 
 ## 角色展示顺序。
 const HERO_ORDER: Array[StringName] = [&"hero_ember", &"hero_aria", &"hero_sage"]
@@ -69,6 +71,7 @@ const CYAN_COLOR: Color = Color("70e1e8")
 
 ## 工厂临时层使用的紫色强调色。
 const VIOLET_COLOR: Color = Color("c2a5ff")
+
 
 ## 演示界面的菜单装配入口。
 var _controller: MenuController = null

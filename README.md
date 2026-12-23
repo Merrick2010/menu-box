@@ -2,7 +2,7 @@
 
 MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点搭建，焦点、值、启用状态与页面栈由插件管理。需要独立 `.tscn`、预放的节点树或工厂生成的节点树作为子菜单时，都可以压入同一个栈，让下方的界面保留原状。子菜单既能作为弹层，也能作为始终可见的常驻面板。条目外观既可以配置皮肤，也可以换成自己的场景或控件。
 
-它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件自带深色条目和 Deltarune 预设，不包含整套界面美术；它不依赖 autoload，菜单场景也不必继承某个基类。
+它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件自带中性默认条目、Deltarune 和旧版蓝色预设，不包含整套界面美术；它不依赖 autoload，菜单场景也不必继承某个基类。
 
 ![MenuBox 图标总览](docs/icons-preview.png)
 
@@ -120,6 +120,26 @@ host.register_submenu_node(
 
 内置默认条目用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[多级可见菜单与常驻预览](usage.md#106-多级可见菜单与常驻预览)。
 
+## 原生控件、富文本与提示音
+
+`MenuEntryViewNative` 把真实 Godot 输入控件嵌入菜单，而不是画一个看起来像开关的图标。用 `MenuEntry.kind` 选择 `check_box`、`check_button`、`option_button`、`slider`、`spin_box`、`progress_bar`、`line_edit` 或 `text_edit`，再把原生视图赋给展示器：
+
+```gdscript
+func _ready() -> void:
+	if not controller.setup():
+		return
+	controller.presenter.entry_view_scene = preload(
+		"res://addons/menu_box/nodes/views/menu_entry_view_native.tscn"
+	)
+	controller.presenter.refresh()
+```
+
+菜单焦点会交给真实控件；取消键先退出编辑，再参与菜单导航。用户改变开关、选项、滑条、数值或文本后，值写回当前条目会话。需要自定义范围、步长或下拉选项时，可以预放原生视图或在 `entry_view_factory` 中创建并调用 `configure()`，细节见[原生控件条目](usage.md#812-原生控件富文本与提示音)。
+
+默认条目仍使用 `MenuEntryViewDefault`。将它的 `display_mode` 改为 `DisplayMode.RICH_TEXT` 即可显示完整 BBCode；保持默认的 `PLAIN_TEXT` 时，只有 `[img]res://路径[/img]` 会被当作内嵌图标，其余标签按字面显示。标题与值都支持图标，省略宽高时按纹理原始尺寸显示。例如：`"恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"`。
+
+提示音由每个条目视图自己播放。`MenuEntryStyle.sound` 指向一个含确认、取消、禁用确认三个 WAV 槽位的 `MenuSound`；赋给 `MenuSkin` 的 `default_style`、`kind_styles` 或 `id_styles` 后，展示器只在动作实际生效时通知对应视图播放。视图之间各有播放器，不会相互停止；没有配置样式或对应槽位为空时静音。可直接使用 `preload("res://addons/menu_box/resources/sounds/default_menu_sound.tres")`，完整规则见[每条目视图的提示音](usage.md#812-原生控件富文本与提示音)。
+
 ## 换外观
 
 只想把默认条目变成“纯文本选项、选中项高亮”，不需要写视图脚本。把内置的 Deltarune 皮肤赋给 `MenuPresenter.skin` 即可：
@@ -150,7 +170,7 @@ func _ready() -> void:
 
 [usage.md](usage.md) 是完整手册，包含概念、可运行示例、常见扩展、排障和 API 速查。
 
-仓库里的 `tests/scenes/menu_box_test.tscn` 演示普通菜单和多种条目类型；`tests/scenes/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。`tests/scenes/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。
+仓库里的 `scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
 
 无头测试命令：
 

@@ -46,6 +46,7 @@ enum DisplayMode {
 ## 已登记后修改本字段会在下一次同步生效。常驻层始终保留实例与会话，不受页面复用设置影响。
 @export var display_mode: DisplayMode = DisplayMode.POPUP
 
+
 ## 已实例化或预放在场景树中的固定节点，仅由 [method create_from_node] 写入。
 ## 默认 null。宿主借用该节点而不释放，归还时恢复原父节点、顺序、可见性与处理模式。
 var instance: Control = null

@@ -10,7 +10,7 @@ extends MenuTestCase
 
 
 ## 被测的真实集成场景。
-const TEST_SCENE: PackedScene = preload("res://tests/scenes/menu_box_test.tscn")
+const TEST_SCENE: PackedScene = preload("res://scenes/examples/menu_box_test/menu_box_test.tscn")
 
 
 ## 断言活动页面与栈深度。

@@ -19,6 +19,18 @@ extends Node
 ## [member stack] 为 null 时仍会发出，便于只监听输入而不连接菜单栈。
 signal intent_generated(intent: MenuIntent)
 
+## 一次意图已经同步派发后发出，携带最终结果与派发前的焦点。[br]
+## [param intent] 是本次路由的意图。[br]
+## [param result] 是栈返回的最终结果，没有栈时为 NONE。[br]
+## [param previous_session] 是派发前的顶层会话，空栈时为 null。[br]
+## [param previous_entry] 是派发前的焦点条目，可为 null。
+signal intent_processed(
+	intent: MenuIntent,
+	result: MenuResult,
+	previous_session: MenuSession,
+	previous_entry: MenuEntryState,
+)
+
 
 ## 路由总开关，默认 [code]true[/code]。[br]
 ## 为 [code]false[/code] 时 [method route_event]、[method route_intent]、[method focus_entry] 与
@@ -147,14 +159,22 @@ func route_event(p_event: InputEvent) -> bool:
 ## [param p_intent] 要路由的意图，可为任意种类。总开关关闭或为 null 时返回 [code]false[/code]，
 ## 且不发信号、不派发。[br]
 ## 先发出 [signal intent_generated]，再在 [member stack] 非 null 时同步调用
-## [method MenuStack.dispatch]，不读取返回结果。[br]
+## [method MenuStack.dispatch]，再把最终结果交给 [signal intent_processed]。[br]
 ## 返回 [code]true[/code] 表示路由器已接受本次入口。栈为空、返回 NONE 或被业务拒绝时仍为 true。
 func route_intent(p_intent: MenuIntent) -> bool:
 	if not enabled or p_intent == null:
 		return false
-	intent_generated.emit(p_intent)
+	var previous_session: MenuSession = null
+	var previous_entry: MenuEntryState = null
 	if stack != null:
-		stack.dispatch(p_intent)
+		previous_session = stack.get_active_session()
+		if previous_session != null:
+			previous_entry = previous_session.get_focused_entry()
+	intent_generated.emit(p_intent)
+	var result: MenuResult = MenuResult.none()
+	if stack != null:
+		result = stack.dispatch(p_intent)
+	intent_processed.emit(p_intent, result, previous_session, previous_entry)
 	return true
 
 

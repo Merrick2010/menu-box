@@ -141,6 +141,14 @@ var _preview_container: Control = null
 ## 绑定运行时容器时记录，重新绑定或解绑时断开旧通知。为 null 时不监听布局变化。
 var _layout_container: Control = null
 
+## 本次路由意图对应的条目视图，初始为 null。[br]
+## 在意图派发前记录，结果通知到达后据此选择需要播放提示音的条目。
+var _feedback_view: Control = null
+
+## 本次路由意图对应条目的样式，初始为 null。[br]
+## 在意图派发前从皮肤解析，结果通知到达后用于取得对应槽位的提示音。
+var _feedback_style: MenuEntryStyle = null
+
 
 ## 绑定菜单栈、可选路由器和容器，取消固定并立即为当前活动会话建立视图。[br]
 ## 先结束预览、断开旧栈信号并清理旧运行时视图，再保存参数、扫描预放视图。
@@ -230,6 +238,7 @@ func _bind_stack(
 	stack = p_stack
 	router = p_router
 	view_container = p_container
+	_connect_router()
 	_connect_layout_container()
 	_scan_scene_views()
 	if stack == null:
@@ -353,6 +362,7 @@ func get_view(p_entry_id: StringName) -> Control:
 ## 不移除其他监听者，不清理视图，也不清空 stack 或固定目标。重复调用安全，无参数、无返回值。
 func _disconnect_stack() -> void:
 	_disconnect_pinned_session()
+	_disconnect_router()
 	if stack == null:
 		return
 	if stack.active_session_changed.is_connected(_on_active_session_changed):
@@ -363,6 +373,94 @@ func _disconnect_stack() -> void:
 		stack.focus_changed.disconnect(_on_stack_focus_changed)
 	if stack.action_rejected.is_connected(_on_stack_action_rejected):
 		stack.action_rejected.disconnect(_on_stack_action_rejected)
+
+
+## 连接当前路由器的意图生成与处理通知，无参数、无返回值。[br]
+## [member router] 为 null 时直接返回。已连接的同一回调不会重复连接。[br]
+## 意图生成时记录来源视图，处理完成后按最终结果让该视图播放自己的提示音。
+func _connect_router() -> void:
+	if router == null:
+		return
+	if not router.intent_generated.is_connected(_on_router_intent_generated):
+		router.intent_generated.connect(_on_router_intent_generated)
+	if not router.intent_processed.is_connected(_on_router_intent_processed):
+		router.intent_processed.connect(_on_router_intent_processed)
+
+
+## 断开本展示器与当前路由器的通知，无参数、无返回值。[br]
+## 只移除本实例的回调，其他监听者保持连接。
+func _disconnect_router() -> void:
+	if router == null:
+		return
+	if router.intent_generated.is_connected(_on_router_intent_generated):
+		router.intent_generated.disconnect(_on_router_intent_generated)
+	if router.intent_processed.is_connected(_on_router_intent_processed):
+		router.intent_processed.disconnect(_on_router_intent_processed)
+	_feedback_view = null
+	_feedback_style = null
+
+
+## 在路由意图派发前记录来源条目视图与样式，无返回值。[br]
+## [param p_intent] 是即将派发的意图。只处理当前活动会话由本展示器呈现的情况。[br]
+## 确认和取消读取当前焦点条目，激活读取意图指定的条目。方向移动与聚焦不记录。
+func _on_router_intent_generated(p_intent: MenuIntent) -> void:
+	_feedback_view = null
+	_feedback_style = null
+	if p_intent == null or stack == null:
+		return
+	var session: MenuSession = stack.get_active_session()
+	if session == null or session.state == null or session != get_presented_session():
+		return
+	var entry: MenuEntryState = null
+	match p_intent.kind:
+		MenuIntent.Kind.CONFIRM, MenuIntent.Kind.CANCEL:
+			entry = session.get_focused_entry()
+		MenuIntent.Kind.ACTIVATE:
+			entry = session.state.find_entry(p_intent.entry_id)
+	if entry == null:
+		return
+	var view: Control = _views.get(entry.id) as Control
+	if view == null or not is_instance_valid(view):
+		return
+	_feedback_view = view
+	if skin != null:
+		_feedback_style = skin.get_style_for(entry)
+
+
+## 根据一次已派发意图的最终结果触发来源视图的提示音，无返回值。[br]
+## [param p_intent] 是原始意图，[param p_result] 是最终结果。[br]
+## 确认或激活成功播放确认音，禁用拒绝播放禁用确认音，接受取消播放取消音。[br]
+## 其他拒绝和方向移动静音。实际流与槽位由派发前记录的条目样式决定。[br]
+## 直接调用菜单栈而不经路由器时不会记录来源，因此不播放。
+func _on_router_intent_processed(
+	p_intent: MenuIntent,
+	p_result: MenuResult,
+	_p_session: MenuSession,
+	_p_entry: MenuEntryState,
+) -> void:
+	var view: Control = _feedback_view
+	var style: MenuEntryStyle = _feedback_style
+	_feedback_view = null
+	_feedback_style = null
+	if p_intent == null or p_result == null or view == null or not is_instance_valid(view):
+		return
+	if style == null or style.sound == null or not view.has_method("play_feedback_sound"):
+		return
+	var stream: AudioStreamWAV = null
+	if p_intent.kind == MenuIntent.Kind.CONFIRM or p_intent.kind == MenuIntent.Kind.ACTIVATE:
+		if p_result.kind == MenuResult.Kind.REJECTED:
+			if p_result.reason == MenuResult.RejectionReason.ENTRY_DISABLED:
+				stream = style.sound.disabled_confirm_sound
+		elif p_result.kind != MenuResult.Kind.NONE:
+			stream = style.sound.confirm_sound
+	elif (
+		p_intent.kind == MenuIntent.Kind.CANCEL
+		and p_result.kind == MenuResult.Kind.CANCEL_REQUESTED
+	):
+		stream = style.sound.cancel_sound
+	if stream == null:
+		return
+	view.call("play_feedback_sound", stream)
 
 
 ## 为固定会话连接不经过菜单栈的状态与焦点通知，无参数、无返回值。[br]
@@ -427,6 +525,7 @@ func _sync_views() -> void:
 			_view_kinds[entry.id] = entry.kind
 			view.mouse_entered.connect(_on_view_mouse_entered.bind(entry.id))
 			view.gui_input.connect(_on_view_gui_input.bind(entry.id))
+			_connect_native_view(view, entry.id)
 			_attach_view(view)
 		elif view.get_parent() != view_container:
 			_attach_view(view)
@@ -645,6 +744,54 @@ func _disconnect_view(p_view: Control, p_entry_id: StringName) -> void:
 	var input_handler: Callable = _on_view_gui_input.bind(p_entry_id)
 	if p_view.gui_input.is_connected(input_handler):
 		p_view.gui_input.disconnect(input_handler)
+	var value_handler: Callable = _on_native_value_changed.bind(p_entry_id)
+	if (
+		p_view.has_signal(&"native_value_changed")
+		and p_view.is_connected(&"native_value_changed", value_handler)
+	):
+		p_view.disconnect(&"native_value_changed", value_handler)
+	var focus_handler: Callable = _on_native_focus_requested.bind(p_entry_id)
+	if (
+		p_view.has_signal(&"native_focus_requested")
+		and p_view.is_connected(&"native_focus_requested", focus_handler)
+	):
+		p_view.disconnect(&"native_focus_requested", focus_handler)
+
+
+## 为原生条目视图接入菜单会话和焦点路由，无返回值。[br]
+## [param p_view] 是新建的受管视图。[param p_entry_id] 是运行时唯一标识。[br]
+## 仅处理声明了对应信号的原生视图，普通自定义视图保持原有行为。
+func _connect_native_view(p_view: Control, p_entry_id: StringName) -> void:
+	if p_view.has_signal(&"native_value_changed"):
+		var value_handler: Callable = _on_native_value_changed.bind(p_entry_id)
+		if not p_view.is_connected(&"native_value_changed", value_handler):
+			p_view.connect(&"native_value_changed", value_handler)
+	if p_view.has_signal(&"native_focus_requested"):
+		var focus_handler: Callable = _on_native_focus_requested.bind(p_entry_id)
+		if not p_view.is_connected(&"native_focus_requested", focus_handler):
+			p_view.connect(&"native_focus_requested", focus_handler)
+
+
+## 将原生控件的用户值写回展示器正在呈现的会话，无返回值。[br]
+## [param p_value] 是控件给出的新值。[param p_entry_id] 是来源条目标识。[br]
+## 只更新值，不发送菜单意图、不播放提示音，也不移动焦点。
+func _on_native_value_changed(p_value: Variant, p_entry_id: StringName) -> void:
+	var session: MenuSession = get_presented_session()
+	if session == null or session.state == null:
+		return
+	session.set_entry_value(p_entry_id, p_value)
+
+
+## 把原生控件内的鼠标或键盘聚焦同步到菜单焦点，无返回值。[br]
+## [param p_entry_id] 是发出请求的原生条目。[br]
+## 实际能否聚焦由路由器和会话的可用性、可见性检查决定。
+func _on_native_focus_requested(p_entry_id: StringName) -> void:
+	if router == null:
+		return
+	var view: Control = get_view(p_entry_id)
+	if view == null or not view.visible:
+		return
+	router.focus_entry(p_entry_id)
 
 
 ## 扫描 [member view_container] 的直接子节点，重建候选预放视图及 kind 映射。[br]

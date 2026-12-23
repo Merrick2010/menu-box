@@ -1,13 +1,13 @@
 [gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://tests/scenes/menu_scene_stack_test.gd" id="1_main_script"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_controller.gd" id="2_controller"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_input_router.gd" id="3_router"]
-[ext_resource type="Script" path="res://addons/menu_box/views/menu_presenter.gd" id="4_presenter"]
-[ext_resource type="PackedScene" path="res://addons/menu_box/views/menu_entry_view_default.tscn" id="5_entry_view"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_scene_host.gd" id="6_scene_host"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_page.gd" id="7_page"]
-[ext_resource type="Script" path="res://addons/menu_box/components/menu_entry.gd" id="8_entry"]
+[ext_resource type="Script" path="res://scenes/examples/menu_scene_stack_test/menu_scene_stack_test.gd" id="1_main_script"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="2_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="PackedScene" path="res://addons/menu_box/nodes/views/menu_entry_view_default.tscn" id="5_entry_view"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_scene_host.gd" id="6_scene_host"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="7_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="8_entry"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
 bg_color = Color(0.055, 0.075, 0.12, 0.96)

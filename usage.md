@@ -42,12 +42,19 @@
 
 ```text
 addons/menu_box/
-├── core/          状态、会话、上下文、动作结果、栈
-├── components/    页面、条目、控制器、输入路由器、场景宿主
-├── navigation/    自动布局、线性、网格与空间导航策略
-├── views/         条目展示器、默认视图、自定义视图基类和显示快照
-├── resources/     菜单皮肤、外观资源和字体预设
 ├── icons/         所有脚本的编辑器图标
+├── nodes/
+│   ├── components/ 页面、条目、控制器、输入路由器、场景宿主
+│   └── views/      条目展示器、默认视图、原生控件视图和自定义视图基类
+├── refcounted/
+│   ├── core/       状态、会话、上下文、动作结果、栈
+│   └── views/      条目显示快照
+├── resources/
+│   ├── core/       场景子菜单登记资源
+│   ├── navigation/ 自动布局、线性、网格与空间导航策略
+│   ├── skins/      菜单皮肤、条目外观资源与预设
+│   ├── sounds/     提示音资源与内置 WAV
+│   └── fonts/      Deltarune 预设使用的字体
 ├── templates/     新建脚本模板源码，按适用的基类名分目录
 └── menu_box.gd    编辑器插件入口，负责补装模板
 ```
@@ -620,6 +627,9 @@ func find_candidate(
 | --- | --- | --- |
 | 给内置条目换底色、字色、字号、间距、焦点标记 | `MenuPresenter.skin` 指向一个 `MenuSkin` | 不用，检查器里配置即可 |
 | 所有条目只显示文字，焦点经过时文字变色 | 内置 Deltarune 预设，或自建一份纯文字样式 | 不用 |
+| 条目标题或值显示粗体、颜色、内嵌图标等富文本 | `MenuEntryViewDefault.display_mode` 切到 `RICH_TEXT` | 不用 |
+| 在菜单里直接操作开关、下拉框、滑条、数值框或文本框 | `MenuEntryViewNative`，用条目的 `kind` 选择控件 | 不用，需要自定义范围或选项时传入参数 |
+| 确认、取消或被禁用条目的确认有提示音 | 给命中的 `MenuEntryStyle.sound` 分配 `MenuSound` | 不用 |
 | 某一条或某一类条目改成卡片、图标、徽章等不同布局 | 给 `MenuEntry.view_scene` 指定场景，或设置 `entry_view_factory` | 写条目视图脚本 |
 | 页面里所有条目都用同一种自制控件 | `MenuPresenter.entry_view_scene` | 写条目视图脚本 |
 | 每一条都手动摆节点，做成完全不同的控件 | 直接把控件放在 `view_container` 下，由展示器接管 | 按需 |
@@ -683,7 +693,9 @@ style.focus_icon_size = Vector2(28.0, 28.0)
 - `focused_panel`：获得焦点时的底板。
 - `disabled_panel`：禁用时的底板。
 
-三者都是 `StyleBox`，最常用的是 `StyleBoxFlat`，可以设置背景、边框、圆角和描边。某一项留空时，对应状态会使用内置的深色面板；`show_panel = false` 时则三种状态都不画。只设置 `normal_panel` 只影响没有焦点的可用条目，聚焦和禁用状态仍保留内置面板；要连它们一起换，分别设置 `focused_panel` 和 `disabled_panel`。底板自带的边距和 `padding_*` 是两回事，安排条目空间时优先调后者。
+三者都是 `StyleBox`，最常用的是 `StyleBoxFlat`，可以设置背景、边框、圆角和描边。某一项留空时，对应状态会使用内置的中性面板：普通状态是深灰底板，焦点状态是浅灰描边，禁用状态是暗灰底板；`show_panel = false` 时则三种状态都不画。只设置 `normal_panel` 只影响没有焦点的可用条目，聚焦和禁用状态仍保留内置面板；要连它们一起换，分别设置 `focused_panel` 和 `disabled_panel`。底板自带的边距和 `padding_*` 是两回事，安排条目空间时优先调后者。
+
+`MenuEntryStyle.new()` 的默认文字颜色是中性黑白灰，`sound` 默认是 `null`，因此默认视图不播放任何提示音。旧版默认的蓝色面板、近白文字和金色焦点标记仍保存在 `resources/skins/presets/blue.tres`：直接赋给 `MenuPresenter.skin` 并刷新即可整组恢复。这份资源没有绑定声音，向新样式加回声音不会影响它。
 
 
 ### 8.2 MenuSkin：按条目选用不同的 MenuEntryStyle
@@ -738,7 +750,7 @@ controller.presenter.refresh()
 想让多份样式共用大部分配置时，不必每份都从零填。`duplicate()` 可以复制资源，再修改差异字段。直接修改一个共享资源会同时影响所有引用它的展示器。
 
 
-### 8.3 Deltarune 预设
+### 8.3 Deltarune 与旧版蓝色预设
 
 插件自带 `addons/menu_box/resources/skins/presets/deltarune.tres`。它把条目做成白色普通项、黄色焦点项和暗灰色禁用项，隐藏面板、右侧值和焦点标记，只留下居中的标题。预设使用 `resources/fonts/determination_mono.otf` 字体，字号为 32，最小尺寸为 `100 × 56`。
 
@@ -756,6 +768,8 @@ func _use_deltarune_skin() -> void:
 ```
 
 这份预设只有一个 `default_style`。需要按条目 id 或类型突出某一项时，可以在副本上添加 `id_styles` 或 `kind_styles`，让未匹配的条目继续回退到默认样式。想换成自己的普通和焦点文字颜色，也可以新建一个 `MenuEntryStyle`，按 8.1 节的字段配置后放进自己的 `MenuSkin.default_style`；或者复制内置资源到项目目录后修改。注意“纯文本外观”仍然由 `MenuSkin` 控制，它不是独立的展示器，也不会关闭鼠标或改变导航策略。
+
+`addons/menu_box/resources/skins/presets/blue.tres` 则保留旧版默认外观：蓝色焦点面板、近白的普通文字和金色焦点标记。它适合继续沿用已经调好的配色，或作为自定义 `MenuEntryStyle` 的起点。它和 Deltarune 预设都只改变外观；内嵌的原尺寸图标与焦点标记是不同字段，焦点标记仍优先使用 `focus_icon`。
 
 如果只想让某几项变成纯文字，而其他项保留原来的底板，可以在同一个 `MenuSkin` 里把默认样式设为普通条目样式，再把这些条目的 id 或 kind 放进 `id_styles` / `kind_styles`，值指向一份关闭面板的样式。
 
@@ -1068,6 +1082,132 @@ func set_focused(focused: bool) -> void:
 - **自定义视图看不见或收不到鼠标**：检查根节点是不是 `Control`、是否在 `view_container` 下、根节点的 `mouse_filter` 是否被改成了 `Ignore`，以及子控件有没有把事件消费掉。视图没有设 `custom_minimum_size` 时也可能被压缩成看不见的一条。
 
 
+### 8.12 原生控件、富文本与提示音
+
+这一节的三项能力分别属于条目视图的**编辑方式**、**文字显示**和**操作反馈**，可以单独使用，也可以同时启用。
+
+#### 原生控件条目
+
+`MenuEntryViewNative` 在条目中创建真实的 Godot 控件。菜单焦点到达条目时，它会请求真实控件的键盘焦点；用 `Escape` 退出真实控件的编辑后，方向键和确认键才继续交给菜单。它与 `MenuEntryViewDefault` 是两个视图，不会把一个普通文字行自动变成控件。
+
+| `MenuEntryState.kind` | 实际控件 | 写回的值类型 | 初始值或说明 |
+| --- | --- | --- | --- |
+| `check_box` | `CheckBox` | `bool` | `value` 是勾选状态；`label` 同时用作控件文字 |
+| `check_button` | `CheckButton` | `bool` | 同上，外观是开关；旧业务名 `toggle` 也会映射到这里 |
+| `option_button` | `OptionButton` | `int` | `value` 是选中项索引，不是文本；旧名 `choice` 也映射到这里 |
+| `slider` | `HSlider` | `float` | 默认范围 `0` 到 `100`、步长 `1` |
+| `spin_box` | `SpinBox` | `float` | 默认范围与步长同上；旧名 `counter` 也映射到这里 |
+| `progress_bar` | `ProgressBar` | 不写回 | 只读显示，默认范围与步长同上 |
+| `line_edit` | `LineEdit` | `String` | `label` 用作占位提示，初始文本来自 `value` |
+| `text_edit` | `TextEdit` | `String` | 多行文本，`label` 用作占位提示，最小高度为 104 |
+
+无法识别的种类会回退为 `check_box`；别名只是便利，新写的类型建议使用表中的正式名称。`progress_bar` 展示当前值，本身不接收输入。
+
+如果所有条目都用原生视图，可在 `controller.setup()` 之后设置全局模板并刷新：
+
+```gdscript
+func _ready() -> void:
+	if not controller.setup():
+		return
+	controller.presenter.entry_view_scene = preload(
+		"res://addons/menu_box/nodes/views/menu_entry_view_native.tscn"
+	)
+	controller.presenter.refresh()
+```
+
+只想让部分条目使用原生控件时，在 `entry_view_factory` 中按条目创建视图。下面的工厂还说明了如何自定义范围、步长和下拉选项：
+
+```gdscript
+const NATIVE_VIEW: PackedScene = preload(
+	"res://addons/menu_box/nodes/views/menu_entry_view_native.tscn"
+)
+const DEFAULT_VIEW: PackedScene = preload(
+	"res://addons/menu_box/nodes/views/menu_entry_view_default.tscn"
+)
+
+
+func _make_entry_view(p_entry: MenuEntryState) -> Control:
+	if p_entry.kind == &"button":
+		return DEFAULT_VIEW.instantiate() as Control
+	var view: MenuEntryViewNative = NATIVE_VIEW.instantiate() as MenuEntryViewNative
+	if p_entry.kind == &"slider":
+		view.configure(&"slider", 0.0, 100.0, 5.0)
+	elif p_entry.kind == &"option_button":
+		var options: PackedStringArray = PackedStringArray(["标准", "性能", "画质"])
+		view.configure(&"option_button", 0.0, 0.0, 1.0, options)
+	return view
+```
+
+把这个 Callable 赋给 `presenter.entry_view_factory` 再调用 `presenter.refresh()`。工厂在每次创建动态视图时调用并收到对应的 `MenuEntryState`；也可以在已经创建的 `view` 上调用 `configure(kind, minimum = 0.0, maximum = 100.0, step = 1.0, options = PackedStringArray())`，但下一次展示器重建视图后需要重新配置。`configure()` 的 `kind` 应使用正式名称；显式配置过的视图也请避免再把同一个条目切到不同 kind，以免视图重新创建控件并使用默认范围。
+
+展示器自动把原生控件的变化写回正在呈现的会话，只需修改 `value`；它不会提交菜单动作，也不播放提示音。写回的值可用 `session.get_entry(id).value` 读取。需要额外监听控件变化时连接 `native_value_changed(value)`；`get_native_value()` 直接读取控件当前值，`get_native_control()` 返回对应控件，`has_native_focus()` 查询真实焦点。若直接把视图挂在普通界面里而不经过展示器，则由调用方自行连接信号和保存值。
+
+`native_focus_requested` 在真实控件获得焦点时发出，展示器据此请求菜单聚焦该条目；用户点击或悬停原生控件时菜单高亮会同步。原生控件继承外层 `Theme`，用常规的主题属性调整它们的字体、颜色和尺寸；`MenuEntryStyle` 的面板、排版和文字字段不绘制原生控件，但其中的 `sound` 仍会传给原生视图。
+
+#### 默认条目的富文本与原尺寸图标
+
+`MenuEntryViewDefault` 的 `display_mode` 决定标题和值如何解释方括号标记。可在检查器中修改，也可在取得视图后设置：
+
+```gdscript
+var row: MenuEntryViewDefault = controller.presenter.get_view(
+	&"description"
+) as MenuEntryViewDefault
+if row != null:
+	row.display_mode = MenuEntryViewDefault.DisplayMode.RICH_TEXT
+```
+
+- `DisplayMode.PLAIN_TEXT`（默认）：保留普通文字观感。只识别成对的 `[img]路径[/img]` 并显示为原尺寸图标，其余方括号标记按字面显示，不会被当作颜色或粗体标签。
+- `DisplayMode.RICH_TEXT`：把标题和值交给完整 BBCode 解析。粗体、斜体、颜色、对齐、链接、效果以及 `[img]` 都可以使用；省略宽高时图标保持原始像素尺寸。
+
+两种模式都从 `metadata[&"label"]` 和 `metadata[&"value_text"]` 取原始文本，因此可以把内嵌图标直接写进普通条目标题。例如：
+
+```gdscript
+var session: MenuSession = controller.stack.get_active_session()
+var entry: MenuEntryState = session.get_entry(&"description")
+entry.metadata[&"label"] = "恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"
+entry.metadata[&"value_text"] = "[color=#ffd166]就绪[/color]"
+session.upsert_entry(entry)
+```
+
+`[img]` 的路径是传给 Godot 的图片资源路径，建议使用 `res://`。这里的原尺寸指纹理的原始像素大小，不是 `MenuEntryStyle.focus_icon_size` 控制的焦点标记大小；焦点标记仍由样式负责。运行时改 `display_mode` 会立即重绘当前快照，不需要重建会话。`MenuEntryStyle` 的字体、颜色和对齐仍应用到富文本标签；若外层文字设置了 Theme 字体，建议同时保持样式的 `name_font`、`value_font` 为 `null`。
+
+#### 每条目视图的提示音
+
+`MenuSound` 是资源，包含三个 `AudioStreamWAV` 槽位：`confirm_sound` 用于确认或激活成功，`cancel_sound` 用于接受的取消，`disabled_confirm_sound` 用于确认或激活禁用条目被拒绝。任一槽位为 `null` 时该情况静音；`MenuEntryStyle.sound` 默认也为 `null`。资源可以直接在检查器中保存、交换 WAV，或使用内置的 `default_menu_sound.tres`：
+
+```gdscript
+const DEFAULT_SOUND: MenuSound = preload(
+	"res://addons/menu_box/resources/sounds/default_menu_sound.tres"
+)
+
+
+func _install_sounds() -> void:
+	var skin: MenuSkin = MenuSkin.new()
+	var style: MenuEntryStyle = MenuEntryStyle.new()
+	style.sound = DEFAULT_SOUND
+	skin.default_style = style
+	skin.id_styles[&"quit"] = preload(
+		"res://addons/menu_box/resources/skins/presets/blue.tres"
+	)
+	controller.presenter.skin = skin
+	controller.presenter.refresh()
+```
+
+命中的样式由 `MenuSkin` 的 `id_styles`、`kind_styles`、`default_style` 顺序决定，因此声音也能按条目或条目类型区分。没有设置皮肤、没有匹配到样式，或者命中的样式没有 `sound`，都不会发声。旧版蓝色外观保存在 `blue.tres` 中，它默认没有绑定声音；需要时可以复制该资源后赋值，或让另一个条目直接命中带声音的样式。
+
+每个继承 `MenuEntryView` 的条目持有自己的播放器，并把它作为子节点命名为 `MenuFeedbackPlayer`。`get_feedback_player()` 返回它，`play_feedback_sound(stream)` 从头播放并从当前条目自己的播放器中重置，`stop_feedback_sound()` 只停止本视图的声音；另一个条目正在播放的提示音不受影响。传入 `null` 等价于停止。视图已经离开场景树但仍收到一次提示音时，会在场景根临时创建同组播放器并在播放结束后释放；这是为了不让页面切换截断声音，并不会保留已经释放的界面。
+
+内置提示音由**展示器在动作实际生效后**交给发起该次菜单意图的条目视图播放：
+
+- 确认或激活成功，播放该条目的 `confirm_sound`。
+- 确认或激活因为禁用被拒绝，播放 `disabled_confirm_sound`；其他拒绝原因或空处理器返回 `none` 时不猜声音。
+- 只有被接受的取消播放 `cancel_sound`；根页无法弹出的取消不会错误播放成功音。
+
+原生视图目前不对鼠标点击、拖动、文本输入或程序赋值播放提示音，只在原生键盘操作被控件接受时播放：按钮的确认和下拉框的选择/移动使用确认槽位，范围控件实际调值的按键使用确认槽位，按 `Escape` 退出真实编辑使用取消槽位；没有真实焦点时的按键仍由菜单路由器处理并遵循上面的实际结果规则。普通默认视图的鼠标提交仍是一条正式菜单意图，和键盘一样按结果播放。
+
+直接调用 `MenuSession` 或 `MenuStack` 不经过展示器，所以不自动播放；展示器原有的 `feedback_requested(entry_id, reason)` 信号仍然保留，可用于除此之外的抖动、闪光或自定义反馈。自定义 `MenuEntryView` 子类若要发声，可在自己的交互或收到该信号后调用 `play_feedback_sound()`；完全不继承该基类的自定义 Control 没有这项内置能力。
+
+
 ## 9. 编辑器预览与外观
 
 插件脚本带 `@tool`。打开一个包含 `MenuController` 的场景后，控制器会用初始页面的临时预览会话驱动展示器；条目节点上的 `preview_label`、`preview_value_text`、`preview_focused`、`preview_enabled` 决定默认视图在编辑器中的示例外观。检查器里直接切换页面、条目、策略、`MenuPresenter.skin`、`MenuEntry.view_scene` 或 `MenuPresenter.entry_view_scene`，预览会按新配置重画。通过代码在编辑器工具脚本里设置这些字段时，可以调用控制器的 `refresh_editor_preview()`。
@@ -1296,7 +1436,7 @@ func _on_party_focus_changed(_previous_id: StringName, p_current_id: StringName)
 	equipment.set_entry_value(&"armor", weapon_profile["armor"])
 ```
 
-`SELECTION_BY_HERO` 只是业务数据。`set_entry_value()` 会发出状态变化，常驻装备栏的展示器和焦点显示随之更新。要改标题、标签或其他元数据，按第 4.3 节重新生成状态并调用 `upsert_entry()`。可运行的角色、装备、强化三层示例在 `tests/scenes/menu_persistent_demo.tscn`，它的脚本展示菱形焦点图标、无焦点的装备栏展示器、固定节点和工厂生成的临时强化面板。
+`SELECTION_BY_HERO` 只是业务数据。`set_entry_value()` 会发出状态变化，常驻装备栏的展示器和焦点显示随之更新。要改标题、标签或其他元数据，按第 4.3 节重新生成状态并调用 `upsert_entry()`。可运行的角色、装备、强化三层示例在 `scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn`，它的脚本展示菱形焦点图标、无焦点的装备栏展示器、固定节点和工厂生成的临时强化面板。
 
 演示的交互流程如下：
 
@@ -1312,7 +1452,7 @@ func _on_party_focus_changed(_previous_id: StringName, p_current_id: StringName)
 
 ## 11. 内置示例和测试
 
-`tests/scenes/menu_box_test.tscn` 是一个普通菜单示例，包含多种条目和页面切换；`tests/scenes/menu_scene_stack_test.tscn` 展示场景式子菜单：根页 → 设置/档案 → 高级选项，包含返回数据、取消、递归、子页 `reuse_session = false`、背景动画继续的 `INPUT_ONLY` 模式和鼠标开关。`tests/scenes/menu_persistent_demo.tscn` 展示多级可见式菜单：角色页的菱形焦点图标、预放的常驻装备栏、无焦点的装备栏展示器，以及每次从工厂新建的强化弹层。三个场景都可以在 Godot 中打开后按 F6 运行，也可以用主场景运行。
+`scenes/examples/menu_box_test/menu_box_test.tscn` 是一个普通菜单示例，包含多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 展示场景式子菜单：根页 → 设置/档案 → 高级选项，包含返回数据、取消、递归、子页 `reuse_session = false`、背景动画继续的 `INPUT_ONLY` 模式和鼠标开关。`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 展示多级可见式菜单：角色页的菱形焦点图标、预放的常驻装备栏、无焦点的装备栏展示器，以及每次从工厂新建的强化弹层。三个场景都可以在 Godot 中打开后按 F6 运行，也可以用主场景运行。
 
 在项目根目录执行无头测试：
 
@@ -1692,34 +1832,38 @@ class MenuSceneRegistration
 | `addons/menu_box/templates/MenuEntryView/menu_entry_view.gd` | 继承条目视图基类的起步模板 |
 | `addons/menu_box/templates/NavigationPolicy/navigation_policy.gd` | 继承导航策略基类的起步模板 |
 | `script_templates/` | 本项目的两份模板安装副本 |
-| `addons/menu_box/core/menu_entry_state.gd` | 条目运行时数据 |
-| `addons/menu_box/core/menu_state.gd` | 一页条目集合与焦点维护 |
-| `addons/menu_box/core/menu_session.gd` | 会话意图、条目操作和通知 |
-| `addons/menu_box/core/menu_stack.gd` | 会话栈、结果应用、子菜单返回 |
-| `addons/menu_box/core/menu_context.gd` | 页面、动作、服务注册表 |
-| `addons/menu_box/core/menu_intent.gd` | 输入意图 |
-| `addons/menu_box/core/menu_result.gd` | 动作结果与拒绝原因 |
-| `addons/menu_box/components/menu_entry.gd` | 条目检查器节点 |
-| `addons/menu_box/components/menu_page.gd` | 页面节点和会话缓存 |
-| `addons/menu_box/components/menu_controller.gd` | 控制器 |
-| `addons/menu_box/components/menu_input_router.gd` | 输入路由器 |
-| `addons/menu_box/components/menu_scene_host.gd` | 场景子菜单宿主 |
-| `addons/menu_box/components/menu_scene_registration.gd` | 子菜单登记资源 |
-| `addons/menu_box/navigation/layout_navigation_policy.gd` | 默认策略：按实际布局或条目顺序导航 |
-| `addons/menu_box/navigation/linear_navigation_policy.gd` | 固定单轴的线性策略 |
-| `addons/menu_box/navigation/grid_navigation_policy.gd` | 实际矩形或逻辑坐标网格策略 |
-| `addons/menu_box/navigation/spatial_navigation_policy.gd` | 自由布局方向评分策略 |
-| `addons/menu_box/navigation/navigation_policy.gd` | 导航策略基类 |
-| `addons/menu_box/views/menu_presenter.gd` | 展示器 |
-| `addons/menu_box/views/menu_entry_view_default.gd` | 默认条目视图 |
-| `addons/menu_box/views/menu_entry_view.gd` | 自定义条目视图基类 |
-| `addons/menu_box/views/menu_entry_view_state.gd` | 每次绘制收到的只读快照 |
+| `addons/menu_box/refcounted/core/menu_entry_state.gd` | 条目运行时数据 |
+| `addons/menu_box/refcounted/core/menu_state.gd` | 一页条目集合与焦点维护 |
+| `addons/menu_box/refcounted/core/menu_session.gd` | 会话意图、条目操作和通知 |
+| `addons/menu_box/refcounted/core/menu_stack.gd` | 会话栈、结果应用、子菜单返回 |
+| `addons/menu_box/refcounted/core/menu_context.gd` | 页面、动作、服务注册表 |
+| `addons/menu_box/refcounted/core/menu_intent.gd` | 输入意图 |
+| `addons/menu_box/refcounted/core/menu_result.gd` | 动作结果与拒绝原因 |
+| `addons/menu_box/nodes/components/menu_entry.gd` | 条目检查器节点 |
+| `addons/menu_box/nodes/components/menu_page.gd` | 页面节点和会话缓存 |
+| `addons/menu_box/nodes/components/menu_controller.gd` | 控制器 |
+| `addons/menu_box/nodes/components/menu_input_router.gd` | 输入路由器 |
+| `addons/menu_box/nodes/components/menu_scene_host.gd` | 场景子菜单宿主 |
+| `addons/menu_box/resources/core/menu_scene_registration.gd` | 子菜单登记资源 |
+| `addons/menu_box/resources/navigation/layout_navigation_policy.gd` | 默认策略：按实际布局或条目顺序导航 |
+| `addons/menu_box/resources/navigation/linear_navigation_policy.gd` | 固定单轴的线性策略 |
+| `addons/menu_box/resources/navigation/grid_navigation_policy.gd` | 实际矩形或逻辑坐标网格策略 |
+| `addons/menu_box/resources/navigation/spatial_navigation_policy.gd` | 自由布局方向评分策略 |
+| `addons/menu_box/resources/navigation/navigation_policy.gd` | 导航策略基类 |
+| `addons/menu_box/nodes/views/menu_presenter.gd` | 展示器 |
+| `addons/menu_box/nodes/views/menu_entry_view_default.gd` | 默认条目视图 |
+| `addons/menu_box/nodes/views/menu_entry_view.gd` | 自定义条目视图基类 |
+| `addons/menu_box/refcounted/views/menu_entry_view_state.gd` | 每次绘制收到的只读快照 |
 | `addons/menu_box/resources/skins/menu_entry_style.gd` | 内置条目的外观参数 |
 | `addons/menu_box/resources/skins/menu_skin.gd` | 按默认、类型和 id 分配样式 |
 | `addons/menu_box/resources/skins/presets/deltarune.tres` | 白字、黄色焦点字的 Deltarune 预设 |
 | `addons/menu_box/resources/fonts/determination_mono.otf` | Deltarune 预设使用的字体 |
 | `tests/cases/` | 单元与集成测试 |
-| `tests/scenes/` | 可操作的示例场景 |
+| `addons/menu_box/nodes/views/menu_entry_view_native.gd` | 嵌入真实输入控件的条目视图 |
+| `addons/menu_box/resources/skins/presets/blue.tres` | 旧版默认的蓝色外观预设 |
+| `addons/menu_box/resources/sounds/menu_sound.gd` | 确认、取消、禁用确认三个提示音槽位 |
+| `addons/menu_box/resources/sounds/default_menu_sound.tres` | 内置三槽提示音资源，默认未绑定到皮肤 |
+| `scenes/examples/` | 可操作的示例场景，每个示例位于同名子目录 |
 
 插件入口提供静态安装方法，一般由 Godot 在启用插件、进入编辑器时自动调用。工具脚本需要手动补装或检查时：
 

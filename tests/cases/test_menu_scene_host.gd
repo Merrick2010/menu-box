@@ -11,7 +11,7 @@ extends MenuTestCase
 
 ## 子菜单展示器使用的真实条目视图。
 const ENTRY_VIEW_SCENE: PackedScene = preload(
-	"res://addons/menu_box/views/menu_entry_view_default.tscn"
+	"res://addons/menu_box/nodes/views/menu_entry_view_default.tscn"
 )
 
 ## 记录子菜单载荷的测试根脚本。

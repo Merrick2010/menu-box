@@ -187,7 +187,7 @@ func refresh_editor_preview() -> void:
 ## [member _is_setup] 已为 true 时直接返回 [code]true[/code]，不重建、不重连、不发信号。[br]
 ## 首次调用先解析为 null 的 presenter、router 与 scene_host，再新建 context 与 stack，[br]
 ## 清空并收集 pages，并把每个页面工厂注册到 context。注册失败会推送错误并返回 false。[br]
-## 注册成功后设置 router.stack。存在 scene_host 时调用 attach 由宿主接管展示与分层，[br]
+## 注册成功后设置 router.stack。存在 scene_host 时调用 attach 由宿主接管展示与分层。[br]
 ## attach 失败会回滚 _is_setup、解绑 presenter 并返回 false。否则在 presenter 非 null 时 bind。[br]
 ## 最后在 initial_page_id 非空时尝试 push_page。失败只 push_error，不回滚也不改返回值。[br]
 ## 成功路径发出 [signal setup_completed] 并返回 [code]true[/code]，包括初始页未打开的情况。[br]

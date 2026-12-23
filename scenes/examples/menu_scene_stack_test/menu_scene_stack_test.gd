@@ -22,13 +22,19 @@ const PAGE_PROFILE: StringName = &"profile"
 const PAGE_ADVANCED: StringName = &"advanced"
 
 ## 设置子菜单场景。
-const SETTINGS_SCENE: PackedScene = preload("res://tests/scenes/menu_stack_settings.tscn")
+const SETTINGS_SCENE: PackedScene = preload(
+	"res://scenes/examples/menu_scene_stack_test/menu_stack_settings.tscn"
+)
 
 ## 档案子菜单场景。
-const PROFILE_SCENE: PackedScene = preload("res://tests/scenes/menu_stack_profile.tscn")
+const PROFILE_SCENE: PackedScene = preload(
+	"res://scenes/examples/menu_scene_stack_test/menu_stack_profile.tscn"
+)
 
 ## 高级选项子菜单场景。
-const ADVANCED_SCENE: PackedScene = preload("res://tests/scenes/menu_stack_advanced.tscn")
+const ADVANCED_SCENE: PackedScene = preload(
+	"res://scenes/examples/menu_scene_stack_test/menu_stack_advanced.tscn"
+)
 
 ## 普通文字颜色。
 const TEXT_COLOR: Color = Color(0.94, 0.96, 1.0, 1.0)

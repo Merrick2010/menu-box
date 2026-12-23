@@ -8,7 +8,29 @@ extends MenuEntryView
 ## 内置的默认菜单条目视图。
 ##
 ## 展示焦点标记、标题和值，并应用匹配到的条目样式。
+## 支持普通文本、完整 BBCode 和内嵌原尺寸图标。
 ##
+
+
+## 标题与值的显示模式。
+enum DisplayMode {
+	PLAIN_TEXT, ## 按普通文本显示，仅识别成对的 [code][img]路径[/img][/code] 图标标记。
+	RICH_TEXT, ## 按 Godot BBCode 解析完整富文本，内嵌图片保持其原始尺寸。
+}
+
+
+## 标题与值的显示方式，默认 [constant DisplayMode.PLAIN_TEXT]。[br]
+## 纯文本模式不解析其它 BBCode 标签，[code][b]加粗[/b][/code] 会原样显示。[br]
+## 富文本模式完整启用 BBCode，可用颜色、粗体、对齐及图片等标签。[br]
+## 两种模式都支持 [code][img]res://图标路径[/img][/code]，
+## 省略宽高时按纹理原始尺寸显示。修改后立即重绘当前快照。
+@export var display_mode: DisplayMode = DisplayMode.PLAIN_TEXT:
+	set(p_value):
+		if display_mode == p_value:
+			return
+		display_mode = p_value
+		if _view_state != null:
+			_render_entry_view(_view_state)
 
 
 ## 未匹配到皮肤或样式未提供对应面板时使用的普通面板。
@@ -42,6 +64,14 @@ var _name_label: Label
 ## 显示右侧值文本的标签。
 var _value_label: Label
 
+## 富文本或内嵌图标模式显示标题的控件。[br]
+## 普通纯文本模式隐藏本控件，继续使用 [member _name_label]。
+var _rich_name_label: RichTextLabel
+
+## 富文本或内嵌图标模式显示值的控件。[br]
+## 普通纯文本模式隐藏本控件，继续使用 [member _value_label]。
+var _rich_value_label: RichTextLabel
+
 
 ## 构建默认布局和三套内置面板，并刷新一次运行时或编辑器外观。
 func _init() -> void:
@@ -52,18 +82,18 @@ func _init() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_NONE
 	_normal_style = _build_style(
-		Color(0.08, 0.09, 0.14, 0.95),
-		Color(0.35, 0.38, 0.48, 0.9),
+		Color(0.12, 0.12, 0.12, 0.95),
+		Color(0.38, 0.38, 0.38, 0.9),
 		2,
 	)
 	_focused_style = _build_style(
-		Color(0.19, 0.23, 0.38, 1.0),
-		Color(1.0, 0.85, 0.35, 1.0),
+		Color(0.22, 0.22, 0.22, 1.0),
+		Color(0.9, 0.9, 0.9, 1.0),
 		3,
 	)
 	_disabled_style = _build_style(
-		Color(0.07, 0.08, 0.11, 0.7),
-		Color(0.22, 0.24, 0.3, 0.7),
+		Color(0.08, 0.08, 0.08, 0.7),
+		Color(0.25, 0.25, 0.25, 0.7),
 		2,
 	)
 	_empty_style = StyleBoxEmpty.new()
@@ -113,16 +143,118 @@ func apply_skin_style(p_style: MenuEntryStyle) -> void:
 		_render_entry_view(_view_state)
 
 
-## 把快照中的标题与值写入标签，并按当前皮肤决定是否显示值。[br]
-## [param p_view_state] 是基类刚生成的快照，保证非 null。
+## 把快照中的标题与值写入对应模式的控件，并按当前皮肤决定是否显示值。[br]
+## [param p_view_state] 是基类刚生成的快照，保证非 null。[br]
+## 富文本模式使用 RichTextLabel 解析 BBCode。纯文本模式通常使用 Label，[br]
+## 只有文本含有效内嵌图标标记时才改用 RichTextLabel，其余标签仍按字面显示。
 func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
-	_name_label.text = p_view_state.label
-	_value_label.text = p_view_state.value_text
+	var use_rich_name: bool = (
+		display_mode == DisplayMode.RICH_TEXT
+		or _has_inline_icon(p_view_state.label)
+	)
+	var use_rich_value: bool = (
+		display_mode == DisplayMode.RICH_TEXT
+		or _has_inline_icon(p_view_state.value_text)
+	)
+	if use_rich_name or use_rich_value:
+		_ensure_rich_labels()
+	_name_label.visible = not use_rich_name
+	_name_label.text = p_view_state.label if not use_rich_name else ""
+	if _rich_name_label != null:
+		_rich_name_label.visible = use_rich_name
+		_rich_name_label.text = ""
+		if use_rich_name:
+			_rich_name_label.text = _format_display_text(p_view_state.label)
 	var should_show_value: bool = not p_view_state.value_text.is_empty()
 	if _skin_style != null:
 		should_show_value = should_show_value and _skin_style.show_value
-	_value_label.visible = should_show_value
+	_value_label.visible = should_show_value and not use_rich_value
+	_value_label.text = p_view_state.value_text if not use_rich_value else ""
+	if _rich_value_label != null:
+		_rich_value_label.visible = should_show_value and use_rich_value
+		_rich_value_label.text = ""
+		if should_show_value and use_rich_value:
+			_rich_value_label.text = _format_display_text(p_view_state.value_text)
 	_refresh_visuals()
+
+
+## 创建一个不抢焦点、不滚动且随内容调整高度的富文本控件。[br]
+## 鼠标事件交给外层面板处理，字体、字号和颜色由布局刷新统一设置。
+func _create_rich_label() -> RichTextLabel:
+	var label: RichTextLabel = RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.scroll_active = false
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.selection_enabled = false
+	label.context_menu_enabled = false
+	label.shortcut_keys_enabled = false
+	label.focus_mode = Control.FOCUS_NONE
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	label.visible = false
+	return label
+
+
+## 按需创建并加入标题与值的富文本控件，无返回值。[br]
+## 普通纯文本视图不创建额外子节点，保持原有布局与节点数量。[br]
+## 只在第一次进入富文本或含图标显示时创建，此后复用到纯文本模式隐藏。
+func _ensure_rich_labels() -> void:
+	var created: bool = false
+	if _rich_name_label == null:
+		_rich_name_label = _create_rich_label()
+		_rich_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_row.add_child(_rich_name_label)
+		_row.move_child(_rich_name_label, _name_label.get_index() + 1)
+		created = true
+	if _rich_value_label == null:
+		_rich_value_label = _create_rich_label()
+		_rich_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_row.add_child(_rich_value_label)
+		_row.move_child(_rich_value_label, _value_label.get_index() + 1)
+		created = true
+	if created:
+		_apply_skin_layout()
+
+
+## 判断纯文本是否含有成对且路径非空的 [code][img]路径[/img][/code]。[br]
+## [param p_text] 是待显示的原始文本。仅在纯文本模式下用于决定是否启用富文本控件。
+func _has_inline_icon(p_text: String) -> bool:
+	var start: int = p_text.find("[img]")
+	if start < 0:
+		return false
+	var end: int = p_text.find("[/img]", start + 5)
+	if end < 0:
+		return false
+	var path: String = p_text.substr(start + 5, end - start - 5)
+	return not path.is_empty() and not path.contains("[") and not path.contains("]")
+
+
+## 按当前显示模式生成控件文本。[br]
+## [param p_text] 是条目标题或值的原始字符串。[br]
+## 富文本模式原样返回。纯文本模式转义所有标签，仅把有效图片标记转换为 BBCode。
+func _format_display_text(p_text: String) -> String:
+	if display_mode == DisplayMode.RICH_TEXT:
+		return p_text
+	var output: String = ""
+	var cursor: int = 0
+	while cursor < p_text.length():
+		var start: int = p_text.find("[img]", cursor)
+		if start < 0:
+			break
+		var end: int = p_text.find("[/img]", start + 5)
+		if end < 0:
+			break
+		var path: String = p_text.substr(start + 5, end - start - 5)
+		if path.is_empty() or path.contains("[") or path.contains("]"):
+			output += p_text.substr(cursor, start + 5 - cursor).replace("[", "[lb]")
+			cursor = start + 5
+			continue
+		output += p_text.substr(cursor, start - cursor).replace("[", "[lb]")
+		output += "[img]" + path + "[/img]"
+		cursor = end + 6
+	output += p_text.substr(cursor).replace("[", "[lb]")
+	return output
 
 
 ## 把当前样式的布局与字体写到内部容器和标签。[br]
@@ -182,6 +314,12 @@ func _apply_skin_layout() -> void:
 	_apply_label_font(_arrow_label, marker_font, marker_size)
 	_apply_label_font(_name_label, name_font, name_size)
 	_apply_label_font(_value_label, value_font, value_size)
+	if _rich_name_label != null:
+		_apply_rich_font(_rich_name_label, name_font, name_size)
+		_rich_name_label.horizontal_alignment = name_align
+	if _rich_value_label != null:
+		_apply_rich_font(_rich_value_label, value_font, value_size)
+		_rich_value_label.horizontal_alignment = value_align
 
 
 ## 为 [param p_label] 设置字体与字号。[br]
@@ -193,6 +331,17 @@ func _apply_label_font(p_label: Label, p_font: Font, p_size: int) -> void:
 	else:
 		p_label.add_theme_font_override("font", p_font)
 	p_label.add_theme_font_size_override("font_size", p_size)
+
+
+## 为 [param p_label] 设置普通文字使用的字体与字号。[br]
+## 字体为 null 时移除字体覆盖。[br]
+## [param p_size] 是直接写入富文本控件的字号，不改变 BBCode 内的字号标签。
+func _apply_rich_font(p_label: RichTextLabel, p_font: Font, p_size: int) -> void:
+	if p_font == null:
+		p_label.remove_theme_font_override("normal_font")
+	else:
+		p_label.add_theme_font_override("normal_font", p_font)
+	p_label.add_theme_font_size_override("normal_font_size", p_size)
 
 
 ## 创建一套新的圆角面板样式，供 [method _init] 初始化三种状态使用。[br]
@@ -243,9 +392,9 @@ func _refresh_visuals() -> void:
 	else:
 		add_theme_stylebox_override("panel", _disabled_style)
 	var marker: String = ">"
-	var marker_color: Color = Color(1.0, 0.85, 0.35)
-	var name_color: Color = Color(0.93, 0.95, 1.0)
-	var value_color: Color = Color(0.72, 0.8, 1.0)
+	var marker_color: Color = Color(0.85, 0.85, 0.85)
+	var name_color: Color = Color(0.92, 0.92, 0.92)
+	var value_color: Color = Color(0.72, 0.72, 0.72)
 	if _skin_style != null:
 		marker = _skin_style.focus_marker
 		marker_color = _skin_style.marker_color
@@ -257,19 +406,23 @@ func _refresh_visuals() -> void:
 	else:
 		_arrow_label.text = marker if _is_focused else " "
 	if not _is_enabled:
-		marker_color = Color(0.45, 0.48, 0.57)
-		name_color = Color(0.45, 0.48, 0.57)
-		value_color = Color(0.4, 0.44, 0.55)
+		marker_color = Color(0.45, 0.45, 0.45)
+		name_color = Color(0.45, 0.45, 0.45)
+		value_color = Color(0.4, 0.4, 0.4)
 		if _skin_style != null:
 			marker_color = _skin_style.marker_disabled_color
 			name_color = _skin_style.name_disabled_color
 			value_color = _skin_style.value_disabled_color
 	elif _is_focused:
-		name_color = Color(1.0, 0.96, 0.8)
-		value_color = Color(1.0, 0.9, 0.62)
+		name_color = Color(1.0, 1.0, 1.0)
+		value_color = Color(0.9, 0.9, 0.9)
 		if _skin_style != null:
 			name_color = _skin_style.name_focused_color
 			value_color = _skin_style.value_focused_color
 	_arrow_label.add_theme_color_override("font_color", marker_color)
 	_name_label.add_theme_color_override("font_color", name_color)
 	_value_label.add_theme_color_override("font_color", value_color)
+	if _rich_name_label != null:
+		_rich_name_label.add_theme_color_override("default_color", name_color)
+	if _rich_value_label != null:
+		_rich_value_label.add_theme_color_override("default_color", value_color)

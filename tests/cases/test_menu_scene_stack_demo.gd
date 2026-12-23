@@ -11,7 +11,9 @@ extends MenuTestCase
 
 
 ## 被测的真实演示场景。
-const TEST_SCENE: PackedScene = preload("res://tests/scenes/menu_scene_stack_test.tscn")
+const TEST_SCENE: PackedScene = preload(
+	"res://scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn"
+)
 
 ## 根页标识。
 const PAGE_ROOT: StringName = &"root"

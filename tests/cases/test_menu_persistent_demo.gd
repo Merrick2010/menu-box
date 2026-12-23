@@ -10,7 +10,9 @@ extends MenuTestCase
 
 
 ## 待测试的演示场景。
-const TEST_SCENE: PackedScene = preload("res://tests/scenes/menu_persistent_demo.tscn")
+const TEST_SCENE: PackedScene = preload(
+	"res://scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn"
+)
 
 ## 初始由赤焰剑士预览装备时的状态摘要。
 const STATUS_PREVIEW_EMBER: String = (

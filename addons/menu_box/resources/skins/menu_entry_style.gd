@@ -82,38 +82,42 @@ extends Resource
 ## 焦点标记字号，默认 26。
 @export var marker_font_size: int = 26
 
-## 普通可用条目的标题颜色。
-@export var name_color: Color = Color(0.93, 0.95, 1.0)
+## 普通可用条目的标题颜色，默认中性浅灰。
+@export var name_color: Color = Color(0.92, 0.92, 0.92)
 
-## 聚焦可用条目的标题颜色。
-@export var name_focused_color: Color = Color(1.0, 0.96, 0.8)
+## 聚焦可用条目的标题颜色，默认白色。
+@export var name_focused_color: Color = Color(1.0, 1.0, 1.0)
 
 ## 禁用条目的标题颜色。
-@export var name_disabled_color: Color = Color(0.45, 0.48, 0.57)
+@export var name_disabled_color: Color = Color(0.45, 0.45, 0.45)
 
-## 普通可用条目的值文本颜色。
-@export var value_color: Color = Color(0.72, 0.8, 1.0)
+## 普通可用条目的值文本颜色，默认中灰。
+@export var value_color: Color = Color(0.72, 0.72, 0.72)
 
-## 聚焦可用条目的值文本颜色。
-@export var value_focused_color: Color = Color(1.0, 0.9, 0.62)
+## 聚焦可用条目的值文本颜色，默认浅灰。
+@export var value_focused_color: Color = Color(0.9, 0.9, 0.9)
 
 ## 禁用条目的值文本颜色。
-@export var value_disabled_color: Color = Color(0.4, 0.44, 0.55)
+@export var value_disabled_color: Color = Color(0.4, 0.4, 0.4)
 
-## 启用条目的焦点标记颜色。
-@export var marker_color: Color = Color(1.0, 0.85, 0.35)
+## 启用条目的焦点标记颜色，默认浅灰。
+@export var marker_color: Color = Color(0.85, 0.85, 0.85)
 
 ## 禁用条目的焦点标记颜色。
-@export var marker_disabled_color: Color = Color(0.45, 0.48, 0.57)
+@export var marker_disabled_color: Color = Color(0.45, 0.45, 0.45)
 
 ## 普通可用条目使用的面板样式。[br]
-## 为 null 时使用内置深色面板。
+## 为 null 时使用内置中性深灰面板。
 @export var normal_panel: StyleBox = null
 
 ## 聚焦条目使用的面板样式。[br]
-## 为 null 时使用内置金色描边焦点面板。
+## 为 null 时使用内置浅灰描边焦点面板。
 @export var focused_panel: StyleBox = null
 
 ## 未聚焦且禁用条目使用的面板样式。[br]
 ## 为 null 时使用内置暗色禁用面板。
 @export var disabled_panel: StyleBox = null
+
+## 条目操作提示音，默认 null 表示不播放声音。[br]
+## 可分配内置的 [code]default_menu_sound.tres[/code]，由使用本样式的条目视图播放。
+@export var sound: MenuSound = null

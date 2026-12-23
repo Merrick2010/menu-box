@@ -84,7 +84,7 @@ func _find_view_candidate(
 	for entry: MenuEntryState in p_state.entries:
 		if entry == p_from_entry or not can_focus_entry(p_state, entry):
 			continue
-		var shares_axis: bool = _shares_view_axis(
+		var shares_axis: bool = _is_sharing_view_axis(
 			current_rect, entry.view_rect, is_horizontal
 		)
 		if not _has_view_rect(entry) or not shares_axis:
@@ -113,7 +113,7 @@ func _find_view_candidate(
 ## 为 false 时比较横向中心是否落入对方的横向范围。[br]
 ## 两个中心各检查一次，允许同一行或同一列中高度、宽度不同的控件对齐。
 ## 只是边缘相接的相邻行或列不算重叠。只做浮点比较，不修改参数。
-func _shares_view_axis(p_first: Rect2, p_second: Rect2, p_is_horizontal: bool) -> bool:
+func _is_sharing_view_axis(p_first: Rect2, p_second: Rect2, p_is_horizontal: bool) -> bool:
 	if p_is_horizontal:
 		var first_center_y: float = p_first.get_center().y
 		var second_center_y: float = p_second.get_center().y
