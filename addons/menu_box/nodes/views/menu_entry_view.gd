@@ -26,20 +26,20 @@ extends PanelContainer
 		preview_label = p_value
 		_refresh_standalone_preview()
 
-## 编辑器独立预览的值文本，默认“预览”。[br]
+## 编辑器独立预览的值文本。[br]
 ## 为空时值文本为空。
 @export var preview_value_text: String = "预览":
 	set(p_value):
 		preview_value_text = p_value
 		_refresh_standalone_preview()
 
-## 编辑器独立预览是否显示焦点外观，默认 [code]true[/code]。
+## 编辑器独立预览是否显示焦点外观。
 @export var preview_focused: bool = true:
 	set(p_value):
 		preview_focused = p_value
 		_refresh_standalone_preview()
 
-## 编辑器独立预览是否显示为可用状态，默认 [code]true[/code]。
+## 编辑器独立预览是否显示为可用状态。
 @export var preview_enabled: bool = true:
 	set(p_value):
 		preview_enabled = p_value
@@ -50,7 +50,7 @@ extends PanelContainer
 ## 尚未收到状态或预览前为 null。
 var _view_state: MenuEntryViewState = null
 
-## 最近一次由展示器传入的样式，默认 null 表示沿用默认外观。
+## 最近一次由展示器传入的样式。
 var _skin_style: MenuEntryStyle = null
 
 ## 当前视觉是否按聚焦状态绘制，不代表会话焦点或键盘焦点。
@@ -68,7 +68,7 @@ var _has_applied_state: bool = false
 var _feedback_player: AudioStreamPlayer = null
 
 
-## 初始化基础交互属性，并移除 PanelContainer 的默认可见面板。[br]
+## 初始化基础交互属性，并装入透明空面板样式。[br]
 ## 同时创建本视图的提示音播放器。[br]
 ## 子类若定义自己的 [code]_init[/code]，应先调用 [code]super()[/code]。[br]
 ## [br]
@@ -122,7 +122,7 @@ func set_enabled(p_enabled: bool) -> void:
 
 
 ## 接收展示器解析后的皮肤样式，保存引用并触发一次重绘。[br]
-## [param p_style] 可为 null，表示恢复默认外观。基类只保存并重绘。[br]
+## [param p_style] 可为 null，表示恢复内置外观。基类只保存并重绘。[br]
 ## [br]
 ## 子类可覆写此方法先调整布局，或在 [method _render_entry_view] 中读取
 ## [method get_skin_style]。样式资源由调用方拥有，本类不修改它。
@@ -159,7 +159,7 @@ func get_entry_id() -> StringName:
 
 
 ## 返回预放视图声明的 kind。[br]
-## 默认 [code]&""[/code] 表示服务任意类型。
+## 空 [StringName] 表示服务任意类型。
 func get_view_kind() -> StringName:
 	return &""
 
@@ -185,7 +185,7 @@ func is_focused() -> bool:
 
 
 ## 返回本视图自己的提示音播放器。[br]
-## 播放器随视图创建，默认没有音频流。[br]
+## 播放器作为视图子节点创建。[br]
 ## 视图离开场景树后若由展示器派发提示音，会改用临时的场景根播放器，
 ## 此时本方法仍返回原播放器。
 func get_feedback_player() -> AudioStreamPlayer:

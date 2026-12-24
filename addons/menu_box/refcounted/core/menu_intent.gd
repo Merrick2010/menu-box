@@ -22,19 +22,19 @@ enum Kind {
 }
 
 
-## 意图种类，默认 [constant Kind.CONFIRM]。[br]
+## 意图种类。[br]
 ## 会话按此值分派处理并只读取对应的字段。[br]
 ## 静态工厂会写入对应种类，直接构造后也可以改写。
 var kind: Kind = Kind.CONFIRM
 
-## 移动方向，默认 [code]Vector2i.ZERO[/code]，仅 [constant Kind.MOVE] 使用。[br]
+## 移动方向，仅 [constant Kind.MOVE] 使用。[br]
 ## 合法值必须是 [code]Vector2i.UP[/code]、[code]Vector2i.DOWN[/code]、[code]Vector2i.LEFT[/code]、
 ## [code]Vector2i.RIGHT[/code] 之一，即 [code]absi(x) + absi(y) == 1[/code]，
 ## 其他值（包括零向量和对角线）会在派发时以 [code]INVALID_DIRECTION[/code] 被拒绝。[br]
 ## 其他意图种类忽略本字段。
 var direction: Vector2i = Vector2i.ZERO
 
-## 目标条目标识，默认 [code]&""[/code]，仅 [constant Kind.FOCUS] 与
+## 目标条目标识，仅 [constant Kind.FOCUS] 与
 ## [constant Kind.ACTIVATE] 使用。[br]
 ## 须对应接收会话页面中的条目，空标识或不存在的标识会在派发时被拒绝。[br]
 ## 其他意图种类忽略本字段。
@@ -66,7 +66,7 @@ static func focus(p_entry_id: StringName) -> MenuIntent:
 ## 创建确认当前聚焦条目的意图，没有参数。[br]
 ## 会话会检查当前存在焦点且该条目可见、启用并可聚焦，通过后返回提交结果，
 ## 再由栈查找并调用业务动作。[br]
-## 返回 [member kind] 为 [constant Kind.CONFIRM] 的新意图，其余字段保持默认值。
+## 返回 [member kind] 为 [constant Kind.CONFIRM] 的新意图，其余字段取类型零值。
 static func confirm() -> MenuIntent:
 	return MenuIntent.new(Kind.CONFIRM)
 
@@ -84,7 +84,7 @@ static func activate(p_entry_id: StringName) -> MenuIntent:
 ## 创建取消当前页面的意图，没有参数。[br]
 ## 会话不检查焦点，直接返回 [constant MenuResult.Kind.CANCEL_REQUESTED]。[br]
 ## 是否弹出由 [MenuStack] 根据栈深度决定，根页面收到取消不会退出或改页。[br]
-## 返回 [member kind] 为 [constant Kind.CANCEL] 的新意图，其余字段保持默认值。
+## 返回 [member kind] 为 [constant Kind.CANCEL] 的新意图，其余字段取类型零值。
 static func cancel() -> MenuIntent:
 	return MenuIntent.new(Kind.CANCEL)
 
@@ -93,6 +93,6 @@ static func cancel() -> MenuIntent:
 ## 只设置 [member kind]，不设置 [member direction] 或 [member entry_id]，
 ## 也不校验这两个字段是否适合该种类。[br]
 ## 创建 MOVE、FOCUS 或 ACTIVATE 意图时应优先使用对应的静态工厂，以同时填入所需字段。[br]
-## [param p_kind] 意图种类，默认 [constant Kind.CONFIRM]。
+## [param p_kind] 意图种类。
 func _init(p_kind: Kind = Kind.CONFIRM) -> void:
 	kind = p_kind

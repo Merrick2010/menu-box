@@ -25,8 +25,8 @@ const TEMPLATE_FILES: Array[String] = [
 
 
 ## 把指定源目录的缺失模板补到目标目录，已有文件一律跳过，不覆盖或删除。[br]
-## [param p_source_root] 模板源根目录，默认 [constant TEMPLATE_SOURCE_ROOT]。[br]
-## [param p_destination_root] 目标根目录，默认 [constant TEMPLATE_DESTINATION_ROOT]。[br]
+## [param p_source_root] 模板源根目录。[br]
+## [param p_destination_root] 目标根目录。[br]
 ## 全部模板已存在或复制成功时返回 [code]true[/code]。[br]
 ## 读取源文件、建目录或写入失败时
 ## 发出警告并返回 [code]false[/code]，已经完成的复制不会回滚。

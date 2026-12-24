@@ -13,19 +13,19 @@ extends RefCounted
 ##
 
 
-## 页面标识，默认 [code]&""[/code]。[br]
+## 页面标识。[br]
 ## 由构造参数设置，本类不校验它是否为空。[br]
 ## [method MenuContext.create_session] 会用它校验工厂返回的会话，[MenuStack] 也用它解析页面内动作。
 var page_id: StringName = &""
 
-## 按顺序保存的页面条目列表，默认空 [code]Array[MenuEntryState][/code]。[br]
+## 按顺序保存的页面条目列表。[br]
 ## 顺序决定线性导航的遍历次序，也影响网格与空间导航在等距候选间的取舍。[br]
 ## 每个元素应为非空、[member MenuEntryState.id] 非空且不重复的条目对象。[br]
 ## 直接增加、删除或替换元素会绕过标识校验与焦点修复，应优先使用 [method replace_entries]、
 ## [method upsert_entry] 与 [method remove_entry]。
 var entries: Array[MenuEntryState] = []
 
-## 当前获得焦点的条目标识，默认 [code]&""[/code]。[br]
+## 当前获得焦点的条目标识。[br]
 ## 非空时应等于 [member entries] 中某个可聚焦条目的 [member MenuEntryState.id]，
 ## 空标识表示当前没有焦点，页面没有可聚焦条目时它保持为空。[br]
 ## 变更方法会尽量维持该约束，但直接改写 [member entries] 或条目标志后它可能失效，
@@ -35,13 +35,13 @@ var focus_id: StringName = &""
 
 ## 创建页面状态并自动选择初始焦点。[br]
 ## 先写入 [member page_id]，再以 [param p_entries] 调用 [method replace_entries]，
-## [code]allow_disabled_focus[/code] 取默认的 [code]false[/code]。[br]
+## [code]allow_disabled_focus[/code] 取。[br]
 ## 列表合法时会从第一个可聚焦条目开始选中焦点，列表为空或没有可聚焦条目时
 ## [member focus_id] 保持空标识。[br]
 ## 列表校验失败（含空条目、空标识或重复标识）时不会报错，而是清空 [member entries]
 ## 与 [member focus_id]，结果是一个空页面。[br]
-## [param p_page_id] 页面标识，默认 [code]&""[/code]，不校验是否为空。[br]
-## [param p_entries] 初始条目列表，默认空数组。数组内容会被复制到 [member entries]，
+## [param p_page_id] 页面标识，不校验是否为空。[br]
+## [param p_entries] 初始条目列表。数组内容会被复制到 [member entries]，
 ## 元素对象本身不复制，调用方之后改动传入数组不会影响本状态。
 func _init(p_page_id: StringName = &"", p_entries: Array[MenuEntryState] = []) -> void:
 	page_id = p_page_id
@@ -66,7 +66,7 @@ func find_entry(entry_id: StringName) -> MenuEntryState:
 ## [param allow_disabled_focus] 为 [code]true[/code] 时返回 [code]true[/code]，
 ## 否则返回 [code]false[/code]。[br]
 ## [param entry] 要判断的条目对象，传 [code]null[/code] 返回 [code]false[/code]。[br]
-## [param allow_disabled_focus] 是否允许禁用条目通过检查，默认 [code]false[/code]。
+## [param allow_disabled_focus] 是否允许禁用条目通过检查。
 func can_focus_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -> bool:
 	if entry == null:
 		return false
@@ -78,7 +78,7 @@ func can_focus_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) 
 ## 判断当前焦点是否指向本状态中一个可以获得焦点的条目。[br]
 ## 只读，不修改 [member focus_id]。没有焦点或焦点指向不存在、不可聚焦的条目时返回
 ## [code]false[/code]。[br]
-## [param allow_disabled_focus] 是否把禁用条目视为可聚焦，默认 [code]false[/code]。
+## [param allow_disabled_focus] 是否把禁用条目视为可聚焦。
 ## 通常传入 [member NavigationPolicy.can_focus_disabled] 保持与会话策略一致。
 func has_valid_focus(allow_disabled_focus: bool = false) -> bool:
 	return can_focus_entry(find_entry(focus_id), allow_disabled_focus)
@@ -89,7 +89,7 @@ func has_valid_focus(allow_disabled_focus: bool = false) -> bool:
 ## 非空目标不存在或不可聚焦时返回 [code]false[/code] 且不修改焦点。[br]
 ## 成功时写入目标标识并返回 [code]true[/code]，设置相同标识也返回 [code]true[/code]。[br]
 ## [param entry_id] 目标条目标识。空标识表示清除焦点，直接返回 [code]true[/code]。[br]
-## [param allow_disabled_focus] 非空目标为禁用条目时是否仍允许聚焦，默认 [code]false[/code]。
+## [param allow_disabled_focus] 非空目标为禁用条目时是否仍允许聚焦。
 func set_focus(entry_id: StringName, allow_disabled_focus: bool = false) -> bool:
 	if entry_id.is_empty():
 		focus_id = &""
@@ -105,10 +105,10 @@ func set_focus(entry_id: StringName, allow_disabled_focus: bool = false) -> bool
 ## 焦点已有效时直接返回，不做任何修改，也不发通知。[br]
 ## 否则先向列表末尾查找可聚焦条目，再从锚点前一个位置向列表开头回退查找，
 ## 全部找不到时把 [member focus_id] 设为空标识。[br]
-## [param anchor_index] 起始下标，默认 [code]-1[/code]。为负数时改用当前焦点在
+## [param anchor_index] 起始下标。为负数时改用当前焦点在
 ## [member entries] 中的下标，找不到时从列表开头正向查找。
 ## 大于等于列表长度时按最后一个下标处理。[br]
-## [param allow_disabled_focus] 是否允许禁用条目成为焦点，默认 [code]false[/code]。
+## [param allow_disabled_focus] 是否允许禁用条目成为焦点。
 func ensure_valid_focus(anchor_index: int = -1, allow_disabled_focus: bool = false) -> void:
 	if has_valid_focus(allow_disabled_focus):
 		return
@@ -141,7 +141,7 @@ func ensure_valid_focus(anchor_index: int = -1, allow_disabled_focus: bool = fal
 ## 原焦点仍有效则不变，否则以原焦点在旧列表中的位置为锚点调用 [method ensure_valid_focus]
 ## 重选焦点，没有合格条目时焦点为空。[br]
 ## [param new_entries] 新条目列表，可为空数组。替换成功不代表其中一定有可聚焦条目。[br]
-## [param allow_disabled_focus] 是否允许禁用条目成为焦点，默认 [code]false[/code]。[br]
+## [param allow_disabled_focus] 是否允许禁用条目成为焦点。[br]
 ## 成功返回 [code]true[/code]。本方法不发出通知。
 func replace_entries(
 	new_entries: Array[MenuEntryState],
@@ -166,7 +166,7 @@ func replace_entries(
 ## 写入后以原焦点位置为锚点调用 [method ensure_valid_focus] 修复焦点。[br]
 ## 本方法不发出通知，也不复制条目对象。[br]
 ## [param entry] 要写入的条目对象，按 [member MenuEntryState.id] 匹配已有条目。[br]
-## [param allow_disabled_focus] 是否允许禁用条目成为焦点，默认 [code]false[/code]。[br]
+## [param allow_disabled_focus] 是否允许禁用条目成为焦点。[br]
 ## 成功写入并修复焦点后返回 [code]true[/code]。
 func upsert_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -> bool:
 	if entry == null or entry.id.is_empty():
@@ -186,7 +186,7 @@ func upsert_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -> 
 ## 存在时移除该条目，并以原焦点位置为锚点调用 [method ensure_valid_focus] 修复焦点，
 ## 返回 [code]true[/code]。移除后列表为空时焦点会变为空标识。本方法不发出通知。[br]
 ## [param entry_id] 要移除的条目标识，按 [member MenuEntryState.id] 精确匹配。[br]
-## [param allow_disabled_focus] 是否允许禁用条目成为焦点，默认 [code]false[/code]。
+## [param allow_disabled_focus] 是否允许禁用条目成为焦点。
 func remove_entry(entry_id: StringName, allow_disabled_focus: bool = false) -> bool:
 	var target_index: int = _find_index(entry_id)
 	if target_index < 0:

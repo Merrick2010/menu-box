@@ -50,7 +50,6 @@ var using_preview: bool = false
 
 ## 从真实条目状态创建快照，或创建一个供编辑器预览填写的空快照。[br]
 ## [param p_entry] 为真实条目状态时复制并解析显示字段。[br]
-## 为 null 时各字段保持初始值。
 ## [param p_focused] 是创建快照时视图的本地焦点外观，不代表会话焦点。
 func _init(p_entry: MenuEntryState = null, p_focused: bool = false) -> void:
 	if p_entry == null:

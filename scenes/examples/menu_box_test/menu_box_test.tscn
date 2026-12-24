@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" path="res://addons/menu_box/nodes/views/menu_entry_view_default.tscn" id="5_entry_view"]
 [ext_resource type="Script" uid="uid://2csfbpt4liut" path="res://addons/menu_box/nodes/components/menu_page.gd" id="6_page"]
 [ext_resource type="Script" uid="uid://djdety6xu6j57" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="7_entry"]
-[ext_resource type="Script" uid="uid://c1syj32o46xek" path="res://addons/menu_box/resources/navigation/grid_navigation_policy.gd" id="8_grid_policy"]
-[ext_resource type="Script" uid="uid://dgycgc6enexky" path="res://addons/menu_box/resources/navigation/linear_navigation_policy.gd" id="9_linear_policy"]
+[ext_resource type="Script" uid="uid://c1syj32o46xek" path="res://addons/menu_box/resources/grid_navigation_policies/grid_navigation_policy.gd" id="8_grid_policy"]
+[ext_resource type="Script" uid="uid://dgycgc6enexky" path="res://addons/menu_box/resources/linear_navigation_policies/linear_navigation_policy.gd" id="9_linear_policy"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2jnsj"]
 bg_color = Color(0.19, 0.23, 0.38, 1)

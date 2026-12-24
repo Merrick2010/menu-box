@@ -13,13 +13,13 @@ extends NavigationPolicy
 ##
 
 
-## 候选允许的最大横向距离与前向距离之比，默认 [code]1.0[/code]。[br]
+## 候选允许的最大横向距离与前向距离之比。[br]
 ## 要求 [code]cross <= primary * max(cone_slope, 0.0)[/code]：
 ## 1 允许正前方左右各 45 度（含边界），0 只接受横向距离恰好为 0 的条目。[br]
 ## 负值在查找时按 0 处理而不改写字段。每次查找读取当前值。
 @export var cone_slope: float = 1.0
 
-## 候选评分中横向距离的权重，默认 [code]2.0[/code]。[br]
+## 候选评分中横向距离的权重。[br]
 ## [code]score = primary + cross * max(cross_penalty, 0.0)[/code]。
 ## 权重越大，横向偏移的代价越高，越偏好正对方向的条目。0 时评分只看前向距离。[br]
 ## 负值在查找时按 0 处理，不修改字段。该权重不参与锥形范围筛选。

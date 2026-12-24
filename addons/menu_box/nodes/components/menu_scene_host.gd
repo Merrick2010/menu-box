@@ -40,7 +40,7 @@ signal layer_released(page_id: StringName, scene_root: Control)
 
 
 ## 可在检查器中配置的场景式子菜单列表。
-## 默认空数组。仅在 [method attach] 时批量注册，数组中的 null 项会使接入整体失败。
+## 仅在 [method attach] 时批量注册，数组中的 null 项会使接入整体失败。
 ## 成功接入后增删、替换数组元素不会同步工厂或登记映射，请使用 [method register_submenu]
 ## 与 [method unregister_submenu]。宿主保存已登记资源的引用：就地修改 parent_mode 会影响后续同步，
 ## 修改 scene 只影响之后的新实例，已创建的层不会重建。接入失败不改本数组，结构留待打开时校验。
@@ -54,7 +54,7 @@ signal layer_released(page_id: StringName, scene_root: Control)
 @export var base_layer: Control = null
 
 ## 子菜单打开时覆盖在下层菜单上的黑色遮罩浓度。
-## 取值 0.0 到 1.0，默认 0.0，不显示遮罩。[br]
+## 取值 0.0 到 1.0，不显示遮罩。[br]
 ## 1.0 表示不透明纯黑，0.5 表示叠加一层半透明黑色遮罩。
 ## 该属性只改变显示，不修改任何节点的 modulate，也不影响输入隔离或暂停策略。
 @export_range(0.0, 1.0, 0.01, "suffix:%") var parent_dim_opacity: float = 0.0:
@@ -66,93 +66,93 @@ signal layer_released(page_id: StringName, scene_root: Control)
 var controller: MenuController = null
 
 ## 是否已经连接到控制器。
-## 默认 false。仅在全部登记成功并准备同步后设为 true，清理开始或接入失败时为 false。[br]
+## 仅在全部登记成功并准备同步后设为 true，清理开始或接入失败时为 false。[br]
 ## 未接入时页面工厂直接返回 null。该标志不表示共享栈中是否还有活动层。
 var _is_attached: bool = false
 
 ## 当前使用的共享菜单上下文。
-## 接入后等于控制器的 context，默认 null。宿主在其中登记和注销页面工厂，场景页会话也使用它解析动作。
+## 接入后等于控制器的 context。宿主在其中登记和注销页面工厂，场景页会话也使用它解析动作。
 var _context: MenuContext = null
 
 ## 当前使用的共享会话栈。
-## 接入后等于控制器的 stack，默认 null。宿主监听其活动会话变化并读取会话列表，自身不压弹栈。
+## 接入后等于控制器的 stack。宿主监听其活动会话变化并读取会话列表，自身不压弹栈。
 var _stack: MenuStack = null
 
 ## 页面标识到登记信息的映射。
-## 默认空字典。成功接入或运行时登记时写入，注销或清理时移除。[br]
+## 成功接入或运行时登记时写入，注销或清理时移除。[br]
 ## 页面工厂用它查找场景，同步流程用它按顶层页面标识取得 parent_mode。仅登记流程写入此映射。
 var _registrations: Dictionary[StringName, MenuSceneRegistration] = {}
 
 ## 本宿主向上下文登记的页面标识集合。
-## 默认空字典，键为页面标识、值为 true。只在 MenuContext.register_page 成功后记入。[br]
+## 键为页面标识、值为 true。只在 MenuContext.register_page 成功后记入。[br]
 ## 用于 attach 失败时回滚，以及清理时只注销本宿主登记过的页面。注销或清理时移除。
 var _registered_page_ids: Dictionary[StringName, bool] = {}
 
 ## 会话到场景层记录的映射，包含活动层与空闲复用层。
-## 默认空字典。新层创建时加入，[method _release_layer] 时移除。
+## 新层创建时加入，[method _release_layer] 时移除。
 ## 空闲层的根仍可通过它查询，只是隐藏停用。[br]
 ## 键存在也表示该会话归属于宿主，根展示器据此排除场景会话。
 var _layers_by_session: Dictionary[MenuSession, MenuSceneLayer] = {}
 
 ## 空闲可复用场景层的列表，同一页面按后进先出顺序取用。
-## 默认空数组。列表尾部是最近归还的层。
+## 列表尾部是最近归还的层。
 ## 只含 reuse_session 为 true、已离栈并隐藏停用的记录，不含活动层。取空或清理时移除记录。
 var _idle_layers: Array[MenuSceneLayer] = []
 
 ## 当前存活的活动层与空闲层记录。
-## 默认空数组。新层追加到末尾，释放时移除，因而顺序通常是创建顺序。遍历时可能因信号回调而变动，
+## 新层追加到末尾，释放时移除，因而顺序通常是创建顺序。遍历时可能因信号回调而变动，
 ## 回收与清理流程会先复制数组。get_layer_count 统计此数组，
 ## 已释放但尚未到 queue_free 时机的根不再计入。
 var _all_layers: Array[MenuSceneLayer] = []
 
 ## 控制器的根展示器，由宿主固定到最上方的普通（非宿主）会话。
-## 接入时保存控制器的 presenter，默认 null。detach 成功时交还原栈绑定，清理后引用置空。[br]
+## 接入时保存控制器的 presenter。detach 成功时交还原栈绑定，清理后引用置空。[br]
 ## base_layer 为空时，其 view_container 也是基础层的回退候选。
 var _root_presenter: MenuPresenter = null
 
 ## 连接前根展示器使用的路由器。
-## 接入时保存控制器的 router，默认 null。固定根展示器和 detach 恢复普通绑定时都用它，清理后置空。
+## 接入时保存控制器的 router。固定根展示器和 detach 恢复普通绑定时都用它，清理后置空。
 var _root_original_router: MenuInputRouter = null
 
 ## 根展示器上一次固定到的会话。
-## 默认 null。与 _root_has_pinned 配合，目标未变时跳过重复绑定，普通会话目标改变时重新固定。
+## 与 _root_has_pinned 配合，目标未变时跳过重复绑定，普通会话目标改变时重新固定。
 var _root_last_target: MenuSession = null
 
 ## 根展示器是否已经被宿主固定过。
-## 默认 false。接入和清理时复位。根展示器有效时首次同步必定调用 bind_session，
+## 接入和清理时复位。根展示器有效时首次同步必定调用 bind_session，
 ## 即使目标会话为 null 也视为已固定。
 var _root_has_pinned: bool = false
 
 ## 解析得到的基础菜单整层根节点。
-## 默认 null。只有成功解析且未与宿主重叠时非空，可能是 base_layer 或根展示器的 view_container。
+## 只有成功解析且未与宿主重叠时非空，可能是 base_layer 或根展示器的 view_container。
 var _base_control: Control = null
 
 ## 冻结前基础层的节点处理模式。
-## 默认 PROCESS_MODE_INHERIT。仅在 _has_saved_base_mode 为 true 时有效，
+## 仅在 _has_saved_base_mode 为 true 时有效，
 ## 是恢复基础层时写回的接入时快照。
 var _saved_base_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 
 ## 是否已经保存基础层的节点处理模式。
-## 默认 false。成功解析基础层时置 true，恢复或清理后清为 false。
+## 成功解析基础层时置 true，恢复或清理后清为 false。
 ## 为 false 时宿主不会改动基础层处理模式。
 var _has_saved_base_mode: bool = false
 
 ## 由宿主创建、仅覆盖宿主区域的鼠标输入拦截层。
-## 默认 null，成功接入后为非 null 的 Control。
+## 成功接入后为非 null 的 Control。
 ## mouse_filter 为 STOP、不获取焦点、铺满宿主且初始隐藏。[br]
 ## 只在最上方活动场景层存在时可见，正常由宿主管理，detach 或清理后 queue_free 并置空。
 var _input_blocker: Control = null
 
 ## 宿主创建的黑色遮罩，随 parent_dim_opacity 调整并在子菜单打开时位于下层之上。
-## 默认 null，由宿主管理生命周期，鼠标事件直接穿透。
+## 由宿主管理生命周期，鼠标事件直接穿透。
 var _parent_dim_overlay: ColorRect = null
 
 ## 是否正在执行分层同步，防止信号回调递归破坏状态。
-## 默认 false。同步期间再次请求只记录到 _sync_requested，由外层循环补跑，清理时复位。
+## 同步期间再次请求只记录到 _sync_requested，由外层循环补跑，清理时复位。
 var _is_syncing: bool = false
 
 ## 同步期间是否又收到了同步请求。
-## 默认 false。外层每轮开始清为 false，轮中任一时刻被置 true 都会多跑一轮，多次请求合并。
+## 外层每轮开始清为 false，轮中任一时刻被置 true 都会多跑一轮，多次请求合并。
 var _sync_requested: bool = false
 
 
@@ -161,56 +161,56 @@ var _sync_requested: bool = false
 ## 记录同时保存在 _all_layers 等索引中，直到释放才被移除。根节点的延迟释放由记录之外的流程负责。
 class MenuSceneLayer:
 	## 登记时使用的子菜单页面标识。
-	## 默认 &""，创建时从打开请求写入。用于空闲池分组、按页计数和查 parent_mode，释放前不变。
+	## 创建时从打开请求写入。用于空闲池分组、按页计数和查 parent_mode，释放前不变。
 	var page_id: StringName = &""
 
 	## 实例化得到的场景根节点。
-	## 默认 null。新层隐藏加入宿主，活动时按层显示，
+	## 新层隐藏加入宿主，活动时按层显示，
 	## 空闲或释放前隐藏停用，释放时摘除并 queue_free。
 	var scene_root: Control = null
 
 	## 场景内声明菜单条目的页面。
-	## 默认 null。新层创建时递归找到的唯一 [MenuPage]，用于创建会话并读取复用配置。
+	## 新层创建时递归找到的唯一 [MenuPage]，用于创建会话并读取复用配置。
 	var page: MenuPage = null
 
 	## 本层展示并复用的菜单会话。
-	## 默认 null。新建时由 page.create_session 创建，复用或空闲期间保留同一对象及其条目状态。
+	## 新建时由 page.create_session 创建，复用或空闲期间保留同一对象及其条目状态。
 	var session: MenuSession = null
 
 	## 本层内所有观察该会话的展示器。
-	## 默认空数组。新层创建时从场景根及后代递归收集并逐一固定到本层会话，复用时不重新收集。
+	## 新层创建时从场景根及后代递归收集并逐一固定到本层会话，复用时不重新收集。
 	var presenters: Array[MenuPresenter] = []
 
 	## 会话弹出后是否保留场景实例供下次打开复用。
-	## 默认 true。创建时复制 [member MenuPage.reuse_session] 的快照。true 时隐藏停用后入空闲池，
+	## 创建时复制 [member MenuPage.reuse_session] 的快照。true 时隐藏停用后入空闲池，
 	## false 时离栈即释放。以后修改页面属性不会改变已有层。
 	var reuse_session: bool = true
 
 	## 进入停用或空闲前场景根节点原本的节点处理模式。
-	## 默认 PROCESS_MODE_INHERIT。创建时保存。顶层或 INPUT_ONLY 下层恢复此值，
+	## 创建时保存。顶层或 INPUT_ONLY 下层恢复此值，
 	## 空闲或释放前设为 DISABLED。
 	var original_process_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 
 	## 是否位于空闲复用池中。
-	## 默认 false。送入空闲池或开始释放时置 true，取回复用时置 false。为 true 的记录不算活动层，
+	## 送入空闲池或开始释放时置 true，取回复用时置 false。为 true 的记录不算活动层，
 	## 不阻挡 detach 或注销，但可能仍留在 _all_layers 中直到被释放。
 	var is_idle: bool = false
 
 	## 当前是否是最上方的活动场景层。
-	## 默认 false。只有共享栈当前会话对应的非空闲层为 true，用于识别激活/停用边沿并发信号。
+	## 只有共享栈当前会话对应的非空闲层为 true，用于识别激活/停用边沿并发信号。
 	var is_top_active: bool = false
 
-	## 场景根是否由调用方提供。默认 false，打包场景和工厂创建的节点由宿主释放。
+	## 场景根是否由调用方提供。打包场景和工厂创建的节点由宿主释放。
 	## 为 true 时宿主只借用节点，归还时恢复原父节点、顺序、可见性与处理模式。
 	var is_borrowed: bool = false
 
-	## 借用节点的原父节点。默认 null，仅在 is_borrowed 为 true 时有效。
+	## 借用节点的原父节点，仅在 is_borrowed 为 true 时有效。
 	var original_parent: Node = null
 
-	## 借用节点在原父节点中的序号。默认 -1，表示原来没有父节点。
+	## 借用节点在原父节点中的序号，-1 表示原来没有父节点。
 	var original_index: int = -1
 
-	## 借用节点使用前的可见性。默认 true，归还时写回。
+	## 借用节点使用前的可见性，归还时写回。
 	var original_visible: bool = true
 
 
@@ -345,13 +345,13 @@ func is_attached() -> bool:
 ## 在运行时追加一个场景式子菜单登记。[br]
 ## [param p_page_id] 非空的页面标识。打开时必须与场景内 [MenuPage.page_id] 一致。
 ## [param p_scene] 非空的 [PackedScene]。根须为 [Control] 且只含一个菜单页面，打开时才校验。
-## [param p_parent_mode] 下层的暂停策略，默认 [constant MenuSceneRegistration.ParentMode.FROZEN]。
+## [param p_parent_mode] 下层的暂停策略。
 ## 仅在该页成为场景顶层时生效，不改变已存在的层或已有登记。
 ## 未接入时只检查标识和场景非空及列表内标识重复，成功后追加到 [member submenus]，
 ## 由下一次 [method attach] 注册。此时不检查上下文冲突，也不登记工厂。
 ## 已接入时还须标识未被宿主登记且未被上下文占用，成功后立即登记页面工厂并追加列表。
 ## 任一检查失败返回 false 且不追加、不覆盖已有登记。运行中注册的页面同样受清理流程管理。
-## [param p_display_mode] 选择弹出式或常驻预览式，默认弹出式。
+## [param p_display_mode] 是页面离栈时的显示方式。
 func register_submenu(
 	p_page_id: StringName,
 	p_scene: PackedScene,
@@ -369,7 +369,7 @@ func register_submenu(
 ## 登记一棵已经实例化的固定节点树作为子菜单。
 ## [param p_page_id] 是页面标识，须与节点内唯一 [MenuPage.page_id] 相同。
 ## [param p_instance] 是预放在宿主下或场景树其他位置的 Control 根节点，宿主借用而不释放。
-## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 默认弹出式。
+## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 是页面离栈时的显示方式。
 ## 节点在每次打开时会先归还旧会话，再以原节点重新建立会话。返回是否登记成功。
 func register_submenu_node(
 	p_page_id: StringName,
@@ -393,7 +393,7 @@ func register_submenu_node(
 
 ## 登记一个按需创建子菜单节点树的工厂。
 ## [param p_page_id] 是页面标识。[param p_factory] 是无参 Callable，每次调用返回新的 Control。
-## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 默认弹出式。
+## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 是页面离栈时的显示方式。
 ## 页面 reuse_session 为 false 时每次打开都会调用工厂并释放旧节点。返回是否登记成功。
 func register_submenu_factory(
 	p_page_id: StringName,

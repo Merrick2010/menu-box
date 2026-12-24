@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MenuSkin" format=3]
 
-[ext_resource type="Script" path="res://addons/menu_box/resources/skins/menu_entry_style.gd" id="1_rk0rm"]
-[ext_resource type="Script" path="res://addons/menu_box/resources/skins/menu_skin.gd" id="2_hp2n7"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="1_rk0rm"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="2_hp2n7"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wpf3l"]
 bg_color = Color(0.07, 0.08, 0.11, 0.7)
@@ -41,6 +41,22 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="Resource" id="Resource_6hsfv"]
 script = ExtResource("1_rk0rm")
+minimum_size = Vector2(420, 56)
+padding_left = 18
+padding_right = 18
+padding_top = 10
+padding_bottom = 10
+content_separation = 12
+show_panel = true
+show_value = true
+focus_marker = ">"
+focus_icon_size = Vector2(24, 24)
+marker_min_width = 24.0
+name_alignment = 0
+value_alignment = 2
+name_font_size = 28
+value_font_size = 24
+marker_font_size = 26
 name_color = Color(0.93, 0.95, 1, 1)
 name_focused_color = Color(1, 0.96, 0.8, 1)
 name_disabled_color = Color(0.45, 0.48, 0.57, 1)

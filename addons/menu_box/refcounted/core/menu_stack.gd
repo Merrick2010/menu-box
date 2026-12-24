@@ -61,16 +61,16 @@ signal submenu_returned(
 )
 
 
-## 栈共享的菜单上下文，默认使用构造时新建的空 [MenuContext]。原对象直接保存，不复制。[br]
+## 栈共享的菜单上下文。原对象直接保存，不复制。[br]
 ## 页面工厂从中按页面标识创建会话，动作解析与调用也使用此上下文和实际条目引用。[br]
 ## 字段可在使用前替换。替换引用本身不发出通知，也不解除正在进行的派发锁。
 var context: MenuContext
 
-## 栈内会话列表，按从栈底到栈顶排列，初始为空。末项即活动会话。[br]
+## 栈内会话列表，按从栈底到栈顶排列。末项即活动会话。[br]
 ## 只有栈顶会话的三个信号连接到栈。下层会话保留原位但已断开，恢复为栈顶时重连。
 var _sessions: Array[MenuSession] = []
 
-## [method dispatch] 的同步重入锁，初始为 false。[br]
+## [method dispatch] 的同步重入锁。[br]
 ## 一次非空且获准的派发开始处理时置为 true，覆盖同步调用会话、动作与发信号的期间，
 ## 返回前复位。期间公共修改方法返回 false，嵌套非空派发以 BUSY 拒绝。[br]
 ## null 意图在检查本标志前直接返回 NONE。本标志不阻止读取查询或直接操作会话对象。
@@ -187,7 +187,7 @@ func clear() -> bool:
 ## 通过 [member context] 的页面工厂创建会话并压入栈顶。[br]
 ## [param p_page_id] 是注册的页面标识，原样交给 [method MenuContext.create_session]。
 ## 未注册、工厂无效或返回的会话不是同标识的有效页面时，创建失败并返回 false。[br]
-## [param p_payload] 是传给页面工厂的任意载荷，默认 null，原样传递而不复制。[br]
+## [param p_payload] 是传给页面工厂的任意载荷，原样传递而不复制。[br]
 ## 处理派发期间或 [member context] 为 null 时返回 false，且不调用工厂。创建返回
 ## null 或新会话已在栈中时也返回 false。失败均不发通知、不改变栈。成功时按
 ## [method push_session] 的时序发出活动会话与变化通知，最后返回 true。不执行动作。
@@ -203,7 +203,7 @@ func push_page(p_page_id: StringName, p_payload: Variant = null) -> bool:
 ## 通过 [member context] 的页面工厂创建新会话，并替换当前栈顶。[br]
 ## [param p_page_id] 是注册的页面标识。未注册、工厂无效或未返回同标识的有效会话时，
 ## 创建失败并返回 false。创建成功但会话已在栈中时，[method replace_session] 失败。[br]
-## [param p_payload] 是传给页面工厂的任意载荷，默认 null，原样传递而不复制。[br]
+## [param p_payload] 是传给页面工厂的任意载荷，原样传递而不复制。[br]
 ## 处理派发期间、空栈或 [member context] 为 null 时先返回 false，不调用工厂。
 ## 成功时下层保持，深度不变，按 [method replace_session] 的时序发出活动会话变化与
 ## [signal changed]，最后返回 true。不发出 [signal submenu_returned]，也不执行动作。

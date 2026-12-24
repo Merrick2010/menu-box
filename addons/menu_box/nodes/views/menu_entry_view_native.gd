@@ -30,7 +30,7 @@ var _margin: MarginContainer = null
 
 
 ## 初始化透明条目根节点和边距容器。[br]
-## 未配置前默认创建复选控件。
+## 未配置控件种类时以复选框外壳显示。
 func _init() -> void:
 	super()
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL

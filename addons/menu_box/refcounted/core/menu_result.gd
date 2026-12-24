@@ -14,7 +14,7 @@ extends RefCounted
 
 ## 结果种类。
 enum Kind {
-	NONE, ## 没有发生逻辑变化，默认种类，栈不据此执行操作。
+	NONE, ## 没有发生逻辑变化，常规结果种类，栈不据此执行操作。
 	FOCUS_MOVED, ## 焦点已从 [member from_id] 移到 [member entry_id]，由会话在状态和通知完成后返回。
 	SUBMITTED, ## 条目已通过确认检查，等待栈查找业务动作，条目见 [member entry_id]。
 	CANCEL_REQUESTED, ## 当前会话请求取消返回上层。有父会话时弹出，数据见 [member return_value]。
@@ -40,45 +40,45 @@ enum RejectionReason {
 }
 
 
-## 结果种类，默认 [constant Kind.NONE]。[br]
+## 结果种类。[br]
 ## 会话与栈按此值决定后续动作，使用其他字段前应先检查它。
 var kind: Kind = Kind.NONE
 
-## 移动前的焦点条目标识，默认 [code]&""[/code]，仅 [constant Kind.FOCUS_MOVED] 使用。[br]
+## 移动前的焦点条目标识，仅 [constant Kind.FOCUS_MOVED] 使用。[br]
 ## 由 [method focus_moved] 写入，原本没有焦点时可以为空。
 var from_id: StringName = &""
 
-## 结果的条目标识，默认 [code]&""[/code]。[br]
+## 结果的条目标识。[br]
 ## [constant Kind.FOCUS_MOVED] 时是移动后的焦点标识，[constant Kind.SUBMITTED] 时是被提交的条目，
 ## [constant Kind.REJECTED] 时是反馈关联的条目，没有关联条目（如无焦点）时可以为空。[br]
 ## 其他种类不读取本字段。
 var entry_id: StringName = &""
 
-## 目标页面标识，默认 [code]&""[/code]，仅 [constant Kind.PUSH] 与
+## 目标页面标识，仅 [constant Kind.PUSH] 与
 ## [constant Kind.REPLACE] 使用。[br]
 ## 应已在 [MenuContext] 中注册。栈应用结果时若无法创建对应会话，
 ## 会以 [code]PAGE_NOT_FOUND[/code] 拒绝且不修改栈。
 var page_id: StringName = &""
 
-## 压入或替换页面时传给页面工厂的数据，默认 [code]null[/code]，
+## 压入或替换页面时传给页面工厂的数据，
 ## 仅 [constant Kind.PUSH] 与 [constant Kind.REPLACE] 使用。[br]
 ## 原样传给 [method MenuContext.create_session]，不检查类型、不复制也不解释内容。
 var payload: Variant = null
 
-## 返回上一层时携带的数据，默认 [code]null[/code]，
+## 返回上一层时携带的数据，
 ## 仅 [constant Kind.POP] 与 [constant Kind.CANCEL_REQUESTED] 使用。[br]
 ## 栈弹出子会话时把它原样写入 [signal MenuStack.submenu_returned] 的 [code]return_value[/code]，
 ## 不复制也不校验类型。根页面不会弹栈，数据也不会被消费。
 var return_value: Variant = null
 
-## 拒绝原因，默认 [constant RejectionReason.NONE]，仅 [constant Kind.REJECTED] 使用。[br]
+## 拒绝原因，仅 [constant Kind.REJECTED] 使用。[br]
 ## 由 [method rejected] 写入，其他种类不读取。
 var reason: RejectionReason = RejectionReason.NONE
 
 
 ## 创建表示没有逻辑变化的结果。[br]
 ## 适用于动作已完成自身修改、不需要切页的情况，栈不会因此修改会话栈或发出通知。[br]
-## 返回 [member kind] 为 [constant Kind.NONE] 的新结果，其余字段保持默认值。
+## 返回 [member kind] 为 [constant Kind.NONE] 的新结果，其余字段取类型零值。
 static func none() -> MenuResult:
 	return MenuResult.new()
 
@@ -109,7 +109,7 @@ static func submitted(p_entry_id: StringName) -> MenuResult:
 ## 本身不弹出页面。交给 [MenuStack] 应用且存在父会话时，栈弹出当前页并以
 ## [code]cancelled = true[/code] 发出 [signal MenuStack.submenu_returned]。[br]
 ## 栈中只剩当前页时不会弹出，也不会发出子菜单返回通知。[br]
-## [param p_return_value] 交给父级的数据，默认 [code]null[/code]，原样传递且不检查类型。[br]
+## [param p_return_value] 交给父级的数据，原样传递且不检查类型。[br]
 ## 返回 [member kind] 为 [constant Kind.CANCEL_REQUESTED]、[member return_value] 为
 ## [param p_return_value] 的新结果。
 static func cancel_requested(p_return_value: Variant = null) -> MenuResult:
@@ -124,7 +124,7 @@ static func cancel_requested(p_return_value: Variant = null) -> MenuResult:
 ## 创建失败（如页面未注册或工厂返回无效会话）时，栈发出拒绝通知并返回新的
 ## [constant Kind.REJECTED] 结果，原栈保持不变。[br]
 ## [param p_page_id] 目标页面标识，写入 [member page_id]，应在上下文中已注册。[br]
-## [param p_payload] 传给页面工厂的载荷，写入 [member payload]，默认 [code]null[/code]。[br]
+## [param p_payload] 传给页面工厂的载荷，写入 [member payload]。[br]
 ## 返回 [member kind] 为 [constant Kind.PUSH] 的新结果。
 static func push(p_page_id: StringName, p_payload: Variant = null) -> MenuResult:
 	var result: MenuResult = MenuResult.new(Kind.PUSH)
@@ -137,7 +137,7 @@ static func push(p_page_id: StringName, p_payload: Variant = null) -> MenuResult
 ## 本身不弹出页面。交给 [MenuStack] 应用且存在父会话时，栈弹出当前页并以
 ## [code]cancelled = false[/code] 发出 [signal MenuStack.submenu_returned]。[br]
 ## 栈中只剩当前页时不会弹出，也不会发出子菜单返回通知。[br]
-## [param p_return_value] 交给父级的数据，默认 [code]null[/code]，原样传递且不检查类型。[br]
+## [param p_return_value] 交给父级的数据，原样传递且不检查类型。[br]
 ## 返回 [member kind] 为 [constant Kind.POP]、[member return_value] 为
 ## [param p_return_value] 的新结果。
 static func pop(p_return_value: Variant = null) -> MenuResult:
@@ -153,7 +153,7 @@ static func pop(p_return_value: Variant = null) -> MenuResult:
 ## 创建失败时与 [constant Kind.PUSH] 一样由栈发出拒绝通知并返回新的
 ## [constant Kind.REJECTED] 结果，原栈顶保持不变。[br]
 ## [param p_page_id] 目标页面标识，写入 [member page_id]，应在上下文中已注册。[br]
-## [param p_payload] 传给页面工厂的载荷，写入 [member payload]，默认 [code]null[/code]。[br]
+## [param p_payload] 传给页面工厂的载荷，写入 [member payload]。[br]
 ## 返回 [member kind] 为 [constant Kind.REPLACE] 的新结果。
 static func replace(p_page_id: StringName, p_payload: Variant = null) -> MenuResult:
 	var result: MenuResult = MenuResult.new(Kind.REPLACE)
@@ -178,6 +178,6 @@ static func rejected(p_entry_id: StringName, p_reason: RejectionReason) -> MenuR
 ## 创建指定种类的结果。[br]
 ## 只设置 [member kind]，不填充该种类使用的其他字段，也不校验两者是否匹配。[br]
 ## 应优先用 [method none]、[method push] 等静态工厂，以保证对应字段已写入。[br]
-## [param p_kind] 结果种类，默认 [constant Kind.NONE]。
+## [param p_kind] 结果种类。
 func _init(p_kind: Kind = Kind.NONE) -> void:
 	kind = p_kind

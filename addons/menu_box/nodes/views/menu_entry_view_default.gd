@@ -5,7 +5,7 @@ extends MenuEntryView
 
 
 ##
-## 内置的默认菜单条目视图。
+## 内置的通用条目视图。
 ##
 ## 展示焦点标记、标题和值，并应用匹配到的条目样式。
 ## 支持普通文本、完整 BBCode 和内嵌原尺寸图标。
@@ -19,7 +19,7 @@ enum DisplayMode {
 }
 
 
-## 标题与值的显示方式，默认 [constant DisplayMode.PLAIN_TEXT]。[br]
+## 标题与值的显示方式。[br]
 ## 纯文本模式不解析其它 BBCode 标签，[code][b]加粗[/b][/code] 会原样显示。[br]
 ## 富文本模式完整启用 BBCode，可用颜色、粗体、对齐及图片等标签。[br]
 ## 两种模式都支持 [code][img]res://图标路径[/img][/code]，
@@ -73,7 +73,7 @@ var _rich_name_label: RichTextLabel
 var _rich_value_label: RichTextLabel
 
 
-## 构建默认布局和三套内置面板，并刷新一次运行时或编辑器外观。
+## 构建子节点并刷新一次运行时或编辑器外观。
 func _init() -> void:
 	super()
 	custom_minimum_size = Vector2(420.0, 56.0)
@@ -135,7 +135,7 @@ func _init() -> void:
 
 
 ## 保存展示器给定的样式，重新布置三个文本标签，再按当前快照重绘。[br]
-## [param p_style] 为 null 时恢复默认尺寸、间距、字体和颜色配置。
+## [param p_style] 为 null 时恢复内置外观。
 func apply_skin_style(p_style: MenuEntryStyle) -> void:
 	_skin_style = p_style
 	_apply_skin_layout()
@@ -258,7 +258,7 @@ func _format_display_text(p_text: String) -> String:
 
 
 ## 把当前样式的布局与字体写到内部容器和标签。[br]
-## 无皮肤时逐项恢复内置默认值。[br]
+## 无皮肤时逐项恢复内置外观。[br]
 ## 只修改本实例的节点级覆盖和最小尺寸。
 func _apply_skin_layout() -> void:
 	var min_size: Vector2 = Vector2(420.0, 56.0)
@@ -324,24 +324,30 @@ func _apply_skin_layout() -> void:
 
 ## 为 [param p_label] 设置字体与字号。[br]
 ## 字体为 null 时移除字体覆盖。[br]
-## [param p_size] 是直接写入标签覆盖项的字号，不做范围裁剪。
+## [param p_size] 为正数时写入标签覆盖项，否则移除字号覆盖并继承外层主题。
 func _apply_label_font(p_label: Label, p_font: Font, p_size: int) -> void:
 	if p_font == null:
 		p_label.remove_theme_font_override("font")
 	else:
 		p_label.add_theme_font_override("font", p_font)
-	p_label.add_theme_font_size_override("font_size", p_size)
+	if p_size > 0:
+		p_label.add_theme_font_size_override("font_size", p_size)
+	else:
+		p_label.remove_theme_font_size_override("font_size")
 
 
 ## 为 [param p_label] 设置普通文字使用的字体与字号。[br]
 ## 字体为 null 时移除字体覆盖。[br]
-## [param p_size] 是直接写入富文本控件的字号，不改变 BBCode 内的字号标签。
+## [param p_size] 为正数时写入富文本控件的普通字号，不改变 BBCode 内的字号标签，否则移除普通字号覆盖。
 func _apply_rich_font(p_label: RichTextLabel, p_font: Font, p_size: int) -> void:
 	if p_font == null:
 		p_label.remove_theme_font_override("normal_font")
 	else:
 		p_label.add_theme_font_override("normal_font", p_font)
-	p_label.add_theme_font_size_override("normal_font_size", p_size)
+	if p_size > 0:
+		p_label.add_theme_font_size_override("normal_font_size", p_size)
+	else:
+		p_label.remove_theme_font_size_override("normal_font_size")
 
 
 ## 创建一套新的圆角面板样式，供 [method _init] 初始化三种状态使用。[br]

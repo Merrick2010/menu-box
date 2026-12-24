@@ -13,23 +13,23 @@ extends RefCounted
 ##
 
 
-## 页面标识到页面工厂回调的映射，默认空字典。[br]
+## 页面标识到页面工厂回调的映射。[br]
 ## 键为 [method register_page] 接受的非空页面标识，值为有效的 [Callable]。[br]
 ## 仅由页面注册与注销方法修改，[method create_session] 会按键调用其中的工厂。
 var _page_factories: Dictionary[StringName, Callable] = {}
 
-## 全局动作标识到动作回调的映射，默认空字典。[br]
+## 全局动作标识到动作回调的映射。[br]
 ## 键为 [method register_action] 接受的非空动作标识，实际以条目标识作为回退查找键。[br]
 ## 仅由全局动作注册与注销方法修改。
 var _actions: Dictionary[StringName, Callable] = {}
 
-## 页面标识到该页条目动作表的嵌套映射，默认空字典。[br]
+## 页面标识到该页条目动作表的嵌套映射。[br]
 ## 外层键为页面标识，外层值实际是 [code]Dictionary[StringName, Callable][/code]。[br]
 ## GDScript 不支持嵌套类型化集合，因此外层值以 [Variant] 保存，访问时再转回内层类型。[br]
 ## 某页的全部条目动作被注销后，该页对应的内层字典会一并移除。
 var _page_actions: Dictionary[StringName, Variant] = {}
 
-## 服务标识到业务服务对象的映射，默认空字典。[br]
+## 服务标识到业务服务对象的映射。[br]
 ## 值可为任意非 [code]null[/code] 的 [Variant]，本类不校验其类型。[br]
 ## 仅由服务注册与注销方法修改。
 var _services: Dictionary[StringName, Variant] = {}
@@ -74,7 +74,7 @@ func has_page(p_page_id: StringName) -> bool:
 ## [MenuSession]、返回会话的 [member MenuSession.state] 为 [code]null[/code]，
 ## 或该状态的 [member MenuState.page_id] 与 [param p_page_id] 不匹配。[br]
 ## [param p_page_id] 已用 [method register_page] 注册的页面标识。[br]
-## [param p_payload] 原样传给页面工厂的任意数据，默认 [code]null[/code]，本类不解释也不复制它。[br]
+## [param p_payload] 原样传给页面工厂的任意数据，本类不解释也不复制它。[br]
 ## 成功时返回工厂创建并通过上述校验的 [MenuSession]。
 func create_session(p_page_id: StringName, p_payload: Variant = null) -> MenuSession:
 	if not _page_factories.has(p_page_id):

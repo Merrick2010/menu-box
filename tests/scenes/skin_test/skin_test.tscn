@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://cxs6ec8s4lfde" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="2_48o3n"]
 [ext_resource type="Script" uid="uid://deq60q0jd0r1m" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="3_eg2yc"]
 [ext_resource type="Script" uid="uid://djdety6xu6j57" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="3_jthu2"]
-[ext_resource type="Resource" uid="uid://c0nu8043euaas" path="res://addons/menu_box/resources/skins/presets/deltarune.tres" id="4_rtno2"]
+[ext_resource type="Resource" uid="uid://c0nu8043euaas" path="res://addons/menu_box/resources/menu_skins/presets/deltarune.tres" id="4_rtno2"]
 
 [node name="SkinTest" type="Control" unique_id=1647130610]
 layout_mode = 3

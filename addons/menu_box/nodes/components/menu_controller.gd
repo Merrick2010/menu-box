@@ -20,7 +20,7 @@ signal setup_completed
 
 
 ## 首次创建后压入的页面标识。[br]
-## 默认 [code]&""[/code]。非空时在首次 setup 末尾调用 [method MenuStack.push_page]，
+## 非空时在首次 setup 末尾调用 [method MenuStack.push_page]，
 ## 页面必须已注册。[br]
 ## 压栈失败只推送错误，[method setup] 仍返回 [code]true[/code] 并发出 [signal setup_completed]。[br]
 ## 此时栈可能仍为空。留空时不压页，运行时不会自动选择第一页，编辑器预览则回退到首个 [MenuPage]。[br]
@@ -28,32 +28,32 @@ signal setup_completed
 @export var initial_page_id: StringName = &""
 
 ## 是否在控制器自身 _ready 时自动 setup。[br]
-## 默认 [code]true[/code]，仅运行时生效，编辑器 _ready 只刷新预览。自动调用早于父节点 _ready。[br]
+## 仅运行时生效，编辑器 _ready 只刷新预览。自动调用早于父节点 _ready。[br]
 ## 设为 [code]false[/code] 后需自行调用 [method setup]。在 _ready 之后修改不会补调用或撤销初始化。
 @export var auto_setup: bool = true
 
 ## 与控制器相连的路由器。[br]
-## 默认 null。首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuInputRouter] 并写回。[br]
+## 首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuInputRouter] 并写回。[br]
 ## 页面注册成功后把 [member MenuInputRouter.stack] 设为共享栈，不改动其开关和动作名。[br]
 ## 已在 setup 后替换本引用不会自动重新绑定或设置 stack。
 @export var router: MenuInputRouter = null
 
 ## 与控制器相连的展示器。[br]
-## 默认 null。首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuPresenter] 并写回。[br]
+## 首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuPresenter] 并写回。[br]
 ## 未解析到 [member scene_host] 时调用 presenter.bind(stack, router, view_container)。[br]
 ## 有场景宿主时由 [method MenuSceneHost.attach] 接管根展示器的固定展示和子层绑定。[br]
 ## 已在 setup 后替换本引用不会自动重新绑定。编辑器预览解析展示器时不写回本属性。
 @export var presenter: MenuPresenter = null
 
 ## 是否在编辑器中实时驱动页面与展示器的预览。[br]
-## 默认 [code]true[/code]。为 [code]false[/code] 时 [method refresh_editor_preview]
+## 为 [code]false[/code] 时 [method refresh_editor_preview]
 ## 会清除已有预览。[br]
 ## 在编辑器轮询生效时重新开启，下一次刷新会重建预览视图。[br]
 ## 只影响编辑器显示，不调用 setup，也不创建或修改运行时栈、pages 与 context。
 @export var preview_in_editor: bool = true
 
 ## 可选的场景式子菜单宿主。[br]
-## 默认 null。首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuSceneHost] 并写回。[br]
+## 首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuSceneHost] 并写回。[br]
 ## 非 null 时，页面注册与路由器接线完成后调用 scene_host.attach(self)。连接成功后由宿主[br]
 ## 登记场景页面、固定根展示器并管理分层。控制器不直接调用 presenter.bind。[br]
 ## attach 失败会恢复 [member _is_setup] 为 [code]false[/code]、解绑非 null 的 presenter，
@@ -62,43 +62,43 @@ signal setup_completed
 @export var scene_host: MenuSceneHost = null
 
 
-## 页面标识到已注册 [MenuPage] 的映射，默认空字典。[br]
+## 页面标识到已注册 [MenuPage] 的映射。[br]
 ## 仅在 setup 时重建：先清空，再按控制器子树的深度优先顺序填入收集到的页面。[br]
 ## 空标识或重复标识的页面会被报告并跳过，重复时保留先遇到的页面。[br]
 ## 注册到 [member context] 的工厂以该次收集结果为准。直接修改本字典不会同步工厂或栈。
 var pages: Dictionary[StringName, MenuPage] = {}
 
-## 菜单共享上下文，默认 null。[br]
+## 菜单共享上下文。[br]
 ## 首次 setup 时新建 [MenuContext]，用于注册页面工厂，并向控制器、宿主和所有会话
 ## 提供业务动作与服务。[br]
 ## setup 成功后项目可通过它注册动作与服务。不要在 setup 前解引用。[br]
 ## 页面注册或宿主连接失败时它可能已部分填充，但 setup 返回 false。
 var context: MenuContext = null
 
-## 管理活动会话的唯一运行时栈，默认 null。[br]
+## 管理活动会话的唯一运行时栈。[br]
 ## 首次 setup 时以 [member context] 创建。路由器通过 [member MenuInputRouter.stack] 指向它，[br]
 ## 展示器或场景宿主也绑定它。业务动作执行期间栈会拒绝重入派发和直接修改，[br]
 ## 动作处理器应返回 [MenuResult]。菜单外部可直接管理栈，重复 setup 不会替换该实例。
 var stack: MenuStack = null
 
-## 是否已完成首次 setup，默认 [code]false[/code]。[br]
+## 是否已完成首次 setup。[br]
 ## 成功后为 [code]true[/code]，重复 setup 据此直接返回。场景宿主 attach 失败时
 ## 恢复为 [code]false[/code]。[br]
 ## 页面工厂注册失败时保持 [code]false[/code]。该标志不反映初始页面是否实际压栈成功。
 var _is_setup: bool = false
 
-## 上一次交给编辑器预览的展示器，默认 null。[br]
+## 上一次交给编辑器预览的展示器。[br]
 ## 刷新时用于在展示器或其配置变化时清理旧预览。不拥有、不释放节点，使用前检查有效性。[br]
 ## 仅属于编辑器预览通道，不表示运行时 presenter 的绑定目标。
 var _editor_preview_presenter: MenuPresenter = null
 
-## 上一次编辑器预览扫描到的完整场景字段签名，默认空字符串。[br]
+## 上一次编辑器预览扫描到的完整场景字段签名。[br]
 ## 与最新签名相同则跳过刷新，避免每帧重建会话与视图。清空预览时会重置。[br]
 ## 签名涵盖初始页面、展示器配置、选中页面，以及页面、条目和导航策略脚本变量。
 var _editor_preview_signature: String = ""
 
 ## 上一次交给预览的展示器配置签名。[br]
-## 默认空字符串。包含展示器实例、视图容器、条目视图场景及资源路径、条目视图工厂。[br]
+## 包含展示器实例、视图容器、条目视图场景及资源路径、条目视图工厂。[br]
 ## 同一展示器的这些配置变化时用于清理旧视图并重新创建。清空预览时重置。
 var _editor_preview_presenter_signature: String = ""
 

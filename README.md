@@ -2,7 +2,7 @@
 
 MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点搭建，焦点、值、启用状态与页面栈由插件管理。需要独立 `.tscn`、预放的节点树或工厂生成的节点树作为子菜单时，都可以压入同一个栈，让下方的界面保留原状。子菜单既能作为弹层，也能作为始终可见的常驻面板。条目外观既可以配置皮肤，也可以换成自己的场景或控件。
 
-它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件自带中性默认条目、Deltarune 和旧版蓝色预设，不包含整套界面美术；它不依赖 autoload，菜单场景也不必继承某个基类。
+它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件提供中性的通用条目视图，以及可显式选用的 Deltarune、旧版蓝色预设；不包含整套界面美术或预置声音文件，也不依赖 autoload，菜单场景也不必继承某个基类。
 
 ![MenuBox 图标总览](docs/icons-preview.png)
 
@@ -12,7 +12,7 @@ MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点�
 2. 打开「项目设置 → 插件」，启用 MenuBox。插件会把两份起步模板补到项目的 `res://script_templates/`，已有文件不覆盖；本仓库已经带有这两个模板，可直接使用。
 3. 为 `MenuInputRouter` 配置输入。可以直接设 `confirm_key = KEY_ENTER`、`cancel_key = KEY_ESCAPE`、`move_up_key = KEY_W` 等逻辑键码，不必建立输入映射；也可以在「项目设置 → 输入映射」中建立工程动作，再把动作名填入 `confirm_action`、`cancel_action`、`move_up_action` 等槽位。
 
-动作名和直接按键默认都为空，插件不预设 `confirm` 或 `ui_accept` 等绑定。两种配置可以混用，同一事件只生成一个意图。键盘、手柄、鼠标和输入动作都经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。详见[输入、焦点与鼠标](usage.md#6-输入焦点与鼠标)。
+动作名和直接按键都支持留空；留空时不绑定输入，插件不预设 `confirm` 或 `ui_accept` 等绑定。两种配置可以混用，同一事件只生成一个意图。键盘、手柄、鼠标和输入动作都经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。详见[输入、焦点与鼠标](usage.md#6-输入焦点与鼠标)。
 
 新建继承 `MenuEntryView` 或 `NavigationPolicy` 的脚本时，在新建脚本对话框中勾选「使用模板」，再选「自定义条目视图」或「自定义导航策略」。模板只含对应覆写方法的空实现和简短注释。插件停用后，已经安装的模板仍然保留，方便继续编辑。
 
@@ -76,7 +76,7 @@ func _on_volume(_context: MenuContext, entry: MenuEntryState) -> MenuResult:
 	return MenuResult.none()
 ```
 
-默认视图读取 `metadata[&"label"]` 和 `metadata[&"value_text"]`。`MenuPage.reuse_session` 默认为 `true`，所以普通页面弹出后再进入时会拿回原来的会话和焦点；设为 `false` 则每次创建新会话。
+通用视图读取 `metadata[&"label"]` 和 `metadata[&"value_text"]`。`MenuPage.reuse_session` 为 `true` 时，普通页面弹出后再进入会拿回原来的会话和焦点；需要每次创建新会话时，将它设为 `false`。
 
 ## 独立场景的子菜单
 
@@ -95,9 +95,9 @@ MenuRoot（Control，全屏）
 
 子场景根节点必须是 `Control`，场景中恰好有一个 `MenuPage`，其 `page_id` 与登记标识相同。子场景自带 `MenuPresenter`，运行时会由宿主接管绑定。父页照常返回 `MenuResult.push(&"settings", payload)`；子页用 `MenuResult.pop(return_value)` 或 `MenuResult.cancel_requested(return_value)` 返回。共享栈会发出 `submenu_returned(child_page_id, child_session, parent_session, return_value, cancelled)`，父界面据此刷新显示。
 
-宿主默认完全冻结下方场景；登记时选择 `ParentMode.INPUT_ONLY`，则只挡输入，下方动画和计时器继续运行。同一子菜单正在显示时再次 `push` 会创建另一个场景实例和会话，因此页面递归打开不需要额外控制器。每次返回后是保留状态还是销毁重建，由该子页的 `MenuPage.reuse_session` 决定。
+宿主在 `ParentMode.FROZEN` 下完全冻结下方场景；登记时选择 `ParentMode.INPUT_ONLY`，则只挡输入，下方动画和计时器继续运行。同一子菜单正在显示时再次 `push` 会创建另一个场景实例和会话，因此页面递归打开不需要额外控制器。每次返回后是保留状态还是销毁重建，由该子页的 `MenuPage.reuse_session` 决定。
 
-子菜单打开时默认不会压暗父层。设置宿主的 `parent_dim_opacity` 可调整黑色遮罩的浓度：`0.0` 无遮罩，`0.5` 为半透明暗化，`1.0` 为纯黑。它只影响显示，在 `FROZEN` 和 `INPUT_ONLY` 两种模式下都生效。
+子菜单打开时是否压暗父层由宿主的 `parent_dim_opacity` 控制。它接受 `0.0` 到 `1.0` 的黑色遮罩浓度：`0.0` 无遮罩，`0.5` 为半透明暗化，`1.0` 为纯黑。它只影响显示，在 `FROZEN` 和 `INPUT_ONLY` 两种模式下都生效。
 
 完整的登记方式、子场景脚本、返回值处理和层级行为见[场景式子菜单](usage.md#10-独立场景的子菜单)。
 
@@ -118,7 +118,7 @@ host.register_submenu_node(
 
 常驻层在宿主接入时就会建立预览，不需要先压栈；空闲时不占焦点，也不遮挡角色页的输入。角色焦点变化时，可以用 `session.set_entry_value()` 更新装备栏的值与文本，它的展示器会立即刷新。节点由调用方所有，注销或卸载宿主时归还；弹出式层仍可使用独立 `.tscn` 或 `register_submenu_factory()`，每次需要新实例时再创建节点树。
 
-内置默认条目用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[多级可见菜单与常驻预览](usage.md#106-多级可见菜单与常驻预览)。
+内置通用条目视图用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[多级可见菜单与常驻预览](usage.md#106-多级可见菜单与常驻预览)。
 
 ## 原生控件、富文本与提示音
 
@@ -136,31 +136,31 @@ func _ready() -> void:
 
 菜单焦点会交给真实控件；取消键先退出编辑，再参与菜单导航。用户改变开关、选项、滑条、数值或文本后，值写回当前条目会话。需要自定义范围、步长或下拉选项时，可以预放原生视图或在 `entry_view_factory` 中创建并调用 `configure()`，细节见[原生控件条目](usage.md#812-原生控件富文本与提示音)。
 
-默认条目仍使用 `MenuEntryViewDefault`。将它的 `display_mode` 改为 `DisplayMode.RICH_TEXT` 即可显示完整 BBCode；保持默认的 `PLAIN_TEXT` 时，只有 `[img]res://路径[/img]` 会被当作内嵌图标，其余标签按字面显示。标题与值都支持图标，省略宽高时按纹理原始尺寸显示。例如：`"恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"`。
+通用条目视图仍使用 `MenuEntryViewDefault`。将它的 `display_mode` 设为 `DisplayMode.RICH_TEXT` 即可显示完整 BBCode；使用 `DisplayMode.PLAIN_TEXT` 时，只有 `[img]res://路径[/img]` 会被当作内嵌图标，其余标签按字面显示。标题与值都支持图标，省略宽高时按纹理原始尺寸显示。例如：`"恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"`。
 
-提示音由每个条目视图自己播放。`MenuEntryStyle.sound` 指向一个含确认、取消、禁用确认三个 WAV 槽位的 `MenuSound`；赋给 `MenuSkin` 的 `default_style`、`kind_styles` 或 `id_styles` 后，展示器只在动作实际生效时通知对应视图播放。视图之间各有播放器，不会相互停止；没有配置样式或对应槽位为空时静音。可直接使用 `preload("res://addons/menu_box/resources/sounds/default_menu_sound.tres")`，完整规则见[每条目视图的提示音](usage.md#812-原生控件富文本与提示音)。
+提示音由每个条目视图自己播放。`MenuEntryStyle.sound` 指向一个含确认、取消、禁用确认三个 WAV 槽位的 `MenuSound`；赋给 `MenuSkin` 的 `default_style`、`kind_styles` 或 `id_styles` 后，展示器只在动作实际生效时通知对应视图播放。视图之间各有播放器，不会相互停止；没有配置样式或对应槽位为空时静音。插件不自带音频文件：创建 `MenuSound`，把自行导入的 `AudioStreamWAV` 赋给所需槽位，再设为样式的 `sound`。例如 `var sound := MenuSound.new()`、`sound.confirm_sound = preload("res://ui/sounds/confirm.wav")`、`style.sound = sound`。完整规则见[每条目视图的提示音](usage.md#812-原生控件富文本与提示音)。
 
 ## 换外观
 
-只想把默认条目变成“纯文本选项、选中项高亮”，不需要写视图脚本。把内置的 Deltarune 皮肤赋给 `MenuPresenter.skin` 即可：
+只想把通用条目变成“纯文本选项、选中项高亮”，不需要写视图脚本。把内置的 Deltarune 皮肤赋给 `MenuPresenter.skin` 即可：
 
 ```gdscript
 func _ready() -> void:
 	if not controller.setup():
 		return
 	controller.presenter.skin = preload(
-		"res://addons/menu_box/resources/skins/presets/deltarune.tres"
+		"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres"
 	)
 	controller.presenter.refresh()
 ```
 
-这份预设去掉底板、右侧值和 `>` 标记，只显示居中的标题，使用 32 号 Determination Mono 字体；普通项是白色，焦点所在项是黄色，禁用项为暗灰色。颜色、字号、字体、间距、内边距、对齐、焦点标记和三种状态的面板都能通过 `MenuEntryStyle` 修改，再用 `MenuSkin` 的 `default_style`、`kind_styles`、`id_styles` 按默认、条目类型或条目 id 分配。样式可以存成 `.tres`，直接在检查器里调。
+这份预设去掉底板、右侧值和 `>` 标记，只显示居中的标题，使用 32 号 Determination Mono 字体；普通项是白色，焦点所在项是黄色，禁用项为暗灰色。颜色、字号、字体、间距、内边距、对齐、焦点标记和三种状态的面板都能通过 `MenuEntryStyle` 修改，再用 `MenuSkin` 的 `default_style`、`kind_styles`、`id_styles` 按未命中时的回退项、条目类型或条目 id 分配。样式可以存成 `.tres`，直接在检查器里调。
 
 需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(p_view_state)` 里，再赋给 `MenuEntry.view_scene`。编辑器的「自定义条目视图」模板可以生成起步脚本。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[条目外观与自定义视图](usage.md#8-条目外观与自定义视图)。
 
 ## 其他功能
 
-- **导航策略**：默认的 `LayoutNavigationPolicy` 按条目的实际布局响应方向键，适配 `HBoxContainer`、`VBoxContainer`、`GridContainer` 等容器；`LinearNavigationPolicy` 用于固定单行或单列，`GridNavigationPolicy` 用于按逻辑坐标排布的网格，`SpatialNavigationPolicy` 用于自由布局。资源赋给 `MenuPage.navigation_policy` 即可，移动默认跳过禁用项，越界默认回到同一行或列的另一端。要写自己的策略，可以从「自定义导航策略」模板开始。
+- **导航策略**：`LayoutNavigationPolicy` 按条目的实际布局响应方向键，适配 `HBoxContainer`、`VBoxContainer`、`GridContainer` 等容器；`LinearNavigationPolicy` 用于固定单行或单列，`GridNavigationPolicy` 用于按逻辑坐标排布的网格，`SpatialNavigationPolicy` 用于自由布局。资源赋给 `MenuPage.navigation_policy` 即可。方向键移动会跳过禁用项；需要到边界后从对侧继续查找时，将 `wrap_navigation` 设为 `true`。要写自己的策略，可以从「自定义导航策略」模板开始。
 - **自定义条目视图**：可以继承 `MenuEntryView` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
 - **编辑器预览**：在检查器里修改页面、条目、策略、皮肤或视图模板，编辑器内可看到对应状态；继承基类的自制视图也有预览。预览不执行动作，也不创建真实业务栈。

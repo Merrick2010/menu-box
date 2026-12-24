@@ -91,7 +91,7 @@ func test_entry_to_state_copies_view_scene() -> void:
 ## 内置 deltarune 预设使用像素字体配色，只显示随焦点变色的标题，并且可以撤销。
 func test_deltarune_preset_and_fallback_to_default_view() -> void:
 	var preset: MenuSkin = load(
-		"res://addons/menu_box/resources/skins/presets/deltarune.tres",
+		"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres",
 	) as MenuSkin
 	expect_not_null(preset, "deltarune 皮肤资源可以加载")
 	if preset == null:
@@ -103,8 +103,22 @@ func test_deltarune_preset_and_fallback_to_default_view() -> void:
 	expect_false(style.show_panel, "deltarune 皮肤不绘制面板")
 	expect_false(style.show_value, "deltarune 皮肤不显示右侧值")
 	expect_eq(style.focus_marker, "", "deltarune 皮肤不使用文本之外的焦点标记")
+	expect_eq(style.minimum_size, Vector2(100.0, 56.0), "deltarune 预设显式保留最小尺寸")
+	expect_eq(style.padding_left, 18, "deltarune 预设显式保留左内边距")
+	expect_eq(style.padding_right, 18, "deltarune 预设显式保留右内边距")
+	expect_eq(style.padding_top, 10, "deltarune 预设显式保留上内边距")
+	expect_eq(style.padding_bottom, 10, "deltarune 预设显式保留下内边距")
+	expect_eq(style.content_separation, 12, "deltarune 预设显式保留内容间距")
+	expect_eq(style.focus_icon_size, Vector2(24.0, 24.0), "deltarune 预设显式保留图标尺寸")
+	expect_eq(style.marker_min_width, 24.0, "deltarune 预设显式保留标记最小宽度")
+	expect_eq(style.name_alignment, HORIZONTAL_ALIGNMENT_CENTER, "deltarune 预设标题居中")
+	expect_eq(style.value_alignment, HORIZONTAL_ALIGNMENT_CENTER, "deltarune 预设值文本居中")
 	expect_eq(style.name_font_size, 32, "deltarune 皮肤使用较大的像素标题字号")
+	expect_eq(style.value_font_size, 24, "deltarune 预设显式保留值文本字号")
+	expect_eq(style.marker_font_size, 26, "deltarune 预设显式保留标记字号")
 	expect_not_null(style.name_font, "deltarune 皮肤指定像素字体")
+	expect_same(style.value_font, style.name_font, "deltarune 预设的值文本使用像素字体")
+	expect_same(style.marker_font, style.name_font, "deltarune 预设的标记使用像素字体")
 	expect_eq(style.name_color, Color(1.0, 1.0, 1.0), "普通标题为白色")
 	expect_eq(style.name_focused_color, Color(1.0, 1.0, 0.0), "聚焦标题为黄色")
 	var entries: Array[MenuEntryState] = [
@@ -168,6 +182,47 @@ func test_deltarune_preset_and_fallback_to_default_view() -> void:
 			restored._name_label.has_theme_font_override("font"),
 			"无皮肤时移除自定义字体覆盖",
 		)
+	_dispose(presenter, container)
+
+
+## 显式空样式会应用可生效的零值，字号则移除覆盖并继承主题，不回退为视图内置外观。
+func test_explicit_zero_style_disables_builtin_visual_defaults() -> void:
+	var style: MenuEntryStyle = MenuEntryStyle.new()
+	var skin: MenuSkin = MenuSkin.new()
+	skin.default_style = style
+	var entries: Array[MenuEntryState] = [_make_entry(&"play", "开始", "进入")]
+	var session: MenuSession = MenuSession.new(MenuState.new(&"zero_style", entries))
+	expect_true(session.set_focus(&"play"), "零值样式测试聚焦可用条目")
+	var stack: MenuStack = MenuStack.new()
+	expect_true(stack.push_session(session), "压入零值样式测试菜单")
+	var container: Control = Control.new()
+	var presenter: MenuPresenter = MenuPresenter.new()
+	presenter.skin = skin
+	presenter.bind(stack, null, container)
+	var view: MenuEntryViewDefault = presenter.get_view(&"play") as MenuEntryViewDefault
+	expect_not_null(view, "零值显式样式仍创建默认条目视图")
+	if view == null:
+		_dispose(presenter, container)
+		return
+	expect_same(view.get_skin_style(), style, "视图保留显式零值样式而非视为未配置")
+	expect_true(view.get_theme_stylebox("panel") is StyleBoxEmpty, "零值样式关闭面板绘制")
+	expect_false(view._value_label.visible, "零值样式隐藏值文本")
+	expect_false(view._arrow_label.visible, "零值样式隐藏空焦点标记")
+	expect_false(view._focus_icon.visible, "零值样式不启用焦点图标")
+	expect_eq(view.custom_minimum_size, Vector2.ZERO, "零值样式应用零最小尺寸")
+	expect_eq(view._margin.get_theme_constant("margin_left"), 0, "零值样式应用零左边距")
+	expect_eq(view._margin.get_theme_constant("margin_right"), 0, "零值样式应用零右边距")
+	expect_eq(view._margin.get_theme_constant("margin_top"), 0, "零值样式应用零上边距")
+	expect_eq(view._margin.get_theme_constant("margin_bottom"), 0, "零值样式应用零下边距")
+	expect_eq(view._row.get_theme_constant("separation"), 0, "零值样式应用零内容间距")
+	expect_false(view._name_label.has_theme_font_size_override("font_size"), "零值样式移除标题字号覆盖")
+	expect_false(view._value_label.has_theme_font_size_override("font_size"), "零值样式移除值字号覆盖")
+	expect_false(view._arrow_label.has_theme_font_size_override("font_size"), "零值样式移除标记字号覆盖")
+	expect_eq(view._name_label.get_theme_font_size("font_size"), 16, "零标题字号继承主题后备字号")
+	expect_eq(view._value_label.horizontal_alignment, HORIZONTAL_ALIGNMENT_LEFT, "零值样式值文本取零枚举")
+	expect_eq(view._name_label.get_theme_color("font_color"), Color.BLACK, "零值样式标题为黑色")
+	expect_eq(view._value_label.get_theme_color("font_color"), Color.BLACK, "零值样式值为黑色")
+	expect_eq(view._arrow_label.get_theme_color("font_color"), Color.BLACK, "零值样式标记为黑色")
 	_dispose(presenter, container)
 
 
@@ -522,7 +577,7 @@ func test_entry_view_base_state_focus_skin_and_preview() -> void:
 ## 展示器预览通道同样把条目专用场景与 deltarune 皮肤传给受管视图。
 func test_editor_preview_uses_entry_view_scene_and_skin() -> void:
 	var preset: MenuSkin = load(
-		"res://addons/menu_box/resources/skins/presets/deltarune.tres",
+		"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres",
 	) as MenuSkin
 	if preset == null:
 		expect_not_null(preset, "编辑器预览测试需要 deltarune 皮肤")

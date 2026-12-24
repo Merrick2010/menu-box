@@ -8,7 +8,7 @@ extends NavigationPolicy
 ## 线性菜单导航策略。
 ##
 ## 按条目列表顺序沿 [member layout_axis] 指定的单轴移动，不使用位置坐标。[br]
-## 跳过默认不可聚焦的条目，可按设置包含禁用条目并开启首尾回绕。[br]
+## 不可聚焦的条目会被跳过，可按设置包含禁用条目并开启首尾回绕。[br]
 ## 始终不会把起点自身作为候选。
 ##
 
@@ -20,11 +20,11 @@ enum LayoutAxis {
 }
 
 
-## 条目的排列轴，默认 [constant LayoutAxis.VERTICAL]。[br]
+## 条目的排列轴。[br]
 ## 决定哪些单位方向有效，以及方向分量如何转换为索引步长。每次查找时读取当前值。
 @export var layout_axis: LayoutAxis = LayoutAxis.VERTICAL
 
-## 到达首尾后是否环回继续查找，默认 [code]true[/code]。[br]
+## 到达首尾后是否环回继续查找。[br]
 ## 开启时用 [code]posmod[/code] 将越界索引折回另一端，仍跳过起点自身。
 ## 关闭时在首个越界索引处停止，前方没有候选即返回 null。
 @export var wrap_navigation: bool = true

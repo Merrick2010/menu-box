@@ -45,10 +45,11 @@ func test_text_marker_remains_default_without_icon() -> void:
 	expect_false(view._focus_icon.visible, "未聚焦时仍不显示纹理节点")
 	var text_style: MenuEntryStyle = MenuEntryStyle.new()
 	text_style.focus_marker = "◆"
+	text_style.focus_icon_size = Vector2(24.0, 24.0)
 	view.apply_skin_style(text_style)
 	expect_false(view._focus_icon.visible, "空纹理样式不启用图标")
 	expect_true(view._arrow_label.visible, "空纹理样式保留文字标记")
-	expect_eq(view._focus_icon.custom_minimum_size, Vector2(24.0, 24.0), "未指定时使用默认图标尺寸")
+	expect_eq(view._focus_icon.custom_minimum_size, Vector2(24.0, 24.0), "指定图标尺寸但无纹理时仅保留预留空间")
 	view.set_focused(true)
 	expect_eq(view._arrow_label.text, "◆", "可直接使用普通 Unicode 标记字符")
 	view.free()
@@ -109,12 +110,13 @@ func test_reapplying_style_restores_text_marker() -> void:
 	var view: MenuEntryViewDefault = _make_view(icon_style)
 	var text_style: MenuEntryStyle = MenuEntryStyle.new()
 	text_style.focus_marker = "★"
+	text_style.marker_font_size = 26
 	view.apply_skin_style(text_style)
 	expect_false(view._focus_icon.visible, "更换为无图标样式后隐藏 TextureRect")
 	expect_null(view._focus_icon.texture, "更换样式后清除旧纹理引用")
 	expect_true(view._arrow_label.visible, "恢复文字标记节点")
 	expect_eq(view._arrow_label.text, "★", "恢复新样式的文字标记")
-	expect_eq(view._arrow_label.get_theme_font_size("font_size"), 26, "恢复默认标记字号")
+	expect_eq(view._arrow_label.get_theme_font_size("font_size"), 26, "恢复文字样式指定的标记字号")
 	view.set_focused(false)
 	expect_eq(view._arrow_label.text, " ", "恢复的文字标记失焦时占位")
 	view.apply_skin_style(null)

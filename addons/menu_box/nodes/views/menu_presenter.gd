@@ -8,7 +8,7 @@ extends Node
 ## 菜单展示器。
 ##
 ## 把活动会话的条目状态同步为 Control 视图，并处理焦点、可见性、鼠标交互与拒绝反馈。[br]
-## 按约定优先级选择预放视图、自定义场景、工厂或默认视图，并按 [member skin] 匹配外观。[br]
+## 按约定优先级选择预放视图、自定义场景、工厂或通用视图，并按 [member skin] 匹配外观。[br]
 ## 只负责呈现，不修改菜单业务状态，也不处理标题、音频或过场动画。[br]
 ## 另提供不连接菜单栈、不修改菜单状态的编辑器预览通道。
 ##
@@ -23,21 +23,21 @@ extends Node
 signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReason)
 
 
-## 承载条目视图的容器控件，默认 [code]null[/code]。[br]
+## 承载条目视图的容器控件。[br]
 ## 受管视图挂为它的直接子节点，并按条目顺序依次移到从索引 0 开始的位置。
 ## 预放视图也只从直接子节点扫描，非 Control 子节点不参与。[br]
 ## 为 null 时无法扫描或同步，运行时保留空视图集合，预览也不会启动。[br]
 ## bind 系列以容器参数覆盖本字段，unbind 保留它。运行时直接赋值后需 refresh。
 @export var view_container: Control = null
 
-## 可选的条目视图模板场景，默认 [code]null[/code]。[br]
+## 可选的条目视图模板场景。[br]
 ## 没有兼容的预放视图且工厂未返回 Control 时，为每个新条目实例化一次。
-## 根节点须为 Control。否则释放非 null 的实例、推送警告并回退为默认视图。[br]
+## 根节点须为 Control。否则释放非 null 的实例、推送警告并回退为通用视图。[br]
 ## 模板实例归展示器管理，移除或清理时摘除并延后释放。
 ## 修改本字段不会自动替换已有视图，需 refresh 或等待该条目创建新视图。
 @export var entry_view_scene: PackedScene = null
 
-## 可选的菜单皮肤，默认 [code]null[/code]。[br]
+## 可选的菜单皮肤。[br]
 ## 每次同步视图时通过 [method MenuSkin.get_style_for] 为条目选择样式，
 ## 再调用视图可选的 apply_skin_style(style) 方法。[br]
 ## 未匹配时传入 null。[br]
@@ -46,35 +46,35 @@ signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReas
 @export var skin: MenuSkin = null
 
 
-## 已绑定并用于展示的菜单栈，默认 [code]null[/code]。[br]
+## 已绑定并用于展示的菜单栈。[br]
 ## 只由 [method bind]、[method bind_session] 写入，由 [method unbind] 清空。
 ## 非 null 时展示器连接其会话切换、状态、焦点与拒绝信号。[br]
 ## 直接给该字段赋值不会建立连接或同步视图。展示器不拥有栈的生命周期。
 var stack: MenuStack = null
 
-## 可选的输入路由器，默认 [code]null[/code]，用于把悬停与左键点击转成菜单意图。[br]
+## 可选的输入路由器，用于把悬停与左键点击转成菜单意图。[br]
 ## 指针处理先检查 [member MenuInputRouter.mouse_input_enabled] 再请求聚焦或激活。
 ## 为 null、该开关关闭或路由器总开关关闭时不生成意图，不播放拒绝反馈。[br]
 ## bind 系列写入本字段，unbind 清空。展示器只引用，不拥有其生命周期。
 var router: MenuInputRouter = null
 
-## 是否固定到指定会话而不是跟随栈顶会话，默认 [code]false[/code]。[br]
+## 是否固定到指定会话而不是跟随栈顶会话。[br]
 ## [method bind] 设为 false，[method bind_session] 设为 true，unbind 恢复 false。[br]
 ## 固定时展示会话取 [member _pinned_session]，各信号处理器也会检查当前活动会话。
 var _is_pinned: bool = false
 
-## 固定展示的会话，仅在 [member _is_pinned] 为 true 时有意义，初始为 [code]null[/code]。[br]
+## 固定展示的会话，仅在 [member _is_pinned] 为 true 时有意义，未绑定时为 [code]null[/code]。[br]
 ## bind_session 写入，bind 与 unbind 清空。可为 null，此时固定展示为空。
 ## 它不必是栈顶，展示器也不拥有其生命周期。
 var _pinned_session: MenuSession = null
 
-## 当前直接监听变化的固定会话，初始为 [code]null[/code]。[br]
+## 当前直接监听变化的固定会话，未绑定时为 [code]null[/code]。[br]
 ## 只由 [_connect_pinned_session] 写入、[_disconnect_pinned_session] 清空。[br]
 ## 重绑时仍用本字段断开旧会话，不依赖已经写入的新目标。它只为不在栈顶的固定会话
 ## 补发同步通知，不拥有会话。
 var _signal_session: MenuSession = null
 
-## 可选的条目视图工厂，初始为无效的 [code]Callable()[/code]。[br]
+## 可选的条目视图工厂，未设置时取无效的 [code]Callable()[/code]。[br]
 ## 需要新视图且无兼容预放视图时，以 [code](p_entry: MenuEntryState)[/code] 同步调用它。[br]
 ## 示例参数名：[code]p_entry[/code] 是待创建视图的完整条目状态，可按实现需要改名。[br]
 ## 返回类型须为 [Control]。[br]
@@ -82,17 +82,17 @@ var _signal_session: MenuSession = null
 ## 已复用的视图不会再次调用工厂。运行时可赋值，变更后需 refresh 才重建现有视图。
 var entry_view_factory: Callable = Callable()
 
-## 运行时通道的 entry id 到视图实例映射，初始为空。[br]
+## 运行时通道的 entry id 到视图实例映射，可为空。[br]
 ## 包含采用的预放视图与展示器创建的受管视图，不含未采用的预放候选。
 ## 由 [method _sync_views] 填充、[method _remove_view] 删除，清理或切换会话时清空。
 var _views: Dictionary[StringName, Control] = {}
 
-## 运行时映射中每个 entry id 对应的条目 kind，初始为空。[br]
+## 运行时映射中每个 entry id 对应的条目 kind，可为空。[br]
 ## 在创建或采用视图时记录 entry.kind，与当前 kind 不同则重建该视图。
 ## 与 [member _views] 同步增删，不保存未采用预放视图声明的 kind。
 var _view_kinds: Dictionary[StringName, StringName] = {}
 
-## 从容器直接子节点扫描到的候选预放视图，按 entry id 索引，初始为空。[br]
+## 从容器直接子节点扫描到的候选预放视图，按 entry id 索引，可为空。[br]
 ## 每个 id 只保留先扫描到的合法候选。重新扫描会先清空整组映射，再按当前节点填充。
 ## 展示器只借用被采用的视图，不拥有这些场景节点的生命周期。
 var _scene_views: Dictionary[StringName, Control] = {}
@@ -101,51 +101,51 @@ var _scene_views: Dictionary[StringName, Control] = {}
 ## 缺失、空值或空 StringName 表示通配。非空时须与条目 kind 相等才可采用。
 var _scene_view_kinds: Dictionary[StringName, StringName] = {}
 
-## 运行时映射中当前采用自场景预放的 entry id 集合，值仅作标记，初始为空。[br]
+## 运行时映射中当前采用自场景预放的 entry id 集合，值仅作标记，可为空。[br]
 ## [method _create_view] 采用预放视图时写入，[method _remove_view] 据此只隐藏并
 ## 清除焦点外观，而不摘除或释放。移除时从集合擦除。
 var _adopted_ids: Dictionary[StringName, bool] = {}
 
-## 编辑器预览通道当前读取的会话，初始为 [code]null[/code]。[br]
+## 编辑器预览通道当前读取的会话，未绑定时为 [code]null[/code]。[br]
 ## [method preview_session] 设置，[method clear_editor_preview] 清空。
 ## 展示器只读取其 state，不修改也不拥有该会话。
 var _preview_session: MenuSession = null
 
-## 编辑器预览通道的 entry id 到视图实例映射，初始为空。[br]
+## 编辑器预览通道的 entry id 到视图实例映射，可为空。[br]
 ## 包含采用的预放视图与预览临时创建的视图，按 id 与 kind 复用。
 ## 由 [method _sync_preview_views] 维护，与运行时 [member _views] 分离。
 var _preview_views: Dictionary[StringName, Control] = {}
 
-## 编辑器预览映射中每个 entry id 创建或采用视图时的条目 kind，初始为空。[br]
+## 编辑器预览映射中每个 entry id 创建或采用视图时的条目 kind，可为空。[br]
 ## 用于识别 kind 变化并重建预览视图。与 [member _preview_views] 同步增删。
 var _preview_kinds: Dictionary[StringName, StringName] = {}
 
-## 编辑器预览通道中当前采用自场景预放的 entry id 集合，值仅作标记，初始为空。[br]
+## 编辑器预览通道中当前采用自场景预放的 entry id 集合，值仅作标记，可为空。[br]
 ## [method _remove_preview_view] 据此恢复原可见性与独立预览外观，不摘除或释放视图。
 var _preview_adopted_ids: Dictionary[StringName, bool] = {}
 
-## 编辑器预览启动时记录的预放视图原始 visible，按 entry id 索引，初始为空。[br]
+## 编辑器预览启动时记录的预放视图原始 visible，按 entry id 索引，可为空。[br]
 ## 结束预览或移除采用的视图时据此恢复。只记录可见性，不记录原始子节点顺序。
 var _preview_original_visibility: Dictionary[StringName, bool] = {}
 
-## 当前是否处于编辑器预览通道，初始为 [code]false[/code]。[br]
+## 当前是否处于编辑器预览通道，仅在编辑器预览期间为 [code]true[/code]。[br]
 ## [method preview_session] 收到非 null 会话且 view_container 非 null 时置为 true，
 ## [method clear_editor_preview] 复位。[method refresh] 据此选择重建预览或运行时视图。
 var _is_editor_preview_active: bool = false
 
-## 激活编辑器预览时使用的容器，即当时的 view_container，初始为 [code]null[/code]。[br]
+## 激活编辑器预览时使用的容器，即当时的 view_container，未绑定时为 [code]null[/code]。[br]
 ## 预览同步用它检查父节点并调整顺序。重复预览时与当前 view_container 比较决定是否重启。
 var _preview_container: Control = null
 
-## 当前连接布局变化通知的运行时容器，初始为 [code]null[/code]。[br]
+## 当前连接布局变化通知的运行时容器，未绑定时为 [code]null[/code]。[br]
 ## 绑定运行时容器时记录，重新绑定或解绑时断开旧通知。为 null 时不监听布局变化。
 var _layout_container: Control = null
 
-## 本次路由意图对应的条目视图，初始为 null。[br]
+## 本次路由意图对应的条目视图，未绑定时为 null。[br]
 ## 在意图派发前记录，结果通知到达后据此选择需要播放提示音的条目。
 var _feedback_view: Control = null
 
-## 本次路由意图对应条目的样式，初始为 null。[br]
+## 本次路由意图对应条目的样式，未绑定时为 null。[br]
 ## 在意图派发前从皮肤解析，结果通知到达后用于取得对应槽位的提示音。
 var _feedback_style: MenuEntryStyle = null
 
@@ -155,8 +155,8 @@ var _feedback_style: MenuEntryStyle = null
 ## 重复调用不会保留旧会话的视图或旧栈连接。[br]
 ## [param p_stack] 是要跟随的菜单栈，可为 null。此时仍保存路由器和容器、扫描并隐藏
 ## 预放候选，但不连接信号也不建立视图。[br]
-## [param p_router] 是可选鼠标路由器，默认 null 表示忽略视图上的指针操作。[br]
-## [param p_container] 是可选目标容器，默认 null。传入时覆盖 [member view_container]。[br]
+## [param p_router] 是可选鼠标路由器。[br]
+## [param p_container] 是可选目标容器。传入时覆盖 [member view_container]。[br]
 ## 无返回值，不拥有传入对象，也不修改固定目标以外的业务状态。
 func bind(
 	p_stack: MenuStack,
@@ -177,8 +177,8 @@ func bind(
 ## 不连接信号，即使固定会话非 null 也不会首次同步视图。[br]
 ## [param p_session] 是要固定展示的会话，可为 null。为 null 时不建立视图，
 ## 直到宿主重新绑定或切换固定目标。[br]
-## [param p_router] 是可选鼠标路由器，默认 null 表示忽略指针交互。[br]
-## [param p_container] 是可选目标容器，默认 null。传入时覆盖 [member view_container]。[br]
+## [param p_router] 是可选鼠标路由器。[br]
+## [param p_container] 是可选目标容器。传入时覆盖 [member view_container]。[br]
 ## 无返回值，不修改会话或栈的业务状态。
 func bind_session(
 	p_stack: MenuStack,
@@ -294,7 +294,7 @@ func refresh() -> void:
 ## 否则先清理旧预览。当前 view_container 为 null 时直接返回。有效时激活预览，
 ## 记录容器、扫描直接子节点并保存预放视图原可见性，再同步。[br]
 ## 新视图优先级为兼容的预放视图、条目自己的 view_scene、有效的工厂 Control、
-## 全局视图场景、默认 MenuEntryViewDefault。
+## 全局视图场景、通用 [MenuEntryViewDefault]。
 ## 新建实例不设 owner。无返回值，不修改 p_session、栈或路由器的绑定。
 func preview_session(p_session: MenuSession) -> void:
 	if p_session == null:
@@ -635,7 +635,7 @@ func _attach_view(p_view: Control) -> void:
 ## 3. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
 ## 4. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
 ## 时释放该实例、push_warning 后回退。实例化为 null 时也回退。[br]
-## 5. 新建并返回默认 [MenuEntryViewDefault]。[br]
+## 5. 新建并返回。[br]
 ## 不设置 owner、父节点或 visible，不隐藏不采用的候选。无信号或状态副作用。
 func _create_view(
 	p_entry: MenuEntryState,
@@ -669,7 +669,7 @@ func _create_view(
 			return instance as Control
 		if instance != null:
 			instance.free()
-		push_warning("MenuPresenter.entry_view_scene 的根节点不是 Control，已回退默认视图。")
+		push_warning("MenuPresenter.entry_view_scene 的根节点不是 Control，已回退通用视图。")
 	return MenuEntryViewDefault.new()
 
 
@@ -677,7 +677,7 @@ func _create_view(
 ## [param p_view] 是受管视图，调用方保证非 null。[br]
 ## [param p_entry] 是最新条目状态，用于按 id 与 kind 匹配样式。[br]
 ## 用 has_method 做鸭子类型检查，只调用实现了 apply_skin_style 的视图。
-## 未配置 [member skin] 或没有匹配样式时仍传入 null，让可重置的视图恢复默认外观。
+## 未配置 [member skin] 或没有匹配样式时仍传入 null，让可重置的视图恢复内置外观。
 func _apply_view_skin(p_view: Control, p_entry: MenuEntryState) -> void:
 	if not p_view.has_method("apply_skin_style"):
 		return
@@ -795,7 +795,7 @@ func _on_native_focus_requested(p_entry_id: StringName) -> void:
 
 
 ## 扫描 [member view_container] 的直接子节点，重建候选预放视图及 kind 映射。[br]
-## [param p_hide] 为 true（默认）时隐藏每个识别出的候选以等待采用。预览首次启动
+## [param p_hide] 为 true 时隐藏所有候选预放视图，预览首次启动
 ## 传 false 以保留场景可见性，并由 [method preview_session] 另行记录原值。[br]
 ## 先清空两个候选映射，容器为 null 时直接返回。按子节点顺序只接受 Control，
 ## 它须同时实现 get_entry_id 与 apply_state，且前者返回 StringName 或 String。[br]
@@ -910,7 +910,7 @@ func _sync_preview_views() -> void:
 ## [param p_entry_id] 是要移除的预览条目标识。先擦除 [member _preview_views]、
 ## [member _preview_kinds] 与该 id 的 [member _preview_adopted_ids] 标记。[br]
 ## 记录为 null 或实例已无效时到此返回。若此前标记为采用，则恢复记录的原可见性
-## （缺省 true）。有 show_editor_preview 就调用它，否则仅在视图实现了
+## （未记录时按 true 处理）。有 show_editor_preview 就调用它，否则仅在视图实现了
 ## set_focused 时调用它以清除焦点外观。预放视图留在容器不释放，也不还原原始子节点位置。[br]
 ## 否则是临时视图：从父节点摘除并 queue_free 延后释放。无返回值。
 func _remove_preview_view(p_entry_id: StringName) -> void:

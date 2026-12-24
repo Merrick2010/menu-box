@@ -7,7 +7,7 @@ extends GridNavigationPolicy
 ##
 ## 自动布局菜单导航策略。
 ##
-## 由 [MenuSession] 默认使用，按 [MenuEntryState.view_rect] 的实际控件布局支持横向、
+## 由 [MenuSession] 使用，按 [MenuEntryState.view_rect] 的实际控件布局支持横向、
 ## 纵向和网格移动。尚未展示的会话退回按条目顺序纵向移动。[br]
 ## 回绕、跳过不可聚焦条目和禁用聚焦规则继承自 [GridNavigationPolicy]。
 ##

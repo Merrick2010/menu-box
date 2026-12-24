@@ -19,7 +19,7 @@ extends Node
 signal session_created(session: MenuSession, payload: Variant)
 
 
-## 页面标识，默认 [code]&""[/code]。由控制器注册为上下文中的页面键，
+## 页面标识。由控制器注册为上下文中的页面键，
 ## 并写入新 [MenuState.page_id]。[br]
 ## 在控制器内必须非空且唯一，重复页面在 setup 收集时被报告并跳过。[br]
 ## 正式创建会话时为空会推送错误并返回 null。编辑器预览允许为空，
@@ -28,21 +28,21 @@ signal session_created(session: MenuSession, payload: Variant)
 @export var page_id: StringName = &""
 
 ## 首次创建会话时尝试设置的焦点。[br]
-## 默认 [code]&""[/code]，表示不额外设置，沿用状态初始化选出的焦点。[br]
+## 表示不额外设置，沿用状态初始化选出的焦点。[br]
 ## 非空时调用 [method MenuState.set_focus]。目标不存在、隐藏、禁用或不可聚焦时设置失败，[br]
 ## 保留首个可聚焦条目。这里不启用禁用聚焦，即使策略允许聚焦禁用条目也不会选中它。[br]
 ## 只在新状态创建时应用（含预览），命中缓存不会重设焦点。可在 [signal session_created] 中调整。
 @export var initial_focus_id: StringName = &""
 
 ## 页面导航策略。[br]
-## 默认 null，构造新 [MenuSession] 时传入，并由会话回退为按实际控件布局导航的
+## 构造新 [MenuSession] 时传入，并由会话回退为按实际控件布局导航的
 ## [LayoutNavigationPolicy]。[br]
 ## 只在新会话构造时读取。之后修改本属性不会替换已缓存会话的 [member MenuSession.policy]，[br]
 ## 可修改活动会话的 policy，或调用 [method invalidate] 后重建会话。
 @export var navigation_policy: NavigationPolicy = null
 
 ## 是否缓存并复用会话。[br]
-## 默认 [code]true[/code]。[method create_session] 直接返回 [member _session]，
+## [method create_session] 直接返回 [member _session]，
 ## 保留焦点、值与 metadata，[br]
 ## 不再读取子节点或发出 [signal session_created]，并忽略新载荷。[br]
 ## 为 [code]false[/code] 时每次新建会话且不更新 [member _session]。切换本属性本身不清除旧缓存，[br]
@@ -50,14 +50,14 @@ signal session_created(session: MenuSession, payload: Variant)
 @export var reuse_session: bool = true
 
 
-## 启用复用时使用的缓存会话，默认 null。[br]
+## 启用复用时使用的缓存会话。[br]
 ## 仅在 [member reuse_session] 为 [code]true[/code] 且成功新建时写入。命中缓存不改变它，[br]
 ## [method invalidate] 将其清空，[member reuse_session] 为 [code]false[/code] 时
 ## 新建会话也不更新它。[br]
 ## 关闭复用不会清空该引用，因此仍可能通过 [method get_cached_session] 读到先前缓存。
 var _session: MenuSession = null
 
-## 最近一次收集条目时是否未遇到缺失或重复的 id，默认 [code]true[/code]。[br]
+## 最近一次收集条目时是否未遇到缺失或重复的 id。[br]
 ## [method create_session] 与 [method create_preview_session] 每次收集前先设为
 ## [code]true[/code]。[br]
 ## [method _collect_entries] 遇到空 id 或重复 id 时设为 [code]false[/code]，调用方据此返回 null。
@@ -66,7 +66,7 @@ var _is_collection_valid: bool = true
 
 ## 作为 [MenuContext] 的页面工厂被调用，返回缓存的或新建的会话。[br]
 ## [param _p_context] 调用方传入的菜单上下文。当前实现不使用也不保存，仅用于匹配工厂签名。[br]
-## [param p_payload] 页面载荷，默认 null。新建成功后原样随 [signal session_created] 发出，[br]
+## [param p_payload] 页面载荷。新建成功后原样随 [signal session_created] 发出，[br]
 ## 页面不解释或写入条目。命中缓存时完全忽略。[br]
 ## 启用复用且已有 [member _session] 时直接返回该会话，不重新校验页面或条目。[br]
 ## 否则读取当前节点声明并收集条目。[member page_id] 为空、条目 id 为空或重复、[br]
@@ -104,7 +104,7 @@ func create_session(_p_context: MenuContext, p_payload: Variant = null) -> MenuS
 ## [member page_id] 为空时改用 [code]&"__preview__"[/code] 作为临时页面标识，仍可预览。[br]
 ## 条目收集失败（空或重复 id）时返回 null。[MenuState] 的条目数量校验失败时也返回 null。[br]
 ## 成功时返回新建 [MenuSession]，按 [member initial_focus_id] 尝试设置焦点，[br]
-## [member navigation_policy] 为 null 时使用默认布局导航策略。结果不进入任何缓存。
+## [member navigation_policy] 为 null 时使用内置布局导航策略。结果不进入任何缓存。
 func create_preview_session() -> MenuSession:
 	var entries: Array[MenuEntryState] = []
 	var seen: Dictionary[StringName, bool] = {}

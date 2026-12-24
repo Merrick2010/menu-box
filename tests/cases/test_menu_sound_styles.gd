@@ -2,20 +2,41 @@ extends MenuTestCase
 
 
 ##
-## 菜单提示音、中性默认样式与蓝色预设的回归测试。
+## 菜单提示音、零值条目样式与蓝色预设的回归测试。
 ##
 
 
-## 确认提示音测试资源。
-const CONFIRM_STREAM: AudioStreamWAV = preload("res://addons/menu_box/resources/sounds/confirm.wav")
+## 当前测试实例使用的确认音。
+var _confirm_stream: AudioStreamWAV
 
-## 取消提示音测试资源。
-const CANCEL_STREAM: AudioStreamWAV = preload("res://addons/menu_box/resources/sounds/cancel.wav")
+## 当前测试实例使用的取消音。
+var _cancel_stream: AudioStreamWAV
 
-## 禁用确认提示音测试资源。
-const DISABLED_STREAM: AudioStreamWAV = preload(
-	"res://addons/menu_box/resources/sounds/disabled_confirm.wav"
-)
+## 当前测试实例使用的禁用确认音。
+var _disabled_stream: AudioStreamWAV
+
+
+## 为每个测试实例生成三段音高不同的一秒内存 WAV，不读取项目音频文件。
+func _init() -> void:
+	_confirm_stream = _create_test_stream(440.0)
+	_cancel_stream = _create_test_stream(660.0)
+	_disabled_stream = _create_test_stream(880.0)
+
+
+## 返回指定频率的短单声道 16 位 PCM 流，供真实播放器播放。
+func _create_test_stream(p_frequency: float) -> AudioStreamWAV:
+	var stream: AudioStreamWAV = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	var sample_count: int = int(float(stream.mix_rate) * 1.0)
+	var samples: PackedByteArray = PackedByteArray()
+	samples.resize(sample_count * 2)
+	for index: int in range(sample_count):
+		var phase: float = TAU * p_frequency * float(index) / float(stream.mix_rate)
+		samples.encode_s16(index * 2, int(sin(phase) * 8000.0))
+	stream.data = samples
+	return stream
 
 
 ## 返回可用的菜单条目状态。
@@ -87,19 +108,43 @@ func _free_sound_controller(p_controller: MenuController) -> void:
 	await (Engine.get_main_loop() as SceneTree).process_frame
 
 
-## 默认条目样式使用中性灰色，旧的蓝色外观仍可由预设加载。
-func test_neutral_default_style_and_blue_preset() -> void:
+## 条目样式属性全部零值，蓝色预设显式保留原布局与配色。
+func test_zero_style_and_explicit_blue_preset() -> void:
 	var style: MenuEntryStyle = MenuEntryStyle.new()
-	expect_null(style.sound, "默认样式不配置提示音")
-	expect_eq(style.name_color, Color(0.92, 0.92, 0.92), "默认标题为中性浅灰")
-	expect_eq(style.name_focused_color, Color(1.0, 1.0, 1.0), "默认聚焦标题为白色")
-	expect_eq(style.value_color, Color(0.72, 0.72, 0.72), "默认值为中性灰")
-	expect_eq(style.marker_color, Color(0.85, 0.85, 0.85), "默认焦点标记为浅灰")
-	expect_null(style.normal_panel, "默认面板使用中性深灰回退")
-	expect_null(style.focused_panel, "默认聚焦面板使用浅灰描边回退")
-	expect_null(style.disabled_panel, "默认禁用面板使用暗灰回退")
+	expect_eq(style.minimum_size, Vector2.ZERO, "最小尺寸为零向量")
+	expect_eq(style.padding_left, 0, "左内边距为零")
+	expect_eq(style.padding_right, 0, "右内边距为零")
+	expect_eq(style.padding_top, 0, "上内边距为零")
+	expect_eq(style.padding_bottom, 0, "下内边距为零")
+	expect_eq(style.content_separation, 0, "内容间距为零")
+	expect_false(style.show_panel, "不显示面板")
+	expect_false(style.show_value, "不显示值文本")
+	expect_eq(style.focus_marker, "", "焦点标记为空字符串")
+	expect_null(style.focus_icon, "焦点图标为空")
+	expect_eq(style.focus_icon_size, Vector2.ZERO, "焦点图标尺寸为零向量")
+	expect_eq(style.marker_min_width, 0.0, "标记最小宽度为零")
+	expect_eq(style.name_alignment, HORIZONTAL_ALIGNMENT_LEFT, "标题对齐取零值枚举")
+	expect_eq(style.value_alignment, HORIZONTAL_ALIGNMENT_LEFT, "值文本对齐取零值枚举")
+	expect_null(style.name_font, "标题字体为空")
+	expect_null(style.value_font, "值文本字体为空")
+	expect_null(style.marker_font, "标记字体为空")
+	expect_eq(style.name_font_size, 0, "标题字号为零")
+	expect_eq(style.value_font_size, 0, "值文本字号为零")
+	expect_eq(style.marker_font_size, 0, "标记字号为零")
+	expect_eq(style.name_color, Color.BLACK, "普通标题颜色为黑色")
+	expect_eq(style.name_focused_color, Color.BLACK, "聚焦标题颜色为黑色")
+	expect_eq(style.name_disabled_color, Color.BLACK, "禁用标题颜色为黑色")
+	expect_eq(style.value_color, Color.BLACK, "普通值文本颜色为黑色")
+	expect_eq(style.value_focused_color, Color.BLACK, "聚焦值文本颜色为黑色")
+	expect_eq(style.value_disabled_color, Color.BLACK, "禁用值文本颜色为黑色")
+	expect_eq(style.marker_color, Color.BLACK, "焦点标记颜色为黑色")
+	expect_eq(style.marker_disabled_color, Color.BLACK, "禁用焦点标记颜色为黑色")
+	expect_null(style.normal_panel, "普通面板为空")
+	expect_null(style.focused_panel, "聚焦面板为空")
+	expect_null(style.disabled_panel, "禁用面板为空")
+	expect_null(style.sound, "提示音为空")
 	var blue_skin: MenuSkin = load(
-		"res://addons/menu_box/resources/skins/presets/blue.tres"
+		"res://addons/menu_box/resources/menu_skins/presets/blue.tres"
 	) as MenuSkin
 	expect_not_null(blue_skin, "蓝色预设仍作为菜单皮肤提供")
 	if blue_skin == null:
@@ -108,39 +153,87 @@ func test_neutral_default_style_and_blue_preset() -> void:
 	expect_not_null(blue, "蓝色预设带默认样式")
 	if blue == null:
 		return
+	expect_eq(blue.minimum_size, Vector2(420.0, 56.0), "蓝色预设显式保留最小尺寸")
+	expect_eq(blue.padding_left, 18, "蓝色预设显式保留左内边距")
+	expect_eq(blue.padding_right, 18, "蓝色预设显式保留右内边距")
+	expect_eq(blue.padding_top, 10, "蓝色预设显式保留上内边距")
+	expect_eq(blue.padding_bottom, 10, "蓝色预设显式保留下内边距")
+	expect_eq(blue.content_separation, 12, "蓝色预设显式保留内容间距")
+	expect_true(blue.show_panel, "蓝色预设显式保留面板")
+	expect_true(blue.show_value, "蓝色预设显式保留值文本")
+	expect_eq(blue.focus_marker, ">", "蓝色预设显式保留文字焦点标记")
+	expect_null(blue.focus_icon, "蓝色预设不使用焦点图标")
+	expect_eq(blue.focus_icon_size, Vector2(24.0, 24.0), "蓝色预设显式保留焦点图标尺寸")
+	expect_eq(blue.marker_min_width, 24.0, "蓝色预设显式保留标记最小宽度")
+	expect_eq(blue.name_alignment, HORIZONTAL_ALIGNMENT_LEFT, "蓝色预设标题左对齐")
+	expect_eq(blue.value_alignment, HORIZONTAL_ALIGNMENT_RIGHT, "蓝色预设值文本右对齐")
+	expect_null(blue.name_font, "蓝色预设标题沿用视图内置字体")
+	expect_null(blue.value_font, "蓝色预设值文本沿用视图内置字体")
+	expect_null(blue.marker_font, "蓝色预设标记沿用视图内置字体")
+	expect_eq(blue.name_font_size, 28, "蓝色预设显式保留标题字号")
+	expect_eq(blue.value_font_size, 24, "蓝色预设显式保留值文本字号")
+	expect_eq(blue.marker_font_size, 26, "蓝色预设显式保留标记字号")
 	expect_eq(blue.name_color, Color(0.93, 0.95, 1.0), "蓝色预设保留普通文字配色")
 	expect_eq(blue.name_focused_color, Color(1.0, 0.96, 0.8), "蓝色预设保留聚焦文字配色")
-	expect_null(blue.sound, "蓝色预设默认静音")
+	expect_eq(blue.name_disabled_color, Color(0.45, 0.48, 0.57), "蓝色预设保留禁用标题配色")
+	expect_eq(blue.value_color, Color(0.72, 0.8, 1.0), "蓝色预设保留普通值文本配色")
+	expect_eq(blue.value_focused_color, Color(1.0, 0.9, 0.62), "蓝色预设保留聚焦值文本配色")
+	expect_eq(blue.value_disabled_color, Color(0.4, 0.44, 0.55), "蓝色预设保留禁用值文本配色")
+	expect_eq(blue.marker_color, Color(1.0, 0.85, 0.35), "蓝色预设保留焦点标记配色")
+	expect_eq(blue.marker_disabled_color, Color(0.45, 0.48, 0.57), "蓝色预设保留禁用标记配色")
+	expect_null(blue.sound, "蓝色预设不带预置提示音")
 	expect_not_null(blue.normal_panel as StyleBoxFlat, "蓝色预设带普通面板")
 	expect_not_null(blue.focused_panel as StyleBoxFlat, "蓝色预设带聚焦面板")
 	expect_not_null(blue.disabled_panel as StyleBoxFlat, "蓝色预设带禁用面板")
 
 
-## 内置提示音资源三个槽位均为独立 WAV，且内容非空。
-func test_default_menu_sound_resource_contains_three_tones() -> void:
-	var sound: MenuSound = load(
-		"res://addons/menu_box/resources/sounds/default_menu_sound.tres",
-	) as MenuSound
-	expect_not_null(sound, "默认提示音资源可以加载")
-	if sound == null:
-		return
-	expect_same(sound.confirm_sound, CONFIRM_STREAM, "确认槽引用默认确认 WAV")
-	expect_same(sound.cancel_sound, CANCEL_STREAM, "取消槽引用默认取消 WAV")
-	expect_same(sound.disabled_confirm_sound, DISABLED_STREAM, "禁用确认槽引用默认禁用 WAV")
-	expect_true(sound.confirm_sound.data.size() > 0, "确认 WAV 包含 PCM 数据")
-	expect_true(sound.cancel_sound.data.size() > 0, "取消 WAV 包含 PCM 数据")
-	expect_true(sound.disabled_confirm_sound.data.size() > 0, "禁用 WAV 包含 PCM 数据")
-	expect_ne(sound.confirm_sound.data, sound.cancel_sound.data, "确认与取消不是同一音色")
-	expect_ne(sound.confirm_sound.data, sound.disabled_confirm_sound.data, "确认与禁用不是同一音色")
+## 插件不携带内置音频，三个槽位为空，测试夹具全部由内存合成。
+func test_no_bundled_audio_assets_and_memory_tones() -> void:
+	var old_directory: String = "res://addons/menu_box/resources/sounds"
+	expect_false(
+		DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(old_directory)),
+		"旧的声音资源目录已删除",
+	)
+	for file_name: String in [
+		"default_menu_sound.tres",
+		"confirm.wav",
+		"cancel.wav",
+		"disabled_confirm.wav",
+	]:
+		expect_false(
+			FileAccess.file_exists(old_directory.path_join(file_name)),
+			"旧的内置声音文件已删除：%s" % file_name,
+		)
+	var sound_directory: String = "res://addons/menu_box/resources/menu_sounds"
+	expect_true(
+		FileAccess.file_exists(sound_directory.path_join("menu_sound.gd")),
+		"可选的 MenuSound 脚本仍在新目录提供",
+	)
+	var directory: DirAccess = DirAccess.open(sound_directory)
+	expect_not_null(directory, "提示音资源目录可读取")
+	if directory != null:
+		for file_name: String in directory.get_files():
+			expect_false(
+				file_name.get_extension() in ["wav", "ogg", "mp3", "tres"],
+				"提示音目录不含预置音频资源：%s" % file_name,
+			)
+	var sound: MenuSound = MenuSound.new()
+	expect_null(sound.confirm_sound, "确认槽没有预置流")
+	expect_null(sound.cancel_sound, "取消槽没有预置流")
+	expect_null(sound.disabled_confirm_sound, "禁用确认槽没有预置流")
+	for stream: AudioStreamWAV in [_confirm_stream, _cancel_stream, _disabled_stream]:
+		expect_true(stream.data.size() > 0, "内存夹具包含 PCM 数据")
+	expect_ne(_confirm_stream.data, _cancel_stream.data, "确认与取消不是同一音色")
+	expect_ne(_confirm_stream.data, _disabled_stream.data, "确认与禁用不是同一音色")
 
 
 ## 实际处理结果决定播放哪个槽，空栈、未触发或被拒绝的非禁用操作静音。
-func test_actual_results_select_builtin_sound() -> void:
+func test_actual_results_select_view_sound() -> void:
 	var style: MenuEntryStyle = MenuEntryStyle.new()
 	var sound: MenuSound = MenuSound.new()
-	sound.confirm_sound = CONFIRM_STREAM
-	sound.cancel_sound = CANCEL_STREAM
-	sound.disabled_confirm_sound = DISABLED_STREAM
+	sound.confirm_sound = _confirm_stream
+	sound.cancel_sound = _cancel_stream
+	sound.disabled_confirm_sound = _disabled_stream
 	style.sound = sound
 	var controller: MenuController = _create_sound_controller(style)
 	var router: MenuInputRouter = controller.router
@@ -162,7 +255,7 @@ func test_actual_results_select_builtin_sound() -> void:
 	expect_eq(enabled_player.bus, &"Master", "视图播放器使用 Master 总线")
 	expect_eq(enabled_player.volume_db, 0.0, "视图播放器不额外调整音量")
 	router.route_intent(MenuIntent.confirm())
-	expect_same(enabled_player.stream, CONFIRM_STREAM, "可用条目确认被接受时由自身视图播放确认音")
+	expect_same(enabled_player.stream, _confirm_stream, "可用条目确认被接受时由自身视图播放确认音")
 	expect_true(enabled_player.playing, "可用条目视图的播放器正在播放确认音")
 	expect_null(disabled_player.stream, "其它条目的播放器不参与本次发声")
 	expect_same(enabled_view.get_feedback_player(), enabled_player, "重复发声不创建新播放器")
@@ -175,14 +268,14 @@ func test_actual_results_select_builtin_sound() -> void:
 	expect_null(disabled_player.stream, "移动焦点不触发其它视图发声")
 	expect_true(session.state.set_focus(&"disabled", true), "测试直接聚焦禁用条目")
 	router.route_intent(MenuIntent.confirm())
-	expect_same(disabled_player.stream, DISABLED_STREAM, "禁用确认由被拒绝的条目视图播放禁用音")
+	expect_same(disabled_player.stream, _disabled_stream, "禁用确认由被拒绝的条目视图播放禁用音")
 	expect_null(enabled_player.stream, "禁用拒绝不串到其它视图播放器")
 	session.state.set_focus(&"enabled")
 	enabled_player.stream = null
 	router.route_intent(MenuIntent.confirm())
-	expect_same(enabled_player.stream, CONFIRM_STREAM, "再次确认由当前焦点视图重新播放确认音")
+	expect_same(enabled_player.stream, _confirm_stream, "再次确认由当前焦点视图重新播放确认音")
 	router.route_intent(MenuIntent.cancel())
-	expect_same(enabled_player.stream, CANCEL_STREAM, "根页面接受取消请求时由来源视图播放取消音")
+	expect_same(enabled_player.stream, _cancel_stream, "根页面接受取消请求时由来源视图播放取消音")
 	expect_true(enabled_player.playing, "取消音正在同一视图播放器上播放")
 	enabled_player.stop()
 	enabled_player.stream = null
@@ -192,7 +285,7 @@ func test_actual_results_select_builtin_sound() -> void:
 	router.route_intent(MenuIntent.confirm())
 	expect_null(enabled_player.stream, "样式未配置对应声音时静音")
 	controller.presenter.skin = null
-	sound.confirm_sound = CONFIRM_STREAM
+	sound.confirm_sound = _confirm_stream
 	enabled_player.stop()
 	enabled_player.stream = null
 	router.route_intent(MenuIntent.confirm())
@@ -204,12 +297,12 @@ func test_actual_results_select_builtin_sound() -> void:
 func test_entry_styles_router_entries_and_direct_stack_dispatch() -> void:
 	var default_style: MenuEntryStyle = MenuEntryStyle.new()
 	var default_sound: MenuSound = MenuSound.new()
-	default_sound.confirm_sound = CONFIRM_STREAM
+	default_sound.confirm_sound = _confirm_stream
 	default_style.sound = default_sound
 	var special_style: MenuEntryStyle = MenuEntryStyle.new()
 	var special_sound: MenuSound = MenuSound.new()
-	special_sound.confirm_sound = CANCEL_STREAM
-	special_sound.disabled_confirm_sound = DISABLED_STREAM
+	special_sound.confirm_sound = _cancel_stream
+	special_sound.disabled_confirm_sound = _disabled_stream
 	special_style.sound = special_sound
 	var controller: MenuController = _create_sound_controller(default_style)
 	controller.presenter.skin.kind_styles[&"choice"] = special_style
@@ -243,14 +336,14 @@ func test_entry_styles_router_entries_and_direct_stack_dispatch() -> void:
 	expect_eq(processed.size(), 1, "一次激活只发出一个处理完成信号")
 	expect_not_null(processed[0][&"entry"], "处理完成信号携带派发前的焦点条目")
 	expect_eq((processed[0][&"entry"] as MenuEntryState).id, &"enabled", "派发前焦点为普通条目")
-	expect_same(special_player.stream, CANCEL_STREAM, "鼠标激活特殊条目由被激活条目视图播放其类型样式音频")
+	expect_same(special_player.stream, _cancel_stream, "鼠标激活特殊条目由被激活条目视图播放其类型样式音频")
 	expect_null(enabled_player.stream, "原焦点视图不错误播放被激活条目的音频")
 	expect_same(special_view.get_feedback_player(), special_player, "特殊条目复用自己的播放器")
 	controller.presenter.skin.id_styles[&"disabled"] = special_style
 	special_player.stop()
 	special_player.stream = null
 	expect_true(controller.router.activate_entry(&"disabled"), "鼠标激活禁用条目仍被路由")
-	expect_same(disabled_player.stream, DISABLED_STREAM, "禁用激活由被激活条目视图读取样式上的禁用确认音")
+	expect_same(disabled_player.stream, _disabled_stream, "禁用激活由被激活条目视图读取样式上的禁用确认音")
 	expect_true(controller.router.focus_entry(&"hidden"), "鼠标悬停入口仍被路由")
 	enabled_player.stop()
 	disabled_player.stop()

@@ -27,39 +27,39 @@ enum DisplayMode {
 
 
 ## 通过菜单上下文打开子菜单时使用的页面标识。
-## 默认空标识。接入或运行时登记时要求非空且不与其他页面冲突，
+## 接入或运行时登记时要求非空且不与其他页面冲突，
 ## 并且必须等于首次实例化节点内唯一 [MenuPage] 的 [member MenuPage.page_id]。
 @export var page_id: StringName = &""
 
 ## 子菜单的独立打包场景，根节点必须是 [Control]。
-## 默认 null。与 [member instance]、[member factory] 同时只使用一个来源，优先级为工厂、节点、场景。[br]
+## 与 [member instance]、[member factory] 同时只使用一个来源，优先级为工厂、节点、场景。[br]
 ## 场景只在没有空闲层可复用时实例化，结构在打开时校验。
 @export var scene: PackedScene = null
 
 ## 子菜单被打开时，下方父场景层的处理方式。
-## 默认 FROZEN。仅当本页会话是共享栈顶且由宿主承载时生效，并统一作用于基础层及所有更低的
+## 仅当本页会话是共享栈顶且由宿主承载时生效，并统一作用于基础层及所有更低的
 ## 普通活动场景层。常驻层未获焦点时始终冻结，不受本字段影响。
 @export var parent_mode: ParentMode = ParentMode.FROZEN
 
 ## 页面不在会话栈时的显示方式。
-## 默认 POPUP，离栈后隐藏。PERSISTENT 层在接入时即建立预览，离栈后保持可见、冻结且不接收输入。[br]
+## 离栈后隐藏。PERSISTENT 层在接入时即建立预览，离栈后保持可见、冻结且不接收输入。[br]
 ## 已登记后修改本字段会在下一次同步生效。常驻层始终保留实例与会话，不受页面复用设置影响。
 @export var display_mode: DisplayMode = DisplayMode.POPUP
 
 
 ## 已实例化或预放在场景树中的固定节点，仅由 [method create_from_node] 写入。
-## 默认 null。宿主借用该节点而不释放，归还时恢复原父节点、顺序、可见性与处理模式。
+## 宿主借用该节点而不释放，归还时恢复原父节点、顺序、可见性与处理模式。
 var instance: Control = null
 
 ## 创建子菜单节点的工厂，仅由 [method create_from_factory] 写入。
-## 默认无效。每次调用须返回新的、未加入场景树的 [Control]，其所有权交给宿主。
+## 每次调用须返回新的、未加入场景树的 [Control]，其所有权交给宿主。
 var factory: Callable = Callable()
 
 
 ## 创建一份使用打包场景的登记信息。
 ## [param p_page_id] 是页面标识。[param p_scene] 是子菜单打包场景。
 ## [param p_parent_mode] 是子菜单获得焦点时下方菜单的暂停方式。
-## [param p_display_mode] 是页面离栈时的显示方式，默认弹出式。
+## [param p_display_mode] 是页面离栈时的显示方式。
 ## 返回新的登记资源，不检查空值或结构，也不自动交给宿主。
 static func create(
 	p_page_id: StringName,
@@ -77,7 +77,7 @@ static func create(
 
 ## 创建一份借用固定节点树的登记信息。
 ## [param p_page_id] 是页面标识。[param p_instance] 是已有或预放在宿主中的菜单根节点。
-## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 默认弹出式。
+## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 是页面离栈时的显示方式。
 ## 返回新的登记资源，不检查节点结构或重复引用。
 static func create_from_node(
 	p_page_id: StringName,
@@ -95,7 +95,7 @@ static func create_from_node(
 
 ## 创建一份由工厂产生节点的登记信息。
 ## [param p_page_id] 是页面标识。[param p_factory] 是无参工厂，每次成功调用返回新的 Control。
-## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 默认弹出式。
+## [param p_parent_mode] 是下方菜单的暂停方式。[param p_display_mode] 是页面离栈时的显示方式。
 ## 返回新的登记资源，不验证工厂，也不立即调用它。
 static func create_from_factory(
 	p_page_id: StringName,

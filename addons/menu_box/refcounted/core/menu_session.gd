@@ -38,14 +38,14 @@ signal action_rejected(entry_id: StringName, reason: MenuResult.RejectionReason)
 ## 会话方法会同步写入该对象并修复其焦点。从外部替换引用不会自动修复焦点或发通知。
 var state: MenuState
 
-## 当前会话使用的导航策略，由构造参数注入，未传入时使用默认的
+## 当前会话使用的导航策略，由构造参数注入，未传入时使用
 ## [LayoutNavigationPolicy]。与 [member state] 一样直接持有原对象而不复制。[br]
 ## 移动和焦点修复都会读取此策略，运行时修改属性或替换引用会在下一次使用时生效，
 ## 替换策略本身不发通知。[member NavigationPolicy.can_focus_disabled] 只影响聚焦
 ## 与焦点修复，确认和激活仍始终拒绝禁用条目。
 var policy: NavigationPolicy
 
-## [method handle_intent] 的同步重入保护，初始为 false。[br]
+## [method handle_intent] 的同步重入保护标志。[br]
 ## 处理意图期间为 true，包含同步发出状态通知的期间。嵌套意图据此返回 BUSY。[br]
 ## 只保护意图入口，不阻止本类的状态设置方法，也不检查空意图。
 var _is_processing: bool = false
@@ -54,7 +54,7 @@ var _is_processing: bool = false
 ## 使用指定状态与策略初始化页面会话。[br]
 ## [param p_state] 是会话接管的状态。传 null 时新建空的 [MenuState]，否则直接使用
 ## 原对象，不复制条目或页面标识。[br]
-## [param p_policy] 是导航与焦点修复策略。传 null 时新建默认自动使用实际控件布局的
+## [param p_policy] 是导航与焦点修复策略。传 null 时新建
 ## [LayoutNavigationPolicy]，否则直接使用原对象。[br]
 ## 构造时以策略的 [member NavigationPolicy.can_focus_disabled] 调用一次
 ## [method MenuState.ensure_valid_focus]。已有有效焦点则保留，否则按策略补选。[br]

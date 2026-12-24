@@ -354,7 +354,10 @@ func _create_presented_native_menu(
 		"res://addons/menu_box/nodes/views/menu_entry_view_native.tscn"
 	) as PackedScene
 	var skin: MenuSkin = MenuSkin.new()
-	var style: MenuEntryStyle = MenuEntryStyle.new()
+	var blue_skin: MenuSkin = load(
+		"res://addons/menu_box/resources/menu_skins/presets/blue.tres"
+	) as MenuSkin
+	var style: MenuEntryStyle = blue_skin.default_style.duplicate(true) as MenuEntryStyle
 	style.sound = p_sound
 	skin.default_style = style
 	presenter.skin = skin
@@ -382,12 +385,8 @@ func _create_presented_native_menu(
 
 ## 展示器把原生控件的真实用户改变写回会话，外部写回和声音互不串扰。
 func test_presented_native_values_focus_and_feedback() -> void:
-	var confirm_stream: AudioStreamWAV = load(
-		"res://addons/menu_box/resources/sounds/confirm.wav"
-	) as AudioStreamWAV
-	var cancel_stream: AudioStreamWAV = preload(
-		"res://addons/menu_box/resources/sounds/cancel.wav"
-	)
+	var confirm_stream: AudioStreamWAV = _create_test_stream(440.0)
+	var cancel_stream: AudioStreamWAV = _create_test_stream(660.0)
 	var sound: MenuSound = MenuSound.new()
 	sound.confirm_sound = confirm_stream
 	sound.cancel_sound = cancel_stream
@@ -552,3 +551,19 @@ func test_presented_native_mouse_hover_and_click() -> void:
 	controller.queue_free()
 	await _wait_frames(2)
 	tree.root.size = original_root_size
+
+
+## 返回指定频率的一秒单声道 16 位 PCM 流，供原生视图提示音测试使用。
+func _create_test_stream(p_frequency: float) -> AudioStreamWAV:
+	var stream: AudioStreamWAV = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	var sample_count: int = int(float(stream.mix_rate) * 1.0)
+	var samples: PackedByteArray = PackedByteArray()
+	samples.resize(sample_count * 2)
+	for index: int in range(sample_count):
+		var phase: float = TAU * p_frequency * float(index) / float(stream.mix_rate)
+		samples.encode_s16(index * 2, int(sin(phase) * 8000.0))
+	stream.data = samples
+	return stream

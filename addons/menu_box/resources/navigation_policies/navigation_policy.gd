@@ -9,12 +9,12 @@ extends Resource
 ##
 ## 方向移动时，依据菜单状态、起始条目和单位方向解析一个候选条目。[br]
 ## 策略只读，不修改焦点或发出信号，最终移动仍由 [MenuSession] 校验。[br]
-## 默认可聚焦规则会跳过禁用条目，开启 [member can_focus_disabled] 后可将其作为候选。[br]
+## 开启 [member can_focus_disabled] 后可将其作为候选。[br]
 ## 基类不解析任何方向，[method find_candidate] 总是返回 null。
 ##
 
 
-## 是否允许把焦点移到已禁用的条目上，默认 [code]false[/code]。[br]
+## 是否允许把焦点移到已禁用的条目上。[br]
 ## 为 [code]true[/code] 时，[method can_focus_entry] 只放宽启用状态。
 ## 条目仍须可见且 [member MenuEntryState.can_focus] 为真。[br]
 ## 策略只把本设置用于候选与焦点校验，不直接移动焦点。
