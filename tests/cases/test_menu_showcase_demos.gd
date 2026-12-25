@@ -229,6 +229,7 @@ func test_navigation_demo_scrolling_window() -> void:
 	expect_not_null(focus_label, "导航演示应显示当前焦点。")
 	if focus_label != null:
 		expect_true(focus_label.text.contains("选项 06"), "界面应实时显示真实焦点第六项。")
+		expect_false(focus_label.text.contains("<null>"), "界面应显示真实值，不能泄漏空值占位。")
 	expect_true(window_label.text.contains("第 3 / 5 位"), "界面应反馈居中窗口位置。")
 	session.set_focus(&"item_11")
 	expect_eq(scrolling.get_window_start(session.state), 7, "末项时窗口应止于最后五项，不能继续滚动。")
@@ -316,6 +317,49 @@ func test_navigation_demo_other_policies_and_layouts() -> void:
 	_unmount_scene(demo)
 
 
+## 滚动后切到其他策略必须重新按新布局排列，不能沿用滚动窗口的旧坐标顺序。
+func test_navigation_demo_reflows_after_scrolling_then_switching_policy() -> void:
+	var demo: Control = await _mount_scene(SHOWCASE_PATHS[1])
+	expect_not_null(demo, "导航演示应能实例化并挂载。")
+	if demo == null:
+		return
+	var router: MenuInputRouter = demo.get("_router") as MenuInputRouter
+	var session: MenuSession = demo.get("_session") as MenuSession
+	var rows: GridContainer = demo.find_child("NavigationRowsHost", true, false) as GridContainer
+	var scrolling_tab: Button = demo.find_child("PolicyTab_scrolling", true, false) as Button
+	var paged_tab: Button = demo.find_child("PolicyTab_paged", true, false) as Button
+	expect_not_null(router, "导航演示应有真实路由器。")
+	expect_not_null(session, "导航演示应有真实会话。")
+	expect_not_null(rows, "导航演示应有真实条目容器。")
+	expect_not_null(scrolling_tab, "导航演示应有滚动策略标签。")
+	expect_not_null(paged_tab, "导航演示应有分页策略标签。")
+	if router == null or session == null or rows == null:
+		_unmount_scene(demo)
+		return
+	if scrolling_tab == null or paged_tab == null:
+		_unmount_scene(demo)
+		return
+	scrolling_tab.pressed.emit()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	for _index: int in range(7):
+		router.route_intent(MenuIntent.move(Vector2i(0, 1)))
+	expect_eq(session.state.focus_id, &"item_07", "滚动七次后焦点应到窗口中央的第八项。")
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	paged_tab.pressed.emit()
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	var visible_ids: Array[StringName] = []
+	for child: Node in rows.get_children():
+		var view: MenuEntryView = child as MenuEntryView
+		if view != null and view.visible:
+			visible_ids.append(view.get_entry_id())
+	var expected_ids: Array[StringName] = [&"item_00", &"item_01", &"item_02", &"item_03"]
+	expect_true(session.policy is PagedNavigationPolicy, "切回后应使用分页策略。")
+	expect_eq(visible_ids, expected_ids, "分页首屏应按状态顺序显示前四项，不能混入旧窗口条目。")
+	expect_eq(session.state.focus_id, &"item_00", "切回分页后焦点应回到页首。")
+	_unmount_scene(demo)
+
+
 ## 原生演示必须呈现真实控件、可写回值、带 res 图标的富文本以及空声音预设说明。
 func test_native_demo_real_controls_and_value_writeback() -> void:
 	var demo: Control = await _mount_scene(SHOWCASE_PATHS[2])
@@ -391,6 +435,57 @@ func test_native_demo_real_controls_and_value_writeback() -> void:
 		expect_eq(str(session.get_entry(&"name").value), "霜月", "角色名单行输入应真实写回会话。")
 		expect_true(values_label.text.contains("霜月"), "会话值区应同步显示新角色名。")
 		expect_true(feedback_label.text.contains("角色名"), "角色名变化应给出对应反馈。")
+	_unmount_scene(demo)
+
+
+## 原生演示首次 Esc 只释放真实控件焦点，再按一次才回到总入口。
+func test_native_demo_escape_releases_control_before_returning_to_hub() -> void:
+	var demo: Control = await _mount_scene(SHOWCASE_PATHS[2])
+	expect_not_null(demo, "原生演示应能实例化并挂载。")
+	if demo == null:
+		return
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var presenter: MenuPresenter = demo.get("_presenter") as MenuPresenter
+	var session: MenuSession = demo.get("_session") as MenuSession
+	expect_not_null(presenter, "原生演示应有真实展示器。")
+	expect_not_null(session, "原生演示应有真实会话。")
+	if presenter == null or session == null:
+		_unmount_scene(demo)
+		return
+	session.set_focus(&"equip")
+	await tree.process_frame
+	await tree.process_frame
+	var view: MenuEntryViewNative = presenter.get_view(&"equip") as MenuEntryViewNative
+	expect_not_null(view, "装备条目应使用原生视图。")
+	if view == null:
+		_unmount_scene(demo)
+		return
+	expect_true(view.has_native_focus(), "菜单焦点应把真实键盘焦点交给装备原生控件。")
+	expect_false(demo.call("_is_escape_handled"), "原生控件持有焦点时外壳不得先返回总入口。")
+	var first_escape: InputEventKey = InputEventKey.new()
+	first_escape.keycode = KEY_ESCAPE
+	first_escape.pressed = true
+	tree.root.push_input(first_escape)
+	await tree.process_frame
+	await tree.process_frame
+	expect_true(is_instance_valid(demo) and demo.is_inside_tree(), "首次 Esc 只退回菜单焦点层级。")
+	expect_false(view.has_native_focus(), "首次 Esc 后真实控件应释放焦点。")
+	expect_true(demo.call("_is_escape_handled"), "原生控件退焦后外壳才负责下一次 Esc。")
+	if not is_instance_valid(demo) or not demo.is_inside_tree():
+		_unmount_scene(demo)
+		return
+	var second_escape: InputEventKey = InputEventKey.new()
+	second_escape.keycode = KEY_ESCAPE
+	second_escape.pressed = true
+	tree.root.push_input(second_escape)
+	await tree.process_frame
+	await tree.process_frame
+	var hub: Node = tree.current_scene
+	expect_not_null(hub, "第二次 Esc 应切换到总入口场景。")
+	if hub != null:
+		expect_eq(hub.scene_file_path, HUB_SCENE_PATH, "第二次 Esc 应回到约定的总入口场景。")
+		tree.current_scene = null
+		hub.free()
 	_unmount_scene(demo)
 
 

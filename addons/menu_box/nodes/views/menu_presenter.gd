@@ -146,9 +146,25 @@ var _layout_container: Control = null
 ## 通知重复安排采集。不改变策略缓存或条目状态。
 var _window_initialization_pending: bool = false
 
+## 上次同步运行时视图时对应的菜单状态。[br]
+## 与 [member _layout_policy] 一起识别策略替换，避免把上一策略重排后的临时坐标当作新布局。
+var _layout_policy_state: MenuState = null
+
+## 上次同步运行时视图时使用的导航策略实例。[br]
+## 实例或状态变化时清除各条目的旧矩形，并为新的窗口策略重新测量完整布局。
+var _layout_policy: NavigationPolicy = null
+
 ## 是否已经安排了编辑器预览窗口的首次布局采集。[br]
 ## 与运行时标记分开，预览等待一帧后复位。不改变预览会话或策略缓存。
 var _preview_window_initialization_pending: bool = false
+
+## 上次同步预览视图时对应的菜单状态。[br]
+## 与 [member _preview_layout_policy] 一起识别预览策略替换，避免复用其他策略的几何信息。
+var _preview_layout_state: MenuState = null
+
+## 上次同步预览视图时使用的导航策略实例。[br]
+## 实例或状态变化时清除预览条目的旧矩形，并让新的窗口策略重新采集布局。
+var _preview_layout_policy: NavigationPolicy = null
 
 ## 本次路由意图对应的条目视图，未绑定时为 null。[br]
 ## 在意图派发前记录，结果通知到达后据此选择需要播放提示音的条目。
@@ -523,7 +539,15 @@ func _sync_views() -> void:
 		_clear_views()
 		return
 	var state: MenuState = session.state
-	var window_policy: WindowNavigationPolicy = session.policy as WindowNavigationPolicy
+	var policy: NavigationPolicy = session.policy
+	var window_policy: WindowNavigationPolicy = policy as WindowNavigationPolicy
+	if _layout_policy_state != state or _layout_policy != policy:
+		_layout_policy_state = state
+		_layout_policy = policy
+		for entry: MenuEntryState in state.entries:
+			entry.view_rect = Rect2()
+		if window_policy != null:
+			window_policy.invalidate_layout_cache(state)
 	var window_ready: bool = window_policy == null or window_policy.is_layout_ready(state)
 	var valid_ids: Dictionary[StringName, bool] = {}
 	var display_index: int = 0
@@ -589,6 +613,8 @@ func _finish_window_initialization() -> void:
 		return
 	_capture_view_layout_for(session.state)
 	window_policy.remember_layout(session.state)
+	_layout_policy_state = session.state
+	_layout_policy = window_policy
 	_sync_views()
 
 
@@ -965,6 +991,14 @@ func _clear_views() -> void:
 	if session != null and session.state != null:
 		for entry: MenuEntryState in session.state.entries:
 			entry.view_rect = Rect2()
+		var policy: NavigationPolicy = session.policy
+		if policy is WindowNavigationPolicy:
+			(policy as WindowNavigationPolicy).invalidate_layout_cache(session.state)
+	if _layout_policy_state != null:
+		if _layout_policy is WindowNavigationPolicy:
+			(_layout_policy as WindowNavigationPolicy).invalidate_layout_cache(_layout_policy_state)
+	_layout_policy_state = null
+	_layout_policy = null
 	var existing_ids: Array[StringName] = []
 	for entry_id: StringName in _views.keys():
 		existing_ids.append(entry_id)
@@ -992,7 +1026,15 @@ func _sync_preview_views() -> void:
 	if state == null or _preview_container == null or not is_instance_valid(_preview_container):
 		_clear_preview_views()
 		return
-	var window_policy: WindowNavigationPolicy = _preview_session.policy as WindowNavigationPolicy
+	var policy: NavigationPolicy = _preview_session.policy
+	var window_policy: WindowNavigationPolicy = policy as WindowNavigationPolicy
+	if _preview_layout_state != state or _preview_layout_policy != policy:
+		_preview_layout_state = state
+		_preview_layout_policy = policy
+		for entry: MenuEntryState in state.entries:
+			entry.view_rect = Rect2()
+		if window_policy != null:
+			window_policy.invalidate_layout_cache(state)
 	var window_ready: bool = window_policy == null or window_policy.is_layout_ready(state)
 	var valid_ids: Dictionary[StringName, bool] = {}
 	var display_index: int = 0
@@ -1064,6 +1106,8 @@ func _finish_preview_window_initialization() -> void:
 		return
 	_capture_preview_layout_for(state)
 	policy.remember_layout(state)
+	_preview_layout_state = state
+	_preview_layout_policy = policy
 	_sync_preview_views()
 
 
@@ -1139,6 +1183,13 @@ func _remove_preview_view(p_entry_id: StringName) -> void:
 ## 采用的恢复原可见性与独立预览外观，临时创建的摘除并延后释放。[br]
 ## 不关闭预览标志，也不清空预览会话、容器、预放候选或原始可见性记录。
 func _clear_preview_views() -> void:
+	if _preview_layout_state != null:
+		if _preview_layout_policy is WindowNavigationPolicy:
+			(_preview_layout_policy as WindowNavigationPolicy).invalidate_layout_cache(
+				_preview_layout_state
+			)
+		_preview_layout_state = null
+		_preview_layout_policy = null
 	var preview_ids: Array[StringName] = []
 	for entry_id: StringName in _preview_views.keys():
 		preview_ids.append(entry_id)

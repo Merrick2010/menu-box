@@ -403,6 +403,75 @@ func test_controller_refreshes_preview_from_scene_declarations() -> void:
 	controller.free()
 
 
+## 编辑器预览切换窗口策略时不能沿用上一次预览保存的几何顺序。
+func test_preview_reflows_when_window_policy_changes() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var root: Control = Control.new()
+	root.size = Vector2(1800.0, 1200.0)
+	var container: VBoxContainer = VBoxContainer.new()
+	var presenter: MenuPresenter = MenuPresenter.new()
+	presenter.view_container = container
+	presenter.add_child(container)
+	root.add_child(presenter)
+	tree.root.add_child(root)
+	for _index: int in range(4):
+		await tree.process_frame
+	var entries: Array[MenuEntryState] = []
+	for index: int in range(7):
+		entries.append(_make_state(StringName("e%d" % index), "条目%d" % index, index))
+	var session: MenuSession = _make_preview_session(entries, &"e0")
+	var paged: PagedNavigationPolicy = PagedNavigationPolicy.new()
+	paged.page_size = 3
+	session.policy = paged
+	presenter.preview_session(session)
+	for _index: int in range(4):
+		await tree.process_frame
+	var visible_ids: Array[StringName] = []
+	for child: Node in container.get_children():
+		var view: Control = child as Control
+		if view != null and view.visible:
+			visible_ids.append((view as MenuEntryViewDefault).get_entry_id())
+	var expected_paged: Array[StringName] = [&"e0", &"e1", &"e2"]
+	expect_eq(visible_ids, expected_paged, "预览分页首屏应显示并排列前三项。")
+	var scrolling: ScrollingNavigationPolicy = ScrollingNavigationPolicy.new()
+	scrolling.page_size = 5
+	session.policy = scrolling
+	presenter.preview_session(session)
+	for _index: int in range(4):
+		await tree.process_frame
+	visible_ids.clear()
+	for child: Node in container.get_children():
+		var view: Control = child as Control
+		if view != null and view.visible:
+			visible_ids.append((view as MenuEntryViewDefault).get_entry_id())
+	var expected_scroll: Array[StringName] = [&"e0", &"e1", &"e2", &"e3", &"e4"]
+	expect_eq(visible_ids, expected_scroll, "预览切换为滚动后应立即按新窗口顺序显示五项。")
+	expect_true(session.set_focus(&"e4"), "预览会话应能移动焦点。")
+	presenter.preview_session(session)
+	for _index: int in range(2):
+		await tree.process_frame
+	visible_ids.clear()
+	for child: Node in container.get_children():
+		var view: Control = child as Control
+		if view != null and view.visible:
+			visible_ids.append((view as MenuEntryViewDefault).get_entry_id())
+	var expected_middle: Array[StringName] = [&"e2", &"e3", &"e4", &"e5", &"e6"]
+	expect_eq(visible_ids, expected_middle, "预览的居中窗口应重新排列到新的起始条目。")
+	session.policy = paged
+	presenter.preview_session(session)
+	for _index: int in range(4):
+		await tree.process_frame
+	visible_ids.clear()
+	for child: Node in container.get_children():
+		var view: Control = child as Control
+		if view != null and view.visible:
+			visible_ids.append((view as MenuEntryViewDefault).get_entry_id())
+	var expected_second_page: Array[StringName] = [&"e3", &"e4", &"e5"]
+	expect_eq(visible_ids, expected_second_page, "预览切回分页应按焦点所在页重新排列。")
+	presenter.clear_editor_preview()
+	root.free()
+
+
 ## 控制器可选择预览页面、处理缺失页面，并支持关闭后清理以及重新开启。
 func test_controller_preview_selection_and_disable() -> void:
 	var controller: MenuController = MenuController.new()

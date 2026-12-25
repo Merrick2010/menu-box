@@ -455,5 +455,5 @@ func _update_status() -> void:
 		else:
 			_focus_label.text = "焦点：%s · %s" % [
 				str(entry.metadata.get(&"label", str(focus_id))),
-				str(entry.value),
+				str(entry.metadata.get(&"value_text", str(entry.value))),
 			]

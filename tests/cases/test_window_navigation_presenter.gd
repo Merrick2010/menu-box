@@ -493,3 +493,30 @@ func test_scrolling_grid_keeps_directional_neighbors_and_reflows_window() -> voi
 	for index: int in range(12):
 		expect_same(presenter.get_view(_entry_id(index)), views[index], "网格滚动复用视图 %d" % index)
 	_free(fixture)
+
+
+## 验证切换窗口策略后立即按新布局呈现，不复用旧策略缓存的视图坐标。
+func test_switching_from_paged_to_scrolling_rebuilds_layout_before_reordering() -> void:
+	var paged: PagedNavigationPolicy = PagedNavigationPolicy.new()
+	paged.page_size = 3
+	var container: VBoxContainer = VBoxContainer.new()
+	var fixture: Dictionary[StringName, Variant] = await _mount(container, paged, 7)
+	var presenter: MenuPresenter = fixture[&"presenter"] as MenuPresenter
+	var session: MenuSession = fixture[&"session"] as MenuSession
+	_expect_window(fixture, 0, 3, 0, "切换策略前为三页分页")
+	var scrolling: ScrollingNavigationPolicy = ScrollingNavigationPolicy.new()
+	scrolling.page_size = 5
+	session.policy = scrolling
+	fixture[&"policy"] = scrolling
+	presenter.refresh()
+	await _settle()
+	_expect_window(fixture, 0, 5, 0, "分页切到五项滚动后的首屏")
+	_press(fixture, KEY_DOWN)
+	_press(fixture, KEY_DOWN)
+	_expect_window(fixture, 0, 5, 2, "新布局后的方向输入按真实滚动窗口居中")
+	session.policy = paged
+	fixture[&"policy"] = paged
+	presenter.refresh()
+	await _settle()
+	_expect_window(fixture, 0, 3, 2, "从滚动切回分页时复用当前焦点并重建分页布局")
+	_free(fixture)

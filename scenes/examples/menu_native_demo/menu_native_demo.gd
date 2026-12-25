@@ -328,6 +328,16 @@ func _on_action_rejected(p_entry_id: StringName, p_reason: MenuResult.RejectionR
 	_feedback_label.text = "最近变化：%s 被拒绝 · %s" % [title, suffix]
 
 
+## 原生控件持有键盘焦点时把 Esc 留给控件退出编辑，其余情况返回总入口。[br]
+## 第一次 Esc 只释放原生控件的焦点，焦点回到菜单后再次按 Esc 才离开本演示。
+func _is_escape_handled() -> bool:
+	if _presenter == null or _session == null or _session.state == null:
+		return true
+	var focused_view: Control = _presenter.get_view(_session.state.focus_id)
+	var native_view: MenuEntryViewNative = focused_view as MenuEntryViewNative
+	return native_view == null or not native_view.has_native_focus()
+
+
 ## 取条目展示名（含控件种类说明时截去括号部分）。
 func _entry_label(p_entry_id: StringName) -> String:
 	if _session != null and _session.state != null:
