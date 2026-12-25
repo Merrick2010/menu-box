@@ -1417,3 +1417,198 @@ dialog.search-dialog::backdrop {
   vertical-align: middle;
   white-space: nowrap;
 }
+
+/* ---------- Godot 风格类参考 ---------- */
+
+.class-reference {
+  max-width: 920px;
+}
+
+.class-reference .page-header h1 {
+  overflow-wrap: anywhere;
+}
+
+.class-chain,
+.class-source {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.class-chain a {
+  text-decoration: none;
+}
+
+.class-chain a:hover {
+  text-decoration: underline;
+}
+
+.class-chain code,
+.class-source code {
+  font-size: 0.92em;
+}
+
+.class-generated {
+  margin: 20px 0 0;
+  padding: 10px 14px;
+  color: var(--ink-2);
+  font-size: 14px;
+  background: var(--accent-wash);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+}
+
+.class-reference > section.class-group {
+  margin-top: 34px;
+  padding-top: 2px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.class-reference h2 .class-count {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.member-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 18px;
+}
+
+.member-index a {
+  display: inline-block;
+  padding: 2px 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.8;
+  text-decoration: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.member-index a:hover,
+.member-index a:focus-visible {
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+  border-color: var(--accent-soft);
+}
+
+.class-member {
+  margin: 0 0 30px;
+  scroll-margin-top: calc(var(--header-h) + 18px);
+}
+
+.class-member h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.class-member h3 code {
+  font-size: 1.05em;
+}
+
+.class-signature figcaption {
+  color: var(--code-muted);
+}
+
+.class-signature pre code {
+  color: var(--code-ink);
+}
+
+.class-reference .class-enum-values {
+  margin-top: -8px;
+}
+
+.class-reference .class-enum-values td:first-child {
+  white-space: nowrap;
+}
+
+.class-conventions {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--line);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 16px;
+}
+
+.class-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.class-card {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.class-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.class-card-number {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.class-card p {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.class-card-meta {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.class-card a {
+  text-decoration: none;
+}
+
+.class-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .class-member h3 {
+    display: block;
+  }
+
+  .class-member h3 .api-kind {
+    display: block;
+    width: fit-content;
+    margin: 5px 0 0;
+  }
+}
+
+@media print {
+  .member-index {
+    display: none;
+  }
+
+  .class-member {
+    break-inside: avoid;
+  }
+}

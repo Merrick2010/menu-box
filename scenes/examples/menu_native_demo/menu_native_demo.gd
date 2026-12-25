@@ -6,6 +6,7 @@ extends MenuShowcaseBase
 ##
 ## 八个条目分别使用真实的 CheckBox、CheckButton、OptionButton、HSlider、SpinBox、[br]
 ## ProgressBar、LineEdit 与 TextEdit，展示器把值写回会话，右侧展示真实快照。[br]
+## 方向键移动菜单焦点，Tab 在原生控件间切换。按 M 或右侧按钮切换鼠标许可。[br]
 ## 声音部分只展示空预设的静音行为与配置方法，不附带也不播放任何音效。
 ##
 
@@ -37,6 +38,15 @@ var _controller: MenuController = null
 
 ## 菜单展示器。
 var _presenter: MenuPresenter = null
+
+## 键盘输入路由器。菜单条目与原生控件都受鼠标开关约束，M 键可切换。
+var _router: MenuInputRouter = null
+
+## 面板外层的鼠标开关按钮。
+var _mouse_toggle: Button = null
+
+## 面向用户说明鼠标许可状态的标签。
+var _mouse_status_label: Label = null
 
 ## 当前活动会话。
 var _session: MenuSession = null
@@ -166,6 +176,16 @@ func _build_controls_panel(p_parent: HBoxContainer) -> void:
 	_presenter.skin = _make_native_skin()
 	_presenter.entry_view_factory = _create_native_view
 	add_child(_presenter)
+	_router = MenuInputRouter.new()
+	_router.name = "MenuInputRouter"
+	_router.mouse_input_enabled = false
+	_router.confirm_action = &"confirm"
+	_router.cancel_action = &"cancel"
+	_router.move_up_action = &"move_up"
+	_router.move_down_action = &"move_down"
+	_router.move_left_action = &"move_left"
+	_router.move_right_action = &"move_right"
+	add_child(_router)
 	var page: MenuPage = MenuPage.new()
 	page.name = "NativePage"
 	page.page_id = PAGE_ID
@@ -190,6 +210,7 @@ func _build_controls_panel(p_parent: HBoxContainer) -> void:
 	_controller.add_child(page)
 	_controller.name = "MenuController"
 	_controller.presenter = _presenter
+	_controller.router = _router
 	_controller.auto_setup = false
 	_controller.initial_page_id = PAGE_ID
 	add_child(_controller)
@@ -198,6 +219,7 @@ func _build_controls_panel(p_parent: HBoxContainer) -> void:
 	if _session != null:
 		_session.changed.connect(_on_session_changed)
 	_controller.stack.action_rejected.connect(_on_action_rejected)
+	_router.mouse_input_toggled.connect(_on_mouse_input_toggled)
 	_on_session_changed()
 
 
@@ -218,8 +240,19 @@ func _build_values_panel(p_parent: HBoxContainer) -> void:
 	_feedback_label = make_label("最近变化：等待编辑控件", 16, COLOR_ACCENT, true)
 	_feedback_label.name = "NativeFeedbackLabel"
 	box.add_child(_feedback_label)
+	_mouse_toggle = make_button("开启鼠标输入  M", true)
+	_mouse_toggle.name = "MouseToggleButton"
+	_mouse_toggle.tooltip_text = "切换后可用鼠标悬停/点击菜单条目与编辑原生控件；键盘操作不受影响。"
+	_mouse_toggle.custom_minimum_size = Vector2(0.0, 42.0)
+	_mouse_toggle.pressed.connect(_on_mouse_toggle_pressed)
+	box.add_child(_mouse_toggle)
+	_mouse_status_label = make_label("", 15, COLOR_MUTED, true)
+	_mouse_status_label.name = "MouseStatusLabel"
+	box.add_child(_mouse_status_label)
+	_on_mouse_input_toggled(_router.mouse_input_enabled)
 	var hint: Label = make_label(
-		"操作提示：点击或 Tab 进入原生控件；滑条用 ← →，数值框也可直接输入。\n"
+		"操作提示：默认拦截鼠标；按 M 或点上方按钮开启后可点击、拖动原生控件。\n"
+		+ "键盘：Tab 在原生控件间切换，← → 移动菜单焦点；聚焦滑条时用方向键调值，亦可用 Tab 到文本框直接输入。\n"
 		+ "编辑后的值由展示器的 native_value_changed 写回会话，右侧随之刷新。",
 		15,
 		COLOR_MUTED,
@@ -227,6 +260,37 @@ func _build_values_panel(p_parent: HBoxContainer) -> void:
 	)
 	hint.name = "NativeHint"
 	box.add_child(hint)
+
+
+## 右侧按钮切换菜单与原生控件的鼠标许可。
+func _on_mouse_toggle_pressed() -> void:
+	if _router == null:
+		return
+	_router.mouse_input_enabled = not _router.mouse_input_enabled
+
+
+## 同步按钮、状态与提示文字。拦截鼠标时键盘和自身带焦点的控件仍可操作。
+func _on_mouse_input_toggled(p_enabled: bool) -> void:
+	if _mouse_toggle != null:
+		_mouse_toggle.text = "关闭鼠标输入  M" if p_enabled else "开启鼠标输入  M"
+	if _mouse_status_label != null:
+		if p_enabled:
+			_mouse_status_label.text = "鼠标输入：已允许 · 可悬停/点击条目，直接编辑原生控件"
+			_mouse_status_label.add_theme_color_override("font_color", COLOR_ACCENT)
+		else:
+			_mouse_status_label.text = "鼠标输入：已拦截（默认）· 键盘与已聚焦控件的按键仍可用"
+			_mouse_status_label.add_theme_color_override("font_color", COLOR_WARN)
+
+
+## M 键只在事件未被聚焦的原生输入控件消费时切换开关，避免干扰文本输入。
+func _unhandled_key_input(p_event: InputEvent) -> void:
+	var key: InputEventKey = p_event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode != KEY_M and key.physical_keycode != KEY_M:
+		return
+	get_viewport().set_input_as_handled()
+	_on_mouse_toggle_pressed()
 
 
 ## 为原生条目生成带样式的视图配置：条目种类不同，数值范围或下拉选项不同。

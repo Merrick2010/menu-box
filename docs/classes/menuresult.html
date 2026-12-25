@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuResult · MenuBox 使用手册</title>
+<meta name="description" content="MenuResult 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuresult">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html" aria-current="page"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>数据与流程</span><span aria-hidden="true">/</span><span>MenuResult</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 数据与流程</p><h1>MenuResult <span class="api-kind">RefCounted</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuresult.html">MenuResult</a> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/refcounted/core/menu_result.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>菜单会话处理意图后的结果。</p>
+<p>描述移动、提交、切页、返回或拒绝请求，本身不会修改会话栈或视图。<br>
+由 <a href="menustack.html">MenuStack</a> 根据结果执行压栈、弹栈或替换，并决定是否交给业务动作处理。</p>
+<section class="class-group" aria-labelledby="enums">
+<h2 id="enums">枚举 <span class="class-count">2 项</span></h2>
+<nav class="member-index" aria-label="本页枚举快速跳转">
+<a href="#enum-kind"><code>Kind</code></a>
+<a href="#enum-rejectionreason"><code>RejectionReason</code></a>
+</nav>
+<section class="class-member" aria-labelledby="enum-kind">
+  <h3 id="enum-kind"><code>Kind</code><span class="api-kind">枚举 Kind</span></h3>
+  <figure class="code-block class-signature"><figcaption>枚举声明</figcaption>
+<pre><code>enum Kind {
+    NONE,  # 0   没有发生逻辑变化，常规结果种类，栈不据此执行操作。
+    FOCUS_MOVED,  # 1   焦点已从 [member from_id] 移到 [member entry_id]，由会话在状态和通知完成后返回。
+    SUBMITTED,  # 2   条目已通过确认检查，等待栈查找业务动作，条目见 [member entry_id]。
+    CANCEL_REQUESTED,  # 3   当前会话请求取消返回上层。有父会话时弹出，数据见 [member return_value]。
+    PUSH,  # 4   请求压入 [member page_id] 对应页面，[member payload] 传给它的工厂，由栈创建会话。
+    POP,  # 5   请求正常返回上一层，仅存在父会话时由栈弹出，数据见 [member return_value]。
+    REPLACE,  # 6   用 [member page_id] 对应页面替换当前页，[member payload] 交给该页工厂。
+    REJECTED,  # 7   操作被拒绝，原因见 [member reason]，相关条目见 [member entry_id]。
+}</code></pre></figure>
+<p>结果种类。</p>
+</section>
+<div class="table-wrap class-enum-values"><table><thead><tr><th>成员</th><th>值</th><th>说明</th></tr></thead><tbody><tr id="constant-kind-none"><td><code>NONE</code></td><td><code>0</code></td><td>没有发生逻辑变化，常规结果种类，栈不据此执行操作。</td></tr>
+<tr id="constant-kind-focus_moved"><td><code>FOCUS_MOVED</code></td><td><code>1</code></td><td>焦点已从 <a href="menuresult.html#property-from_id"><code>from_id</code></a> 移到 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a>，由会话在状态和通知完成后返回。</td></tr>
+<tr id="constant-kind-submitted"><td><code>SUBMITTED</code></td><td><code>2</code></td><td>条目已通过确认检查，等待栈查找业务动作，条目见 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a>。</td></tr>
+<tr id="constant-kind-cancel_requested"><td><code>CANCEL_REQUESTED</code></td><td><code>3</code></td><td>当前会话请求取消返回上层。有父会话时弹出，数据见 <a href="menuresult.html#property-return_value"><code>return_value</code></a>。</td></tr>
+<tr id="constant-kind-push"><td><code>PUSH</code></td><td><code>4</code></td><td>请求压入 <a href="menuresult.html#property-page_id"><code>page_id</code></a> 对应页面，<a href="menuresult.html#property-payload"><code>payload</code></a> 传给它的工厂，由栈创建会话。</td></tr>
+<tr id="constant-kind-pop"><td><code>POP</code></td><td><code>5</code></td><td>请求正常返回上一层，仅存在父会话时由栈弹出，数据见 <a href="menuresult.html#property-return_value"><code>return_value</code></a>。</td></tr>
+<tr id="constant-kind-replace"><td><code>REPLACE</code></td><td><code>6</code></td><td>用 <a href="menuresult.html#property-page_id"><code>page_id</code></a> 对应页面替换当前页，<a href="menuresult.html#property-payload"><code>payload</code></a> 交给该页工厂。</td></tr>
+<tr id="constant-kind-rejected"><td><code>REJECTED</code></td><td><code>7</code></td><td>操作被拒绝，原因见 <a href="menuresult.html#property-reason"><code>reason</code></a>，相关条目见 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a>。</td></tr></tbody></table></div>
+<section class="class-member" aria-labelledby="enum-rejectionreason">
+  <h3 id="enum-rejectionreason"><code>RejectionReason</code><span class="api-kind">枚举 RejectionReason</span></h3>
+  <figure class="code-block class-signature"><figcaption>枚举声明</figcaption>
+<pre><code>enum RejectionReason {
+    NONE,  # 0   没有拒绝原因，只在非拒绝结果或未指定原因时使用。
+    NO_FOCUS,  # 1   当前没有可确认的焦点条目，移动或确认时可能出现。
+    ENTRY_NOT_FOUND,  # 2   指定或待处理的条目标识不存在，反馈的 [member entry_id] 通常就是该标识。
+    ENTRY_HIDDEN,  # 3   条目存在但当前不可见（[member MenuEntryState.is_visible] 为 false）。
+    ENTRY_NOT_FOCUSABLE,  # 4   条目存在但不能获得焦点（[member MenuEntryState.can_focus] 为 false）。
+    ENTRY_DISABLED,  # 5   条目存在但已被禁用，确认与激活总会拒绝，聚焦仅在策略允许时例外。
+    INVALID_DIRECTION,  # 6   移动方向不是单位四方向，仅移动意图会产生。
+    PAGE_NOT_FOUND,  # 7   目标页面未注册、工厂未能创建有效会话，或得到的会话已在栈中。
+    BUSY,  # 8   会话或栈正在同步处理上一次意图（包括动作回调执行期间），不能重入。
+    ACTION_NOT_FOUND,  # 9   已提交条目没有可用的页面内动作，也没有同名的全局动作。
+    INVALID_ACTION_RESULT,  # 10   业务动作的返回值不是 [MenuResult]，包括返回 [code]null[/code]。
+}</code></pre></figure>
+<p>操作被拒绝的原因。</p>
+</section>
+<div class="table-wrap class-enum-values"><table><thead><tr><th>成员</th><th>值</th><th>说明</th></tr></thead><tbody><tr id="constant-rejectionreason-none"><td><code>NONE</code></td><td><code>0</code></td><td>没有拒绝原因，只在非拒绝结果或未指定原因时使用。</td></tr>
+<tr id="constant-rejectionreason-no_focus"><td><code>NO_FOCUS</code></td><td><code>1</code></td><td>当前没有可确认的焦点条目，移动或确认时可能出现。</td></tr>
+<tr id="constant-rejectionreason-entry_not_found"><td><code>ENTRY_NOT_FOUND</code></td><td><code>2</code></td><td>指定或待处理的条目标识不存在，反馈的 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a> 通常就是该标识。</td></tr>
+<tr id="constant-rejectionreason-entry_hidden"><td><code>ENTRY_HIDDEN</code></td><td><code>3</code></td><td>条目存在但当前不可见（<a href="../classes/menuentrystate.html#property-is_visible"><code>is_visible</code></a> 为 false）。</td></tr>
+<tr id="constant-rejectionreason-entry_not_focusable"><td><code>ENTRY_NOT_FOCUSABLE</code></td><td><code>4</code></td><td>条目存在但不能获得焦点（<a href="../classes/menuentrystate.html#property-can_focus"><code>can_focus</code></a> 为 false）。</td></tr>
+<tr id="constant-rejectionreason-entry_disabled"><td><code>ENTRY_DISABLED</code></td><td><code>5</code></td><td>条目存在但已被禁用，确认与激活总会拒绝，聚焦仅在策略允许时例外。</td></tr>
+<tr id="constant-rejectionreason-invalid_direction"><td><code>INVALID_DIRECTION</code></td><td><code>6</code></td><td>移动方向不是单位四方向，仅移动意图会产生。</td></tr>
+<tr id="constant-rejectionreason-page_not_found"><td><code>PAGE_NOT_FOUND</code></td><td><code>7</code></td><td>目标页面未注册、工厂未能创建有效会话，或得到的会话已在栈中。</td></tr>
+<tr id="constant-rejectionreason-busy"><td><code>BUSY</code></td><td><code>8</code></td><td>会话或栈正在同步处理上一次意图（包括动作回调执行期间），不能重入。</td></tr>
+<tr id="constant-rejectionreason-action_not_found"><td><code>ACTION_NOT_FOUND</code></td><td><code>9</code></td><td>已提交条目没有可用的页面内动作，也没有同名的全局动作。</td></tr>
+<tr id="constant-rejectionreason-invalid_action_result"><td><code>INVALID_ACTION_RESULT</code></td><td><code>10</code></td><td>业务动作的返回值不是 <a href="menuresult.html">MenuResult</a>，包括返回 <code>null</code>。</td></tr></tbody></table></div>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">7 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-kind"><code>kind</code></a>
+<a href="#property-from_id"><code>from_id</code></a>
+<a href="#property-entry_id"><code>entry_id</code></a>
+<a href="#property-page_id"><code>page_id</code></a>
+<a href="#property-payload"><code>payload</code></a>
+<a href="#property-return_value"><code>return_value</code></a>
+<a href="#property-reason"><code>reason</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-kind">
+  <h3 id="property-kind"><code>kind</code><span class="api-kind">属性 kind</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var kind: Kind = Kind.NONE</code></pre></figure>
+<p>结果种类。<br>
+会话与栈按此值决定后续动作，使用其他字段前应先检查它。</p>
+</section>
+<section class="class-member" aria-labelledby="property-from_id">
+  <h3 id="property-from_id"><code>from_id</code><span class="api-kind">属性 from_id</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var from_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>移动前的焦点条目标识，仅 <a href="menuresult.html#constant-kind-focus_moved"><code>Kind.FOCUS_MOVED</code></a> 使用。<br>
+由 <a href="menuresult.html#method-focus_moved"><code>focus_moved()</code></a> 写入，原本没有焦点时可以为空。</p>
+</section>
+<section class="class-member" aria-labelledby="property-entry_id">
+  <h3 id="property-entry_id"><code>entry_id</code><span class="api-kind">属性 entry_id</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var entry_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>结果的条目标识。<br>
+<a href="menuresult.html#constant-kind-focus_moved"><code>Kind.FOCUS_MOVED</code></a> 时是移动后的焦点标识，<a href="menuresult.html#constant-kind-submitted"><code>Kind.SUBMITTED</code></a> 时是被提交的条目，
+<a href="menuresult.html#constant-kind-rejected"><code>Kind.REJECTED</code></a> 时是反馈关联的条目，没有关联条目（如无焦点）时可以为空。<br>
+其他种类不读取本字段。</p>
+</section>
+<section class="class-member" aria-labelledby="property-page_id">
+  <h3 id="property-page_id"><code>page_id</code><span class="api-kind">属性 page_id</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var page_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>目标页面标识，仅 <a href="menuresult.html#constant-kind-push"><code>Kind.PUSH</code></a> 与
+<a href="menuresult.html#constant-kind-replace"><code>Kind.REPLACE</code></a> 使用。<br>
+应已在 <a href="menucontext.html">MenuContext</a> 中注册。栈应用结果时若无法创建对应会话，
+会以 <code>PAGE_NOT_FOUND</code> 拒绝且不修改栈。</p>
+</section>
+<section class="class-member" aria-labelledby="property-payload">
+  <h3 id="property-payload"><code>payload</code><span class="api-kind">属性 payload</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var payload: Variant = null</code></pre></figure>
+<p>压入或替换页面时传给页面工厂的数据，
+仅 <a href="menuresult.html#constant-kind-push"><code>Kind.PUSH</code></a> 与 <a href="menuresult.html#constant-kind-replace"><code>Kind.REPLACE</code></a> 使用。<br>
+原样传给 <a href="../classes/menucontext.html#method-create_session"><code>create_session()</code></a>，不检查类型、不复制也不解释内容。</p>
+</section>
+<section class="class-member" aria-labelledby="property-return_value">
+  <h3 id="property-return_value"><code>return_value</code><span class="api-kind">属性 return_value</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var return_value: Variant = null</code></pre></figure>
+<p>返回上一层时携带的数据，
+仅 <a href="menuresult.html#constant-kind-pop"><code>Kind.POP</code></a> 与 <a href="menuresult.html#constant-kind-cancel_requested"><code>Kind.CANCEL_REQUESTED</code></a> 使用。<br>
+栈弹出子会话时把它原样写入 <a href="../classes/menustack.html#signal-submenu_returned"><code>submenu_returned</code></a> 的 <code>return_value</code>，
+不复制也不校验类型。根页面不会弹栈，数据也不会被消费。</p>
+</section>
+<section class="class-member" aria-labelledby="property-reason">
+  <h3 id="property-reason"><code>reason</code><span class="api-kind">属性 reason</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var reason: RejectionReason = RejectionReason.NONE</code></pre></figure>
+<p>拒绝原因，仅 <a href="menuresult.html#constant-kind-rejected"><code>Kind.REJECTED</code></a> 使用。<br>
+由 <a href="menuresult.html#method-rejected"><code>rejected()</code></a> 写入，其他种类不读取。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">8 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-none"><code>none</code></a>
+<a href="#method-focus_moved"><code>focus_moved</code></a>
+<a href="#method-submitted"><code>submitted</code></a>
+<a href="#method-cancel_requested"><code>cancel_requested</code></a>
+<a href="#method-push"><code>push</code></a>
+<a href="#method-pop"><code>pop</code></a>
+<a href="#method-replace"><code>replace</code></a>
+<a href="#method-rejected"><code>rejected</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-none">
+  <h3 id="method-none"><code>none</code><span class="api-kind">方法 none</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func none() -&gt; MenuResult:</code></pre></figure>
+<p>创建表示没有逻辑变化的结果。<br>
+适用于动作已完成自身修改、不需要切页的情况，栈不会因此修改会话栈或发出通知。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-none"><code>Kind.NONE</code></a> 的新结果，其余字段取类型零值。</p>
+</section>
+<section class="class-member" aria-labelledby="method-focus_moved">
+  <h3 id="method-focus_moved"><code>focus_moved</code><span class="api-kind">方法 focus_moved</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func focus_moved(p_from_id: StringName, p_to_id: StringName) -&gt; MenuResult:</code></pre></figure>
+<p>创建焦点已从指定条目移到另一条目的结果。<br>
+只记录新旧标识，不移动焦点，也不发出通知。会话在写完状态并发出通知后才返回这类结果。<br>
+<code>p_from_id</code> 移动前的焦点条目标识，写入 <a href="menuresult.html#property-from_id"><code>from_id</code></a>，原本无焦点时为空标识。<br>
+<code>p_to_id</code> 移动后的焦点条目标识，写入 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a>。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-focus_moved"><code>Kind.FOCUS_MOVED</code></a> 的新结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-submitted">
+  <h3 id="method-submitted"><code>submitted</code><span class="api-kind">方法 submitted</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func submitted(p_entry_id: StringName) -&gt; MenuResult:</code></pre></figure>
+<p>创建条目已通过确认检查的结果。<br>
+只记录条目，不调用业务动作也不修改状态，后续动作由栈按 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a> 查找并执行。<br>
+<code>p_entry_id</code> 通过确认检查的条目标识，写入 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a>。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-submitted"><code>Kind.SUBMITTED</code></a> 的新结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-cancel_requested">
+  <h3 id="method-cancel_requested"><code>cancel_requested</code><span class="api-kind">方法 cancel_requested</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func cancel_requested(p_return_value: Variant = null) -&gt; MenuResult:</code></pre></figure>
+<p>创建取消当前页面并返回上一层的结果，可携带返回数据。<br>
+本身不弹出页面。交给 <a href="menustack.html">MenuStack</a> 应用且存在父会话时，栈弹出当前页并以
+<code>cancelled = true</code> 发出 <a href="../classes/menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>。<br>
+栈中只剩当前页时不会弹出，也不会发出子菜单返回通知。<br>
+<code>p_return_value</code> 交给父级的数据，原样传递且不检查类型。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-cancel_requested"><code>Kind.CANCEL_REQUESTED</code></a>、<a href="menuresult.html#property-return_value"><code>return_value</code></a> 为
+<code>p_return_value</code> 的新结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-push">
+  <h3 id="method-push"><code>push</code><span class="api-kind">方法 push</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func push(p_page_id: StringName, p_payload: Variant = null) -&gt; MenuResult:</code></pre></figure>
+<p>创建请求压入指定页面的结果。<br>
+本身不创建会话。交给 <a href="menustack.html">MenuStack</a> 应用时，栈通过 <a href="../classes/menucontext.html#method-create_session"><code>MenuContext.create_session</code></a> 按
+<a href="menuresult.html#property-payload"><code>payload</code></a> 创建会话并压到栈顶，原栈顶会话保留在下方。<br>
+创建失败（如页面未注册或工厂返回无效会话）时，栈发出拒绝通知并返回新的
+<a href="menuresult.html#constant-kind-rejected"><code>Kind.REJECTED</code></a> 结果，原栈保持不变。<br>
+<code>p_page_id</code> 目标页面标识，写入 <a href="menuresult.html#property-page_id"><code>page_id</code></a>，应在上下文中已注册。<br>
+<code>p_payload</code> 传给页面工厂的载荷，写入 <a href="menuresult.html#property-payload"><code>payload</code></a>。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-push"><code>Kind.PUSH</code></a> 的新结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-pop">
+  <h3 id="method-pop"><code>pop</code><span class="api-kind">方法 pop</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func pop(p_return_value: Variant = null) -&gt; MenuResult:</code></pre></figure>
+<p>创建正常返回上一层的结果，可携带返回数据。<br>
+本身不弹出页面。交给 <a href="menustack.html">MenuStack</a> 应用且存在父会话时，栈弹出当前页并以
+<code>cancelled = false</code> 发出 <a href="../classes/menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>。<br>
+栈中只剩当前页时不会弹出，也不会发出子菜单返回通知。<br>
+<code>p_return_value</code> 交给父级的数据，原样传递且不检查类型。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-pop"><code>Kind.POP</code></a>、<a href="menuresult.html#property-return_value"><code>return_value</code></a> 为
+<code>p_return_value</code> 的新结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-replace">
+  <h3 id="method-replace"><code>replace</code><span class="api-kind">方法 replace</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func replace(p_page_id: StringName, p_payload: Variant = null) -&gt; MenuResult:</code></pre></figure>
+<p>创建请求用指定页面替换当前页面的结果。<br>
+本身不创建会话。交给 <a href="menustack.html">MenuStack</a> 应用时，栈通过 <a href="../classes/menucontext.html#method-create_session"><code>MenuContext.create_session</code></a> 按
+<a href="menuresult.html#property-payload"><code>payload</code></a> 创建会话并替换栈顶，下层会话保留在栈中。<br>
+被替换的会话不会收到 <a href="../classes/menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>。<br>
+创建失败时与 <a href="menuresult.html#constant-kind-push"><code>Kind.PUSH</code></a> 一样由栈发出拒绝通知并返回新的
+<a href="menuresult.html#constant-kind-rejected"><code>Kind.REJECTED</code></a> 结果，原栈顶保持不变。<br>
+<code>p_page_id</code> 目标页面标识，写入 <a href="menuresult.html#property-page_id"><code>page_id</code></a>，应在上下文中已注册。<br>
+<code>p_payload</code> 传给页面工厂的载荷，写入 <a href="menuresult.html#property-payload"><code>payload</code></a>。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-replace"><code>Kind.REPLACE</code></a> 的新结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-rejected">
+  <h3 id="method-rejected"><code>rejected</code><span class="api-kind">方法 rejected</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func rejected(p_entry_id: StringName, p_reason: RejectionReason) -&gt; MenuResult:</code></pre></figure>
+<p>创建操作被拒绝的结果。<br>
+返回本结果不会切页或弹出。经会话或栈产生并返回给调用方前，它们会发出对应的拒绝信号。
+业务动作直接返回本结果时，由栈代为发出 <a href="../classes/menustack.html#signal-action_rejected"><code>action_rejected</code></a>。<br>
+<code>p_entry_id</code> 反馈关联的条目标识，写入 <a href="menuresult.html#property-entry_id"><code>entry_id</code></a>，没有对应条目时可为空。<br>
+<code>p_reason</code> 拒绝原因，写入 <a href="menuresult.html#property-reason"><code>reason</code></a>，应取 <a href="menuresult.html#enum-rejectionreason"><code>RejectionReason</code></a> 中具体的值。<br>
+返回 <a href="menuresult.html#property-kind"><code>kind</code></a> 为 <a href="menuresult.html#constant-kind-rejected"><code>Kind.REJECTED</code></a> 的新结果。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menuintent.html"><span class="dir-label">上一个类</span><span class="title">MenuIntent</span></a>
+<a class="next" href="menusession.html"><span class="dir-label">下一个类</span><span class="title">MenuSession</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

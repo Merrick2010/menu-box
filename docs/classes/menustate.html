@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuState · MenuBox 使用手册</title>
+<meta name="description" content="MenuState 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menustate">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html" aria-current="page"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>数据与流程</span><span aria-hidden="true">/</span><span>MenuState</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 数据与流程</p><h1>MenuState <span class="api-kind">RefCounted</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menustate.html">MenuState</a> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/refcounted/core/menu_state.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>单个菜单页面的纯数据状态。</p>
+<p>维护条目集合与当前有效焦点，供导航策略和 <a href="menustack.html">MenuStack</a> 查询。<br>
+修改方法会校验并同步修复焦点，但不会修改视图或发出通知。<br>
+通过 <a href="menusession.html">MenuSession</a> 修改状态才会发出变更信号。</p>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">3 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-page_id"><code>page_id</code></a>
+<a href="#property-entries"><code>entries</code></a>
+<a href="#property-focus_id"><code>focus_id</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-page_id">
+  <h3 id="property-page_id"><code>page_id</code><span class="api-kind">属性 page_id</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var page_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>页面标识。<br>
+由构造参数设置，本类不校验它是否为空。<br>
+<a href="../classes/menucontext.html#method-create_session"><code>create_session()</code></a> 会用它校验工厂返回的会话，<a href="menustack.html">MenuStack</a> 也用它解析页面内动作。</p>
+</section>
+<section class="class-member" aria-labelledby="property-entries">
+  <h3 id="property-entries"><code>entries</code><span class="api-kind">属性 entries</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var entries: Array[MenuEntryState] = []</code></pre></figure>
+<p>按顺序保存的页面条目列表。<br>
+顺序决定线性导航的遍历次序，也影响网格与空间导航在等距候选间的取舍。<br>
+每个元素应为非空、<a href="../classes/menuentrystate.html#property-id"><code>id</code></a> 非空且不重复的条目对象。<br>
+直接增加、删除或替换元素会绕过标识校验与焦点修复，应优先使用 <a href="menustate.html#method-replace_entries"><code>replace_entries()</code></a>、
+<a href="menustate.html#method-upsert_entry"><code>upsert_entry()</code></a> 与 <a href="menustate.html#method-remove_entry"><code>remove_entry()</code></a>。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_id">
+  <h3 id="property-focus_id"><code>focus_id</code><span class="api-kind">属性 focus_id</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var focus_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>当前获得焦点的条目标识。<br>
+非空时应等于 <a href="menustate.html#property-entries"><code>entries</code></a> 中某个可聚焦条目的 <a href="../classes/menuentrystate.html#property-id"><code>id</code></a>，
+空标识表示当前没有焦点，页面没有可聚焦条目时它保持为空。<br>
+变更方法会尽量维持该约束，但直接改写 <a href="menustate.html#property-entries"><code>entries</code></a> 或条目标志后它可能失效，
+可用 <a href="menustate.html#method-has_valid_focus"><code>has_valid_focus()</code></a> 检查。它只是标识，不是条目对象。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">10 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-find_entry"><code>find_entry</code></a>
+<a href="#method-can_focus_entry"><code>can_focus_entry</code></a>
+<a href="#method-has_valid_focus"><code>has_valid_focus</code></a>
+<a href="#method-set_focus"><code>set_focus</code></a>
+<a href="#method-ensure_valid_focus"><code>ensure_valid_focus</code></a>
+<a href="#method-replace_entries"><code>replace_entries</code></a>
+<a href="#method-upsert_entry"><code>upsert_entry</code></a>
+<a href="#method-remove_entry"><code>remove_entry</code></a>
+<a href="#method-get_entry_ids"><code>get_entry_ids</code></a>
+<a href="#method-get_focused_entry"><code>get_focused_entry</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-find_entry">
+  <h3 id="method-find_entry"><code>find_entry</code><span class="api-kind">方法 find_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func find_entry(entry_id: StringName) -&gt; MenuEntryState:</code></pre></figure>
+<p>按标识查找条目对象，未找到时返回 <code>null</code>。<br>
+返回的是 <a href="menustate.html#property-entries"><code>entries</code></a> 中保存的原对象，不是副本。<br>
+<code>entry_id</code> 要查找的条目标识，按 <a href="../classes/menuentrystate.html#property-id"><code>id</code></a> 精确匹配。</p>
+</section>
+<section class="class-member" aria-labelledby="method-can_focus_entry">
+  <h3 id="method-can_focus_entry"><code>can_focus_entry</code><span class="api-kind">方法 can_focus_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func can_focus_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -&gt; bool:</code></pre></figure>
+<p>判断条目按当前标志是否可以获得焦点。<br>
+只检查条目自身，不要求它属于本状态的 <a href="menustate.html#property-entries"><code>entries</code></a>，也不检查其标识。<br>
+当条目可见、<a href="../classes/menuentrystate.html#property-can_focus"><code>can_focus</code></a> 为 <code>true</code>，并且已启用或
+<code>allow_disabled_focus</code> 为 <code>true</code> 时返回 <code>true</code>，
+否则返回 <code>false</code>。<br>
+<code>entry</code> 要判断的条目对象，传 <code>null</code> 返回 <code>false</code>。<br>
+<code>allow_disabled_focus</code> 是否允许禁用条目通过检查。</p>
+</section>
+<section class="class-member" aria-labelledby="method-has_valid_focus">
+  <h3 id="method-has_valid_focus"><code>has_valid_focus</code><span class="api-kind">方法 has_valid_focus</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func has_valid_focus(allow_disabled_focus: bool = false) -&gt; bool:</code></pre></figure>
+<p>判断当前焦点是否指向本状态中一个可以获得焦点的条目。<br>
+只读，不修改 <a href="menustate.html#property-focus_id"><code>focus_id</code></a>。没有焦点或焦点指向不存在、不可聚焦的条目时返回
+<code>false</code>。<br>
+<code>allow_disabled_focus</code> 是否把禁用条目视为可聚焦。
+通常传入 <a href="../classes/navigationpolicy.html#property-can_focus_disabled"><code>can_focus_disabled</code></a> 保持与会话策略一致。</p>
+</section>
+<section class="class-member" aria-labelledby="method-set_focus">
+  <h3 id="method-set_focus"><code>set_focus</code><span class="api-kind">方法 set_focus</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func set_focus(entry_id: StringName, allow_disabled_focus: bool = false) -&gt; bool:</code></pre></figure>
+<p>将焦点直接设置到指定条目。<br>
+只修改 <a href="menustate.html#property-focus_id"><code>focus_id</code></a>，不改变条目标志，也不发出通知。<br>
+非空目标不存在或不可聚焦时返回 <code>false</code> 且不修改焦点。<br>
+成功时写入目标标识并返回 <code>true</code>，设置相同标识也返回 <code>true</code>。<br>
+<code>entry_id</code> 目标条目标识。空标识表示清除焦点，直接返回 <code>true</code>。<br>
+<code>allow_disabled_focus</code> 非空目标为禁用条目时是否仍允许聚焦。</p>
+</section>
+<section class="class-member" aria-labelledby="method-ensure_valid_focus">
+  <h3 id="method-ensure_valid_focus"><code>ensure_valid_focus</code><span class="api-kind">方法 ensure_valid_focus</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func ensure_valid_focus(anchor_index: int = -1, allow_disabled_focus: bool = false) -&gt; void:</code></pre></figure>
+<p>在当前焦点无效时，从锚点附近重新选择一个可聚焦条目。<br>
+焦点已有效时直接返回，不做任何修改，也不发通知。<br>
+否则先向列表末尾查找可聚焦条目，再从锚点前一个位置向列表开头回退查找，
+全部找不到时把 <a href="menustate.html#property-focus_id"><code>focus_id</code></a> 设为空标识。<br>
+<code>anchor_index</code> 起始下标。为负数时改用当前焦点在
+<a href="menustate.html#property-entries"><code>entries</code></a> 中的下标，找不到时从列表开头正向查找。
+大于等于列表长度时按最后一个下标处理。<br>
+<code>allow_disabled_focus</code> 是否允许禁用条目成为焦点。</p>
+</section>
+<section class="class-member" aria-labelledby="method-replace_entries">
+  <h3 id="method-replace_entries"><code>replace_entries</code><span class="api-kind">方法 replace_entries</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func replace_entries( new_entries: Array[MenuEntryState], allow_disabled_focus: bool = false,</code></pre></figure>
+<p>整体替换条目列表，并在校验通过后修复焦点。<br>
+先校验新列表：<code>new_entries</code> 中不能有 <code>null</code>、标识为空或标识重复的条目。
+任一不合法时返回 <code>false</code> 且不修改 <a href="menustate.html#property-entries"><code>entries</code></a> 与 <a href="menustate.html#property-focus_id"><code>focus_id</code></a>。<br>
+校验通过后把数组内容复制到 <a href="menustate.html#property-entries"><code>entries</code></a>（条目对象本身不复制），并保留原焦点标识。
+原焦点仍有效则不变，否则以原焦点在旧列表中的位置为锚点调用 <a href="menustate.html#method-ensure_valid_focus"><code>ensure_valid_focus()</code></a>
+重选焦点，没有合格条目时焦点为空。<br>
+<code>new_entries</code> 新条目列表，可为空数组。替换成功不代表其中一定有可聚焦条目。<br>
+<code>allow_disabled_focus</code> 是否允许禁用条目成为焦点。<br>
+成功返回 <code>true</code>。本方法不发出通知。</p>
+</section>
+<section class="class-member" aria-labelledby="method-upsert_entry">
+  <h3 id="method-upsert_entry"><code>upsert_entry</code><span class="api-kind">方法 upsert_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func upsert_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -&gt; bool:</code></pre></figure>
+<p>新增条目，或按标识原位替换已有条目。<br>
+已存在的标识保留原位置和原有顺序，新标识追加到列表末尾。<br>
+条目为 <code>null</code> 或标识为空时返回 <code>false</code> 且不修改状态。
+写入后以原焦点位置为锚点调用 <a href="menustate.html#method-ensure_valid_focus"><code>ensure_valid_focus()</code></a> 修复焦点。<br>
+本方法不发出通知，也不复制条目对象。<br>
+<code>entry</code> 要写入的条目对象，按 <a href="../classes/menuentrystate.html#property-id"><code>id</code></a> 匹配已有条目。<br>
+<code>allow_disabled_focus</code> 是否允许禁用条目成为焦点。<br>
+成功写入并修复焦点后返回 <code>true</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-remove_entry">
+  <h3 id="method-remove_entry"><code>remove_entry</code><span class="api-kind">方法 remove_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func remove_entry(entry_id: StringName, allow_disabled_focus: bool = false) -&gt; bool:</code></pre></figure>
+<p>按标识移除条目，并在需要时重新选择焦点。<br>
+条目不存在时返回 <code>false</code> 且不修改状态。<br>
+存在时移除该条目，并以原焦点位置为锚点调用 <a href="menustate.html#method-ensure_valid_focus"><code>ensure_valid_focus()</code></a> 修复焦点，
+返回 <code>true</code>。移除后列表为空时焦点会变为空标识。本方法不发出通知。<br>
+<code>entry_id</code> 要移除的条目标识，按 <a href="../classes/menuentrystate.html#property-id"><code>id</code></a> 精确匹配。<br>
+<code>allow_disabled_focus</code> 是否允许禁用条目成为焦点。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_entry_ids">
+  <h3 id="method-get_entry_ids"><code>get_entry_ids</code><span class="api-kind">方法 get_entry_ids</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_entry_ids() -&gt; Array[StringName]:</code></pre></figure>
+<p>返回全部条目标识的副本。<br>
+数组按 <a href="menustate.html#property-entries"><code>entries</code></a> 的当前顺序排列，长度与条目数一致。<br>
+修改返回的数组不会影响本状态，条目对象本身也不被复制。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_focused_entry">
+  <h3 id="method-get_focused_entry"><code>get_focused_entry</code><span class="api-kind">方法 get_focused_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_focused_entry() -&gt; MenuEntryState:</code></pre></figure>
+<p>返回当前焦点对应的条目对象，没有焦点时返回 <code>null</code>。<br>
+焦点为空或 <a href="menustate.html#property-focus_id"><code>focus_id</code></a> 找不到对应条目时也返回 <code>null</code>。<br>
+返回值是 <a href="menustate.html#property-entries"><code>entries</code></a> 中保存的原对象，不是副本，本方法不校验它当前是否可聚焦。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menucontext.html"><span class="dir-label">上一个类</span><span class="title">MenuContext</span></a>
+<a class="next" href="menuentrystate.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryState</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

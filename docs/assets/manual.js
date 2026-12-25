@@ -46,7 +46,11 @@
     headings.forEach(function (heading) {
       var link = document.createElement("a");
       link.href = "#" + heading.id;
-      link.textContent = heading.textContent.replace(/\s+/g, " ").trim();
+      var label = heading.cloneNode(true);
+      Array.prototype.forEach.call(label.querySelectorAll(".api-kind"), function (badge) {
+        badge.remove();
+      });
+      link.textContent = label.textContent.replace(/\s+/g, " ").trim();
       linkById[heading.id] = link;
       var item = document.createElement("li");
       item.appendChild(link);

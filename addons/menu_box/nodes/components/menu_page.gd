@@ -28,7 +28,7 @@ signal session_created(session: MenuSession, payload: Variant)
 @export var page_id: StringName = &""
 
 ## 首次创建会话时尝试设置的焦点。[br]
-## 表示不额外设置，沿用状态初始化选出的焦点。[br]
+## 为空字符串 [code]&""[/code] 时不额外设置焦点，沿用状态初始化选出的焦点。[br]
 ## 非空时调用 [method MenuState.set_focus]。目标不存在、隐藏、禁用或不可聚焦时设置失败，[br]
 ## 保留首个可聚焦条目。这里不启用禁用聚焦，即使策略允许聚焦禁用条目也不会选中它。[br]
 ## 只在新状态创建时应用（含预览），命中缓存不会重设焦点。可在 [signal session_created] 中调整。

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuPage · MenuBox 使用手册</title>
+<meta name="description" content="MenuPage 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menupage">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html" aria-current="page"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuPage</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuPage <span class="api-kind">Node</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menupage.html">MenuPage</a> → <code>Node</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/components/menu_page.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>场景中的菜单页面声明与会话工厂。</p>
+<p>创建会话时递归收集页面子树中的 <a href="menuentry.html">MenuEntry</a> 并转换为 <a href="menuentrystate.html">MenuEntryState</a>。<br>
+<a href="menupage.html#property-reuse_session"><code>reuse_session</code></a> 决定是否复用首次创建的会话，<a href="menupage.html#method-invalidate"><code>invalidate()</code></a> 可丢弃旧缓存。<br>
+页面只保存声明，运行时会话状态不会回写场景，也不持有菜单栈或展示器。</p>
+<section class="class-group" aria-labelledby="signals">
+<h2 id="signals">信号 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页信号快速跳转">
+<a href="#signal-session_created"><code>session_created</code></a>
+</nav>
+<section class="class-member" aria-labelledby="signal-session_created">
+  <h3 id="signal-session_created"><code>session_created</code><span class="api-kind">信号 session_created</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal session_created(session: MenuSession, payload: Variant)</code></pre></figure>
+<p>新会话构建完成、尚未交给菜单栈时发出。<br>
+<code>session</code> 新建的 <a href="menusession.html">MenuSession</a>。启用复用时在发出前已写入缓存。<br>
+<code>payload</code> 触发本次创建的载荷，原样透传且不解释。命中缓存和编辑器预览均不发出。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">5 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-page_id"><code>page_id</code></a>
+<a href="#property-initial_focus_id"><code>initial_focus_id</code></a>
+<a href="#property-navigation_policy"><code>navigation_policy</code></a>
+<a href="#property-navigation_preset"><code>navigation_preset</code></a>
+<a href="#property-reuse_session"><code>reuse_session</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-page_id">
+  <h3 id="property-page_id"><code>page_id</code><span class="api-kind">属性 page_id · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var page_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>页面标识。由控制器注册为上下文中的页面键，
+并写入新 <a href="../classes/menustate.html#property-page_id"><code>MenuState.page_id</code></a>。<br>
+在控制器内必须非空且唯一，重复页面在 setup 收集时被报告并跳过。<br>
+正式创建会话时为空会推送错误并返回 null。编辑器预览允许为空，
+改用 <code>&amp;"__preview__"</code>。<br>
+修改本属性不会改变已创建会话的 page_id，下次新建或重建才读取新值。</p>
+</section>
+<section class="class-member" aria-labelledby="property-initial_focus_id">
+  <h3 id="property-initial_focus_id"><code>initial_focus_id</code><span class="api-kind">属性 initial_focus_id · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var initial_focus_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>首次创建会话时尝试设置的焦点。<br>
+为空字符串 <code>&amp;""</code> 时不额外设置焦点，沿用状态初始化选出的焦点。<br>
+非空时调用 <a href="../classes/menustate.html#method-set_focus"><code>set_focus()</code></a>。目标不存在、隐藏、禁用或不可聚焦时设置失败，<br>
+保留首个可聚焦条目。这里不启用禁用聚焦，即使策略允许聚焦禁用条目也不会选中它。<br>
+只在新状态创建时应用（含预览），命中缓存不会重设焦点。可在 <a href="menupage.html#signal-session_created"><code>session_created</code></a> 中调整。</p>
+</section>
+<section class="class-member" aria-labelledby="property-navigation_policy">
+  <h3 id="property-navigation_policy"><code>navigation_policy</code><span class="api-kind">属性 navigation_policy · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var navigation_policy: NavigationPolicy = null</code></pre></figure>
+<p>页面导航策略。<br>
+构造新 <a href="menusession.html">MenuSession</a> 时传入，并由会话回退为按实际控件布局导航的
+<a href="layoutnavigationpolicy.html">LayoutNavigationPolicy</a>。<br>
+赋了 <a href="menupage.html#property-navigation_preset"><code>navigation_preset</code></a> 时本属性不生效，可直接写策略类实现自定义导航。<br>
+只在新会话构造时读取。之后修改本属性不会替换已缓存会话的 <a href="../classes/menusession.html#property-policy"><code>policy</code></a>，<br>
+可修改活动会话的 policy，或调用 <a href="menupage.html#method-invalidate"><code>invalidate()</code></a> 后重建会话。</p>
+</section>
+<section class="class-member" aria-labelledby="property-navigation_preset">
+  <h3 id="property-navigation_preset"><code>navigation_preset</code><span class="api-kind">属性 navigation_preset · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var navigation_preset: MenuNavigationPreset = null</code></pre></figure>
+<p>易用的导航预设，优先于 <a href="menupage.html#property-navigation_policy"><code>navigation_policy</code></a>。<br>
+非空时每次新建会话（含编辑器预览）都会调用 <a href="../classes/menunavigationpreset.html#method-create_policy"><code>create_policy()</code></a>
+创建独立策略。<br>
+为空时沿用 <a href="menupage.html#property-navigation_policy"><code>navigation_policy</code></a>，两者都为空时使用自动布局策略。<br>
+像 <a href="menupage.html#property-navigation_policy"><code>navigation_policy</code></a> 一样只在新会话构造时读取，修改后需
+<a href="menupage.html#method-invalidate"><code>invalidate()</code></a> 并重建，或直接修改活动会话的策略。</p>
+</section>
+<section class="class-member" aria-labelledby="property-reuse_session">
+  <h3 id="property-reuse_session"><code>reuse_session</code><span class="api-kind">属性 reuse_session · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var reuse_session: bool = true</code></pre></figure>
+<p>是否缓存并复用会话。<br>
+<a href="menupage.html#method-create_session"><code>create_session()</code></a> 直接返回 <code>_session</code>，
+保留焦点、值与 metadata，<br>
+不再读取子节点或发出 <a href="menupage.html#signal-session_created"><code>session_created</code></a>，并忽略新载荷。<br>
+为 <code>false</code> 时每次新建会话且不更新 <code>_session</code>。切换本属性本身不清除旧缓存，<br>
+要丢弃旧引用需调用 <a href="menupage.html#method-invalidate"><code>invalidate()</code></a>。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">4 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-create_session"><code>create_session</code></a>
+<a href="#method-create_preview_session"><code>create_preview_session</code></a>
+<a href="#method-invalidate"><code>invalidate</code></a>
+<a href="#method-get_cached_session"><code>get_cached_session</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-create_session">
+  <h3 id="method-create_session"><code>create_session</code><span class="api-kind">方法 create_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func create_session(_p_context: MenuContext, p_payload: Variant = null) -&gt; MenuSession:</code></pre></figure>
+<p>作为 <a href="menucontext.html">MenuContext</a> 的页面工厂被调用，返回缓存的或新建的会话。<br>
+<code>_p_context</code> 调用方传入的菜单上下文。当前实现不使用也不保存，仅用于匹配工厂签名。<br>
+<code>p_payload</code> 页面载荷。新建成功后原样随 <a href="menupage.html#signal-session_created"><code>session_created</code></a> 发出，<br>
+页面不解释或写入条目。命中缓存时完全忽略。<br>
+启用复用且已有 <code>_session</code> 时直接返回该会话，不重新校验页面或条目。<br>
+否则读取当前节点声明并收集条目。<a href="menupage.html#property-page_id"><code>page_id</code></a> 为空、条目 id 为空或重复、<br>
+或 <a href="menustate.html">MenuState</a> 拒绝条目集合时，推送错误并返回 null，不写缓存也不发信号。<br>
+新建成功时按 <a href="menupage.html#property-initial_focus_id"><code>initial_focus_id</code></a> 尝试设置焦点，构造 <a href="menusession.html">MenuSession</a>。<br>
+启用复用时更新缓存，随后发出 <a href="menupage.html#signal-session_created"><code>session_created</code></a> 并返回新会话。<br>
+不修改场景节点，也不直接操作菜单栈。信号处理器可在返回前修改新会话。</p>
+</section>
+<section class="class-member" aria-labelledby="method-create_preview_session">
+  <h3 id="method-create_preview_session"><code>create_preview_session</code><span class="api-kind">方法 create_preview_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func create_preview_session() -&gt; MenuSession:</code></pre></figure>
+<p>根据当前节点声明创建只供编辑器预览的独立会话。<br>
+不读取、不写入 <code>_session</code>，不发出 <a href="menupage.html#signal-session_created"><code>session_created</code></a>，也不修改菜单栈或上下文。<br>
+<a href="menupage.html#property-page_id"><code>page_id</code></a> 为空时改用 <code>&amp;"__preview__"</code> 作为临时页面标识，仍可预览。<br>
+条目收集失败（空或重复 id）时返回 null。<a href="menustate.html">MenuState</a> 的条目数量校验失败时也返回 null。<br>
+成功时返回新建 <a href="menusession.html">MenuSession</a>，按 <a href="menupage.html#property-initial_focus_id"><code>initial_focus_id</code></a> 尝试设置焦点，<br>
+导航优先取 <a href="menupage.html#property-navigation_preset"><code>navigation_preset</code></a>，其次 <a href="menupage.html#property-navigation_policy"><code>navigation_policy</code></a>。<br>
+两者均为空时使用内置布局导航策略。结果不进入任何缓存。</p>
+</section>
+<section class="class-member" aria-labelledby="method-invalidate">
+  <h3 id="method-invalidate"><code>invalidate</code><span class="api-kind">方法 invalidate</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func invalidate() -&gt; void:</code></pre></figure>
+<p>丢弃缓存引用，使 <code>_session</code> 变为 null。<br>
+不修改 <a href="menupage.html#property-reuse_session"><code>reuse_session</code></a>，也不会从已有 <a href="menustack.html">MenuStack</a> 中移除或重置会话。<br>
+已压栈会话、展示器和宿主可继续使用原对象。下次新建会重新读取当前节点声明并发出
+<a href="menupage.html#signal-session_created"><code>session_created</code></a>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_cached_session">
+  <h3 id="method-get_cached_session"><code>get_cached_session</code><span class="api-kind">方法 get_cached_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_cached_session() -&gt; MenuSession:</code></pre></figure>
+<p>返回当前缓存引用 <code>_session</code>，尚未缓存时为 null。<br>
+启用复用并成功新建后指向该缓存会话。把 <a href="menupage.html#property-reuse_session"><code>reuse_session</code></a> 设为 <code>false</code> 本身
+不会清空它，且关闭复用时新建的会话不会更新它。可用 <a href="menupage.html#method-invalidate"><code>invalidate()</code></a> 丢弃旧引用。<br>
+返回的会话仍可能被菜单栈使用，本方法不复制或重新创建会话。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menucontroller.html"><span class="dir-label">上一个类</span><span class="title">MenuController</span></a>
+<a class="next" href="menuentry.html"><span class="dir-label">下一个类</span><span class="title">MenuEntry</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

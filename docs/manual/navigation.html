@@ -71,6 +71,7 @@
 <p class="nav-group-title">参考</p>
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
 </ul></div></nav>
   <div class="main-column">
     <main id="content">
@@ -174,7 +175,9 @@ controller.get_page(&amp;"tabs").navigation_policy = horizontal</code></pre>
     </table>
   </div>
 
-  <p>在还没显示、条目还没有有效 <code>view_rect</code> 时，策略按坐标找：水平移动只看 y 差不超过 <code>alignment_tolerance</code>（默认 1.0）的条目，竖直移动只看 x 差不超过容差的条目；优先取按键方向上正向距离最近的可聚焦条目。默认回绕：该方向没有正向候选时，在同一行或同一列里取反向最远的位置绕回；<code>wrap_navigation = false</code> 就不绕。回绕同样跳过不可用条目，一圈只有自己可选时停在原地。同一格子的条目、与源坐标完全等距的候选不会被选中，所以不要依赖重叠格子的行为。</p>
+  <p>在还没显示、条目还没有有效 <code>view_rect</code> 时，策略按坐标找：水平移动只看 y 差不超过 <code>alignment_tolerance</code>（默认 1.0）的条目，竖直移动只看 x 差不超过容差的条目；优先取按键方向上正向距离最近的可聚焦条目。默认回绕：该方向没有正向候选时，在同一行或同一列里取反向最远的位置绕回；<code>wrap_navigation = false</code> 就不绕。回绕同样跳过不可用条目，一圈只有自己可选时停在原地。与源坐标完全等距并不意味着“不选”：同一格里的条目前向位移为零，会被跳过；但位于前方的两个不同条目若有相同的前向距离，它们都是候选，策略只在严格更近时替换已选候选，所以保留页面声明顺序靠前的那一个。回绕候选同样同分保序。</p>
+
+  <p>例如同一行右侧的条目 <code>a</code> 和 <code>b</code> 前向距离相同，而 <code>a</code> 在页面里先声明，向右就选 <code>a</code>；没有正向候选时的回绕并列也取声明靠前者。界面显示以后换成比较实际矩形中心距离，但同距仍取声明序首项，不会改成“后声明的优先”或随机挑一个。</p>
 
   <div class="callout">
     <p><strong>已经显示出来以后，Grid 也先看实际矩形。</strong>只要当前条目有宽高都大于 0 的 <code>view_rect</code>，它就和 Layout 一样按真实控件的同行同列找下一个；没有有效矩形的单个条目会被跳过。也就是说 <code>position</code> 服务于“尚无布局”的数据场景，不能拿它去覆盖已显示控件的实际位置。想让路线符合预期，就让视觉排布和逻辑坐标一致。</p>
@@ -296,7 +299,7 @@ controller.get_page(&amp;"tabs").navigation_policy = wrap</code></pre>
       <tbody>
         <tr><td>方向键完全不移动，或只响应一个轴</td><td>Linear 只认 <code>layout_axis</code> 对应的两个方向；横排菜单要设 <code>HORIZONTAL</code>。确认路由器的方向键/动作已绑定，见<a href="input.html#router">输入章</a>。</td></tr>
         <tr><td>走到列表尽头不绕回</td><td>Layout、Linear、Grid 的 <code>wrap_navigation</code> 被设成了 <code>false</code>；Spatial 和自定义策略本来就不保证回绕。</td></tr>
-        <tr><td>Grid 设了坐标但走错</td><td>界面已显示时优先用实际矩形，检查控件布局是否和坐标一致；坐标路径下检查 <code>alignment_tolerance</code> 和有没有重叠格子。</td></tr>
+        <tr><td>Grid 设了坐标但走错</td><td>界面已显示时优先用实际矩形，检查控件布局是否和坐标一致；坐标路径下检查 <code>alignment_tolerance</code>。同一格或前向位移为零的格子不参与；不同条目前向距离相同时取页面声明靠前者，回绕同分也保序。</td></tr>
         <tr><td>禁用的条目还能被选中</td><td>策略开了 <code>can_focus_disabled = true</code>。它只允许焦点停在禁用项上，确认仍会被<code>ENTRY_DISABLED</code>拒绝；想完全跳过就把条目的 <code>can_focus</code> 设为 <code>false</code> 或隐藏它。</td></tr>
         <tr><td>刚建好会话时焦点修复的位置和显示后不同</td><td>Layout 在尚无视图矩形时按条目顺序纵向退避，属预期；显示后按真实布局。</td></tr>
         <tr><td>换了策略没生效</td><td>赋给页面的属性只影响之后新建的会话；已存在或缓存中的会话要直接改它的 <code>policy</code>。</td></tr>
@@ -325,6 +328,7 @@ controller.get_page(&amp;"tabs").navigation_policy = wrap</code></pre>
       <a href="../manual/install.html">安装</a>
       <a href="../manual/examples.html">示例</a>
       <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
       <a href="../manual/troubleshooting.html">排障</a>
     </nav>
   </div>
@@ -336,7 +340,7 @@ controller.get_page(&amp;"tabs").navigation_policy = wrap</code></pre>
     <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
     <button type="button" class="search-close" data-search-close>Esc</button>
   </div>
-  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <p class="search-hint">例如：viewport_rows、MenuNavigationPreset、MenuEntryState、payload、reuse_session。多个词用空格分开。</p>
   <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
   <p class="search-empty" id="search-empty"></p>
   <p class="search-status" id="search-status" role="status"></p>

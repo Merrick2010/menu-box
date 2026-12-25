@@ -71,6 +71,7 @@
 <p class="nav-group-title">参考</p>
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
 </ul></div></nav>
   <div class="main-column">
     <main id="content">
@@ -96,7 +97,7 @@
   <h3 id="blank">画面是空白的</h3>
   <ul>
     <li><code>MenuPresenter.view_container</code> 是否已指定；<code>controller.setup()</code> 是否成功；<code>initial_page_id</code> 是否对应已注册的页面。</li>
-    <li>条目是否都有非空且页内唯一的 <code>entry_id</code>。空 id 的条目会被拒绝或忽略。</li>
+    <li>逐项检查所有条目（包括隐藏的）是否都有非空且页内唯一的 <code>entry_id</code>。<strong>空 id 或页内重复 id 不是只跳过那一项：整页的条目收集会报错，创建会话失败，画面就可能是空白。</strong>先按错误日志定位并修正场景里的 id。</li>
     <li>自定义视图的根节点是不是 <code>Control</code>，并且确实放在 <code>view_container</code> 下面。未继承基类的视图还要有 <code>apply_state(entry)</code>。</li>
   </ul>
 
@@ -155,9 +156,9 @@
     <li><strong>禁用条目挡住了方向键。</strong>布局策略会沿方向跳过禁用、隐藏、不可聚焦的条目继续找。想回绕，把 <code>wrap_navigation</code> 设为 <code>true</code>（默认就是）；<code>false</code> 时到边界就停。</li>
     <li><strong>禁用条目还能被焦点选中吗？</strong>默认不会参与导航。设置 <code>can_focus_disabled = true</code> 后，方向导航可以停在禁用条目上，确认时给出 <code>ENTRY_DISABLED</code> 并播放禁用提示音；想彻底跳过，把它的 <code>can_focus</code> 或 <code>is_visible</code> 设为 <code>false</code>。直接指向禁用条目的聚焦请求仍会被拒绝。</li>
     <li><strong>Linear 横着排，左右键却不动。</strong>Linear 默认轴是 <code>VERTICAL</code>，只响应上下。横排菜单要设成 <code>LayoutAxis.HORIZONTAL</code>。</li>
-    <li><strong>显式 Grid 找不到邻居。</strong>条目未被展示时按逻辑 <code>position</code> 找，没有给 <code>position</code> 就都是 (0,0)；已经展示且写了有效 <code>view_rect</code> 的优先按实际矩形。重合格子或等距候选不保证顺序，别依赖。</li>
+    <li><strong>显式 Grid 找不到邻居，或等距时选了另一项。</strong>条目未被展示时按逻辑 <code>position</code> 找，没有给 <code>position</code> 就都是 (0,0)，同格没有前向位移，走不动；已经展示且写了有效 <code>view_rect</code> 的优先按实际矩形的中心距离找。前方有两个不同条目与源距离相同，两个都是候选，取页面声明靠前的那个；回绕方向同距也取声明靠前者，别把声明顺序当作随意。</li>
     <li><strong>Spatial 的某个方向永远不动。</strong>Spatial 只接受正前方锥形内的候选，不会绕回；没有正向候选就停在原地。想更容易选中“斜一点”的目标，调大 <code>cone_slope</code>；想让方向更正，调大 <code>cross_penalty</code>。</li>
-    <li><strong>翻页/滚动不按预期切。</strong>分页和滚动读的是展示器容器的真实布局，先确认页码尺寸、列数和原始排列确实按你想的摆好了。换了 <code>navigation_policy</code> 之后调用 <code>presenter.refresh()</code>，让它重新按新窗口布局。注意 Paged 在页末才翻页、不绕回；Scrolling 没有翻页动作，只是让窗口跟着焦点滚动。</li>
+    <li><strong>翻页/滚动不按预期切，或换了策略却没生效。</strong>页面上的 <code>navigation_preset</code>、<code>navigation_policy</code> 只影响之后新建的会话；已经打开的会话要赋给 <code>session.policy</code>，再调 <code>presenter.refresh()</code>。一维窗口看 <code>page_size</code>；二维窗口必须让 <code>viewport_rows</code> 与 <code>viewport_columns</code> 都大于 0，此时忽略 <code>page_size</code>。一维 Paged 在页内仍按实际行列移动，到页首或页尾继续走才翻到相邻页的首个或末个可聚焦条目；二维 Paged 越过区块边界时整块换到相邻区块，优先保持相对行列、目标格缺失时贴到有效边缘；两者越过总区域都不回绕。Scrolling 没有翻页动作，一维让连续窗口、二维让取景框跟随焦点。逐项检查见<a href="window-navigation.html#query">窗口查询与排错</a>。</li>
   </ul>
 </section>
 
@@ -232,6 +233,7 @@
       <a href="../manual/install.html">安装</a>
       <a href="../manual/examples.html">示例</a>
       <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
       <a href="../manual/troubleshooting.html">排障</a>
     </nav>
   </div>
@@ -243,7 +245,7 @@
     <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
     <button type="button" class="search-close" data-search-close>Esc</button>
   </div>
-  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <p class="search-hint">例如：viewport_rows、MenuNavigationPreset、MenuEntryState、payload、reuse_session。多个词用空格分开。</p>
   <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
   <p class="search-empty" id="search-empty"></p>
   <p class="search-status" id="search-status" role="status"></p>

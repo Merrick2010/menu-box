@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuPresenter · MenuBox 使用手册</title>
+<meta name="description" content="MenuPresenter 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menupresenter">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html" aria-current="page"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuPresenter</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuPresenter <span class="api-kind">Node</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menupresenter.html">MenuPresenter</a> → <code>Node</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/views/menu_presenter.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>菜单展示器。</p>
+<p>把活动会话的条目状态同步为 Control 视图，并处理焦点、可见性、鼠标交互与拒绝反馈。<br>
+按约定优先级选择预放视图、自定义场景、工厂或通用视图，并按 <a href="menupresenter.html#property-skin"><code>skin</code></a> 匹配外观。<br>
+只负责呈现，不修改菜单业务状态，也不处理标题、音频或过场动画。<br>
+另提供不连接菜单栈、不修改菜单状态的编辑器预览通道。</p>
+<section class="class-group" aria-labelledby="signals">
+<h2 id="signals">信号 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页信号快速跳转">
+<a href="#signal-feedback_requested"><code>feedback_requested</code></a>
+</nav>
+<section class="class-member" aria-labelledby="signal-feedback_requested">
+  <h3 id="signal-feedback_requested"><code>feedback_requested</code><span class="api-kind">信号 feedback_requested</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReason)</code></pre></figure>
+<p>菜单操作被会话或栈拒绝时同步发出，供所有者播放音效、抖动等反馈。<br>
+普通绑定转发菜单栈的拒绝。固定模式仅在固定会话为活动会话时转发。<br>
+<code>entry_id</code> 是拒绝携带的标识，通常为被操作的条目 id。
+无焦点或栈级错误时也可能为空标识或页面 id。<br>
+<code>reason</code> 是 <a href="../classes/menuresult.html#enum-rejectionreason"><code>MenuResult.RejectionReason</code></a> 中的拒绝原因。
+正常但无变化的结果不触发本信号，展示器自身不播放任何反馈。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">6 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-view_container"><code>view_container</code></a>
+<a href="#property-entry_view_scene"><code>entry_view_scene</code></a>
+<a href="#property-skin"><code>skin</code></a>
+<a href="#property-stack"><code>stack</code></a>
+<a href="#property-router"><code>router</code></a>
+<a href="#property-entry_view_factory"><code>entry_view_factory</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-view_container">
+  <h3 id="property-view_container"><code>view_container</code><span class="api-kind">属性 view_container · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var view_container: Control = null</code></pre></figure>
+<p>承载条目视图的容器控件。<br>
+受管视图挂为它的直接子节点，并按条目顺序依次移到从索引 0 开始的位置。
+预放视图也只从直接子节点扫描，非 Control 子节点不参与。<br>
+为 null 时无法扫描或同步，运行时保留空视图集合，预览也不会启动。<br>
+bind 系列以容器参数覆盖本字段，unbind 保留它。运行时直接赋值后需 refresh。</p>
+</section>
+<section class="class-member" aria-labelledby="property-entry_view_scene">
+  <h3 id="property-entry_view_scene"><code>entry_view_scene</code><span class="api-kind">属性 entry_view_scene · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var entry_view_scene: PackedScene = null</code></pre></figure>
+<p>可选的条目视图模板场景。<br>
+没有兼容的预放视图且工厂未返回 Control 时，为每个新条目实例化一次。
+根节点须为 Control。否则释放非 null 的实例、推送警告并回退为通用视图。<br>
+模板实例归展示器管理，移除或清理时摘除并延后释放。
+修改本字段不会自动替换已有视图，需 refresh 或等待该条目创建新视图。</p>
+</section>
+<section class="class-member" aria-labelledby="property-skin">
+  <h3 id="property-skin"><code>skin</code><span class="api-kind">属性 skin · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var skin: MenuSkin = null</code></pre></figure>
+<p>可选的菜单皮肤。<br>
+每次同步视图时通过 <a href="../classes/menuskin.html#method-get_style_for"><code>get_style_for()</code></a> 为条目选择样式，
+再调用视图可选的 apply_skin_style(style) 方法。<br>
+未匹配时传入 null。<br>
+皮肤只影响实现了该方法的视图，预放视图和自定义脚本都可以采用。<br>
+修改本字段后需调用 <a href="menupresenter.html#method-refresh"><code>refresh()</code></a> 才会重新应用已存在的视图。</p>
+</section>
+<section class="class-member" aria-labelledby="property-stack">
+  <h3 id="property-stack"><code>stack</code><span class="api-kind">属性 stack</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var stack: MenuStack = null</code></pre></figure>
+<p>已绑定并用于展示的菜单栈。<br>
+只由 <a href="menupresenter.html#method-bind"><code>bind()</code></a>、<a href="menupresenter.html#method-bind_session"><code>bind_session()</code></a> 写入，由 <a href="menupresenter.html#method-unbind"><code>unbind()</code></a> 清空。
+非 null 时展示器连接其会话切换、状态、焦点与拒绝信号。<br>
+直接给该字段赋值不会建立连接或同步视图。展示器不拥有栈的生命周期。</p>
+</section>
+<section class="class-member" aria-labelledby="property-router">
+  <h3 id="property-router"><code>router</code><span class="api-kind">属性 router</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var router: MenuInputRouter = null</code></pre></figure>
+<p>可选的输入路由器，用于把悬停与左键点击转成菜单意图。<br>
+指针处理先检查 <a href="../classes/menuinputrouter.html#property-mouse_input_enabled"><code>mouse_input_enabled</code></a> 再请求聚焦或激活。
+为 null、该开关关闭或路由器总开关关闭时不生成意图，不播放拒绝反馈。<br>
+bind 系列写入本字段，unbind 清空。展示器只引用，不拥有其生命周期。</p>
+</section>
+<section class="class-member" aria-labelledby="property-entry_view_factory">
+  <h3 id="property-entry_view_factory"><code>entry_view_factory</code><span class="api-kind">属性 entry_view_factory</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var entry_view_factory: Callable = Callable()</code></pre></figure>
+<p>可选的条目视图工厂，未设置时取无效的 <code>Callable()</code>。<br>
+需要新视图且无兼容预放视图时，以 <code>(p_entry: MenuEntryState)</code> 同步调用它。<br>
+示例参数名：<code>p_entry</code> 是待创建视图的完整条目状态，可按实现需要改名。<br>
+返回类型须为 <code>Control</code>。<br>
+只有返回 Control 才采用，null 或其它返回值都继续回退。<br>
+已复用的视图不会再次调用工厂。运行时可赋值，变更后需 refresh 才重建现有视图。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">10 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-bind"><code>bind</code></a>
+<a href="#method-bind_session"><code>bind_session</code></a>
+<a href="#method-get_pinned_session"><code>get_pinned_session</code></a>
+<a href="#method-is_pinned_to"><code>is_pinned_to</code></a>
+<a href="#method-get_presented_session"><code>get_presented_session</code></a>
+<a href="#method-unbind"><code>unbind</code></a>
+<a href="#method-refresh"><code>refresh</code></a>
+<a href="#method-preview_session"><code>preview_session</code></a>
+<a href="#method-clear_editor_preview"><code>clear_editor_preview</code></a>
+<a href="#method-get_view"><code>get_view</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-bind">
+  <h3 id="method-bind"><code>bind</code><span class="api-kind">方法 bind</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func bind( p_stack: MenuStack, p_router: MenuInputRouter = null, p_container: Control = null,</code></pre></figure>
+<p>绑定菜单栈、可选路由器和容器，取消固定并立即为当前活动会话建立视图。<br>
+先结束预览、断开旧栈信号并清理旧运行时视图，再保存参数、扫描预放视图。
+重复调用不会保留旧会话的视图或旧栈连接。<br>
+<code>p_stack</code> 是要跟随的菜单栈，可为 null。此时仍保存路由器和容器、扫描并隐藏
+预放候选，但不连接信号也不建立视图。<br>
+<code>p_router</code> 是可选鼠标路由器。<br>
+<code>p_container</code> 是可选目标容器。传入时覆盖 <a href="menupresenter.html#property-view_container"><code>view_container</code></a>。<br>
+无返回值，不拥有传入对象，也不修改固定目标以外的业务状态。</p>
+</section>
+<section class="class-member" aria-labelledby="method-bind_session">
+  <h3 id="method-bind_session"><code>bind_session</code><span class="api-kind">方法 bind_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func bind_session( p_stack: MenuStack, p_session: MenuSession, p_router: MenuInputRouter = null, p_container: Control = null,</code></pre></figure>
+<p>绑定菜单栈并把展示器固定到指定会话，其他会话成为活动会话时保留当前视图。<br>
+先置固定标志并设置目标，再执行与 <a href="menupresenter.html#method-bind"><code>bind()</code></a> 相同的清理、保存和扫描。
+不验证目标是否在栈中。栈非 null 时会直接监听固定会话的状态与焦点信号，
+因此目标即使空闲，其视图仍会刷新。<br>
+重新绑定或解绑会断开旧目标的直连。
+<code>p_stack</code> 是菜单栈，可为 null。为 null 时保存字段后直接返回，
+不连接信号，即使固定会话非 null 也不会首次同步视图。<br>
+<code>p_session</code> 是要固定展示的会话，可为 null。为 null 时不建立视图，
+直到宿主重新绑定或切换固定目标。<br>
+<code>p_router</code> 是可选鼠标路由器。<br>
+<code>p_container</code> 是可选目标容器。传入时覆盖 <a href="menupresenter.html#property-view_container"><code>view_container</code></a>。<br>
+无返回值，不修改会话或栈的业务状态。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_pinned_session">
+  <h3 id="method-get_pinned_session"><code>get_pinned_session</code><span class="api-kind">方法 get_pinned_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_pinned_session() -&gt; MenuSession:</code></pre></figure>
+<p>返回固定展示的会话，无参数。<br>
+未固定，或固定目标本身为 null 时返回 null。它不必是栈顶，也不验证仍在栈中。</p>
+</section>
+<section class="class-member" aria-labelledby="method-is_pinned_to">
+  <h3 id="method-is_pinned_to"><code>is_pinned_to</code><span class="api-kind">方法 is_pinned_to</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func is_pinned_to(p_session: MenuSession) -&gt; bool:</code></pre></figure>
+<p>判断是否固定到 <code>p_session</code>，按对象引用比较。<br>
+<code>p_session</code> 是待比较的会话，可为 null。未固定时始终返回 false。<br>
+<strong>返回：</strong>已固定且目标与参数为同一对象时为 true。固定到 null 时仅 null 返回 true。
+本方法不检查会话是否在栈中，也不修改状态。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_presented_session">
+  <h3 id="method-get_presented_session"><code>get_presented_session</code><span class="api-kind">方法 get_presented_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_presented_session() -&gt; MenuSession:</code></pre></figure>
+<p>返回展示器实际呈现的会话，无参数。<br>
+固定时直接返回 <code>_pinned_session</code>，即使它不是栈顶或不在栈中。
+未固定时 stack 为 null 返回 null，否则返回 stack.get_active_session()，空栈也为 null。<br>
+本方法只选择来源，不检查 state 是否为 null，也不创建或修改会话。</p>
+</section>
+<section class="class-member" aria-labelledby="method-unbind">
+  <h3 id="method-unbind"><code>unbind</code><span class="api-kind">方法 unbind</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func unbind() -&gt; void:</code></pre></figure>
+<p>结束预览并解绑：断开菜单栈信号、清理运行时视图，并清空栈与路由器引用。<br>
+保留 <a href="menupresenter.html#property-view_container"><code>view_container</code></a>，取消固定状态，清空预放视图扫描缓存。<br>
+采用的预放视图只隐藏并清除焦点外观。受管视图摘除并延后释放。<br>
+不释放展示器自身，不改变栈或会话的业务状态。无参数、无返回值。</p>
+</section>
+<section class="class-member" aria-labelledby="method-refresh">
+  <h3 id="method-refresh"><code>refresh</code><span class="api-kind">方法 refresh</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func refresh() -&gt; void:</code></pre></figure>
+<p>按当前绑定、容器与工厂设置立即重建当前通道的全部视图。<br>
+预览激活时，记下预览会话后清理预览，再用同一会话重新进入预览，不转为运行时绑定。<br>
+否则清理运行时视图、重新扫描并隐藏候选预放视图，再按当前活动或固定会话同步。
+无栈、无容器或无可呈现状态时保持空视图。<br>
+可用于运行时修改容器、工厂或视图场景之后。无参数、无返回值，
+仍使用已有 MenuSession，不修改菜单业务状态。</p>
+</section>
+<section class="class-member" aria-labelledby="method-preview_session">
+  <h3 id="method-preview_session"><code>preview_session</code><span class="api-kind">方法 preview_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func preview_session(p_session: MenuSession) -&gt; void:</code></pre></figure>
+<p>用 <code>p_session</code> 的状态驱动编辑器预览，不连接菜单栈，也不绑定鼠标输入。<br>
+<code>p_session</code> 是提供 state 的预览会话，可为 null。为 null 时等价于
+<a href="menupresenter.html#method-clear_editor_preview"><code>clear_editor_preview()</code></a> 并直接返回。<br>
+预览已激活且 <code>_preview_container</code> 有效并等于当前 view_container 时，
+只替换预览会话并刷新视图。同 id 同 kind 复用，不重新扫描预放视图。<br>
+否则先清理旧预览。当前 view_container 为 null 时直接返回。有效时激活预览，
+记录容器、扫描直接子节点并保存预放视图原可见性，再同步。<br>
+新视图优先级为兼容的预放视图、条目自己的 view_scene、有效的工厂 Control、
+全局视图场景、通用 <a href="menuentryviewdefault.html">MenuEntryViewDefault</a>。
+新建实例不设 owner。无返回值，不修改 p_session、栈或路由器的绑定。</p>
+</section>
+<section class="class-member" aria-labelledby="method-clear_editor_preview">
+  <h3 id="method-clear_editor_preview"><code>clear_editor_preview</code><span class="api-kind">方法 clear_editor_preview</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func clear_editor_preview() -&gt; void:</code></pre></figure>
+<p>结束编辑器预览，释放临时视图并恢复预放视图的可见性与独立预览外观。<br>
+未激活时只清空预览会话引用并返回。无参数、无返回值，重复调用安全。<br>
+激活时先恢复记录的原始 visible，再移除预览映射：采用的视图恢复原可见性，
+有 show_editor_preview 则调用它，否则只清除焦点外观。临时视图摘除并延后释放。<br>
+预放视图不被释放，容器中的原始顺序不会还原。最后清除活跃标志、预览会话、
+预览容器、预放候选映射与原始可见性记录。不影响运行时的 <code>_views</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_view">
+  <h3 id="method-get_view"><code>get_view</code><span class="api-kind">方法 get_view</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_view(p_entry_id: StringName) -&gt; Control:</code></pre></figure>
+<p>返回 <code>p_entry_id</code> 当前对应的受管视图。<br>
+<code>p_entry_id</code> 是要查询的条目标识，不做额外格式校验。<br>
+先检查运行时 <code>_views</code>：存在该键就返回其结果。否则查预览
+<code>_preview_views</code>。仅被扫描并隐藏、未被采用的预放视图不在任一映射中。<br>
+<strong>返回：</strong>找到的 Control。两侧都没有时返回 null。无副作用。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menuscenehost.html"><span class="dir-label">上一个类</span><span class="title">MenuSceneHost</span></a>
+<a class="next" href="menuentryview.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryView</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

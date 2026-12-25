@@ -71,6 +71,7 @@
 <p class="nav-group-title">参考</p>
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
 </ul></div></nav>
   <div class="main-column">
     <main id="content">
@@ -88,10 +89,10 @@
     <table>
       <thead><tr><th>想要的体验</th><th>直接选这个预设</th><th>还要调什么</th></tr></thead>
       <tbody>
-        <tr><td>跟随 <code>HBox</code>、<code>VBox</code> 或自定义布局，不另写规则</td><td><code>auto_layout.tres</code></td><td>默认即可；需要边缘回绕时可打开</td></tr>
+        <tr><td>跟随 <code>HBox</code>、<code>VBox</code> 或自定义布局，不另写规则</td><td><code>auto_layout.tres</code></td><td>默认已开启回绕（<code>wrap_navigation = true</code>）；需要到边停住时把它关掉</td></tr>
         <tr><td>一条竖排或横排列表</td><td><code>vertical_list.tres</code> / <code>horizontal_list.tres</code></td><td>选择“方向”或“是否回绕”</td></tr>
-        <tr><td>按条目顺序移动的规则网格</td><td><code>wrapping_grid.tres</code></td><td>选择“是否回绕”；显示列数由容器决定</td></tr>
-        <tr><td>按钮位置不规则，按屏幕方向寻找最近的</td><td><code>free_space.tres</code></td><td>通常默认即可，无需填坐标</td></tr>
+        <tr><td>已经排好的规则网格，在边缘从另一端回绕</td><td><code>wrapping_grid.tres</code></td><td>已开启回绕；先让容器或坐标把网格排好，预设本身不负责摆放控件</td></tr>
+        <tr><td>按钮位置不规则，按屏幕方向寻找最近的</td><td><code>free_space.tres</code></td><td><strong>必须</strong>先给每个条目填逻辑坐标 <code>MenuEntry.position</code>；预设只负责按坐标寻路</td></tr>
         <tr><td>一屏几条，到末尾整页翻过去</td><td><code>paged_list.tres</code>（每页 5 条）</td><td>一维时改“每页数量”</td></tr>
         <tr><td>二维表格，按区块整块翻页</td><td><code>paged_grid.tres</code>（两行三列）</td><td>改“显示区行数”和“显示区列数”</td></tr>
         <tr><td>一维长列表，焦点居中、窗口连续滚动</td><td><code>scrolling_list.tres</code>（每屏 5 条）</td><td>一维时改“每屏数量”</td></tr>
@@ -99,6 +100,18 @@
       </tbody>
     </table>
   </div>
+  <p><strong>两个最容易漏的前提：</strong><code>auto_layout.tres</code> 已经开启回绕，不需要再“打开”；<code>free_space.tres</code> 不会替你生成坐标，它创建的是始终读取逻辑 <code>position</code> 的 <code>SpatialNavigationPolicy</code>。自由空间要像下面这样在创建会话前摆好位置，数值是逻辑单位，不必等于像素：</p>
+  <figure class="code">
+    <figcaption>自由空间先填坐标：例如把四项排成十字</figcaption>
+<pre><code>var page := controller.get_page(&amp;"field")
+(page.get_node("Up") as MenuEntry).position = Vector2(0, -1)
+(page.get_node("Right") as MenuEntry).position = Vector2(1, 0)
+(page.get_node("Down") as MenuEntry).position = Vector2(0, 1)
+(page.get_node("Left") as MenuEntry).position = Vector2(-1, 0)
+page.navigation_preset = preload(
+    "res://addons/menu_box/resources/navigation_presets/free_space.tres"
+)</code></pre>
+  </figure>
   <figure class="code">
     <figcaption>给页面指定随插件提供的预设</figcaption>
 <pre><code># 也可以在检查器的 MenuPage → Navigation Preset 里直接选。
@@ -108,6 +121,7 @@ var preset: MenuNavigationPreset = preload(
 controller.get_page(&amp;"skills").navigation_preset = preset</code></pre>
   </figure>
   <p>想自己组合选项时，在代码里创建 <code>MenuNavigationPreset.new()</code>，把 <code>mode</code> 设为 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>、<code>SPATIAL</code>、<code>PAGED</code> 或 <code>SCROLLING</code>，再调 <code>page_size</code>、<code>list_direction</code>、<code>wrap_navigation</code>、<code>can_focus_disabled</code> 等选项。<code>viewport_rows</code> 与 <code>viewport_columns</code> 要同时填大于 0 的值才启用二维显示区；只有其中一个大于 0 时按一维处理。二维模式下窗口大小由行列数决定，忽略 <code>page_size</code>。预设只是创建策略的方便入口，不会改变条目、值或场景。</p>
+  <p>选项不是每种模式都使用：<code>list_direction</code> 只用于 <code>LINEAR</code>，<code>wrap_navigation</code> 只用于 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>。所以预设默认写了回绕，不代表 Paged、Scrolling 到总末尾会绕回，Spatial 也不使用回绕。六种模式的数值及九份预设的实际配置见 API 的 <a href="api.html#api-preset">MenuNavigationPreset 速查</a>。</p>
   <aside class="note" role="note">
     <p><strong>什么时候生效？</strong><code>navigation_preset</code> 与非空的 <code>navigation_policy</code> 同时存在时优先使用预设。它和直接赋给页面的策略一样，只在新会话（包括编辑器预览）创建时读取；每次创建都会得到独立策略。已经打开的会话要换法，请直接改 <code>session.policy</code> 或新建预设生成的策略，再调 <code>presenter.refresh()</code>。缓存的会话改页面属性不会跟着换，先 <code>page.invalidate()</code> 再打开最稳妥。</p>
   </aside>
@@ -117,8 +131,8 @@ controller.get_page(&amp;"skills").navigation_preset = preset</code></pre>
   <h2 id="idea">同一页，只露出其中一段</h2>
   <p>前面几章的方向策略决定“焦点往哪走”。这一章的两种策略还多做一件事：决定“哪些条目现在显示”。它们都派生自 <code>WindowNavigationPolicy</code>，可由 <code>MenuNavigationPreset</code> 创建，也可以直接赋给 <code>MenuPage.navigation_policy</code>。会话里仍然是完整的一页条目，值、启用状态、处理器都没有变化；变的只是展示器当前摆出来的是哪几条。</p>
   <ul>
-    <li><strong>Paged（翻页）</strong>：每页固定放 <code>page_size</code> 条，一次只显示焦点所在的那一页，到页尾再按前进方向才换页。</li>
-    <li><strong>Scrolling（滚动窗口）</strong>：窗口跟着焦点连续滑动，焦点通常停在窗口中间，列表看起来是在“滚动”。</li>
+    <li><strong>Paged（翻页）</strong>：一维时每页固定放 <code>page_size</code> 条，一次只显示焦点所在的那一页，到页尾再按前进方向才换页；二维时整块切换显示区。</li>
+    <li><strong>Scrolling（滚动窗口）</strong>：一维时窗口跟着焦点连续滑动，焦点通常停在窗口中间；二维时像摄像机一样逐行、逐列跟随。</li>
   </ul>
 
   <h3 id="layout">先有一份正常排好的布局</h3>
@@ -193,7 +207,7 @@ func _on_stack_focus_changed(_previous_id: StringName, _current_id: StringName) 
 # setup 之后
 controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
   </figure>
-  <p><code>get_page_count(state)</code> 是总页数，<code>get_page_index(state)</code> 是从 0 开始的当前页索引；没有焦点或没有可见条目时，索引会是 -1，所以上面先判断再拼接。如果页面会动态增删条目，也可以把这段更新挂到 <code>changed</code> 信号上。</p>
+  <p><code>get_page_count(state)</code> 是总页数，<code>get_page_index(state)</code> 是从 0 开始的当前页索引。只要有可见条目，即使暂时没有焦点或焦点被隐藏，它们也会落在第 0 页，而不是返回 -1；只有没有任何可见条目时，页数才是 0、索引才是 -1，所以上面仍保留判断。二维模式按区块先行后列编号。如果页面会动态增删条目，也可以把这段更新挂到 <code>changed</code> 信号上。</p>
 </section>
 
 <section >
@@ -229,7 +243,8 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
 </section>
 
 <section >
-  <h2 id="choose">两种窗口怎么选</h2>
+  <h2 id="choose">一维时两种窗口怎么选</h2>
+  <p>下表只比较一维窗口：内容是一条按顺序排成的序列，只沿一个方向切分。</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th></th><th>Paged</th><th>Scrolling</th></tr></thead>
@@ -242,7 +257,14 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
       </tbody>
     </table>
   </div>
-  <p>想按“页”给玩家反馈（例如页码、翻页音效），用 Paged，配合 <code>focus_changed</code> 和查询方法；只想安静地容纳更多条目，用 Scrolling。两者都不改变条目本身，也不改变确认后的动作流程。</p>
+  <p>一维时想按“页”给玩家反馈（例如页码、翻页音效），用 Paged，配合 <code>focus_changed</code> 和查询方法；只想安静地容纳更多条目，用 Scrolling。两者都不改变条目本身，也不改变确认后的动作流程。</p>
+  <h3 id="choose-grid">二维时怎么选</h3>
+  <p>二维时两种模式都显示 <code>viewport_rows × viewport_columns</code> 的一块内容，不再由 <code>page_size</code> 决定可见数量。区别是越过显示区边界时，你想整块换页还是让取景框跟着焦点走：</p>
+  <ul>
+    <li><strong>Paged（整块翻）</strong>：越过区块边界时切到该方向的相邻区块，优先保持区块内的相对行列；目标格缺失时贴到相邻区块的有效边缘，目标区块已越出总区域或没有可聚焦条目时停住。适合一屏一区块的背包格、技能表。</li>
+    <li><strong>Scrolling（摄像机）</strong>：横轴和纵轴各自跟随；焦点走到中间目标行、列后继续前进，取景框每次只移一行或一列，靠总末端时贴边。适合长表格、地图式列表。</li>
+  </ul>
+  <p>二维时两者都不在总区域边缘回绕，也都不读取 <code>page_size</code>；排错时要查的是二维显示区有没有启用、原始布局是否真的比显示区大。</p>
 </section>
 
 <section >
@@ -255,14 +277,20 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
         <tr><td><code>get_presented_entry_ids(state)</code></td><td>当前窗口要显示的条目 <code>id</code>，顺序就是容器里的顺序；二维模式只含窗口内真实存在的条目，基类默认返回空数组。</td></tr>
         <tr><td><code>get_window_start(state)</code></td><td>窗口第一个条目在完整序列里的索引（从 0 开始）；二维模式返回左上角按行优先折算的索引。没有可见条目时返回 -1。</td></tr>
         <tr><td><code>get_ordered_entries(state)</code></td><td>全部可见条目组成的行优先序列，不只是当前窗口。</td></tr>
-        <tr><td><code>get_page_count(state)</code> <span class="dim">（仅 Paged）</span></td><td>总页数。</td></tr>
-        <tr><td><code>get_page_index(state)</code> <span class="dim">（仅 Paged）</span></td><td>焦点所在页的索引，从 0 开始；没有焦点时返回 -1。</td></tr>
+        <tr><td><code>get_page_count(state)</code> <span class="dim">（仅 Paged）</span></td><td>总页数；二维时是按显示区切出的总区块数。没有可见条目时为 0。</td></tr>
+        <tr><td><code>get_page_index(state)</code> <span class="dim">（仅 Paged）</span></td><td>当前页的索引，从 0 开始；二维时是当前区块先行后列的索引。有可见条目但没有焦点时为 0，只有没有可见条目时才为 -1。</td></tr>
         <tr><td><code>is_layout_ready(state)</code></td><td>是否已经记录过一次完整布局。没有记录前展示器会先摆出全部可见条目，等布局有效后再裁窗口。</td></tr>
         <tr><td><code>invalidate_layout_cache(state = null)</code></td><td>丢掉某个状态的布局缓存，不传则丢掉全部；下次查询重新测量。</td></tr>
       </tbody>
     </table>
   </div>
-  <p>翻页或滚动不生效时，按顺序确认：页面已设置 <code>navigation_preset</code>，或 <code>navigation_policy</code> 确实是这两种策略之一；二维模式还要检查行数与列数都大于 0；会话已经拿到它（运行中换策略要赋给 <code>session.policy</code>）；焦点能移动；<code>page_size</code> 大于 1；布局有效且可见条目确实超过了一屏。焦点在最后一页的最后一个条目上按正向键没有反应，是预期的到头行为。</p>
+  <p>翻页或滚动不生效时，先按下面的“共通条件”查，再只查对应维度的一项：</p>
+  <ul>
+    <li><strong>一维、二维共通：</strong>页面的 <code>navigation_preset</code> 确实会创建 Paged 或 Scrolling，或 <code>navigation_policy</code> 是这两类之一；会话已经拿到它，运行中换策略要赋给 <code>session.policy</code>；方向键能在完整布局里移动焦点；布局已经测量，并且可见条目确实超过当前窗口。</li>
+    <li><strong>只有一维要看：</strong><code>viewport_rows</code> 与 <code>viewport_columns</code> 没有同时大于 0；此时每页或每屏由 <code>page_size</code> 决定，小于 1 会按 1 处理，所以设成 1 或更小就看不出“翻一段”。例如只填 <code>viewport_rows = 2</code>、列仍为 0，还是按 <code>page_size</code> 的一维窗口。</li>
+    <li><strong>只有二维要看：</strong><code>viewport_rows</code> 与 <code>viewport_columns</code> 必须都大于 0；两行三列就填 <code>2</code> 和 <code>3</code>。此时 <code>page_size</code> 完全被忽略，改它不会改变窗口大小；显示区还需小于原始网格，例如原始只有两列时填三列并不会多出第三列。</li>
+  </ul>
+  <p>也要分清哪些“不动”是正常的：一维 Paged 在最后一页的末尾继续向前，或第一页开头反向，不会回绕；二维 Paged 在最右再按右、最下再按下不动，但在内部越界应当整块切换。二维 Scrolling 贴住末边后只是窗口不再移动，焦点仍会逐项走到总区域边缘。运行中改了策略但画面没重排，记得调 <code>presenter.refresh()</code>。</p>
 </section>
 </article>
   <nav class="pager" aria-label="章节翻页">
@@ -284,6 +312,7 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
       <a href="../manual/install.html">安装</a>
       <a href="../manual/examples.html">示例</a>
       <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
       <a href="../manual/troubleshooting.html">排障</a>
     </nav>
   </div>
@@ -295,7 +324,7 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
     <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
     <button type="button" class="search-close" data-search-close>Esc</button>
   </div>
-  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <p class="search-hint">例如：viewport_rows、MenuNavigationPreset、MenuEntryState、payload、reuse_session。多个词用空格分开。</p>
   <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
   <p class="search-empty" id="search-empty"></p>
   <p class="search-status" id="search-status" role="status"></p>

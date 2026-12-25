@@ -112,6 +112,12 @@ var _status_label: Label = null
 ## 展示最近一次子菜单返回结果的标签。
 var _result_label: Label = null
 
+## 切换菜单与常驻装备栏鼠标许可的按钮。
+var _mouse_toggle: Button = null
+
+## 说明当前鼠标许可与键盘可用性的标签。
+var _mouse_status_label: Label = null
+
 ## 当前预览装备栏的角色标识。
 var _selected_hero_id: StringName = &"hero_ember"
 
@@ -138,6 +144,8 @@ func _ready() -> void:
 	_controller.initial_page_id = PAGE_PARTY
 	add_child(_controller)
 	_controller.setup()
+	_router.mouse_input_toggled.connect(_on_mouse_input_toggled)
+	_router.intent_processed.connect(_on_intent_processed)
 	_register_actions()
 	_connect_stack_signals()
 	var node_registered: bool = _scene_host.register_submenu_node(
@@ -156,6 +164,7 @@ func _ready() -> void:
 		push_error("多级菜单演示无法登记装备栏或强化预览。")
 	_refresh_equipment_preview(_selected_hero_id)
 	_refresh_status()
+	_on_mouse_input_toggled(_router.mouse_input_enabled)
 
 
 ## 创建深色背景，铺满整个演示场景。
@@ -180,6 +189,13 @@ func _build_base_layer() -> void:
 	_controller.name = "MenuController"
 	_router = MenuInputRouter.new()
 	_router.name = "MenuInputRouter"
+	_router.mouse_input_enabled = false
+	_router.confirm_action = &"confirm"
+	_router.cancel_action = &"cancel"
+	_router.move_up_action = &"move_up"
+	_router.move_down_action = &"move_down"
+	_router.move_left_action = &"move_left"
+	_router.move_right_action = &"move_right"
 	add_child(_router)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.name = "PartyMargin"
@@ -239,9 +255,19 @@ func _build_base_layer() -> void:
 	_result_label.name = "ResultLabel"
 	_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_label.custom_minimum_size = Vector2(480.0, 0.0)
+	_mouse_toggle = Button.new()
+	_mouse_toggle.name = "MouseToggleButton"
+	_mouse_toggle.custom_minimum_size = Vector2(0.0, 42.0)
+	_mouse_toggle.tooltip_text = "切换菜单与常驻装备栏的鼠标许可；方向键、Z / Enter 与按钮自身的键盘操作不受影响。"
+	_mouse_toggle.pressed.connect(_on_mouse_toggle_pressed)
+	column.add_child(_mouse_toggle)
+	_mouse_status_label = _add_label(column, "", 15, MUTED_COLOR)
+	_mouse_status_label.name = "MouseStatusLabel"
+	_mouse_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mouse_status_label.custom_minimum_size = Vector2(480.0, 0.0)
 	_add_label(
 		column,
-		"↑↓ 切换角色 · Z / Enter 进入装备栏 · 鼠标悬停预览、左键确认",
+		"↑↓ 切换条目 · Z / Enter 确认 · Esc / X 取消或返回 · M 或上方按钮切换鼠标；开启后才可悬停与左键确认",
 		15,
 		MUTED_COLOR,
 	)
@@ -354,6 +380,52 @@ func _connect_stack_signals() -> void:
 	_controller.stack.active_session_changed.connect(_on_active_session_changed)
 	_controller.stack.focus_changed.connect(_on_stack_focus_changed)
 	_controller.stack.submenu_returned.connect(_on_submenu_returned)
+
+
+## 鼠标开关按钮直接切换路由器的许可。键盘与菜单状态不受影响。
+func _on_mouse_toggle_pressed() -> void:
+	if _router == null:
+		return
+	_router.mouse_input_enabled = not _router.mouse_input_enabled
+
+
+## 同步鼠标许可按钮、状态文字与两侧条目。默认拦截时仍可用键盘完成全部流程。
+func _on_mouse_input_toggled(p_enabled: bool) -> void:
+	if _mouse_toggle == null or _mouse_status_label == null:
+		return
+	if p_enabled:
+		_mouse_toggle.text = "关闭鼠标输入  M"
+		_mouse_status_label.text = "鼠标输入：已允许 · 悬停与左键确认已恢复，可预览角色并选择装备。"
+		_mouse_status_label.add_theme_color_override("font_color", CYAN_COLOR)
+	else:
+		_mouse_toggle.text = "开启鼠标输入  M"
+		_mouse_status_label.text = "鼠标输入：已拦截（默认）· 可用 ↑↓、Z / Enter 操作；按 M 或点上方按钮解除。"
+		_mouse_status_label.add_theme_color_override("font_color", GOLD_COLOR)
+
+
+## M 键在未被聚焦的原生按钮等控件消费时切换开关，避免干扰文本或按钮键盘输入。
+func _unhandled_key_input(p_event: InputEvent) -> void:
+	var key: InputEventKey = p_event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode != KEY_M and key.physical_keycode != KEY_M:
+		return
+	get_viewport().set_input_as_handled()
+	_on_mouse_toggle_pressed()
+
+
+## 根层收到取消意图时回到演示总入口。子页的取消仍由菜单栈弹回上一层。
+func _on_intent_processed(
+	_p_intent: MenuIntent,
+	p_result: MenuResult,
+	_p_previous_session: MenuSession,
+	_p_previous_entry: MenuEntryState,
+) -> void:
+	if p_result == null or p_result.kind != MenuResult.Kind.CANCEL_REQUESTED:
+		return
+	if _controller == null or _controller.stack == null or _controller.stack.get_depth() > 1:
+		return
+	get_tree().change_scene_to_file("res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn")
 
 
 ## 角色菜单确认只负责推入装备栏。[br]

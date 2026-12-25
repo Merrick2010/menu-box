@@ -64,13 +64,19 @@ var _feedback_label: Label = null
 ## 最近一次子页返回结果标签。
 var _return_label: Label = null
 
+## 切换菜单条目鼠标许可的按钮。
+var _mouse_toggle: Button = null
+
+## 说明鼠标许可与键盘可用性的状态标签。
+var _mouse_status_label: Label = null
+
 
 ## 构建行囊编辑面板、状态面板，并注册三个页面工厂。
 func _build_page() -> void:
 	var content: VBoxContainer = _add_shell(
 		"06 / 06 · 综合业务 · COMPLETE FLOW",
 		"山间驿站 · 行囊整理",
-		"整理真实行囊数值，再走完 行囊 → 核对确认 → 出发凭证 → 返回行囊 的多层流程；键盘与鼠标均可操作。",
+		"整理真实行囊数值，再走完 行囊 → 核对确认 → 出发凭证 → 返回行囊 的多层流程；默认键盘操作，按 M 或右侧按钮开启鼠标后可点击。",
 	)
 	var row: HBoxContainer = make_hbox(16)
 	row.name = "CompleteContentRow"
@@ -133,7 +139,9 @@ func _build_page() -> void:
 	_controller.stack.submenu_returned.connect(_on_submenu_returned)
 	_controller.stack.action_rejected.connect(_on_action_rejected)
 	_router.intent_processed.connect(_on_intent_processed)
+	_router.mouse_input_toggled.connect(_on_mouse_input_toggled)
 	_refresh_complete_ui()
+	_on_mouse_input_toggled(_router.mouse_input_enabled)
 
 
 ## 构建右侧的真实行囊快照、最近反馈、返回结果与操作提示面板。
@@ -150,15 +158,31 @@ func _build_status_panel(p_row: HBoxContainer) -> void:
 	_bag_values_label.name = "BagValuesLabel"
 	box.add_child(_bag_values_label)
 	box.add_child(make_label("最近编辑 / 操作反馈", 15, COLOR_MUTED))
-	_feedback_label = make_label("尚未编辑：在左侧选择条目并按 Enter，或直接点击条目。", 17, COLOR_ACCENT, true)
+	_feedback_label = make_label(
+		"尚未编辑：用 ↑↓ 选择条目并按 Enter。按 M 或右侧按钮开启鼠标后也可直接点击。",
+		17,
+		COLOR_ACCENT,
+		true,
+	)
 	_feedback_label.name = "CompleteFeedbackLabel"
 	box.add_child(_feedback_label)
 	box.add_child(make_label("最近一次返回结果", 15, COLOR_MUTED))
 	_return_label = make_label("尚无返回 · 可在确认页返回修改、取消，或提交后回到行囊。", 17, COLOR_WARN, true)
 	_return_label.name = "ReturnResultLabel"
 	box.add_child(_return_label)
+	_mouse_toggle = make_button("开启鼠标输入  M", true)
+	_mouse_toggle.name = "MouseToggleButton"
+	_mouse_toggle.tooltip_text = "切换后可用鼠标悬停/点击菜单条目；键盘操作不受影响。"
+	_mouse_toggle.custom_minimum_size = Vector2(0.0, 42.0)
+	_mouse_toggle.pressed.connect(_on_mouse_toggle_pressed)
+	box.add_child(_mouse_toggle)
+	_mouse_status_label = make_label("", 15, COLOR_MUTED, true)
+	_mouse_status_label.name = "MouseStatusLabel"
+	box.add_child(_mouse_status_label)
 	box.add_child(make_label(
-		"数值条目按 Enter 循环切换，toggle 条目按 Enter 翻转；确认出发会把确认页替换为凭证页，再返回第一层。Esc 在子页是取消/返回，在行囊主页是回到总入口。",
+		"键盘：↑↓ 选择 · Enter / Z 确认或翻页 · Esc / X 取消/返回。默认鼠标被拦截。"
+		+ "按 M 或右侧按钮开启后才可悬停与点击。数值条目按 Enter 循环切换，"
+		+ "toggle 条目按 Enter 翻转。确认出发会把确认页替换为凭证页，再返回第一层。",
 		15,
 		COLOR_MUTED,
 		true,
@@ -485,6 +509,46 @@ func _reason_text(p_reason: MenuResult.RejectionReason) -> String:
 		MenuResult.RejectionReason.INVALID_ACTION_RESULT:
 			return "动作没有返回有效的菜单结果"
 	return "拒绝原因：%s" % str(p_reason)
+
+
+## 鼠标开关按钮切换路由器许可。键盘导航无需等待按钮获得焦点。
+func _on_mouse_toggle_pressed() -> void:
+	if _router == null:
+		return
+	_router.mouse_input_enabled = not _router.mouse_input_enabled
+
+
+## 同步按钮、状态文字和初始反馈。开启后点击条目即可编辑或翻页。
+func _on_mouse_input_toggled(p_enabled: bool) -> void:
+	if _mouse_toggle != null:
+		_mouse_toggle.text = "关闭鼠标输入  M" if p_enabled else "开启鼠标输入  M"
+	if _mouse_status_label != null:
+		if p_enabled:
+			_mouse_status_label.text = "鼠标输入：已允许 · 可悬停与点击条目，键盘仍可用"
+			_mouse_status_label.add_theme_color_override("font_color", COLOR_ACCENT)
+		else:
+			_mouse_status_label.text = "鼠标输入：已拦截（默认）· 悬停、点击不生效；键盘仍可用"
+			_mouse_status_label.add_theme_color_override("font_color", COLOR_WARN)
+	if not p_enabled and _feedback_label != null and not _feedback_label.text.contains("开启鼠标"):
+		_feedback_label.text = "尚未编辑：用 ↑↓ 选择条目并按 Enter。按 M 或右侧按钮开启鼠标后也可直接点击。"
+	elif p_enabled and _feedback_label != null and _feedback_label.text.begins_with("尚未编辑"):
+		_feedback_label.text = "尚未编辑：可点击左侧条目，或用 ↑↓ 选择后按 Enter。"
+
+
+## M 键在未被界面控件消费时切换鼠标许可。根层 X 与 Esc 一样回到总入口。
+func _unhandled_key_input(p_event: InputEvent) -> void:
+	var key: InputEventKey = p_event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_M or key.physical_keycode == KEY_M:
+		get_viewport().set_input_as_handled()
+		_on_mouse_toggle_pressed()
+		return
+	if _controller == null or _controller.stack == null or _controller.stack.get_depth() > 1:
+		return
+	if key.keycode == KEY_X or key.physical_keycode == KEY_X:
+		get_viewport().set_input_as_handled()
+		call_deferred("_return_to_hub")
 
 
 ## 根层取消意图会交给外壳处理，子页取消由栈弹回上一层，这里只同步刷新层级显示。

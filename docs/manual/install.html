@@ -71,6 +71,7 @@
 <p class="nav-group-title">参考</p>
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
 </ul></div></nav>
   <div class="main-column">
     <main id="content">
@@ -178,6 +179,7 @@ func _install_templates_again() -&gt; void:
 │   └── views/menu_entry_view_state.gd
 ├── resources/
 │   ├── menu_scene_registrations/menu_scene_registration.gd
+│   ├── navigation_presets/         九份导航预设 .tres 与 menu_navigation_preset.gd
 │   ├── navigation_policies/navigation_policy.gd
 │   ├── layout_navigation_policies/
 │   ├── linear_navigation_policies/
@@ -188,15 +190,15 @@ func _install_templates_again() -&gt; void:
 │   ├── menu_skins/                  menu_skin.gd、blue.tres、deltarune.tres
 │   ├── menu_sounds/menu_sound.gd
 │   └── fonts/determination_mono.otf
-├── templates/                  两份脚本模板的原始副本
-└── tests/                      插件测试用例（在仓库里运行）</code></pre>
+└── templates/                  两份脚本模板的原始副本</code></pre>
   </figure>
 
   <p>几个容易找错的地方：</p>
   <ul>
     <li><strong>皮肤没有 presets 目录。</strong><code>resources/menu_skins/</code> 根下只有 <code>blue.tres</code> 和 <code>deltarune.tres</code> 两个现成皮肤，其余都要自己配，见<a href="skins.html">皮肤与条目样式</a>。</li>
+    <li><strong>导航预设不在皮肤目录，也不在窗口策略源码目录。</strong>九份可直接选的 <code>.tres</code> 和它们使用的 <code>MenuNavigationPreset</code> 脚本都在 <code>resources/navigation_presets/</code>；<code>resources/window_navigation_policies/</code> 放的是 Paged、Scrolling 等策略类本身，九份预设也不是全都是窗口策略。名称、模式编号与默认配置见 <a href="api.html#api-preset">MenuNavigationPreset 速查</a>。</li>
     <li><strong>提示音只有类型，没有音频。</strong><code>menu_sounds/</code> 里是 <code>MenuSound</code> 的脚本，插件不带任何 <code>.wav</code> 或现成声音资源，需要放入自己的音频，见<a href="native.html#sound">提示音</a>。</li>
-    <li><strong>仓库根目录还有示例和测试。</strong><code>scenes/examples/</code>、<code>tests/</code> 和 <code>script_templates/</code> 属于这个仓库，不需要一起复制进你的项目；你的项目只要有 <code>addons/menu_box/</code> 和之后补装的模板就够了。</li>
+    <li><strong>插件目录里没有 <code>tests/</code>；示例和测试在仓库根目录。</strong><code>scenes/examples/</code>、<code>tests/</code> 和 <code>script_templates/</code> 属于这个仓库，不需要一起复制进你的项目；你的项目只要有 <code>addons/menu_box/</code> 和之后补装的模板就够了。</li>
   </ul>
 
   <h2 id="run-example">先跑一个示例</h2>
@@ -242,6 +244,7 @@ func _install_templates_again() -&gt; void:
       <a href="../manual/install.html">安装</a>
       <a href="../manual/examples.html">示例</a>
       <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
       <a href="../manual/troubleshooting.html">排障</a>
     </nav>
   </div>
@@ -253,7 +256,7 @@ func _install_templates_again() -&gt; void:
     <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
     <button type="button" class="search-close" data-search-close>Esc</button>
   </div>
-  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <p class="search-hint">例如：viewport_rows、MenuNavigationPreset、MenuEntryState、payload、reuse_session。多个词用空格分开。</p>
   <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
   <p class="search-empty" id="search-empty"></p>
   <p class="search-status" id="search-status" role="status"></p>

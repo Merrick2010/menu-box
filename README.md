@@ -169,7 +169,9 @@ func _ready() -> void:
 
 ## 使用手册与示例
 
-完整手册是 [docs/index.html](docs/index.html)：一份离线多页网站，直接双击首页就能在浏览器里读，不需要构建或联网。手册含 17 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障和 API 速查；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
+完整手册是 [docs/index.html](docs/index.html)：一份离线多页网站，直接双击首页就能在浏览器里读，不需要构建或联网。手册含 18 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障、API 速查和逐类参考；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
+
+需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 30 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
 
 不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；六个演示也可以单独打开：
 

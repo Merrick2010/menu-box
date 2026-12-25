@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuEntry · MenuBox 使用手册</title>
+<meta name="description" content="MenuEntry 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuentry">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html" aria-current="page"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuEntry</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuEntry <span class="api-kind">Node</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuentry.html">MenuEntry</a> → <code>Node</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/components/menu_entry.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>场景中的菜单条目声明节点。</p>
+<p>保存检查器中可编辑的初始字段，由所属 <a href="menupage.html">MenuPage</a> 递归收集并转换为 <a href="menuentrystate.html">MenuEntryState</a>。<br>
+节点只是会话模板，运行时的焦点、可用性和 metadata 变化由 <a href="menusession.html">MenuSession</a> 保存。</p>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">11 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-entry_id"><code>entry_id</code></a>
+<a href="#property-kind"><code>kind</code></a>
+<a href="#property-view_scene"><code>view_scene</code></a>
+<a href="#property-value"><code>value</code></a>
+<a href="#property-label"><code>label</code></a>
+<a href="#property-value_text"><code>value_text</code></a>
+<a href="#property-is_enabled"><code>is_enabled</code></a>
+<a href="#property-is_visible"><code>is_visible</code></a>
+<a href="#property-can_focus"><code>can_focus</code></a>
+<a href="#property-position"><code>position</code></a>
+<a href="#property-extra"><code>extra</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-entry_id">
+  <h3 id="property-entry_id"><code>entry_id</code><span class="api-kind">属性 entry_id · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var entry_id: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>条目的稳定标识，在所属页面内必须非空且唯一。<br>
+<a href="menuentry.html#method-to_state"><code>to_state()</code></a> 将其复制到 <a href="../classes/menuentrystate.html#property-id"><code>id</code></a>。<a href="../classes/menupage.html#method-create_session"><code>create_session()</code></a>
+收集为空或重复的标识时推送错误，并使本次会话创建返回 null。</p>
+</section>
+<section class="class-member" aria-labelledby="property-kind">
+  <h3 id="property-kind"><code>kind</code><span class="api-kind">属性 kind · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var kind: StringName = &amp;&quot;button&quot;</code></pre></figure>
+<p>条目的业务类型。<br>
+原样复制到 <a href="../classes/menuentrystate.html#property-kind"><code>kind</code></a>，展示器按它保留或替换对应视图。<br>
+插件不根据该值选择动作，动作始终由 <a href="menucontext.html">MenuContext</a> 注册的处理器决定。</p>
+</section>
+<section class="class-member" aria-labelledby="property-view_scene">
+  <h3 id="property-view_scene"><code>view_scene</code><span class="api-kind">属性 view_scene · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var view_scene: PackedScene = null</code></pre></figure>
+<p>该条目专用视图的场景，使用展示器的常规视图优先级。<br>
+非 null 时由 <a href="menuentry.html#method-to_state"><code>to_state()</code></a> 复制到 <a href="../classes/menuentrystate.html#property-view_scene"><code>view_scene</code></a>。<br>
+<br>
+<a href="menupresenter.html">MenuPresenter</a> 为每个条目实例化一次，根节点必须是 Control。自定义根脚本可继承
+<a href="menuentryview.html">MenuEntryView</a> 并实现 <code>MenuEntryView._render_entry_view()</code>。<br>
+无效场景会被释放并回退到工厂、全局视图场景或通用视图。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value">
+  <h3 id="property-value"><code>value</code><span class="api-kind">属性 value · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value: Variant = null</code></pre></figure>
+<p>条目的业务值，可为任意 Variant。<br>
+原样赋给 <a href="../classes/menuentrystate.html#property-value"><code>value</code></a>。metadata 中没有 value_text 时，<br>
+通用视图把非 null 值转为字符串显示，null 显示为空。<br>
+数组、字典或对象只复制引用，不深拷贝。</p>
+</section>
+<section class="class-member" aria-labelledby="property-label">
+  <h3 id="property-label"><code>label</code><span class="api-kind">属性 label · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var label: String = &quot;&quot;</code></pre></figure>
+<p>条目标题文本。<br>
+非空时由 <a href="menuentry.html#method-to_state"><code>to_state()</code></a> 写入 <code>metadata[&amp;"label"]</code>，
+留空时不写该键。<br>
+通用视图缺少该键时显示 <a href="menuentry.html#property-entry_id"><code>entry_id</code></a>。<a href="menuentry.html#property-extra"><code>extra</code></a> 中的非空同键值会覆盖本字段。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_text">
+  <h3 id="property-value_text"><code>value_text</code><span class="api-kind">属性 value_text · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_text: String = &quot;&quot;</code></pre></figure>
+<p>条目值的显示文本。<br>
+非空时由 <a href="menuentry.html#method-to_state"><code>to_state()</code></a> 写入 <code>metadata[&amp;"value_text"]</code>，
+留空时不写该键。<br>
+通用视图缺少该键时回退为字符串化的 <a href="menuentry.html#property-value"><code>value</code></a>。<a href="menuentry.html#property-extra"><code>extra</code></a> 中的非空同键值
+会覆盖本字段。</p>
+</section>
+<section class="class-member" aria-labelledby="property-is_enabled">
+  <h3 id="property-is_enabled"><code>is_enabled</code><span class="api-kind">属性 is_enabled · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var is_enabled: bool = true</code></pre></figure>
+<p>条目初始是否允许确认。<br>
+复制到 <a href="../classes/menuentrystate.html#property-is_enabled"><code>is_enabled</code></a>。禁用只影响确认是否被接受，不改变可见性。<br>
+能否仍被聚焦由 <a href="../classes/navigationpolicy.html#property-can_focus_disabled"><code>can_focus_disabled</code></a> 决定。<br>
+运行时应通过 <a href="../classes/menusession.html#method-set_entry_enabled"><code>set_entry_enabled()</code></a> 修改状态并修复焦点。</p>
+</section>
+<section class="class-member" aria-labelledby="property-is_visible">
+  <h3 id="property-is_visible"><code>is_visible</code><span class="api-kind">属性 is_visible · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var is_visible: bool = true</code></pre></figure>
+<p>条目初始是否可见。<br>
+复制到 <a href="../classes/menuentrystate.html#property-is_visible"><code>is_visible</code></a>。隐藏条目仍保留声明与状态，<br>
+但聚焦与确认检查会拒绝它，展示器也会隐藏对应视图。<br>
+运行时应通过 <a href="../classes/menusession.html#method-set_entry_visible"><code>set_entry_visible()</code></a> 修改以触发焦点修复和通知。</p>
+</section>
+<section class="class-member" aria-labelledby="property-can_focus">
+  <h3 id="property-can_focus"><code>can_focus</code><span class="api-kind">属性 can_focus · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var can_focus: bool = true</code></pre></figure>
+<p>条目初始是否允许获得焦点。<br>
+复制到 <a href="../classes/menuentrystate.html#property-can_focus"><code>can_focus</code></a>。为 <code>false</code> 时无法被聚焦，<br>
+确认或激活该条目也会被拒绝。运行时应通过 <a href="../classes/menusession.html#method-set_entry_focusable"><code>set_entry_focusable()</code></a> 修改。</p>
+</section>
+<section class="class-member" aria-labelledby="property-position">
+  <h3 id="property-position"><code>position</code><span class="api-kind">属性 position · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var position: Vector2 = Vector2.ZERO</code></pre></figure>
+<p>条目在页面中的逻辑位置。<br>
+复制到 <a href="../classes/menuentrystate.html#property-position"><code>position</code></a>，供网格与空间导航策略读取。线性策略不依赖该坐标。<br>
+坐标不要求是像素位置。修改本字段不会移动任何 Control，也不会改变已有会话状态。</p>
+</section>
+<section class="class-member" aria-labelledby="property-extra">
+  <h3 id="property-extra"><code>extra</code><span class="api-kind">属性 extra · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var extra: Dictionary[Variant, Variant] = {}</code></pre></figure>
+<p>附加到元数据的自定义键值。<br>
+<a href="menuentry.html#method-to_state"><code>to_state()</code></a> 把键经字符串转为 <code>StringName</code>，转换后为空则跳过，
+值为 null 的项也跳过。<br>
+非空值在 <a href="menuentry.html#property-label"><code>label</code></a> 与 <a href="menuentry.html#property-value_text"><code>value_text</code></a> 之后写入，同名键会覆盖这两个字段的键。<br>
+字典内容不会整体存入状态，值按 Variant 引用传递，不深拷贝。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-to_state"><code>to_state</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-to_state">
+  <h3 id="method-to_state"><code>to_state</code><span class="api-kind">方法 to_state</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func to_state() -&gt; MenuEntryState:</code></pre></figure>
+<p>把当前节点声明转换为独立的运行时条目状态。<br>
+每次调用都新建 <a href="menuentrystate.html">MenuEntryState</a>，复制标识、类型、值、启用、可见、聚焦与位置，<br>
+并按 <a href="menuentry.html#property-label"><code>label</code></a>、<a href="menuentry.html#property-value_text"><code>value_text</code></a>、<a href="menuentry.html#property-extra"><code>extra</code></a> 的规则组装新的 metadata 字典。<br>
+不读取或修改任何会话，也不写入缓存。空或重复的 <a href="menuentry.html#property-entry_id"><code>entry_id</code></a> 留到 <a href="menupage.html">MenuPage</a> 收集时校验。<br>
+返回新建的非 null 状态。其中的引用类型值与原节点共享，不深拷贝。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menupage.html"><span class="dir-label">上一个类</span><span class="title">MenuPage</span></a>
+<a class="next" href="menuinputrouter.html"><span class="dir-label">下一个类</span><span class="title">MenuInputRouter</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

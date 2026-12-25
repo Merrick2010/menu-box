@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuEntryStyle · MenuBox 使用手册</title>
+<meta name="description" content="MenuEntryStyle 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuentrystyle">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html" aria-current="page"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>外观与声音资源</span><span aria-hidden="true">/</span><span>MenuEntryStyle</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 外观与声音资源</p><h1>MenuEntryStyle <span class="api-kind">Resource</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuentrystyle.html">MenuEntryStyle</a> → <code>Resource</code> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>条目视图的外观参数资源。</p>
+<p>内置与自定义视图均可使用这些参数。未匹配到皮肤时，内置通用视图保留中性灰后备外观，字段零值不额外限制或绘制。尺寸、间距、字体、颜色、各状态样式与反馈音均可通过资源配置。</p>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">32 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-minimum_size"><code>minimum_size</code></a>
+<a href="#property-padding_left"><code>padding_left</code></a>
+<a href="#property-padding_right"><code>padding_right</code></a>
+<a href="#property-padding_top"><code>padding_top</code></a>
+<a href="#property-padding_bottom"><code>padding_bottom</code></a>
+<a href="#property-content_separation"><code>content_separation</code></a>
+<a href="#property-show_panel"><code>show_panel</code></a>
+<a href="#property-show_value"><code>show_value</code></a>
+<a href="#property-focus_marker"><code>focus_marker</code></a>
+<a href="#property-focus_icon"><code>focus_icon</code></a>
+<a href="#property-focus_icon_size"><code>focus_icon_size</code></a>
+<a href="#property-marker_min_width"><code>marker_min_width</code></a>
+<a href="#property-name_alignment"><code>name_alignment</code></a>
+<a href="#property-value_alignment"><code>value_alignment</code></a>
+<a href="#property-name_font"><code>name_font</code></a>
+<a href="#property-value_font"><code>value_font</code></a>
+<a href="#property-marker_font"><code>marker_font</code></a>
+<a href="#property-name_font_size"><code>name_font_size</code></a>
+<a href="#property-value_font_size"><code>value_font_size</code></a>
+<a href="#property-marker_font_size"><code>marker_font_size</code></a>
+<a href="#property-name_color"><code>name_color</code></a>
+<a href="#property-name_focused_color"><code>name_focused_color</code></a>
+<a href="#property-name_disabled_color"><code>name_disabled_color</code></a>
+<a href="#property-value_color"><code>value_color</code></a>
+<a href="#property-value_focused_color"><code>value_focused_color</code></a>
+<a href="#property-value_disabled_color"><code>value_disabled_color</code></a>
+<a href="#property-marker_color"><code>marker_color</code></a>
+<a href="#property-marker_disabled_color"><code>marker_disabled_color</code></a>
+<a href="#property-normal_panel"><code>normal_panel</code></a>
+<a href="#property-focused_panel"><code>focused_panel</code></a>
+<a href="#property-disabled_panel"><code>disabled_panel</code></a>
+<a href="#property-sound"><code>sound</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-minimum_size">
+  <h3 id="property-minimum_size"><code>minimum_size</code><span class="api-kind">属性 minimum_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var minimum_size: Vector2 = Vector2.ZERO</code></pre></figure>
+<p>条目视图的最小尺寸，两个分量均为零时不额外限制。</p>
+</section>
+<section class="class-member" aria-labelledby="property-padding_left">
+  <h3 id="property-padding_left"><code>padding_left</code><span class="api-kind">属性 padding_left · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var padding_left: int = 0</code></pre></figure>
+<p>面板内容与左边的间距。</p>
+</section>
+<section class="class-member" aria-labelledby="property-padding_right">
+  <h3 id="property-padding_right"><code>padding_right</code><span class="api-kind">属性 padding_right · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var padding_right: int = 0</code></pre></figure>
+<p>面板内容与右边的间距。</p>
+</section>
+<section class="class-member" aria-labelledby="property-padding_top">
+  <h3 id="property-padding_top"><code>padding_top</code><span class="api-kind">属性 padding_top · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var padding_top: int = 0</code></pre></figure>
+<p>面板内容与上边的间距。</p>
+</section>
+<section class="class-member" aria-labelledby="property-padding_bottom">
+  <h3 id="property-padding_bottom"><code>padding_bottom</code><span class="api-kind">属性 padding_bottom · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var padding_bottom: int = 0</code></pre></figure>
+<p>面板内容与下边的间距。</p>
+</section>
+<section class="class-member" aria-labelledby="property-content_separation">
+  <h3 id="property-content_separation"><code>content_separation</code><span class="api-kind">属性 content_separation · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var content_separation: int = 0</code></pre></figure>
+<p>焦点标记、标题和值之间的间距。</p>
+</section>
+<section class="class-member" aria-labelledby="property-show_panel">
+  <h3 id="property-show_panel"><code>show_panel</code><span class="api-kind">属性 show_panel · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var show_panel: bool = false</code></pre></figure>
+<p>是否绘制条目面板。<br>
+为 <code>false</code> 时三种状态都使用透明空样式，只显示文字和焦点标记。</p>
+</section>
+<section class="class-member" aria-labelledby="property-show_value">
+  <h3 id="property-show_value"><code>show_value</code><span class="api-kind">属性 show_value · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var show_value: bool = false</code></pre></figure>
+<p>是否显示右侧值文本。<br>
+为 <code>false</code> 时即使条目带有值文本也保留标题布局，不显示值标签。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_marker">
+  <h3 id="property-focus_marker"><code>focus_marker</code><span class="api-kind">属性 focus_marker · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_marker: String = &quot;&quot;</code></pre></figure>
+<p>聚焦时显示的左侧标记。<br>
+设为空字符串时不创建标记占位，标题从内容区左侧开始。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_icon">
+  <h3 id="property-focus_icon"><code>focus_icon</code><span class="api-kind">属性 focus_icon · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_icon: Texture2D = null</code></pre></figure>
+<p>聚焦时替代文字标记的图标纹理。<br>
+可传入单张图片或 <code>AtlasTexture</code>。<br>
+设置后忽略 <a href="menuentrystyle.html#property-focus_marker"><code>focus_marker</code></a> 的文字，
+未聚焦时仍保留占位，避免标题跳动。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_icon_size">
+  <h3 id="property-focus_icon_size"><code>focus_icon_size</code><span class="api-kind">属性 focus_icon_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_icon_size: Vector2 = Vector2.ZERO</code></pre></figure>
+<p>聚焦图标在条目中的显示尺寸。<br>
+图标保持比例居中显示，不改变纹理资源本身。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_min_width">
+  <h3 id="property-marker_min_width"><code>marker_min_width</code><span class="api-kind">属性 marker_min_width · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_min_width: float = 0.0</code></pre></figure>
+<p>聚焦标记的最小宽度。<br>
+未聚焦时用空白占位，避免焦点变化引起标题横向跳动。</p>
+</section>
+<section class="class-member" aria-labelledby="property-name_alignment">
+  <h3 id="property-name_alignment"><code>name_alignment</code><span class="api-kind">属性 name_alignment · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var name_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT</code></pre></figure>
+<p>标题的水平对齐方式。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_alignment">
+  <h3 id="property-value_alignment"><code>value_alignment</code><span class="api-kind">属性 value_alignment · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT</code></pre></figure>
+<p>值文本的水平对齐方式。</p>
+</section>
+<section class="class-member" aria-labelledby="property-name_font">
+  <h3 id="property-name_font"><code>name_font</code><span class="api-kind">属性 name_font · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var name_font: Font = null</code></pre></figure>
+<p>标题字体。<br>
+设为 null 时移除字体覆盖，并使用标签继承的主题字体。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_font">
+  <h3 id="property-value_font"><code>value_font</code><span class="api-kind">属性 value_font · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_font: Font = null</code></pre></figure>
+<p>值文本字体。<br>
+设为 null 时移除字体覆盖，并使用标签继承的主题字体。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_font">
+  <h3 id="property-marker_font"><code>marker_font</code><span class="api-kind">属性 marker_font · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_font: Font = null</code></pre></figure>
+<p>焦点标记字体。<br>
+设为 null 时移除字体覆盖，并使用标签继承的主题字体。</p>
+</section>
+<section class="class-member" aria-labelledby="property-name_font_size">
+  <h3 id="property-name_font_size"><code>name_font_size</code><span class="api-kind">属性 name_font_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var name_font_size: int = 0</code></pre></figure>
+<p>标题字号。为 <code>0</code> 时移除字号覆盖，继承外层主题字号。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_font_size">
+  <h3 id="property-value_font_size"><code>value_font_size</code><span class="api-kind">属性 value_font_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_font_size: int = 0</code></pre></figure>
+<p>值文本字号。为 <code>0</code> 时移除字号覆盖，继承外层主题字号。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_font_size">
+  <h3 id="property-marker_font_size"><code>marker_font_size</code><span class="api-kind">属性 marker_font_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_font_size: int = 0</code></pre></figure>
+<p>焦点标记字号。为 <code>0</code> 时移除字号覆盖，继承外层主题字号。</p>
+</section>
+<section class="class-member" aria-labelledby="property-name_color">
+  <h3 id="property-name_color"><code>name_color</code><span class="api-kind">属性 name_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var name_color: Color = Color.BLACK</code></pre></figure>
+<p>普通可用条目的标题颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-name_focused_color">
+  <h3 id="property-name_focused_color"><code>name_focused_color</code><span class="api-kind">属性 name_focused_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var name_focused_color: Color = Color.BLACK</code></pre></figure>
+<p>聚焦可用条目的标题颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-name_disabled_color">
+  <h3 id="property-name_disabled_color"><code>name_disabled_color</code><span class="api-kind">属性 name_disabled_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var name_disabled_color: Color = Color.BLACK</code></pre></figure>
+<p>禁用条目的标题颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_color">
+  <h3 id="property-value_color"><code>value_color</code><span class="api-kind">属性 value_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_color: Color = Color.BLACK</code></pre></figure>
+<p>普通可用条目的值文本颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_focused_color">
+  <h3 id="property-value_focused_color"><code>value_focused_color</code><span class="api-kind">属性 value_focused_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_focused_color: Color = Color.BLACK</code></pre></figure>
+<p>聚焦可用条目的值文本颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-value_disabled_color">
+  <h3 id="property-value_disabled_color"><code>value_disabled_color</code><span class="api-kind">属性 value_disabled_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var value_disabled_color: Color = Color.BLACK</code></pre></figure>
+<p>禁用条目的值文本颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_color">
+  <h3 id="property-marker_color"><code>marker_color</code><span class="api-kind">属性 marker_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_color: Color = Color.BLACK</code></pre></figure>
+<p>启用条目的焦点标记颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_disabled_color">
+  <h3 id="property-marker_disabled_color"><code>marker_disabled_color</code><span class="api-kind">属性 marker_disabled_color · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_disabled_color: Color = Color.BLACK</code></pre></figure>
+<p>禁用条目的焦点标记颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-normal_panel">
+  <h3 id="property-normal_panel"><code>normal_panel</code><span class="api-kind">属性 normal_panel · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var normal_panel: StyleBox = null</code></pre></figure>
+<p>普通可用条目使用的面板样式。<br>
+设为 null 时沿用视图内置的普通可用面板。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focused_panel">
+  <h3 id="property-focused_panel"><code>focused_panel</code><span class="api-kind">属性 focused_panel · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focused_panel: StyleBox = null</code></pre></figure>
+<p>聚焦条目使用的面板样式。<br>
+设为 null 时沿用视图内置的聚焦面板。</p>
+</section>
+<section class="class-member" aria-labelledby="property-disabled_panel">
+  <h3 id="property-disabled_panel"><code>disabled_panel</code><span class="api-kind">属性 disabled_panel · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var disabled_panel: StyleBox = null</code></pre></figure>
+<p>未聚焦且禁用条目使用的面板样式。<br>
+设为 null 时沿用视图内置的禁用面板。</p>
+</section>
+<section class="class-member" aria-labelledby="property-sound">
+  <h3 id="property-sound"><code>sound</code><span class="api-kind">属性 sound · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var sound: MenuSound = null</code></pre></figure>
+<p>条目操作提示音。<br>
+设为 null 时不播放声音，可分配自建的 <a href="menusound.html">MenuSound</a> 资源。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menustack.html"><span class="dir-label">上一个类</span><span class="title">MenuStack</span></a>
+<a class="next" href="menuskin.html"><span class="dir-label">下一个类</span><span class="title">MenuSkin</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

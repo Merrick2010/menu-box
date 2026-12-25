@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuContext · MenuBox 使用手册</title>
+<meta name="description" content="MenuContext 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menucontext">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html" aria-current="page"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>数据与流程</span><span aria-hidden="true">/</span><span>MenuContext</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 数据与流程</p><h1>MenuContext <span class="api-kind">RefCounted</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menucontext.html">MenuContext</a> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/refcounted/core/menu_context.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>菜单运行时的依赖与扩展注册中心。</p>
+<p>集中保存页面工厂、条目动作和业务服务，供 <a href="menusession.html">MenuSession</a> 与 <a href="menustack.html">MenuStack</a> 使用。<br>
+注册表只存在于当前实例中，不访问 autoload 或场景节点，也不会自动清空。<br>
+动作解析先查页面内注册，未命中时再按条目标识回退到全局动作。</p>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">15 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-register_page"><code>register_page</code></a>
+<a href="#method-unregister_page"><code>unregister_page</code></a>
+<a href="#method-has_page"><code>has_page</code></a>
+<a href="#method-create_session"><code>create_session</code></a>
+<a href="#method-register_action"><code>register_action</code></a>
+<a href="#method-unregister_action"><code>unregister_action</code></a>
+<a href="#method-has_action"><code>has_action</code></a>
+<a href="#method-register_page_action"><code>register_page_action</code></a>
+<a href="#method-unregister_page_action"><code>unregister_page_action</code></a>
+<a href="#method-has_page_action"><code>has_page_action</code></a>
+<a href="#method-resolve_action"><code>resolve_action</code></a>
+<a href="#method-set_service"><code>set_service</code></a>
+<a href="#method-unregister_service"><code>unregister_service</code></a>
+<a href="#method-has_service"><code>has_service</code></a>
+<a href="#method-get_service"><code>get_service</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-register_page">
+  <h3 id="method-register_page"><code>register_page</code><span class="api-kind">方法 register_page</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func register_page(p_page_id: StringName, p_factory: Callable) -&gt; bool:</code></pre></figure>
+<p>注册页面工厂，已有相同页面标识时覆盖旧工厂。<br>
+注册只检查标识和回调有效性，不检查回调签名或返回类型。<br>
+<code>p_page_id</code> 页面标识，不能为空 <code>StringName</code>。<br>
+<code>p_factory</code> 页面工厂回调，须为有效 <code>Callable</code>，由 <a href="menucontext.html#method-create_session"><code>create_session()</code></a> 同步调用。<br>
+回调接收 <code>(p_context: MenuContext, p_payload: Variant)</code>。<br>
+示例参数名：<code>p_context</code> 是当前上下文，<code>p_payload</code> 是调用方传入的载荷。<br>
+回调须返回 <a href="menusession.html">MenuSession</a>，其 <a href="../classes/menusession.html#property-state"><code>state</code></a> 的页面 id 应与 <code>p_page_id</code> 相同。<br>
+返回其他值、状态为空的会话或页面不匹配的会话时，<a href="menucontext.html#method-create_session"><code>create_session()</code></a> 返回 <code>null</code>。<br>
+成功返回 <code>true</code>。标识为空或回调无效时返回 <code>false</code> 且不修改已有注册。</p>
+</section>
+<section class="class-member" aria-labelledby="method-unregister_page">
+  <h3 id="method-unregister_page"><code>unregister_page</code><span class="api-kind">方法 unregister_page</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func unregister_page(p_page_id: StringName) -&gt; bool:</code></pre></figure>
+<p>注销页面工厂，不影响已创建的会话、已有动作注册或服务。<br>
+<code>p_page_id</code> 要注销的页面标识。<br>
+存在并移除成功时返回 <code>true</code>，未注册时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-has_page">
+  <h3 id="method-has_page"><code>has_page</code><span class="api-kind">方法 has_page</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func has_page(p_page_id: StringName) -&gt; bool:</code></pre></figure>
+<p>判断指定页面是否已注册工厂。<br>
+只检查是否注册过，不验证工厂回调当前是否仍有效。<br>
+<code>p_page_id</code> 要查询的页面标识，空标识或未注册时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-create_session">
+  <h3 id="method-create_session"><code>create_session</code><span class="api-kind">方法 create_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func create_session(p_page_id: StringName, p_payload: Variant = null) -&gt; MenuSession:</code></pre></figure>
+<p>调用已注册的页面工厂同步创建会话，并把载荷原样传给工厂。<br>
+每次调用都会重新调用工厂，本方法不缓存会话，是否复用由工厂决定。<br>
+以下任一情况都返回 <code>null</code>：页面标识未注册、工厂回调已失效、工厂返回的不是
+<a href="menusession.html">MenuSession</a>、返回会话的 <a href="../classes/menusession.html#property-state"><code>state</code></a> 为 <code>null</code>，
+或该状态的 <a href="../classes/menustate.html#property-page_id"><code>page_id</code></a> 与 <code>p_page_id</code> 不匹配。<br>
+<code>p_page_id</code> 已用 <a href="menucontext.html#method-register_page"><code>register_page()</code></a> 注册的页面标识。<br>
+<code>p_payload</code> 原样传给页面工厂的任意数据，本类不解释也不复制它。<br>
+成功时返回工厂创建并通过上述校验的 <a href="menusession.html">MenuSession</a>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-register_action">
+  <h3 id="method-register_action"><code>register_action</code><span class="api-kind">方法 register_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func register_action(p_action_id: StringName, p_handler: Callable) -&gt; bool:</code></pre></figure>
+<p>注册全局动作，已有相同动作标识时覆盖旧回调。<br>
+条目所属页面没有注册同标识的条目动作时，全局动作作为回退被查找。<br>
+<code>p_action_id</code> 全局动作标识，也是回退时匹配的条目标识，不能为空。<br>
+<code>p_handler</code> 动作回调，须为有效 <code>Callable</code>，由 <a href="menustack.html">MenuStack</a> 同步调用。<br>
+回调接收 <code>(p_context: MenuContext, p_entry: MenuEntryState)</code>。<br>
+示例参数名：<code>p_context</code> 是当前上下文，<code>p_entry</code> 是本次提交的条目。<br>
+回调须返回 <a href="menuresult.html">MenuResult</a>。<br>
+其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。<br>
+成功返回 <code>true</code>。标识为空或回调无效时返回 <code>false</code> 且不修改已有注册。</p>
+</section>
+<section class="class-member" aria-labelledby="method-unregister_action">
+  <h3 id="method-unregister_action"><code>unregister_action</code><span class="api-kind">方法 unregister_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func unregister_action(p_action_id: StringName) -&gt; bool:</code></pre></figure>
+<p>注销全局动作，不影响页面内注册的条目动作。<br>
+<code>p_action_id</code> 要注销的全局动作标识。<br>
+存在并移除成功时返回 <code>true</code>，未注册时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-has_action">
+  <h3 id="method-has_action"><code>has_action</code><span class="api-kind">方法 has_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func has_action(p_action_id: StringName) -&gt; bool:</code></pre></figure>
+<p>判断指定全局动作是否已注册。<br>
+只检查是否注册过，不验证动作回调当前是否仍有效。<br>
+<code>p_action_id</code> 要查询的全局动作标识，空标识或未注册时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-register_page_action">
+  <h3 id="method-register_page_action"><code>register_page_action</code><span class="api-kind">方法 register_page_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func register_page_action( p_page_id: StringName, p_entry_id: StringName, p_handler: Callable,</code></pre></figure>
+<p>注册页面内的条目动作，同一页面下相同条目标识时覆盖旧回调。<br>
+同一页面的其他条目动作以及全局动作不受影响。<br>
+<code>p_page_id</code> 所属页面标识，不能为空。<br>
+<code>p_entry_id</code> 页面内的条目标识，不能为空。<br>
+<code>p_handler</code> 条目动作回调，须为有效 <code>Callable</code>，由 <a href="menustack.html">MenuStack</a> 同步调用。<br>
+回调接收 <code>(p_context: MenuContext, p_entry: MenuEntryState)</code>。<br>
+示例参数名：<code>p_context</code> 是当前上下文，<code>p_entry</code> 是本次提交的条目。<br>
+回调须返回 <a href="menuresult.html">MenuResult</a>。<br>
+其他返回值会使该次提交以 INVALID_ACTION_RESULT 被拒绝。<br>
+成功返回 <code>true</code>。任一标识为空或回调无效时返回 <code>false</code> 且不修改已有注册。</p>
+</section>
+<section class="class-member" aria-labelledby="method-unregister_page_action">
+  <h3 id="method-unregister_page_action"><code>unregister_page_action</code><span class="api-kind">方法 unregister_page_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func unregister_page_action(p_page_id: StringName, p_entry_id: StringName) -&gt; bool:</code></pre></figure>
+<p>注销页面内的条目动作。<br>
+只移除该页面的该条目动作，页面内最后一个动作被移除时同时清除该页面的内层字典。<br>
+<code>p_page_id</code> 所属页面标识。<br>
+<code>p_entry_id</code> 要注销的条目标识。<br>
+页面或条目没有对应注册时返回 <code>false</code>，成功移除时返回 <code>true</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-has_page_action">
+  <h3 id="method-has_page_action"><code>has_page_action</code><span class="api-kind">方法 has_page_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func has_page_action(p_page_id: StringName, p_entry_id: StringName) -&gt; bool:</code></pre></figure>
+<p>判断指定页面内是否注册了条目动作。<br>
+只检查是否注册过，不验证动作回调当前是否仍有效。<br>
+<code>p_page_id</code> 所属页面标识，该页面没有注册任何条目动作时直接返回 <code>false</code>。<br>
+<code>p_entry_id</code> 要查询的条目标识，两层都命中时返回 <code>true</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-resolve_action">
+  <h3 id="method-resolve_action"><code>resolve_action</code><span class="api-kind">方法 resolve_action</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func resolve_action(p_page_id: StringName, p_entry_id: StringName) -&gt; Callable:</code></pre></figure>
+<p>查找提交条目时应调用的动作回调，未找到时返回空 <code>Callable</code>。<br>
+先查 <code>p_page_id</code> 页内以 <code>p_entry_id</code> 注册的条目动作，
+没有有效回调时再以 <code>p_entry_id</code> 作为全局动作标识回退查找。<br>
+已注册但当前失效的回调会被跳过，页内回调失效时仍会尝试全局回调。<br>
+<code>p_page_id</code> 条目所在页面的标识。<br>
+<code>p_entry_id</code> 被提交条目的标识，也是全局回退查找的键。<br>
+返回有效的动作回调。都没有时返回 <code>Callable()</code>，可用 <code>is_valid()</code> 判断。</p>
+</section>
+<section class="class-member" aria-labelledby="method-set_service">
+  <h3 id="method-set_service"><code>set_service</code><span class="api-kind">方法 set_service</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func set_service(p_service_id: StringName, p_service: Variant) -&gt; bool:</code></pre></figure>
+<p>注册业务服务，已有相同标识时覆盖旧服务。<br>
+服务可为任意非 <code>null</code> 的 <code>Variant</code>，本类不校验其类型。<br>
+<code>p_service_id</code> 服务标识，不能为空 <code>StringName</code>。<br>
+<code>p_service</code> 要保存的服务对象。传 <code>null</code> 不会注销旧服务，
+而是返回 <code>false</code> 并保持原注册不变。<br>
+成功返回 <code>true</code>。标识为空或服务为 <code>null</code> 时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-unregister_service">
+  <h3 id="method-unregister_service"><code>unregister_service</code><span class="api-kind">方法 unregister_service</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func unregister_service(p_service_id: StringName) -&gt; bool:</code></pre></figure>
+<p>注销业务服务。<br>
+<code>p_service_id</code> 要注销的服务标识。<br>
+存在并移除成功时返回 <code>true</code>，未注册时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-has_service">
+  <h3 id="method-has_service"><code>has_service</code><span class="api-kind">方法 has_service</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func has_service(p_service_id: StringName) -&gt; bool:</code></pre></figure>
+<p>判断指定业务服务是否已注册。<br>
+<code>p_service_id</code> 要查询的服务标识，空标识或未注册时返回 <code>false</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_service">
+  <h3 id="method-get_service"><code>get_service</code><span class="api-kind">方法 get_service</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_service(p_service_id: StringName) -&gt; Variant:</code></pre></figure>
+<p>读取业务服务。<br>
+<code>p_service_id</code> 要读取的服务标识，未注册或为空标识时返回 <code>null</code>。<br>
+返回注册时保存的原对象，不是副本。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menuentryviewnative.html"><span class="dir-label">上一个类</span><span class="title">MenuEntryViewNative</span></a>
+<a class="next" href="menustate.html"><span class="dir-label">下一个类</span><span class="title">MenuState</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

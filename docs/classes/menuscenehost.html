@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuSceneHost · MenuBox 使用手册</title>
+<meta name="description" content="MenuSceneHost 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuscenehost">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html" aria-current="page"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuSceneHost</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuSceneHost <span class="api-kind">Control</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuscenehost.html">MenuSceneHost</a> → <code>Control</code> → <code>CanvasItem</code> → <code>Node</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/components/menu_scene_host.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>场景式子菜单宿主。</p>
+<p>把打包场景、固定节点或工厂节点接入共享 <a href="menustack.html">MenuStack</a>，并管理分层显示、暂停与释放。<br>
+支持弹出式与常驻预览层、父层暗化以及下层输入隔离。<br>
+父层暂停策略由最上方场景子页的登记项决定。<br>
+页面是否复用由 <a href="../classes/menupage.html#property-reuse_session"><code>reuse_session</code></a> 决定，递归打开同一页面仍创建新实例。</p>
+<section class="class-group" aria-labelledby="signals">
+<h2 id="signals">信号 <span class="class-count">3 项</span></h2>
+<nav class="member-index" aria-label="本页信号快速跳转">
+<a href="#signal-layer_activated"><code>layer_activated</code></a>
+<a href="#signal-layer_deactivated"><code>layer_deactivated</code></a>
+<a href="#signal-layer_released"><code>layer_released</code></a>
+</nav>
+<section class="class-member" aria-labelledby="signal-layer_activated">
+  <h3 id="signal-layer_activated"><code>layer_activated</code><span class="api-kind">信号 layer_activated</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal layer_activated(page_id: StringName, scene_root: Control, session: MenuSession)</code></pre></figure>
+<p>子菜单层成为最上方活动子菜单层时发出，可用于播放进入过渡。
+新层首次显示或旧层重新回到最上方时同步触发。被另一页面覆盖不会让它保持顶层。
+每轮同步先发停用通知，再发激活通知。重复同步但顶层身份不变时不会再次发出。
+<code>page_id</code> 该层登记时的子菜单页面标识。
+<code>scene_root</code> 该层的场景根 <code>Control</code>，发出时仍有效。
+<code>session</code> 该层的 <a href="menusession.html">MenuSession</a>。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-layer_deactivated">
+  <h3 id="signal-layer_deactivated"><code>layer_deactivated</code><span class="api-kind">信号 layer_deactivated</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal layer_deactivated(page_id: StringName, scene_root: Control, session: MenuSession)</code></pre></figure>
+<p>子菜单层被新层覆盖、弹出或隐藏时发出，此时场景实例仍然有效。
+被其他页面覆盖、因栈顶变成普通页面而隐藏、弹出、替换或清栈时同步触发。
+此时根和会话仍有效，但根可能已经隐藏并停用，之后可能进入空闲池或被释放。
+<code>page_id</code> 该层登记时的子菜单页面标识。
+<code>scene_root</code> 该层的场景根 <code>Control</code>，发出时仍有效。
+<code>session</code> 该层的 <a href="menusession.html">MenuSession</a>，发出时仍保留在宿主记录中。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-layer_released">
+  <h3 id="signal-layer_released"><code>layer_released</code><span class="api-kind">信号 layer_released</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal layer_released(page_id: StringName, scene_root: Control)</code></pre></figure>
+<p>宿主释放已建立的场景层且根仍有效时发出，此时根已隐藏、停用但仍有效。
+非复用层离开栈、注销页面释放空闲层，以及 detach 的清理或退出节点树强制清理时都会触发。
+复用层仅弹出并进入空闲池时不触发。回调返回后宿主会从父节点摘除根并 queue_free。校验失败、
+未形成层记录的临时根直接丢弃，不发本信号。
+<code>page_id</code> 被释放层登记时的子菜单页面标识。
+<code>scene_root</code> 即将被摘除并延迟释放的场景根 <code>Control</code>。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">4 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-submenus"><code>submenus</code></a>
+<a href="#property-base_layer"><code>base_layer</code></a>
+<a href="#property-parent_dim_opacity"><code>parent_dim_opacity</code></a>
+<a href="#property-controller"><code>controller</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-submenus">
+  <h3 id="property-submenus"><code>submenus</code><span class="api-kind">属性 submenus · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var submenus: Array[MenuSceneRegistration] = []</code></pre></figure>
+<p>可在检查器中配置的场景式子菜单列表。
+仅在 <a href="menuscenehost.html#method-attach"><code>attach()</code></a> 时批量注册，数组中的 null 项会使接入整体失败。
+成功接入后增删、替换数组元素不会同步工厂或登记映射，请使用 <a href="menuscenehost.html#method-register_submenu"><code>register_submenu()</code></a>
+与 <a href="menuscenehost.html#method-unregister_submenu"><code>unregister_submenu()</code></a>。宿主保存已登记资源的引用：就地修改 parent_mode 会影响后续同步，
+修改 scene 只影响之后的新实例，已创建的层不会重建。接入失败不改本数组，结构留待打开时校验。</p>
+</section>
+<section class="class-member" aria-labelledby="property-base_layer">
+  <h3 id="property-base_layer"><code>base_layer</code><span class="api-kind">属性 base_layer · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var base_layer: Control = null</code></pre></figure>
+<p>基础菜单所在的整层根节点。<br>
+留空时使用控制器的根展示器的 view_container。<br>
+宿主只接管它的 process_mode 以冻结或恢复整层处理，不改可见性、布局或归属。<br>
+不得是宿主自身、宿主祖先或宿主后代。显式引用或回退容器重叠时推警告并跳过，其他空值或失效引用
+同样跳过。成功解析时在接入时保存一次原始模式，此后恢复都写回该快照。</p>
+</section>
+<section class="class-member" aria-labelledby="property-parent_dim_opacity">
+  <h3 id="property-parent_dim_opacity"><code>parent_dim_opacity</code><span class="api-kind">属性 parent_dim_opacity · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export_range(0.0, 1.0, 0.01, &quot;suffix:%&quot;) var parent_dim_opacity: float = 0.0:</code></pre></figure>
+<p>子菜单打开时覆盖在下层菜单上的黑色遮罩浓度。
+取值 0.0 到 1.0，不显示遮罩。<br>
+1.0 表示不透明纯黑，0.5 表示叠加一层半透明黑色遮罩。
+该属性只改变显示，不修改任何节点的 modulate，也不影响输入隔离或暂停策略。</p>
+</section>
+<section class="class-member" aria-labelledby="property-controller">
+  <h3 id="property-controller"><code>controller</code><span class="api-kind">属性 controller</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var controller: MenuController = null</code></pre></figure>
+<p>当前连接并在其中登记页面的控制器，未连接时为 null。
+接入成功后指向控制器，接入失败、detach 成功或退出节点树清理后被清空。宿主不取得其所有权。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">11 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-attach"><code>attach</code></a>
+<a href="#method-detach"><code>detach</code></a>
+<a href="#method-is_attached"><code>is_attached</code></a>
+<a href="#method-register_submenu"><code>register_submenu</code></a>
+<a href="#method-register_submenu_node"><code>register_submenu_node</code></a>
+<a href="#method-register_submenu_factory"><code>register_submenu_factory</code></a>
+<a href="#method-unregister_submenu"><code>unregister_submenu</code></a>
+<a href="#method-get_layer_root"><code>get_layer_root</code></a>
+<a href="#method-get_layer_session"><code>get_layer_session</code></a>
+<a href="#method-get_layer_count"><code>get_layer_count</code></a>
+<a href="#method-get_input_blocker"><code>get_input_blocker</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-attach">
+  <h3 id="method-attach"><code>attach</code><span class="api-kind">方法 attach</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func attach(p_controller: MenuController) -&gt; bool:</code></pre></figure>
+<p>连接控制器，把 <a href="menuscenehost.html#property-submenus"><code>submenus</code></a> 整批登记为上下文中的场景页面工厂。<br>
+成功后保存控制器的上下文、栈、展示器与路由器，接管基础层冻结并立即同步当前会话栈。
+此调用只登记工厂，不实例化场景。根展示器和基础层的调整可能随之发生。
+<code>p_controller</code> 要连接的控制器，必须已 setup 且 context、stack 非空。
+同一控制器重复调用直接返回 true。传入 null、连接到另一个控制器、控制器未就绪，
+或任一条目为 null、缺少标识/场景、标识重复、与已有页面冲突时返回 false。
+失败会推错误或返回失败，并回滚本次已注册的页面与内部引用，不留下部分登记。
+不修改控制器原有页面和运行模式，也不改动 <a href="menuscenehost.html#property-submenus"><code>submenus</code></a>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-detach">
+  <h3 id="method-detach"><code>detach</code><span class="api-kind">方法 detach</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func detach() -&gt; bool:</code></pre></figure>
+<p>断开控制器并清理全部场景层，恢复基础层、根展示器和上下文登记。<br>
+只在没有非空闲层时执行。空闲复用层也会被释放，有效根会发出 <a href="menuscenehost.html#signal-layer_released"><code>layer_released</code></a>。
+清理时先撤销本宿主的接入标记并断开栈信号，再释放各层，最后用原路由器把根展示器绑定回原栈。
+返回 true 表示未连接或清理完成。仍有非空闲层时推错误并返回 false，状态保持不变。
+此方法保留 <a href="menuscenehost.html#property-submenus"><code>submenus</code></a> 列表。未连接时返回 true 但不修改任何字段。</p>
+</section>
+<section class="class-member" aria-labelledby="method-is_attached">
+  <h3 id="method-is_attached"><code>is_attached</code><span class="api-kind">方法 is_attached</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func is_attached() -&gt; bool:</code></pre></figure>
+<p>判断宿主当前是否已连接控制器。
+返回 true 表示已有有效连接。清理一旦开始就为 false。
+该值不表示共享栈中仍有活动层，空闲池也不影响此结果。</p>
+</section>
+<section class="class-member" aria-labelledby="method-register_submenu">
+  <h3 id="method-register_submenu"><code>register_submenu</code><span class="api-kind">方法 register_submenu</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func register_submenu( p_page_id: StringName, p_scene: PackedScene, p_parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN, p_display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,</code></pre></figure>
+<p>在运行时追加一个场景式子菜单登记。<br>
+<code>p_page_id</code> 非空的页面标识。打开时必须与场景内 <a href="../classes/menupage.html#property-page_id"><code>MenuPage.page_id</code></a> 一致。
+<code>p_scene</code> 非空的 <code>PackedScene</code>。根须为 <code>Control</code> 且只含一个菜单页面，打开时才校验。
+<code>p_parent_mode</code> 下层的暂停策略。
+仅在该页成为场景顶层时生效，不改变已存在的层或已有登记。
+未接入时只检查标识和场景非空及列表内标识重复，成功后追加到 <a href="menuscenehost.html#property-submenus"><code>submenus</code></a>，
+由下一次 <a href="menuscenehost.html#method-attach"><code>attach()</code></a> 注册。此时不检查上下文冲突，也不登记工厂。
+已接入时还须标识未被宿主登记且未被上下文占用，成功后立即登记页面工厂并追加列表。
+任一检查失败返回 false 且不追加、不覆盖已有登记。运行中注册的页面同样受清理流程管理。
+<code>p_display_mode</code> 是页面离栈时的显示方式。</p>
+</section>
+<section class="class-member" aria-labelledby="method-register_submenu_node">
+  <h3 id="method-register_submenu_node"><code>register_submenu_node</code><span class="api-kind">方法 register_submenu_node</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func register_submenu_node( p_page_id: StringName, p_instance: Control, p_parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN, p_display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,</code></pre></figure>
+<p>登记一棵已经实例化的固定节点树作为子菜单。
+<code>p_page_id</code> 是页面标识，须与节点内唯一 <a href="../classes/menupage.html#property-page_id"><code>MenuPage.page_id</code></a> 相同。
+<code>p_instance</code> 是预放在宿主下或场景树其他位置的 Control 根节点，宿主借用而不释放。
+<code>p_parent_mode</code> 是下方菜单的暂停方式。<code>p_display_mode</code> 是页面离栈时的显示方式。
+节点在每次打开时会先归还旧会话，再以原节点重新建立会话。返回是否登记成功。</p>
+</section>
+<section class="class-member" aria-labelledby="method-register_submenu_factory">
+  <h3 id="method-register_submenu_factory"><code>register_submenu_factory</code><span class="api-kind">方法 register_submenu_factory</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func register_submenu_factory( p_page_id: StringName, p_factory: Callable, p_parent_mode: MenuSceneRegistration.ParentMode = MenuSceneRegistration.ParentMode.FROZEN, p_display_mode: MenuSceneRegistration.DisplayMode = MenuSceneRegistration.DisplayMode.POPUP,</code></pre></figure>
+<p>登记一个按需创建子菜单节点树的工厂。
+<code>p_page_id</code> 是页面标识。<code>p_factory</code> 是无参 Callable，每次调用返回新的 Control。
+<code>p_parent_mode</code> 是下方菜单的暂停方式。<code>p_display_mode</code> 是页面离栈时的显示方式。
+页面 reuse_session 为 false 时每次打开都会调用工厂并释放旧节点。返回是否登记成功。</p>
+</section>
+<section class="class-member" aria-labelledby="method-unregister_submenu">
+  <h3 id="method-unregister_submenu"><code>unregister_submenu</code><span class="api-kind">方法 unregister_submenu</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func unregister_submenu(p_page_id: StringName) -&gt; bool:</code></pre></figure>
+<p>注销一个场景式子菜单，并释放该页的空闲实例。<br>
+<code>p_page_id</code> 要移除的页面标识。
+未接入时只从 <a href="menuscenehost.html#property-submenus"><code>submenus</code></a> 删除一个匹配项，找到返回 true。没有上下文副作用。
+已接入时未登记返回 false。仍有该页的非空闲层时推错误并返回 false，保留一切状态。
+只有空闲层时逐个发出 <a href="menuscenehost.html#signal-layer_released"><code>layer_released</code></a> 并释放，然后注销上下文页面、内部映射和列表项，
+返回 true。回调中的重入不会把已开始注销的层重新视为可用实例。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_layer_root">
+  <h3 id="method-get_layer_root"><code>get_layer_root</code><span class="api-kind">方法 get_layer_root</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_layer_root(p_session: MenuSession) -&gt; Control:</code></pre></figure>
+<p>查询一个会话对应的场景根节点。<br>
+<code>p_session</code> 要查询的会话，可以属于活动层或仍在空闲池的复用层。
+有归属且根仍有效时返回原 <code>Control</code>，不改变可见性、处理模式或选中状态。会话为 null、不属于宿主、
+已释放或根已被外部销毁时返回 null。释放流程在发出 <a href="menuscenehost.html#signal-layer_released"><code>layer_released</code></a> 前已移除映射，
+因而在释放回调中查询会得到 null。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_layer_session">
+  <h3 id="method-get_layer_session"><code>get_layer_session</code><span class="api-kind">方法 get_layer_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_layer_session(p_page_id: StringName) -&gt; MenuSession:</code></pre></figure>
+<p>返回一个页面当前保留的会话，包括正在栈中或仅作常驻预览的会话。
+<code>p_page_id</code> 是要查询的页面标识。配对到未空闲层时优先返回它，否则返回最近保留的层。<br>
+尚未创建、已释放或没有该页面时返回 null。此方法不创建实例，也不改变焦点。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_layer_count">
+  <h3 id="method-get_layer_count"><code>get_layer_count</code><span class="api-kind">方法 get_layer_count</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_layer_count(p_page_id: StringName) -&gt; int:</code></pre></figure>
+<p>返回指定页面当前仍保留的实例数量，包含活动层与空闲复用层。
+<code>p_page_id</code> 要统计的页面标识。
+返回 <code>_all_layers</code> 中标识匹配的记录数，0 表示没有该页面的记录。
+此值不等于当前活动层数：空闲复用层也计入，也不检查根是否有效或会话是否仍在栈中。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_input_blocker">
+  <h3 id="method-get_input_blocker"><code>get_input_blocker</code><span class="api-kind">方法 get_input_blocker</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_input_blocker() -&gt; Control:</code></pre></figure>
+<p>返回宿主内部用于隔离下层鼠标输入的拦截控件。
+未接入时为 null。接入后由宿主创建并铺满自身，不获取焦点，只在有活动场景顶层时可见。
+返回的是宿主拥有的实例，调用方不应手动释放或修改其属性。同步会重新设置其可见性并重排有效控件，
+但不会重建已释放的拦截层或修复被改动的事件过滤等属性。
+此方法不执行同步。可见性反映最近一次同步，而非调用瞬间的会话栈。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menuinputrouter.html"><span class="dir-label">上一个类</span><span class="title">MenuInputRouter</span></a>
+<a class="next" href="menupresenter.html"><span class="dir-label">下一个类</span><span class="title">MenuPresenter</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

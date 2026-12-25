@@ -26,6 +26,7 @@ MANUAL_ORDER = [
     "install", "concepts", "getting-started", "sessions", "actions", "input",
     "navigation", "window-navigation", "skins", "views", "native",
     "editor-preview", "submenus", "persistent", "examples", "troubleshooting", "api",
+    "classes",
 ]
 
 WHITESPACE = re.compile(r"\s+")
@@ -159,6 +160,9 @@ def parse_page(path: Path, rel_url: str, group: str) -> list[dict]:
     parser.close()
     seen: set[str] = set()
     for item in parser.entries:
+        # 类页的「属性 N 项／方法 N 项」只是分组标题；成员本身已经逐项收录。
+        if group == "类参考" and not item["t"].strip():
+            continue
         heading = item["h"] or title
         anchor = item["a"]
         url = f"{rel_url}#{anchor}" if anchor else rel_url
@@ -184,6 +188,8 @@ def main() -> int:
     ordered += sorted(name for name in available if name not in MANUAL_ORDER)
     for name in ordered:
         pages.append((f"manual/{name}.html", f"manual/{name}.html", ""))
+    for path in sorted((DOCS_ROOT / "classes").glob("*.html")):
+        pages.append((f"classes/{path.name}", f"classes/{path.name}", "类参考"))
 
     entries: list[dict] = []
     for rel_path, rel_url, group in pages:

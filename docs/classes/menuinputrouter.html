@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuInputRouter · MenuBox 使用手册</title>
+<meta name="description" content="MenuInputRouter 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuinputrouter">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html" aria-current="page"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuInputRouter</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuInputRouter <span class="api-kind">Node</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuinputrouter.html">MenuInputRouter</a> → <code>Node</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/components/menu_input_router.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>菜单输入路由器。</p>
+<p>把 InputMap 动作、直接按键与指针入口转换为 <a href="menuintent.html">MenuIntent</a>，再同步派发给 <a href="menuinputrouter.html#property-stack"><code>stack</code></a>。<br>
+每个逻辑动作有动作名和直接按键两个槽位，可单独或同时设置。<br>
+只负责路由，不维护菜单状态。派发被业务拒绝仍算路由成功。<br>
+<a href="menuinputrouter.html#property-enabled"><code>enabled</code></a> 是全部入口的总开关，<a href="menuinputrouter.html#property-mouse_input_enabled"><code>mouse_input_enabled</code></a> 只控制鼠标入口。<br>
+鼠标操作默认关闭，键盘和手柄不受影响。</p>
+<section class="class-group" aria-labelledby="signals">
+<h2 id="signals">信号 <span class="class-count">4 项</span></h2>
+<nav class="member-index" aria-label="本页信号快速跳转">
+<a href="#signal-intent_generated"><code>intent_generated</code></a>
+<a href="#signal-intent_processed"><code>intent_processed</code></a>
+<a href="#signal-mouse_input_toggled"><code>mouse_input_toggled</code></a>
+<a href="#signal-enabled_toggled"><code>enabled_toggled</code></a>
+</nav>
+<section class="class-member" aria-labelledby="signal-intent_generated">
+  <h3 id="signal-intent_generated"><code>intent_generated</code><span class="api-kind">信号 intent_generated</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal intent_generated(intent: MenuIntent)</code></pre></figure>
+<p>已接受的非 null 意图即将提交时发出，先于 <a href="../classes/menustack.html#method-dispatch"><code>dispatch()</code></a>。<br>
+<code>intent</code> 本次要路由的 <a href="menuintent.html">MenuIntent</a>。总开关关闭或意图为 null 时不发出，<br>
+<a href="menuinputrouter.html#property-stack"><code>stack</code></a> 为 null 时仍会发出，便于只监听输入而不连接菜单栈。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-intent_processed">
+  <h3 id="signal-intent_processed"><code>intent_processed</code><span class="api-kind">信号 intent_processed</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal intent_processed( intent: MenuIntent, result: MenuResult, previous_session: MenuSession, previous_entry: MenuEntryState,</code></pre></figure>
+<p>一次意图已经同步派发后发出，携带最终结果与派发前的焦点。<br>
+<code>intent</code> 是本次路由的意图。<br>
+<code>result</code> 是栈返回的最终结果，没有栈时为 NONE。<br>
+<code>previous_session</code> 是派发前的顶层会话，空栈时为 null。<br>
+<code>previous_entry</code> 是派发前的焦点条目，可为 null。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-mouse_input_toggled">
+  <h3 id="signal-mouse_input_toggled"><code>mouse_input_toggled</code><span class="api-kind">信号 mouse_input_toggled</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal mouse_input_toggled(p_enabled: bool)</code></pre></figure>
+<p>鼠标操作开关发生变化时发出。<br>
+<code>p_enabled</code> 是新的 <a href="menuinputrouter.html#property-mouse_input_enabled"><code>mouse_input_enabled</code></a> 值。仅通知状态变化，不生成意图。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-enabled_toggled">
+  <h3 id="signal-enabled_toggled"><code>enabled_toggled</code><span class="api-kind">信号 enabled_toggled</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal enabled_toggled(p_enabled: bool)</code></pre></figure>
+<p>路由总开关发生变化时发出。<br>
+<code>p_enabled</code> 是新的 <a href="menuinputrouter.html#property-enabled"><code>enabled</code></a> 值。仅通知状态变化，不生成意图。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">15 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-enabled"><code>enabled</code></a>
+<a href="#property-mouse_input_enabled"><code>mouse_input_enabled</code></a>
+<a href="#property-confirm_action"><code>confirm_action</code></a>
+<a href="#property-confirm_key"><code>confirm_key</code></a>
+<a href="#property-cancel_action"><code>cancel_action</code></a>
+<a href="#property-cancel_key"><code>cancel_key</code></a>
+<a href="#property-move_up_action"><code>move_up_action</code></a>
+<a href="#property-move_up_key"><code>move_up_key</code></a>
+<a href="#property-move_down_action"><code>move_down_action</code></a>
+<a href="#property-move_down_key"><code>move_down_key</code></a>
+<a href="#property-move_left_action"><code>move_left_action</code></a>
+<a href="#property-move_left_key"><code>move_left_key</code></a>
+<a href="#property-move_right_action"><code>move_right_action</code></a>
+<a href="#property-move_right_key"><code>move_right_key</code></a>
+<a href="#property-stack"><code>stack</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-enabled">
+  <h3 id="property-enabled"><code>enabled</code><span class="api-kind">属性 enabled · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var enabled: bool = true:</code></pre></figure>
+<p>路由总开关，默认启用。<br>
+为 <code>false</code> 时 <a href="menuinputrouter.html#method-route_event"><code>route_event()</code></a>、<a href="menuinputrouter.html#method-route_intent"><code>route_intent()</code></a>、<a href="menuinputrouter.html#method-focus_entry"><code>focus_entry()</code></a> 与
+<a href="menuinputrouter.html#method-activate_entry"><code>activate_entry()</code></a> 都直接返回 <code>false</code>，不发出意图信号，也不向菜单栈派发。<br>
+关闭后展示器同步禁止原生控件的鼠标交互并恢复指针悬停反馈。<br>
+它不会清空已有焦点或修改栈。再次设为 <code>true</code> 后下一次入口调用即恢复。</p>
+</section>
+<section class="class-member" aria-labelledby="property-mouse_input_enabled">
+  <h3 id="property-mouse_input_enabled"><code>mouse_input_enabled</code><span class="api-kind">属性 mouse_input_enabled · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var mouse_input_enabled: bool = false:</code></pre></figure>
+<p>是否允许鼠标操作菜单，默认关闭。<br>
+为 <code>false</code> 时 <a href="menuinputrouter.html#method-focus_entry"><code>focus_entry()</code></a> 与 <a href="menuinputrouter.html#method-activate_entry"><code>activate_entry()</code></a>
+返回 <code>false</code> 且不生成意图，展示器忽略悬停与点击，原生子控件也不响应鼠标。<br>
+为 <code>true</code> 时恢复悬停、点击和原生控件鼠标交互，鼠标入口仍必须满足 <a href="menuinputrouter.html#property-enabled"><code>enabled</code></a>。<br>
+切换时发出 <a href="menuinputrouter.html#signal-mouse_input_toggled"><code>mouse_input_toggled</code></a>。键盘、手柄与直接调用 <a href="menuinputrouter.html#method-route_intent"><code>route_intent()</code></a>
+不受本开关影响，关闭也不会清除已有焦点。</p>
+</section>
+<section class="class-member" aria-labelledby="property-confirm_action">
+  <h3 id="property-confirm_action"><code>confirm_action</code><span class="api-kind">属性 confirm_action · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var confirm_action: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>确认的 InputMap 动作名。<br>
+非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。</p>
+</section>
+<section class="class-member" aria-labelledby="property-confirm_key">
+  <h3 id="property-confirm_key"><code>confirm_key</code><span class="api-kind">属性 confirm_key · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var confirm_key: Key = KEY_NONE</code></pre></figure>
+<p>直接触发确认的按键。<br>
+只匹配 <code>InputEventKey</code> 的逻辑 <code>keycode</code>，不检查修饰键。</p>
+</section>
+<section class="class-member" aria-labelledby="property-cancel_action">
+  <h3 id="property-cancel_action"><code>cancel_action</code><span class="api-kind">属性 cancel_action · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var cancel_action: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>取消的 InputMap 动作名。<br>
+非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。</p>
+</section>
+<section class="class-member" aria-labelledby="property-cancel_key">
+  <h3 id="property-cancel_key"><code>cancel_key</code><span class="api-kind">属性 cancel_key · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var cancel_key: Key = KEY_NONE</code></pre></figure>
+<p>直接触发取消的按键。<br>
+只匹配 <code>InputEventKey</code> 的逻辑 <code>keycode</code>，不检查修饰键。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_up_action">
+  <h3 id="property-move_up_action"><code>move_up_action</code><span class="api-kind">属性 move_up_action · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_up_action: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>上移的 InputMap 动作名。<br>
+非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_up_key">
+  <h3 id="property-move_up_key"><code>move_up_key</code><span class="api-kind">属性 move_up_key · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_up_key: Key = KEY_NONE</code></pre></figure>
+<p>直接触发上移的按键。<br>
+只匹配 <code>InputEventKey</code> 的逻辑 <code>keycode</code>，不检查修饰键。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_down_action">
+  <h3 id="property-move_down_action"><code>move_down_action</code><span class="api-kind">属性 move_down_action · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_down_action: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>下移的 InputMap 动作名。<br>
+非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_down_key">
+  <h3 id="property-move_down_key"><code>move_down_key</code><span class="api-kind">属性 move_down_key · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_down_key: Key = KEY_NONE</code></pre></figure>
+<p>直接触发下移的按键。<br>
+只匹配 <code>InputEventKey</code> 的逻辑 <code>keycode</code>，不检查修饰键。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_left_action">
+  <h3 id="property-move_left_action"><code>move_left_action</code><span class="api-kind">属性 move_left_action · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_left_action: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>左移的 InputMap 动作名。<br>
+非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_left_key">
+  <h3 id="property-move_left_key"><code>move_left_key</code><span class="api-kind">属性 move_left_key · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_left_key: Key = KEY_NONE</code></pre></figure>
+<p>直接触发左移的按键。<br>
+只匹配 <code>InputEventKey</code> 的逻辑 <code>keycode</code>，不检查修饰键。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_right_action">
+  <h3 id="property-move_right_action"><code>move_right_action</code><span class="api-kind">属性 move_right_action · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_right_action: StringName = &amp;&quot;&quot;</code></pre></figure>
+<p>右移的 InputMap 动作名。<br>
+非空且工程存在该动作时参与匹配。本插件不创建或注册输入映射。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_right_key">
+  <h3 id="property-move_right_key"><code>move_right_key</code><span class="api-kind">属性 move_right_key · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_right_key: Key = KEY_NONE</code></pre></figure>
+<p>直接触发右移的按键。<br>
+只匹配 <code>InputEventKey</code> 的逻辑 <code>keycode</code>，不检查修饰键。</p>
+</section>
+<section class="class-member" aria-labelledby="property-stack">
+  <h3 id="property-stack"><code>stack</code><span class="api-kind">属性 stack</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var stack: MenuStack = null</code></pre></figure>
+<p>可选的共享菜单栈。<br>
+非 null 时，<a href="menuinputrouter.html#method-route_intent"><code>route_intent()</code></a> 在发出信号后同步调用 <a href="../classes/menustack.html#method-dispatch"><code>dispatch()</code></a>，
+不读取派发结果。<br>
+为 null 时只发信号并仍返回 <code>true</code>。<a href="../classes/menucontroller.html#method-setup"><code>setup()</code></a> 成功初始化时
+会将其设为控制器的栈，替换引用立即影响后续派发。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">4 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-route_event"><code>route_event</code></a>
+<a href="#method-route_intent"><code>route_intent</code></a>
+<a href="#method-focus_entry"><code>focus_entry</code></a>
+<a href="#method-activate_entry"><code>activate_entry</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-route_event">
+  <h3 id="method-route_event"><code>route_event</code><span class="api-kind">方法 route_event</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func route_event(p_event: InputEvent) -&gt; bool:</code></pre></figure>
+<p>把单个输入事件转换为菜单意图，并返回本次事件是否生成了意图。<br>
+<code>p_event</code> 要检查的输入事件。总开关关闭或为 null 时直接返回 <code>false</code>。<br>
+只响应按下事件，不响应释放、回显或未绑定的输入。同一事件只处理首个命中的逻辑动作，<br>
+顺序为确认、取消、上移、下移、左移、右移。每个动作先检查非空动作名，再检查非 <code>KEY_NONE</code> 的按键，<br>
+两项都命中也只路由一次。动作名不存在时视为未命中，不修改工程输入映射。<br>
+每个匹配动作生成对应 <a href="menuintent.html">MenuIntent</a> 后交给 <a href="menuinputrouter.html#method-route_intent"><code>route_intent()</code></a>。不检查鼠标开关或标记事件。<br>
+返回 <code>true</code> 只表示已路由，目标是否存在及业务是否接受仍由菜单栈决定。</p>
+</section>
+<section class="class-member" aria-labelledby="method-route_intent">
+  <h3 id="method-route_intent"><code>route_intent</code><span class="api-kind">方法 route_intent</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func route_intent(p_intent: MenuIntent) -&gt; bool:</code></pre></figure>
+<p>接受并发出菜单意图，按需同步派发给共享栈。<br>
+<code>p_intent</code> 要路由的意图，可为任意种类。总开关关闭或为 null 时返回 <code>false</code>，
+且不发信号、不派发。<br>
+先发出 <a href="menuinputrouter.html#signal-intent_generated"><code>intent_generated</code></a>，再在 <a href="menuinputrouter.html#property-stack"><code>stack</code></a> 非 null 时同步调用
+<a href="../classes/menustack.html#method-dispatch"><code>dispatch()</code></a>，再把最终结果交给 <a href="menuinputrouter.html#signal-intent_processed"><code>intent_processed</code></a>。<br>
+返回 <code>true</code> 表示路由器已接受本次入口。栈为空、返回 NONE 或被业务拒绝时仍为 true。</p>
+</section>
+<section class="class-member" aria-labelledby="method-focus_entry">
+  <h3 id="method-focus_entry"><code>focus_entry</code><span class="api-kind">方法 focus_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func focus_entry(p_entry_id: StringName) -&gt; bool:</code></pre></figure>
+<p>把指针悬停目标转换为聚焦指定条目的意图。<br>
+<code>p_entry_id</code> 要聚焦的条目标识，原样写入 <a href="../classes/menuintent.html#method-focus"><code>focus()</code></a>。<br>
+路由器不检查其是否存在、可见或可聚焦，空标识也会生成并交由菜单栈判定。<br>
+仅当 <a href="menuinputrouter.html#property-mouse_input_enabled"><code>mouse_input_enabled</code></a> 与 <a href="menuinputrouter.html#property-enabled"><code>enabled</code></a> 都为 <code>true</code> 时，<br>
+才通过 <a href="menuinputrouter.html#method-route_intent"><code>route_intent()</code></a> 发出意图并返回 <code>true</code>。任一关闭则返回 false 且无副作用。</p>
+</section>
+<section class="class-member" aria-labelledby="method-activate_entry">
+  <h3 id="method-activate_entry"><code>activate_entry</code><span class="api-kind">方法 activate_entry</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func activate_entry(p_entry_id: StringName) -&gt; bool:</code></pre></figure>
+<p>把指针左键目标转换为激活指定条目的意图。<br>
+<code>p_entry_id</code> 要激活的条目标识，原样写入 <a href="../classes/menuintent.html#method-activate"><code>activate()</code></a>。<br>
+路由器不检查其存在性或可确认性，是否先聚焦并提交由会话决定。<br>
+仅当 <a href="menuinputrouter.html#property-mouse_input_enabled"><code>mouse_input_enabled</code></a> 与 <a href="menuinputrouter.html#property-enabled"><code>enabled</code></a> 都为 <code>true</code> 时，<br>
+才通过 <a href="menuinputrouter.html#method-route_intent"><code>route_intent()</code></a> 发出意图并返回 <code>true</code>。任一关闭则返回 false 且无副作用。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menuentry.html"><span class="dir-label">上一个类</span><span class="title">MenuEntry</span></a>
+<a class="next" href="menuscenehost.html"><span class="dir-label">下一个类</span><span class="title">MenuSceneHost</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuStack · MenuBox 使用手册</title>
+<meta name="description" content="MenuStack 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menustack">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html" aria-current="page"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>数据与流程</span><span aria-hidden="true">/</span><span>MenuStack</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 数据与流程</p><h1>MenuStack <span class="api-kind">RefCounted</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menustack.html">MenuStack</a> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/refcounted/core/menu_stack.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>共享菜单会话栈。</p>
+<p>管理页面会话，并统一仲裁压栈、弹栈、替换和清空。<br>
+只有栈顶会话接收派发，由它或业务动作返回的结果决定后续栈操作。<br>
+派发、业务动作与通知同步完成，处理期间拒绝重入派发和公共栈修改。</p>
+<section class="class-group" aria-labelledby="signals">
+<h2 id="signals">信号 <span class="class-count">5 项</span></h2>
+<nav class="member-index" aria-label="本页信号快速跳转">
+<a href="#signal-changed"><code>changed</code></a>
+<a href="#signal-active_session_changed"><code>active_session_changed</code></a>
+<a href="#signal-focus_changed"><code>focus_changed</code></a>
+<a href="#signal-action_rejected"><code>action_rejected</code></a>
+<a href="#signal-submenu_returned"><code>submenu_returned</code></a>
+</nav>
+<section class="class-member" aria-labelledby="signal-changed">
+  <h3 id="signal-changed"><code>changed</code><span class="api-kind">信号 changed</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal changed()</code></pre></figure>
+<p>活动会话或栈本身发生变化后同步发出，不带参数。<br>
+来源一：仅活动会话转发的 <a href="../classes/menusession.html#signal-changed"><code>changed</code></a>。
+来源二：栈成功压入、弹出、替换或清空后，在 <a href="menustack.html#signal-active_session_changed"><code>active_session_changed</code></a>
+之后发出。<br>
+下层会话断开期间的变化不会转发。失败操作、拒绝和根会话未出栈的返回不会仅因此发出。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-active_session_changed">
+  <h3 id="signal-active_session_changed"><code>active_session_changed</code><span class="api-kind">信号 active_session_changed</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal active_session_changed(previous_session: MenuSession, current_session: MenuSession)</code></pre></figure>
+<p>栈顶会话被压入、弹出、替换或随清空移除后同步发出。<br>
+<code>previous_session</code> 是变化前的活动会话，空栈压入时为 null。<br>
+<code>current_session</code> 是变化后的活动会话。根会话弹出或被清空时为 null。<br>
+在会话列表与信号连接更新后发出，随后必发 <a href="menustack.html#signal-changed"><code>changed</code></a>。失败操作不发出。
+直接修改与由结果触发的切页遵循同一时序。<br>
+本信号只报告栈顶引用的切换，不表示已播放进出场动画或释放旧会话资源。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-focus_changed">
+  <h3 id="signal-focus_changed"><code>focus_changed</code><span class="api-kind">信号 focus_changed</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal focus_changed(previous_id: StringName, current_id: StringName)</code></pre></figure>
+<p>转发活动会话的 <a href="../classes/menusession.html#signal-focus_changed"><code>focus_changed</code></a>，不自行移动焦点或校验标识。<br>
+<code>previous_id</code> 是会话更新前的焦点标识，从无焦点获得焦点时可为空。<br>
+<code>current_id</code> 是会话更新后的焦点标识，清除或无可聚焦条目时可为空。<br>
+状态更新后、<a href="menustack.html#signal-changed"><code>changed</code></a> 前同步发出。下层断开期间的变化不转发，恢复后重连。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-action_rejected">
+  <h3 id="signal-action_rejected"><code>action_rejected</code><span class="api-kind">信号 action_rejected</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal action_rejected(entry_id: StringName, reason: MenuResult.RejectionReason)</code></pre></figure>
+<p>转发活动会话的拒绝，也报告栈解析提交、动作结果或切页失败产生的拒绝。<br>
+<code>entry_id</code> 是拒绝关联的标识：会话拒绝沿用其条目标识。动作错误使用被提交的
+条目标识。PUSH 或 REPLACE 创建目标页面失败使用目标页面标识。<br>
+<code>reason</code> 是 <a href="../classes/menuresult.html#enum-rejectionreason"><code>RejectionReason</code></a>。栈级原因包括重入的 BUSY、
+ACTION_NOT_FOUND、INVALID_ACTION_RESULT、ENTRY_NOT_FOUND 与 PAGE_NOT_FOUND。<br>
+栈级拒绝不改变栈或会话状态，也不自动发出 <a href="menustack.html#signal-changed"><code>changed</code></a>。动作主动返回 REJECTED
+时，栈补发一次本信号，再原样返回该动作结果。</p>
+</section>
+<section class="class-member" aria-labelledby="signal-submenu_returned">
+  <h3 id="signal-submenu_returned"><code>submenu_returned</code><span class="api-kind">信号 submenu_returned</span></h3>
+  <figure class="code-block class-signature"><figcaption>信号声明</figcaption>
+<pre><code>signal submenu_returned( child_page_id: StringName, child_session: MenuSession, parent_session: MenuSession, return_value: Variant, cancelled: bool,</code></pre></figure>
+<p>非根活动会话因返回类结果弹出后同步发出，携带返回数据与父子关系。<br>
+<code>child_page_id</code> 是被弹出会话的 page_id。其 state 为 null 时为空标识。<br>
+<code>child_session</code> 是被弹出的会话对象，已断开信号，不再位于栈中。<br>
+<code>parent_session</code> 是弹出后恢复并重新连接的父会话，即新的栈顶。<br>
+<code>return_value</code> 是触发弹出的 POP 或 CANCEL_REQUESTED 结果所带的返回值。
+直接调用 <a href="menustack.html#method-pop"><code>pop()</code></a> 时恒为 null。<br>
+<code>cancelled</code> 仅在触发结果为 CANCEL_REQUESTED 时为 true。POP 与直接弹出时为 false。<br>
+时序为 <a href="menustack.html#signal-active_session_changed"><code>active_session_changed</code></a>、<a href="menustack.html#signal-changed"><code>changed</code></a>，最后是本信号。
+根会话不会随返回结果出栈。替换、清空及不带结果的私有弹出分支不发出。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-context"><code>context</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-context">
+  <h3 id="property-context"><code>context</code><span class="api-kind">属性 context</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>var context: MenuContext</code></pre></figure>
+<p>栈共享的菜单上下文。原对象直接保存，不复制。<br>
+页面工厂从中按页面标识创建会话，动作解析与调用也使用此上下文和实际条目引用。<br>
+字段可在使用前替换。替换引用本身不发出通知，也不解除正在进行的派发锁。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">11 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-get_active_session"><code>get_active_session</code></a>
+<a href="#method-get_depth"><code>get_depth</code></a>
+<a href="#method-is_empty"><code>is_empty</code></a>
+<a href="#method-get_sessions"><code>get_sessions</code></a>
+<a href="#method-push_session"><code>push_session</code></a>
+<a href="#method-pop"><code>pop</code></a>
+<a href="#method-replace_session"><code>replace_session</code></a>
+<a href="#method-clear"><code>clear</code></a>
+<a href="#method-push_page"><code>push_page</code></a>
+<a href="#method-replace_page"><code>replace_page</code></a>
+<a href="#method-dispatch"><code>dispatch</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-get_active_session">
+  <h3 id="method-get_active_session"><code>get_active_session</code><span class="api-kind">方法 get_active_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_active_session() -&gt; MenuSession:</code></pre></figure>
+<p>返回当前活动会话，即栈顶会话。空栈返回 null。<br>
+返回的是原会话引用，不复制，也不修改状态或发通知。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_depth">
+  <h3 id="method-get_depth"><code>get_depth</code><span class="api-kind">方法 get_depth</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_depth() -&gt; int:</code></pre></figure>
+<p>返回栈内会话总数，空栈为 0。<br>
+压入加一、弹出减一，替换保持不变，清空归零。只读，不发通知。</p>
+</section>
+<section class="class-member" aria-labelledby="method-is_empty">
+  <h3 id="method-is_empty"><code>is_empty</code><span class="api-kind">方法 is_empty</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func is_empty() -&gt; bool:</code></pre></figure>
+<p>判断栈内是否没有任何会话。与 <a href="menustack.html#method-get_depth"><code>get_depth()</code></a> 返回 0 等价。<br>
+只读，不检查处理锁，不修改状态或发通知。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_sessions">
+  <h3 id="method-get_sessions"><code>get_sessions</code><span class="api-kind">方法 get_sessions</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_sessions() -&gt; Array[MenuSession]:</code></pre></figure>
+<p>返回按栈底到栈顶排列的会话数组副本。<br>
+副本与栈数组相互独立，增删副本不影响栈。元素仍是原会话引用，不复制会话。<br>
+只读，不改变连接状态，也不发通知。</p>
+</section>
+<section class="class-member" aria-labelledby="method-push_session">
+  <h3 id="method-push_session"><code>push_session</code><span class="api-kind">方法 push_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func push_session(p_session: MenuSession) -&gt; bool:</code></pre></figure>
+<p>直接把现有会话压入栈顶，并使其成为活动会话。<br>
+<code>p_session</code> 是要压入的 <a href="menusession.html">MenuSession</a>。为 null 或已在栈中任意位置时返回
+false，不改变连接、顺序或状态，也不发通知。<br>
+派发期间同样返回 false。成功后断开原栈顶的三个信号，把新会话追加到栈顶并连接，
+然后依次发 <a href="menustack.html#signal-active_session_changed"><code>active_session_changed</code></a>、<a href="menustack.html#signal-changed"><code>changed</code></a>，最后返回 true。<br>
+下层会话与其状态原样保留。本方法不调用工厂或动作，也不播放界面动画。</p>
+</section>
+<section class="class-member" aria-labelledby="method-pop">
+  <h3 id="method-pop"><code>pop</code><span class="api-kind">方法 pop</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func pop() -&gt; bool:</code></pre></figure>
+<p>直接弹出栈顶会话，并恢复下层会话为活动会话。<br>
+没有参数。处理派发期间或空栈时返回 false，不发通知。成功弹出后返回 true。<br>
+弹出时断开被移除会话，恢复并连接新栈顶，依次发 <a href="menustack.html#signal-active_session_changed"><code>active_session_changed</code></a>、
+<a href="menustack.html#signal-changed"><code>changed</code></a>。若弹出后仍有父会话，再发 <a href="menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>。<br>
+该子菜单返回使用 <a href="../classes/menuresult.html#method-pop"><code>pop()</code></a> 的结果，return_value 为 null，cancelled
+为 false。弹出根会话或最后一个会话后栈为空，活动会话通知的当前参数为 null，
+且不发 <a href="menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>。本方法不调用动作，也不等待动画。</p>
+</section>
+<section class="class-member" aria-labelledby="method-replace_session">
+  <h3 id="method-replace_session"><code>replace_session</code><span class="api-kind">方法 replace_session</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func replace_session(p_session: MenuSession) -&gt; bool:</code></pre></figure>
+<p>用另一个已创建的会话替换栈顶，并保留下层全部会话。<br>
+<code>p_session</code> 是新的栈顶会话。为 null、已在栈中任意位置（含当前栈顶）时返回
+false，不改变连接或栈，也不发通知。<br>
+处理派发期间或空栈时同样返回 false。成功后断开旧栈顶，将末项原位替换为
+p_session 并连接，再依次发 <a href="menustack.html#signal-active_session_changed"><code>active_session_changed</code></a>、<a href="menustack.html#signal-changed"><code>changed</code></a>，
+最后返回 true。<br>
+深度、下层会话及其状态保持不变。不发出 <a href="menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>，不调用工厂
+或动作。被换下的会话已不在栈中，之后可重新压入或替换进来。</p>
+</section>
+<section class="class-member" aria-labelledby="method-clear">
+  <h3 id="method-clear"><code>clear</code><span class="api-kind">方法 clear</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func clear() -&gt; bool:</code></pre></figure>
+<p>清空整个会话栈，一次性移除包括下层在内的全部会话。<br>
+没有参数。处理派发期间或空栈时返回 false，不改变状态也不发通知。<br>
+成功时断开当前栈顶（下层此前已断开）并清空列表，随后依次发一次
+<a href="menustack.html#signal-active_session_changed"><code>active_session_changed</code></a>（旧栈顶变为 null）和 <a href="menustack.html#signal-changed"><code>changed</code></a>，返回 true。<br>
+所有被移除的会话都不会收到 <a href="menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>，也不调用动作或工厂。</p>
+</section>
+<section class="class-member" aria-labelledby="method-push_page">
+  <h3 id="method-push_page"><code>push_page</code><span class="api-kind">方法 push_page</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func push_page(p_page_id: StringName, p_payload: Variant = null) -&gt; bool:</code></pre></figure>
+<p>通过 <a href="menustack.html#property-context"><code>context</code></a> 的页面工厂创建会话并压入栈顶。<br>
+<code>p_page_id</code> 是注册的页面标识，原样交给 <a href="../classes/menucontext.html#method-create_session"><code>create_session()</code></a>。
+未注册、工厂无效或返回的会话不是同标识的有效页面时，创建失败并返回 false。<br>
+<code>p_payload</code> 是传给页面工厂的任意载荷，原样传递而不复制。<br>
+处理派发期间或 <a href="menustack.html#property-context"><code>context</code></a> 为 null 时返回 false，且不调用工厂。创建返回
+null 或新会话已在栈中时也返回 false。失败均不发通知、不改变栈。成功时按
+<a href="menustack.html#method-push_session"><code>push_session()</code></a> 的时序发出活动会话与变化通知，最后返回 true。不执行动作。</p>
+</section>
+<section class="class-member" aria-labelledby="method-replace_page">
+  <h3 id="method-replace_page"><code>replace_page</code><span class="api-kind">方法 replace_page</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func replace_page(p_page_id: StringName, p_payload: Variant = null) -&gt; bool:</code></pre></figure>
+<p>通过 <a href="menustack.html#property-context"><code>context</code></a> 的页面工厂创建新会话，并替换当前栈顶。<br>
+<code>p_page_id</code> 是注册的页面标识。未注册、工厂无效或未返回同标识的有效会话时，
+创建失败并返回 false。创建成功但会话已在栈中时，<a href="menustack.html#method-replace_session"><code>replace_session()</code></a> 失败。<br>
+<code>p_payload</code> 是传给页面工厂的任意载荷，原样传递而不复制。<br>
+处理派发期间、空栈或 <a href="menustack.html#property-context"><code>context</code></a> 为 null 时先返回 false，不调用工厂。
+成功时下层保持，深度不变，按 <a href="menustack.html#method-replace_session"><code>replace_session()</code></a> 的时序发出活动会话变化与
+<a href="menustack.html#signal-changed"><code>changed</code></a>，最后返回 true。不发出 <a href="menustack.html#signal-submenu_returned"><code>submenu_returned</code></a>，也不执行动作。</p>
+</section>
+<section class="class-member" aria-labelledby="method-dispatch">
+  <h3 id="method-dispatch"><code>dispatch</code><span class="api-kind">方法 dispatch</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func dispatch(p_intent: MenuIntent) -&gt; MenuResult:</code></pre></figure>
+<p>向活动会话派发一条意图，并同步处理提交结果，返回最终的 <a href="menuresult.html">MenuResult</a>。<br>
+<code>p_intent</code> 是要派发的 <a href="menuintent.html">MenuIntent</a>。传 null 时无论是否正在处理、是否空栈，
+都直接返回 NONE，不发信号，也不检查重入锁。<br>
+重入锁生效时，以当前活动会话的焦点标识（无活动会话或状态则为空）和 BUSY 拒绝，
+发出 <a href="menustack.html#signal-action_rejected"><code>action_rejected</code></a> 并返回新拒绝结果，不向会话或动作转发意图。<br>
+空栈收到非 null 意图时返回 NONE。否则在锁内只让栈顶会话处理意图：SUBMITTED 会
+解析并同步调用一次动作，再应用动作返回的结果。其他结果由 <code>_apply_result</code> 解释。
+通常返回会话或动作的原结果。动作或切页校验失败时，返回新建的拒绝结果。<br>
+返回前复位重入锁。处理期间，动作与同步信号回调中的非空派发会以 BUSY 被拒绝，
+公共栈修改会返回 false。动作本身可自行选择是否修改会话状态。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menusession.html"><span class="dir-label">上一个类</span><span class="title">MenuSession</span></a>
+<a class="next" href="menuentrystyle.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryStyle</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

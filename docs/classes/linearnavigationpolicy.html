@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinearNavigationPolicy · MenuBox 使用手册</title>
+<meta name="description" content="LinearNavigationPolicy 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-linearnavigationpolicy">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html" aria-current="page"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>导航策略与预设</span><span aria-hidden="true">/</span><span>LinearNavigationPolicy</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 导航策略与预设</p><h1>LinearNavigationPolicy <span class="api-kind">Resource</span></h1><p class="class-chain"><strong>继承链：</strong><a href="linearnavigationpolicy.html">LinearNavigationPolicy</a> → <a href="navigationpolicy.html">NavigationPolicy</a> → <code>Resource</code> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/resources/linear_navigation_policies/linear_navigation_policy.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>线性菜单导航策略。</p>
+<p>按条目列表顺序沿 <a href="linearnavigationpolicy.html#property-layout_axis"><code>layout_axis</code></a> 指定的单轴移动，不使用位置坐标。<br>
+不可聚焦的条目会被跳过，可按设置包含禁用条目并开启首尾回绕。<br>
+始终不会把起点自身作为候选。</p>
+<section class="class-group" aria-labelledby="enums">
+<h2 id="enums">枚举 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页枚举快速跳转">
+<a href="#enum-layoutaxis"><code>LayoutAxis</code></a>
+</nav>
+<section class="class-member" aria-labelledby="enum-layoutaxis">
+  <h3 id="enum-layoutaxis"><code>LayoutAxis</code><span class="api-kind">枚举 LayoutAxis</span></h3>
+  <figure class="code-block class-signature"><figcaption>枚举声明</figcaption>
+<pre><code>enum LayoutAxis {
+    HORIZONTAL,  # 0   横向排列。左移向索引小处，右移向索引大处。
+    VERTICAL,  # 1   纵向排列。上移向索引小处，下移向索引大处。
+}</code></pre></figure>
+<p>排列轴。</p>
+</section>
+<div class="table-wrap class-enum-values"><table><thead><tr><th>成员</th><th>值</th><th>说明</th></tr></thead><tbody><tr id="constant-layoutaxis-horizontal"><td><code>HORIZONTAL</code></td><td><code>0</code></td><td>横向排列。左移向索引小处，右移向索引大处。</td></tr>
+<tr id="constant-layoutaxis-vertical"><td><code>VERTICAL</code></td><td><code>1</code></td><td>纵向排列。上移向索引小处，下移向索引大处。</td></tr></tbody></table></div>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">2 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-layout_axis"><code>layout_axis</code></a>
+<a href="#property-wrap_navigation"><code>wrap_navigation</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-layout_axis">
+  <h3 id="property-layout_axis"><code>layout_axis</code><span class="api-kind">属性 layout_axis · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var layout_axis: LayoutAxis = LayoutAxis.VERTICAL</code></pre></figure>
+<p>条目的排列轴。<br>
+决定哪些单位方向有效，以及方向分量如何转换为索引步长。每次查找时读取当前值。</p>
+</section>
+<section class="class-member" aria-labelledby="property-wrap_navigation">
+  <h3 id="property-wrap_navigation"><code>wrap_navigation</code><span class="api-kind">属性 wrap_navigation · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var wrap_navigation: bool = true</code></pre></figure>
+<p>到达首尾后是否环回继续查找。<br>
+开启时用 <code>posmod</code> 将越界索引折回另一端，仍跳过起点自身。
+关闭时在首个越界索引处停止，前方没有候选即返回 null。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-find_candidate"><code>find_candidate</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-find_candidate">
+  <h3 id="method-find_candidate"><code>find_candidate</code><span class="api-kind">方法 find_candidate</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func find_candidate( p_state: MenuState, p_from_entry: MenuEntryState, p_direction: Vector2i,</code></pre></figure>
+<p>沿 <code>p_direction</code> 按列表索引顺序返回首个可聚焦条目。<br>
+<code>p_state</code> 是提供有序条目的当前状态。为空，或不能按 id 找到
+<code>p_from_entry</code> 本身时返回 null。<br>
+<code>p_from_entry</code> 是移动起点，不要求可聚焦。查找从相邻索引开始，
+不会返回起点自身。<br>
+<code>p_direction</code> 必须是通过 <code>is_valid_move()</code> 的单位方向，且与
+<a href="linearnavigationpolicy.html#property-layout_axis"><code>layout_axis</code></a> 同轴。索引步长为横向的 x 分量或纵向的 y 分量。
+不合法、跨轴或斜向时返回 null。<br>
+逐个检查候选并跳过隐藏、不可聚焦的条目。禁用条目只在
+<code>can_focus_disabled</code> 为 true 时可被返回。<br>
+<a href="linearnavigationpolicy.html#property-wrap_navigation"><code>wrap_navigation</code></a> 为 true 时沿环形索引检查其余条目。
+为 false 时只检查前进方向上未越界的条目。<br>
+<strong>返回：</strong>首个可聚焦的 <a href="menuentrystate.html">MenuEntryState</a>。没有候选时返回 null。
+本方法只读取状态，不修改焦点或发出信号。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="layoutnavigationpolicy.html"><span class="dir-label">上一个类</span><span class="title">LayoutNavigationPolicy</span></a>
+<a class="next" href="spatialnavigationpolicy.html"><span class="dir-label">下一个类</span><span class="title">SpatialNavigationPolicy</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>
