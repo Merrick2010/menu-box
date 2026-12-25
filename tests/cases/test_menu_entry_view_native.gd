@@ -355,7 +355,7 @@ func _create_presented_native_menu(
 	) as PackedScene
 	var skin: MenuSkin = MenuSkin.new()
 	var blue_skin: MenuSkin = load(
-		"res://addons/menu_box/resources/menu_skins/presets/blue.tres"
+		"res://addons/menu_box/resources/menu_skins/blue.tres"
 	) as MenuSkin
 	var style: MenuEntryStyle = blue_skin.default_style.duplicate(true) as MenuEntryStyle
 	style.sound = p_sound

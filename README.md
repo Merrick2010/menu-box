@@ -149,7 +149,7 @@ func _ready() -> void:
 	if not controller.setup():
 		return
 	controller.presenter.skin = preload(
-		"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres"
+		"res://addons/menu_box/resources/menu_skins/deltarune.tres"
 	)
 	controller.presenter.refresh()
 ```

@@ -144,7 +144,7 @@ func test_zero_style_and_explicit_blue_preset() -> void:
 	expect_null(style.disabled_panel, "禁用面板为空")
 	expect_null(style.sound, "提示音为空")
 	var blue_skin: MenuSkin = load(
-		"res://addons/menu_box/resources/menu_skins/presets/blue.tres"
+		"res://addons/menu_box/resources/menu_skins/blue.tres"
 	) as MenuSkin
 	expect_not_null(blue_skin, "蓝色预设仍作为菜单皮肤提供")
 	if blue_skin == null:

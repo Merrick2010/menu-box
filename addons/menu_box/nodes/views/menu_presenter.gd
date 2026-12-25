@@ -141,6 +141,15 @@ var _preview_container: Control = null
 ## 绑定运行时容器时记录，重新绑定或解绑时断开旧通知。为 null 时不监听布局变化。
 var _layout_container: Control = null
 
+## 是否已经安排了运行时窗口的首次布局采集。[br]
+## 首次同步窗口策略时置为 true，采集函数等待一帧后复位。避免同一帧的多次焦点或布局
+## 通知重复安排采集。不改变策略缓存或条目状态。
+var _window_initialization_pending: bool = false
+
+## 是否已经安排了编辑器预览窗口的首次布局采集。[br]
+## 与运行时标记分开，预览等待一帧后复位。不改变预览会话或策略缓存。
+var _preview_window_initialization_pending: bool = false
+
 ## 本次路由意图对应的条目视图，未绑定时为 null。[br]
 ## 在意图派发前记录，结果通知到达后据此选择需要播放提示音的条目。
 var _feedback_view: Control = null
@@ -506,6 +515,8 @@ func _sync_views() -> void:
 		_clear_views()
 		return
 	var state: MenuState = session.state
+	var window_policy: WindowNavigationPolicy = session.policy as WindowNavigationPolicy
+	var window_ready: bool = window_policy == null or window_policy.is_layout_ready(state)
 	var valid_ids: Dictionary[StringName, bool] = {}
 	var display_index: int = 0
 	for entry: MenuEntryState in state.entries:
@@ -541,7 +552,62 @@ func _sync_views() -> void:
 	for entry_id: StringName in existing_ids:
 		if not valid_ids.has(entry_id):
 			_remove_view(entry_id)
+	if window_policy != null:
+		if window_ready:
+			_apply_runtime_window(state, window_policy)
+		elif not _window_initialization_pending:
+			_window_initialization_pending = true
+			call_deferred("_finish_window_initialization")
 	call_deferred("_capture_view_layout")
+
+
+## 在全部可见视图布局完成后记录原始几何，再裁出首屏窗口。[br]
+## 运行时栈或会话已切换、展示器已释放时不写缓存。先等待一帧让容器完成排列，再把当前视图
+## 矩形写入状态并交给策略保存。随后重新同步，此后的焦点移动都不再重建这份完整几何。
+func _finish_window_initialization() -> void:
+	if not is_inside_tree():
+		_window_initialization_pending = false
+		return
+	await get_tree().process_frame
+	_window_initialization_pending = false
+	if stack == null or view_container == null:
+		return
+	var session: MenuSession = get_presented_session()
+	if session == null or session.state == null:
+		return
+	var window_policy: WindowNavigationPolicy = session.policy as WindowNavigationPolicy
+	if window_policy == null or window_policy.is_layout_ready(session.state):
+		return
+	_capture_view_layout_for(session.state)
+	window_policy.remember_layout(session.state)
+	_sync_views()
+
+
+## 按窗口策略设置运行时视图可见性，并把窗口条目移到容器前部。[br]
+## [param p_state] 是当前呈现状态，[param p_policy] 是已准备好布局的窗口策略。
+## 窗口外或状态隐藏的视图不可见。显示顺序与策略返回的标识顺序一致。
+## 只调整受管视图，不创建或释放节点，不修改焦点。
+func _apply_runtime_window(
+	p_state: MenuState,
+	p_policy: WindowNavigationPolicy,
+) -> void:
+	var presented: Array[StringName] = p_policy.get_presented_entry_ids(p_state)
+	var shown: Dictionary[StringName, bool] = {}
+	var display_index: int = 0
+	for entry_id: StringName in presented:
+		var view: Control = _views.get(entry_id) as Control
+		if view == null or not is_instance_valid(view) or view.get_parent() != view_container:
+			continue
+		shown[entry_id] = true
+		view.visible = true
+		view_container.move_child(view, display_index)
+		display_index += 1
+	for entry: MenuEntryState in p_state.entries:
+		if shown.has(entry.id) and entry.is_visible:
+			continue
+		var view: Control = _views.get(entry.id) as Control
+		if view != null and is_instance_valid(view):
+			view.visible = false
 
 
 ## 监听当前运行时容器的布局变化，无参数、无返回值。[br]
@@ -862,6 +928,8 @@ func _sync_preview_views() -> void:
 	if state == null or _preview_container == null or not is_instance_valid(_preview_container):
 		_clear_preview_views()
 		return
+	var window_policy: WindowNavigationPolicy = _preview_session.policy as WindowNavigationPolicy
+	var window_ready: bool = window_policy == null or window_policy.is_layout_ready(state)
 	var valid_ids: Dictionary[StringName, bool] = {}
 	var display_index: int = 0
 	for entry: MenuEntryState in state.entries:
@@ -904,6 +972,73 @@ func _sync_preview_views() -> void:
 		var authored: Control = _scene_views.get(entry_id) as Control
 		if authored != null and is_instance_valid(authored):
 			authored.visible = false
+	if window_policy != null:
+		if window_ready:
+			_apply_preview_window(state, window_policy)
+		elif not _preview_window_initialization_pending:
+			_preview_window_initialization_pending = true
+			call_deferred("_finish_preview_window_initialization")
+
+
+## 在预览的全部可见视图完成布局后保存几何并裁出首屏。[br]
+## 预览已关闭、会话或容器已改变时不写缓存。等待一帧后把预览视图矩形写入状态，
+## 调用策略的 [method WindowNavigationPolicy.remember_layout] 再刷新预览。
+func _finish_preview_window_initialization() -> void:
+	if not is_inside_tree():
+		_preview_window_initialization_pending = false
+		return
+	await get_tree().process_frame
+	_preview_window_initialization_pending = false
+	if not _is_editor_preview_active or _preview_session == null:
+		return
+	var state: MenuState = _preview_session.state
+	if state == null or _preview_container == null or not is_instance_valid(_preview_container):
+		return
+	var policy: WindowNavigationPolicy = _preview_session.policy as WindowNavigationPolicy
+	if policy == null or policy.is_layout_ready(state):
+		return
+	_capture_preview_layout_for(state)
+	policy.remember_layout(state)
+	_sync_preview_views()
+
+
+## 把预览映射中的实际控件矩形写入状态，供窗口策略记录完整几何。[br]
+## [param p_state] 是当前预览状态。缺失、失效或不在预览容器的视图写入空矩形，
+## 有效视图写入相对预览容器的 [method Control.get_rect]。不改变布局或菜单状态。
+func _capture_preview_layout_for(p_state: MenuState) -> void:
+	for entry: MenuEntryState in p_state.entries:
+		var view: Control = _preview_views.get(entry.id) as Control
+		if (
+			view == null
+			or not is_instance_valid(view)
+			or view.get_parent() != _preview_container
+		):
+			entry.view_rect = Rect2()
+		else:
+			entry.view_rect = view.get_rect()
+
+
+## 按预览窗口策略控制可见性与子节点顺序。[br]
+## [param p_state] 是当前预览状态，[param p_policy] 是已经准备好布局的窗口策略。
+## 只处理 [member _preview_views] 里的临时或采用的视图，窗口之外全部隐藏。
+func _apply_preview_window(p_state: MenuState, p_policy: WindowNavigationPolicy) -> void:
+	var presented: Array[StringName] = p_policy.get_presented_entry_ids(p_state)
+	var shown: Dictionary[StringName, bool] = {}
+	var display_index: int = 0
+	for entry_id: StringName in presented:
+		var view: Control = _preview_views.get(entry_id) as Control
+		if view == null or not is_instance_valid(view) or view.get_parent() != _preview_container:
+			continue
+		shown[entry_id] = true
+		view.visible = true
+		_preview_container.move_child(view, display_index)
+		display_index += 1
+	for entry: MenuEntryState in p_state.entries:
+		if shown.has(entry.id) and entry.is_visible:
+			continue
+		var view: Control = _preview_views.get(entry.id) as Control
+		if view != null and is_instance_valid(view):
+			view.visible = false
 
 
 ## 从预览映射移除 [param p_entry_id] 的视图，并恢复预放实例或释放临时实例。[br]

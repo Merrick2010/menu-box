@@ -91,7 +91,7 @@ func test_entry_to_state_copies_view_scene() -> void:
 ## 内置 deltarune 预设使用像素字体配色，只显示随焦点变色的标题，并且可以撤销。
 func test_deltarune_preset_and_fallback_to_default_view() -> void:
 	var preset: MenuSkin = load(
-		"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres",
+		"res://addons/menu_box/resources/menu_skins/deltarune.tres",
 	) as MenuSkin
 	expect_not_null(preset, "deltarune 皮肤资源可以加载")
 	if preset == null:
@@ -577,7 +577,7 @@ func test_entry_view_base_state_focus_skin_and_preview() -> void:
 ## 展示器预览通道同样把条目专用场景与 deltarune 皮肤传给受管视图。
 func test_editor_preview_uses_entry_view_scene_and_skin() -> void:
 	var preset: MenuSkin = load(
-		"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres",
+		"res://addons/menu_box/resources/menu_skins/deltarune.tres",
 	) as MenuSkin
 	if preset == null:
 		expect_not_null(preset, "编辑器预览测试需要 deltarune 皮肤")

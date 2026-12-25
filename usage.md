@@ -698,7 +698,7 @@ style.focus_icon_size = Vector2(28.0, 28.0)
 
 三者都是 `StyleBox`，最常用的是 `StyleBoxFlat`，可以设置背景、边框、圆角和描边。先把 `show_panel` 设为 `true`，再为需要的状态赋面板。某个状态的面板留空时，该状态继续使用内置的中性灰后备面板（普通是深灰底板，焦点是浅灰描边，禁用是暗灰底板）。底板自带的边距和 `padding_*` 是两回事，安排条目空间时优先调后者。
 
-`MenuEntryStyle.new()` 不复制任何内置预设；需要一组随时可用的配色时，可直接加载 `resources/menu_skins/presets/deltarune.tres` 或 `blue.tres`，或复制其中的样式资源再调整。旧版蓝色外观保存在 `blue.tres`：蓝色底板、近白和浅蓝文字、金色焦点标记。它没有绑定声音，向新样式加回声音不会影响它。
+`MenuEntryStyle.new()` 不复制任何内置预设；需要一组随时可用的配色时，可直接加载 `resources/menu_skins/deltarune.tres` 或 `blue.tres`，或复制其中的样式资源再调整。旧版蓝色外观保存在 `blue.tres`：蓝色底板、近白和浅蓝文字、金色焦点标记。它没有绑定声音，向新样式加回声音不会影响它。
 
 ### 8.2 MenuSkin：按条目选用不同的 MenuEntryStyle
 
@@ -754,13 +754,13 @@ controller.presenter.refresh()
 
 ### 8.3 Deltarune 与旧版蓝色预设
 
-插件自带 `addons/menu_box/resources/menu_skins/presets/deltarune.tres`。它把条目做成白色普通项、黄色焦点项和暗灰色禁用项，隐藏面板、右侧值和焦点标记，只留下居中的标题。预设使用 `resources/fonts/determination_mono.otf` 字体，字号为 32，最小尺寸为 `100 × 56`。
+插件自带 `addons/menu_box/resources/menu_skins/deltarune.tres`。它把条目做成白色普通项、黄色焦点项和暗灰色禁用项，隐藏面板、右侧值和焦点标记，只留下居中的标题。预设使用 `resources/fonts/determination_mono.otf` 字体，字号为 32，最小尺寸为 `100 × 56`。
 
 最省事的用法是把这份资源直接赋给展示器的 `skin`。检查器里拖入即可；代码里设置后记得刷新：
 
 ```gdscript
 const DELTARUNE_SKIN: MenuSkin = preload(
-	"res://addons/menu_box/resources/menu_skins/presets/deltarune.tres"
+	"res://addons/menu_box/resources/menu_skins/deltarune.tres"
 )
 
 
@@ -771,7 +771,7 @@ func _use_deltarune_skin() -> void:
 
 这份预设只有一个 `default_style`。需要按条目 id 或类型突出某一项时，可以在副本上添加 `id_styles` 或 `kind_styles`，让未匹配的条目继续回退到 `default_style`。想换成自己的普通和焦点文字颜色，也可以新建一个 `MenuEntryStyle`，按 8.1 节的字段配置后放进自己的 `MenuSkin.default_style`；或者复制内置资源到项目目录后修改。注意“纯文本外观”仍然由 `MenuSkin` 控制，它不是独立的展示器，也不会关闭鼠标或改变导航策略。
 
-`addons/menu_box/resources/menu_skins/presets/blue.tres` 则保留旧版外观：蓝色焦点面板、近白的普通文字和金色焦点标记。它适合继续沿用已经调好的配色，或作为自定义 `MenuEntryStyle` 的起点。它和 Deltarune 预设都只改变外观；内嵌的原尺寸图标与焦点标记是不同字段，焦点标记仍优先使用 `focus_icon`。
+`addons/menu_box/resources/menu_skins/blue.tres` 则保留旧版外观：蓝色焦点面板、近白的普通文字和金色焦点标记。它适合继续沿用已经调好的配色，或作为自定义 `MenuEntryStyle` 的起点。它和 Deltarune 预设都只改变外观；内嵌的原尺寸图标与焦点标记是不同字段，焦点标记仍优先使用 `focus_icon`。
 
 如果只想让某几项变成纯文字，而其他项保留原来的底板，可以在同一个 `MenuSkin` 里把 `default_style` 设为普通条目样式，再把这些条目的 id 或 kind 放进 `id_styles` / `kind_styles`，值指向一份关闭面板的样式。
 
@@ -1180,7 +1180,7 @@ session.upsert_entry(entry)
 
 ```gdscript
 const BLUE_SKIN: MenuSkin = preload(
-	"res://addons/menu_box/resources/menu_skins/presets/blue.tres"
+	"res://addons/menu_box/resources/menu_skins/blue.tres"
 )
 
 
@@ -1456,6 +1456,25 @@ func _on_party_focus_changed(_previous_id: StringName, p_current_id: StringName)
 `PERSISTENT` 页面也可以直接 `unregister_submenu(page_id)` 注销，即使它处于空闲预览；注销会移除预览，并归还借用的固定节点或释放宿主创建的实例。若它正作为活动层参与栈，就先返回或切换到别的页面再注销。宿主卸载时同样会结束预览。
 
 选择来源时，已经存在于场景树、每次都要使用同一份对象与状态的界面用 `register_submenu_node()`；数量不定、每层需要独立状态的界面用 `register_submenu_factory()`。想让多级界面随场景设计器直接摆放时，节点树方式不需要先打包成场景，也不需要额外的加载步骤。
+
+### 10.7 按键翻页与焦点居中滚动
+
+普通条目也可以只显示列表中的一段，而不切换到另一个 `MenuPage`。`WindowNavigationPolicy` 的两个内置子类读取展示器容器的真实布局，按行优先顺序把一维条目列表分成窗口；`MenuPresenter` 只展示并重排窗口内的条目，原有的控制器、会话、输入路由器和条目视图都不需要更换。把策略资源赋给 `MenuPage.navigation_policy` 后，页面初次呈现会自动使用它；`page_size` 是窗口最多容纳的条目数，小于 1 时按 1 处理。
+
+`PagedNavigationPolicy` 是按键翻页。它把条目按 `page_size` 分页，每次只显示焦点所在的一页，窗口内从左上角重新排列，并保留原布局的列数。在页内用方向键按实际行列移动；只有焦点位于页的可前进末尾时，继续按正向方向键才翻到下一页并聚焦新页第一项；位于页首时按反向方向键才翻到上一页并聚焦末项。没有相邻页时保持不动，不回绕。最后一页不足一页时按实际条目显示。水平单行、垂直单列和多列网格都读取原始布局；网格中某个方向没有邻居只会停下，不会为了方便换行而自动跳到另一个方向。
+
+`ScrollingNavigationPolicy` 是焦点居中滚动。窗口是包含焦点的连续一段（最多 `page_size` 项），正常移动时焦点在窗口中的位置（从 1 数）为 `ceil(page_size / 2)`。例如每屏 9 项时焦点保持在中间第 5 项，每屏 4 项时在第 2 项。焦点接近开头时窗口贴住开头，接近结尾时窗口贴住结尾，焦点不再固定在中间，但条目仍连续变化。它先用完整原始布局找上下左右邻居，再把新的窗口按原来的列数重排；因此多列网格的移动不乱行，也不会因为重排后的临时坐标而跳过条目。窗口立即更新，不含动画补间。
+
+两种策略都只改变展示的窗口，不改变条目状态或焦点以外的会话数据。隐藏项不会出现在窗口中；禁用或不可聚焦项仍占据布局位置，方向移动会跳过它们。翻页和滚动都复用已经创建的原生条目视图。需要判断窗口而不渲染时，可以读取策略的 `get_presented_entry_ids()`、`get_window_start()`；翻页策略还提供 `get_page_count()` 和 `get_page_index()`。下面的代码为已经排成两列网格的页面创建一个每页最多 4 项的按键翻页策略，并赋给页面：
+
+```gdscript
+var paged_grid := PagedNavigationPolicy.new()
+paged_grid.page_size = 4
+page.navigation_policy = paged_grid
+controller.refresh()
+```
+
+在检查器中也可以新建 `PagedNavigationPolicy` 或 `ScrollingNavigationPolicy` 资源，设置 `page_size` 后赋给页面的 `navigation_policy`。更换策略后调用 `controller.refresh()`，展示器会重新读取布局和展示窗口。
 
 ## 11. 内置示例和测试
 
@@ -1776,9 +1795,22 @@ class GridNavigationPolicy
 class SpatialNavigationPolicy
     @export var cone_slope: float
     @export var cross_penalty: float
+
+class WindowNavigationPolicy extends NavigationPolicy
+    @export var page_size: int
+    func get_presented_entry_ids(state: MenuState) -> Array[StringName]
+    func get_window_start(state: MenuState) -> int
+
+class PagedNavigationPolicy extends WindowNavigationPolicy
+    func get_page_count(state: MenuState) -> int
+    func get_page_index(state: MenuState) -> int
+
+class ScrollingNavigationPolicy extends WindowNavigationPolicy
 ```
 
 上述策略都继承 `NavigationPolicy`，都支持 `can_focus_disabled`。`LayoutNavigationPolicy` 继承 `GridNavigationPolicy`，是页面未显式指定策略时采用的导航方式：有实际 `view_rect` 时四方向按布局移动，没有时只按条目顺序上下移动。`LinearNavigationPolicy` 通过 `layout_axis` 显式选择固定轴向，可用 `LayoutAxis.VERTICAL` 或 `LayoutAxis.HORIZONTAL`。显式 `GridNavigationPolicy` 在没有有效矩形的数据中使用 `position` 和 `alignment_tolerance`；`SpatialNavigationPolicy` 始终按逻辑坐标工作。
+
+`WindowNavigationPolicy` 的两个具体子类都返回当前展示的条目 id 和窗口起始下标，并重写 `find_candidate()`；它们属于 `addons/menu_box/resources/window_navigation_policies/`。`PagedNavigationPolicy` 按页替换窗口，`ScrollingNavigationPolicy` 让连续窗口跟随焦点，二者都由 `MenuPresenter` 直接展示，不需要额外的翻页容器。
 
 ```gdscript
 class MenuSceneHost
@@ -1857,17 +1889,20 @@ class MenuSceneRegistration
 | `addons/menu_box/resources/grid_navigation_policies/grid_navigation_policy.gd` | 实际矩形或逻辑坐标网格策略 |
 | `addons/menu_box/resources/spatial_navigation_policies/spatial_navigation_policy.gd` | 自由布局方向评分策略 |
 | `addons/menu_box/resources/navigation_policies/navigation_policy.gd` | 导航策略基类 |
+| `addons/menu_box/resources/window_navigation_policies/window_navigation_policy.gd` | 按实际布局分页或滚动的策略基类 |
+| `addons/menu_box/resources/window_navigation_policies/paged_navigation_policy.gd` | 到末端按键翻页的策略 |
+| `addons/menu_box/resources/window_navigation_policies/scrolling_navigation_policy.gd` | 焦点居中、连续滚动的策略 |
 | `addons/menu_box/nodes/views/menu_presenter.gd` | 展示器 |
 | `addons/menu_box/nodes/views/menu_entry_view_default.gd` | 通用条目视图（支持纯文本、富文本与内嵌图标） |
 | `addons/menu_box/nodes/views/menu_entry_view.gd` | 自定义条目视图基类 |
 | `addons/menu_box/refcounted/views/menu_entry_view_state.gd` | 每次绘制收到的只读快照 |
 | `addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd` | 内置条目的外观参数 |
 | `addons/menu_box/resources/menu_skins/menu_skin.gd` | 按 id、类型和回退样式分配样式 |
-| `addons/menu_box/resources/menu_skins/presets/deltarune.tres` | 白字、黄色焦点字的 Deltarune 预设 |
+| `addons/menu_box/resources/menu_skins/deltarune.tres` | 白字、黄色焦点字的 Deltarune 预设 |
 | `addons/menu_box/resources/fonts/determination_mono.otf` | Deltarune 预设使用的字体 |
 | `tests/cases/` | 单元与集成测试 |
 | `addons/menu_box/nodes/views/menu_entry_view_native.gd` | 嵌入真实输入控件的条目视图 |
-| `addons/menu_box/resources/menu_skins/presets/blue.tres` | 旧版蓝色外观预设 |
+| `addons/menu_box/resources/menu_skins/blue.tres` | 旧版蓝色外观预设 |
 | `addons/menu_box/resources/menu_sounds/menu_sound.gd` | 确认、取消、禁用确认三个提示音槽位 |
 | `scenes/examples/` | 可操作的示例场景，每个示例位于同名子目录 |
 
