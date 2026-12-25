@@ -82,8 +82,40 @@
 </header>
 
 <section >
+  <h2 id="preset">先选预设：不用先记住策略类</h2>
+  <p>大多数菜单只要在 <code>MenuPage</code> 的检查器里设置 <code>navigation_preset</code>。它接受一个 <code>MenuNavigationPreset</code> 资源：你选择“怎么走”，再填几个常用数字，插件会在创建会话时生成对应的策略。随插件提供的预设放在 <code>res://addons/menu_box/resources/navigation_presets/</code>，在检查器的资源菜单里按名称选择即可。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>想要的体验</th><th>直接选这个预设</th><th>还要调什么</th></tr></thead>
+      <tbody>
+        <tr><td>跟随 <code>HBox</code>、<code>VBox</code> 或自定义布局，不另写规则</td><td><code>auto_layout.tres</code></td><td>默认即可；需要边缘回绕时可打开</td></tr>
+        <tr><td>一条竖排或横排列表</td><td><code>vertical_list.tres</code> / <code>horizontal_list.tres</code></td><td>选择“方向”或“是否回绕”</td></tr>
+        <tr><td>按条目顺序移动的规则网格</td><td><code>wrapping_grid.tres</code></td><td>选择“是否回绕”；显示列数由容器决定</td></tr>
+        <tr><td>按钮位置不规则，按屏幕方向寻找最近的</td><td><code>free_space.tres</code></td><td>通常默认即可，无需填坐标</td></tr>
+        <tr><td>一屏几条，到末尾整页翻过去</td><td><code>paged_list.tres</code>（每页 5 条）</td><td>一维时改“每页数量”</td></tr>
+        <tr><td>二维表格，按区块整块翻页</td><td><code>paged_grid.tres</code>（两行三列）</td><td>改“显示区行数”和“显示区列数”</td></tr>
+        <tr><td>一维长列表，焦点居中、窗口连续滚动</td><td><code>scrolling_list.tres</code>（每屏 5 条）</td><td>一维时改“每屏数量”</td></tr>
+        <tr><td>二维表格，像游戏摄像机一样逐行逐列滚动</td><td><code>scrolling_grid.tres</code>（两行三列）</td><td>改“显示区行数”和“显示区列数”</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="code">
+    <figcaption>给页面指定随插件提供的预设</figcaption>
+<pre><code># 也可以在检查器的 MenuPage → Navigation Preset 里直接选。
+var preset: MenuNavigationPreset = preload(
+    "res://addons/menu_box/resources/navigation_presets/scrolling_grid.tres"
+)
+controller.get_page(&amp;"skills").navigation_preset = preset</code></pre>
+  </figure>
+  <p>想自己组合选项时，在代码里创建 <code>MenuNavigationPreset.new()</code>，把 <code>mode</code> 设为 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>、<code>SPATIAL</code>、<code>PAGED</code> 或 <code>SCROLLING</code>，再调 <code>page_size</code>、<code>list_direction</code>、<code>wrap_navigation</code>、<code>can_focus_disabled</code> 等选项。<code>viewport_rows</code> 与 <code>viewport_columns</code> 要同时填大于 0 的值才启用二维显示区；只有其中一个大于 0 时按一维处理。二维模式下窗口大小由行列数决定，忽略 <code>page_size</code>。预设只是创建策略的方便入口，不会改变条目、值或场景。</p>
+  <aside class="note" role="note">
+    <p><strong>什么时候生效？</strong><code>navigation_preset</code> 与非空的 <code>navigation_policy</code> 同时存在时优先使用预设。它和直接赋给页面的策略一样，只在新会话（包括编辑器预览）创建时读取；每次创建都会得到独立策略。已经打开的会话要换法，请直接改 <code>session.policy</code> 或新建预设生成的策略，再调 <code>presenter.refresh()</code>。缓存的会话改页面属性不会跟着换，先 <code>page.invalidate()</code> 再打开最稳妥。</p>
+  </aside>
+</section>
+
+<section >
   <h2 id="idea">同一页，只露出其中一段</h2>
-  <p>前面几章的方向策略决定“焦点往哪走”。这一章的两种策略还多做一件事：决定“哪些条目现在显示”。它们都派生自 <code>WindowNavigationPolicy</code>，挂到 <code>MenuPage.navigation_policy</code> 上使用。会话里仍然是完整的一页条目，值、启用状态、处理器都没有变化；变的只是展示器当前摆出来的是哪几条。</p>
+  <p>前面几章的方向策略决定“焦点往哪走”。这一章的两种策略还多做一件事：决定“哪些条目现在显示”。它们都派生自 <code>WindowNavigationPolicy</code>，可由 <code>MenuNavigationPreset</code> 创建，也可以直接赋给 <code>MenuPage.navigation_policy</code>。会话里仍然是完整的一页条目，值、启用状态、处理器都没有变化；变的只是展示器当前摆出来的是哪几条。</p>
   <ul>
     <li><strong>Paged（翻页）</strong>：每页固定放 <code>page_size</code> 条，一次只显示焦点所在的那一页，到页尾再按前进方向才换页。</li>
     <li><strong>Scrolling（滚动窗口）</strong>：窗口跟着焦点连续滑动，焦点通常停在窗口中间，列表看起来是在“滚动”。</li>
@@ -99,8 +131,8 @@
 </section>
 
 <section >
-  <h2 id="setup">接入：设一个 page_size</h2>
-  <p>在场景检查器里选中 <code>MenuPage</code>，点 <code>Navigation Policy</code> 的“新建”，选 <code>PagedNavigationPolicy</code> 或 <code>ScrollingNavigationPolicy</code>，把 <code>page_size</code> 改成一屏想放的数量。也可以在脚本里创建：</p>
+  <h2 id="setup">直接写策略类：设一个 page_size</h2>
+  <p>知道具体策略类时，也可以在场景检查器里选中 <code>MenuPage</code>，点 <code>Navigation Policy</code> 的“新建”，选 <code>PagedNavigationPolicy</code> 或 <code>ScrollingNavigationPolicy</code>，把 <code>page_size</code> 改成一屏想放的数量（只用于一维窗口）。也可以在脚本里创建：</p>
   <figure class="code">
     <figcaption>给还没打开过的页面设置翻页</figcaption>
 <pre><code>var paged := PagedNavigationPolicy.new()
@@ -123,7 +155,7 @@ controller.presenter.refresh()</code></pre>
 
 <section >
   <h2 id="paged">Paged：一页一页翻</h2>
-  <p>假设有 10 个可见条目，<code>page_size = 4</code>，完整序列会切成 4、4、2 三页。展示器只摆出焦点所在的那一页：</p>
+  <p>一维模式（没有同时设置二维显示区的行数和列数）下，假设有 10 个可见条目，<code>page_size = 4</code>，完整序列会切成 4、4、2 三页。展示器只摆出焦点所在的那一页：</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>页</th><th>包含的条目</th><th>显示时怎么排</th></tr></thead>
@@ -166,10 +198,34 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
 
 <section >
   <h2 id="scrolling">Scrolling：焦点不动，窗口跟着滑</h2>
-  <p>滚动窗口里没有“页”的概念。任意时刻，窗口都是包含焦点的那一段连续条目，最多 <code>page_size</code> 条。焦点在完整序列里往前走，窗口跟着往后滑。</p>
+  <p>下面先讲一维窗口；二维摄像机见下一节。一维滚动窗口里没有“页”的概念。任意时刻，窗口都是包含焦点的那一段连续条目，最多 <code>page_size</code> 条。焦点在完整序列里往前走，窗口跟着往后滑。</p>
   <p>以 <code>page_size = 9</code> 的竖向列表为例。焦点在序列中段时，总是停在可见窗口从 1 数起的第 5 位，上下各有四条作为上下文。当焦点接近开头，窗口就贴在开头不动，焦点在窗口里往下走；接近结尾时窗口贴在结尾，焦点继续在窗口里走，列表内容不再变化。</p>
   <p>公式是 <code>ceil(page_size / 2)</code>：9 条时是第 5 位，4 条时是第 2 位。窗口紧贴开头或结尾时，焦点当然不会停在中间那一位，这不是 bug。</p>
   <p>在网格里也一样稳：方向移动先在完整原布局里找到邻居，再按原来的列数重排新窗口，不会因为窗口临时换了起始位置就跳行。窗口跟着焦点立即更新，没有补间动画；想让它滑得柔和，是外层界面自己做的事。</p>
+</section>
+
+<section >
+  <h2 id="two-dimensional">二维显示区：按区块翻页与摄像机滚动</h2>
+  <p>把 <code>viewport_rows</code> 与 <code>viewport_columns</code> 同时设为大于 0（例如两行三列就填 <code>2</code> 和 <code>3</code>），分页或滚动会从一维列表切换成真正的二维显示区。展示器按显示区列数排列网格；原始条目比窗口大时只展示对应区块，越界移动仍以完整原始网格为准。预设 <code>paged_grid.tres</code> 与 <code>scrolling_grid.tres</code> 已帮你填好两行三列，直接选它最省事。</p>
+  <p>展示器只临时接管 <code>GridContainer.columns</code>。切回不使用二维显示区的策略或解绑时，它会恢复你的列数；刷新会先释放旧接管，再按当前策略重新接管。如果你在二维模式运行期间主动改了列数，就保留新值，并把它作为后续接管和恢复的基准。示例在切换普通分页/滚动、线性或网格策略时会主动选择对应的单列或多列布局，这是示例界面自己的选择。</p>
+  <h3 id="grid-paged">二维 Paged：越过边界，进入相邻区块</h3>
+  <p>原始网格按行优先分成与窗口同大小的区块。例如六列四行、显示区两行三列，就切成两列两行共四块。焦点先在当前区块内移动；继续沿同一方向迈出显示区边界时，进入该方向紧邻的区块，并保持焦点在区块内的相对行列。向右越过右边界进入右侧区块，向左、向上同理，向下越过下边界进入下方区块。保持相对位置让光标不会因为整块换页突然跑到另一个角落。</p>
+  <p>如果相邻区块在边缘不完整，例如最后一列只有一格宽，目标格不存在时贴到该区块的实际有效边缘；已经位于整个总区域的最右边或最下边，再向右或向下没有反应，不回绕，也不跳过区块。禁止聚焦的条目占位但被跳过；布局未测到真实矩形时只能退回声明顺序的单列规则。</p>
+  <h3 id="grid-scrolling">二维 Scrolling：游戏摄像机视角</h3>
+  <p>窗口像俯视游戏里跟随角色的摄像机：横轴、纵轴各自决定是否平移。奇数窗口时真正居中，例如三列以第 2 列为目标列、五行以第 3 行为目标行；偶数时取中间靠左的一列、靠上的一行，例如两行取第 1 行、四列取第 2 列。也就是说目标列、目标行（从 1 数）都是 <code>ceil(列数 / 2)</code>、<code>ceil(行数 / 2)</code>。焦点还没到目标列或行时窗口贴着开头；到达并继续前进后，该轴每移动一格，窗口只滚动一列或一行，不放整页跳转。靠近总区域末端时窗口贴住末边，焦点恢复自由逐项移动，直到真正的边缘，再越界无反应。</p>
+  <p>窗口只显示总布局内真实存在的条目，不会为了凑满两行三列创建空按钮。摄像机同样用真实方向键移动；显示区之外的原始邻格不算越界，因此焦点到末尾区域时仍能继续逐项走到总区域边缘。</p>
+  <h3 id="grid-query">二维窗口怎么查询</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th>返回什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>has_grid_viewport()</code></td><td>是否同时设置了正的行数与列数；为 false 时使用一维规则。</td></tr>
+        <tr><td><code>get_viewport_size(state)</code></td><td>实际可用的 <code>Vector2i(列数, 行数)</code>，不超过原始布局大小；未启用时为零。</td></tr>
+        <tr><td><code>get_viewport_columns(state)</code></td><td>实际可用列数；展示器用它同步网格容器，未启用或空状态为 0。</td></tr>
+        <tr><td><code>get_window_origin(state)</code></td><td>窗口左上角在原始网格的坐标 <code>Vector2i(列, 行)</code>，从 0 开始；一维模式无效，子类按当前区块或摄像机返回。</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section >
@@ -196,8 +252,8 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
     <table>
       <thead><tr><th>方法</th><th>返回什么</th></tr></thead>
       <tbody>
-        <tr><td><code>get_presented_entry_ids(state)</code></td><td>当前窗口要显示的条目 <code>id</code>，顺序就是容器里的顺序；基类默认返回空数组。</td></tr>
-        <tr><td><code>get_window_start(state)</code></td><td>窗口第一个条目在完整序列里的索引（从 0 开始）；没有可见条目时返回 -1。</td></tr>
+        <tr><td><code>get_presented_entry_ids(state)</code></td><td>当前窗口要显示的条目 <code>id</code>，顺序就是容器里的顺序；二维模式只含窗口内真实存在的条目，基类默认返回空数组。</td></tr>
+        <tr><td><code>get_window_start(state)</code></td><td>窗口第一个条目在完整序列里的索引（从 0 开始）；二维模式返回左上角按行优先折算的索引。没有可见条目时返回 -1。</td></tr>
         <tr><td><code>get_ordered_entries(state)</code></td><td>全部可见条目组成的行优先序列，不只是当前窗口。</td></tr>
         <tr><td><code>get_page_count(state)</code> <span class="dim">（仅 Paged）</span></td><td>总页数。</td></tr>
         <tr><td><code>get_page_index(state)</code> <span class="dim">（仅 Paged）</span></td><td>焦点所在页的索引，从 0 开始；没有焦点时返回 -1。</td></tr>
@@ -206,7 +262,7 @@ controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
       </tbody>
     </table>
   </div>
-  <p>翻页或滚动不生效时，按顺序确认：页面的 <code>navigation_policy</code> 确实是这两种策略之一；会话已经拿到它（运行中换策略要赋给 <code>session.policy</code>）；焦点能移动；<code>page_size</code> 大于 1；布局有效且可见条目确实超过了一屏。焦点在最后一页的最后一个条目上按正向键没有反应，是预期的到头行为。</p>
+  <p>翻页或滚动不生效时，按顺序确认：页面已设置 <code>navigation_preset</code>，或 <code>navigation_policy</code> 确实是这两种策略之一；二维模式还要检查行数与列数都大于 0；会话已经拿到它（运行中换策略要赋给 <code>session.policy</code>）；焦点能移动；<code>page_size</code> 大于 1；布局有效且可见条目确实超过了一屏。焦点在最后一页的最后一个条目上按正向键没有反应，是预期的到头行为。</p>
 </section>
 </article>
   <nav class="pager" aria-label="章节翻页">

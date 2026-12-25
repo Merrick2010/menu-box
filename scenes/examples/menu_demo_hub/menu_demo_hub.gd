@@ -20,7 +20,7 @@ const ENTRIES: Array[Dictionary] = [
 	{
 		"tag": "02",
 		"title": "导航与翻页策略",
-		"coverage": "覆盖翻页：按键独占分页、居中滚动、线性、网格、实际布局与空间导航",
+		"coverage": "覆盖翻页：一维与二维分页、居中滚动，以及统一中文预设驱动的线性、网格和空间导航",
 		"path": "res://scenes/examples/menu_navigation_demo/menu_navigation_demo.tscn",
 	},
 	{

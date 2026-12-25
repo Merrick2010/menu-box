@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MenuNavigationPreset" format=3]
+
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigation_presets/menu_navigation_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+resource_name = "居中滚动 · 每屏五项"
+mode = 5
+page_size = 5

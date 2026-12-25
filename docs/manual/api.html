@@ -635,11 +635,29 @@ extends NavigationPolicy
 
   <h3 id="api-window">WindowNavigationPolicy 及其子类</h3>
   <figure class="code"><figcaption>addons/menu_box/resources/window_navigation_policies/</figcaption>
-<pre><code>class_name WindowNavigationPolicy
+<pre><code>class_name MenuNavigationPreset
+extends Resource
+# MenuPage.navigation_preset 优先于 navigation_policy；为空则回退旧字段。
+# 预设位于 res://addons/menu_box/resources/navigation_presets/。
+@export var mode: Mode = Mode.AUTO
+@export var page_size: int = 5
+@export var viewport_rows: int = 0
+@export var viewport_columns: int = 0
+@export var list_direction: LinearNavigationPolicy.LayoutAxis
+@export var wrap_navigation: bool = true
+@export var can_focus_disabled: bool = false
+func create_policy() -&gt; NavigationPolicy
+
+class_name WindowNavigationPolicy
 extends NavigationPolicy
 
-@export var page_size: int = 5
-
+@export var page_size: int = 5   # 仅一维窗口
+@export var viewport_rows: int = 0
+@export var viewport_columns: int = 0  # 两者同时大于 0 才启用二维模式
+func has_grid_viewport() -&gt; bool
+func get_viewport_size(state: MenuState) -&gt; Vector2i
+func get_viewport_columns(state: MenuState) -&gt; int
+func get_window_origin(state: MenuState) -&gt; Vector2i
 func get_presented_entry_ids(state: MenuState) -&gt; Array[StringName]
 func get_window_start(state: MenuState) -&gt; int
 
@@ -650,7 +668,7 @@ func get_page_index(state: MenuState) -&gt; int
 
 class_name ScrollingNavigationPolicy
 extends WindowNavigationPolicy</code></pre></figure>
-  <p>两者都只决定展示器显示哪一段条目，不改会话数据，也不改变条目本身。查询方法都需要传入某个 <code>MenuState</code>（通常是 <code>session.state</code>）。</p>
+  <p>预设和窗口策略都不改会话数据、不改变条目本身。设置二维显示区后，分页按区块整块切换，滚动按游戏摄像机的方式逐行、逐列跟随；查询方法传入某个 <code>MenuState</code>（通常是 <code>session.state</code>）。<code>get_window_origin()</code> 二维模式返回窗口左上角的列、行坐标（从 0 开始），一维模式返回 <code>Vector2i(-1, -1)</code>。</p>
 </section>
 
 <section >

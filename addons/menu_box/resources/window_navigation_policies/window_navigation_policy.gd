@@ -21,10 +21,54 @@ extends NavigationPolicy
 ## 该数量包含隐藏以外的全部可见条目，包括禁用或不可聚焦、因而仅占位的条目。
 @export var page_size: int = 5
 
+## 二维显示区域的行数。设为大于零的值，并同时设置 [member viewport_columns] 后，
+## 分页与滚动都会按原始布局的二维区块工作。任一项为零时保持一维列表行为。[br]
+## 实际显示不会超过原始布局，行数不足时保留全部原始行。只改变展示范围，不改变条目。
+@export var viewport_rows: int = 0
+
+## 二维显示区域的列数。仅在 [member viewport_rows] 也大于零时启用二维规则。[br]
+## 分页每次显示一个原始区块。滚动显示以焦点为中心的二维窗口。零表示禁用二维窗口。
+@export var viewport_columns: int = 0
+
 
 ## 每个状态最近一次建立的行优先布局缓存。[br]
 ## 键为 [method Object.get_instance_id]，值为含有签名、顺序、矩形、行列与准备标记的字典。
 var _layout_cache: Dictionary[int, Dictionary] = {}
+
+
+## 是否启用了固定行数与列数的二维显示区域。[br]
+## 返回 true 表示两个显示区域属性都大于零，分页与滚动子类会使用二维规则。
+## 此方法不读取状态，也不创建缓存。
+func has_grid_viewport() -> bool:
+	return viewport_rows > 0 and viewport_columns > 0
+
+
+## 返回二维显示区域实际可用的列数，供展示器同步网格容器的列数。[br]
+## [param p_state] 为空、没有可见条目或未启用二维显示区域时返回 0。
+## 配置的列数超过原始布局时返回原始列数，不会凭配置增加网格的列。
+func get_viewport_columns(p_state: MenuState) -> int:
+	return get_viewport_size(p_state).x
+
+
+## 返回二维显示区域的实际大小，横轴是可用列数，纵轴是可用行数。[br]
+## [param p_state] 为空、没有可见条目或未启用二维显示区域时返回零向量。
+## 两个分量分别不超过原始布局的列数与行数。只读布局缓存，不移动焦点。
+func get_viewport_size(p_state: MenuState) -> Vector2i:
+	if p_state == null or not has_grid_viewport():
+		return Vector2i.ZERO
+	var record: Dictionary = _ensure_layout(p_state)
+	if (record["ids"] as Array[StringName]).is_empty():
+		return Vector2i.ZERO
+	var columns: int = mini(viewport_columns, maxi(1, int(record["cols"])))
+	var rows: int = mini(viewport_rows, maxi(1, int(record["rows"])))
+	return Vector2i(columns, rows)
+
+
+## 返回当前二维窗口左上角的原始网格坐标，横轴是列、纵轴是行。[br]
+## [param p_state] 为空、没有可见条目或未启用二维显示区域时返回 -1、-1 的无效坐标。
+## 基类返回无效坐标，内置子类按焦点给出当前区块或摄像机窗口的原点。
+func get_window_origin(_p_state: MenuState) -> Vector2i:
+	return Vector2i(-1, -1)
 
 
 ## 返回 [param p_state] 中全部可见条目组成的稳定行优先排列。[br]
@@ -137,9 +181,21 @@ func _build_layout(
 		)
 	var rows: int = p_visible.size()
 	var cols: int = 1 if not p_visible.is_empty() else 0
+	var positions: Dictionary = {}
 	if geometry:
-		rows = _count_rows(p_visible, rects)
-		cols = _count_columns(p_visible, rects)
+		var row_tops: Array[float] = _collect_axis_values(p_visible, rects, false)
+		var col_lefts: Array[float] = _collect_axis_values(p_visible, rects, true)
+		rows = maxi(1, row_tops.size())
+		cols = maxi(1, col_lefts.size())
+		for entry: MenuEntryState in p_visible:
+			var rect: Rect2 = rects.get(entry.id, Rect2()) as Rect2
+			positions[entry.id] = Vector2i(
+				_axis_index(col_lefts, rect.position.x),
+				_axis_index(row_tops, rect.position.y),
+			)
+	else:
+		for index: int in range(p_visible.size()):
+			positions[p_visible[index].id] = Vector2i(0, index)
 	var ids: Array[StringName] = []
 	for entry: MenuEntryState in ordered:
 		ids.append(entry.id)
@@ -150,8 +206,62 @@ func _build_layout(
 		"geometry": geometry,
 		"rows": rows,
 		"cols": cols,
+		"positions": positions,
 		"ready": geometry or p_forced_ready,
 	}
+
+
+## 收集原始布局各行的顶边或各列的左边，返回升序的不同坐标。[br]
+## [param p_entries] 是可见条目，[param p_rects] 是矩形快照。[br]
+## [param p_horizontal] 为 true 取左边，为 false 取顶边。相差不超过 1 像素归为一项。
+func _collect_axis_values(
+	p_entries: Array[MenuEntryState],
+	p_rects: Dictionary,
+	p_horizontal: bool,
+) -> Array[float]:
+	var values: Array[float] = []
+	for entry: MenuEntryState in p_entries:
+		var rect: Rect2 = p_rects.get(entry.id, Rect2()) as Rect2
+		var coordinate: float = rect.position.x if p_horizontal else rect.position.y
+		var found: bool = false
+		for existing: float in values:
+			if absf(existing - coordinate) <= 1.0:
+				found = true
+				break
+		if not found:
+			values.append(coordinate)
+	values.sort()
+	return values
+
+
+## 在有序坐标中查找与 [param p_coordinate] 对应的下标。[br]
+## [param p_values] 是升序的不同行列坐标，差值不超过 1 像素视为同一项。
+## 没有匹配时返回 0，调用方只在布局有效且坐标来自原始矩形时使用。
+func _axis_index(p_values: Array[float], p_coordinate: float) -> int:
+	for index: int in range(p_values.size()):
+		if absf(p_values[index] - p_coordinate) <= 1.0:
+			return index
+	return 0
+
+
+## 返回焦点条目在完整原始网格中的坐标，缺失或隐藏时返回负值。[br]
+## [param p_state] 提供焦点 id，[param p_ordered] 是完整序列，[param p_record] 是布局缓存。
+## 坐标为横轴列、纵轴行，均从零开始。只读，不修改状态或焦点。
+func _focused_grid_position(
+	p_state: MenuState,
+	p_ordered: Array[MenuEntryState],
+	p_record: Dictionary,
+) -> Vector2i:
+	if p_state == null or p_state.focus_id == &"":
+		return Vector2i(-1, -1)
+	for entry: MenuEntryState in p_ordered:
+		if entry.id != p_state.focus_id:
+			continue
+		var positions: Dictionary = p_record["positions"] as Dictionary
+		if positions.has(entry.id):
+			return positions.get(entry.id, Vector2i(-1, -1)) as Vector2i
+		return Vector2i(-1, -1)
+	return Vector2i(-1, -1)
 
 
 ## 按声明顺序收集可见且非空的条目，不修改状态。[br]

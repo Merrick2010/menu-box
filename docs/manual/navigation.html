@@ -78,9 +78,12 @@
   <header class="page-header">
     <p class="eyebrow">导航</p>
     <h1>方向导航：五种选择</h1>
-    <p class="lead">上下左右按下去以后，焦点该落到哪一项？这是页面上的 <code>navigation_policy</code> 决定的。插件自带四种常用策略，也留了基类让你自己写。页面没有指定策略时使用 <b>LayoutNavigationPolicy</b>，对大多数用容器排出来的菜单，它已经够用，连 <code>position</code> 都不用填。</p>
+    <p class="lead">上下左右按下去以后，焦点该落到哪一项？这是页面上的导航策略决定的。建议先用 <code>navigation_preset</code> 选一个中文预设；也可以直接把 <code>navigation_policy</code> 赋成策略资源，或继承基类自己写。两者都没指定时自动使用 <b>LayoutNavigationPolicy</b>，对用容器排出来的菜单它已经够用。</p>
   </header>
 
+  <aside class="note" role="note">
+    <p><strong>不想先学五种策略？</strong>日常菜单推荐先在 <code>MenuPage.navigation_preset</code> 里选择一个中文命名的 <code>MenuNavigationPreset</code> 预设，例如“自动布局”“纵向列表”“二维分页”。预设会自动创建对应策略，只有需要微调高级参数时才直接写下面的策略类。详见<a href="window-navigation.html#preset">先选预设：不用先记住策略类</a>。</p>
+  </aside>
   <h2 id="attach">策略放在哪，怎么换</h2>
   <p>策略是 <code>NavigationPolicy</code> 类型的资源，放在 <code>MenuPage.navigation_policy</code> 上。留空就使用 Layout。可以在检查器里给页面新建一个资源，也可以在代码里赋：</p>
 

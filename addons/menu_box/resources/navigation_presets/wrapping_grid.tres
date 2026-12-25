@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MenuNavigationPreset" format=3]
+
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigation_presets/menu_navigation_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+resource_name = "回绕网格"
+mode = 2
+wrap_navigation = true

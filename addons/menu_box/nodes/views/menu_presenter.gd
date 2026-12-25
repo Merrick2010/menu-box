@@ -154,6 +154,18 @@ var _layout_policy_state: MenuState = null
 ## 实例或状态变化时清除各条目的旧矩形，并为新的窗口策略重新测量完整布局。
 var _layout_policy: NavigationPolicy = null
 
+## 运行时通道中由二维窗口临时调整列数的网格容器。[br]
+## 未调整过时为 null。恢复时若当前值仍是最后写入的列数，就写回作者列数。
+var _runtime_grid_source: GridContainer = null
+
+## 最近一次接管时 [member _runtime_grid_source] 的作者列数。[br]
+## 只用于恢复仍未被作者改动的值。作者主动改列数时保留新值，下次接管以新值为基准。
+var _runtime_grid_authored_columns: int = 0
+
+## 展示器最近一次写入 [member _runtime_grid_source] 的列数。[br]
+## 用于区分二维窗口的临时改列与作者随后主动设置的列数。只有当前值仍等于本字段时才恢复。
+var _runtime_grid_applied_columns: int = 0
+
 ## 是否已经安排了编辑器预览窗口的首次布局采集。[br]
 ## 与运行时标记分开，预览等待一帧后复位。不改变预览会话或策略缓存。
 var _preview_window_initialization_pending: bool = false
@@ -165,6 +177,14 @@ var _preview_layout_state: MenuState = null
 ## 上次同步预览视图时使用的导航策略实例。[br]
 ## 实例或状态变化时清除预览条目的旧矩形，并让新的窗口策略重新采集布局。
 var _preview_layout_policy: NavigationPolicy = null
+
+## 编辑器预览通道中由二维窗口临时调整列数的网格容器。[br]
+## 与运行时通道分开保存，未调整过时为 null。预览结束时恢复作者列数。
+var _preview_grid_source: GridContainer = null
+
+## [member _preview_grid_source] 在调整前的作者列数。[br]
+## 运行时与预览可能使用同一容器，各自保留原值，避免互相覆盖。
+var _preview_grid_authored_columns: int = 0
 
 ## 本次路由意图对应的条目视图，未绑定时为 null。[br]
 ## 在意图派发前记录，结果通知到达后据此选择需要播放提示音的条目。
@@ -542,6 +562,7 @@ func _sync_views() -> void:
 	var policy: NavigationPolicy = session.policy
 	var window_policy: WindowNavigationPolicy = policy as WindowNavigationPolicy
 	if _layout_policy_state != state or _layout_policy != policy:
+		_restore_runtime_viewport_columns()
 		_layout_policy_state = state
 		_layout_policy = policy
 		for entry: MenuEntryState in state.entries:
@@ -626,6 +647,7 @@ func _apply_runtime_window(
 	p_state: MenuState,
 	p_policy: WindowNavigationPolicy,
 ) -> void:
+	_sync_runtime_viewport_columns(p_state, p_policy)
 	var presented: Array[StringName] = p_policy.get_presented_entry_ids(p_state)
 	var shown: Dictionary[StringName, bool] = {}
 	var display_index: int = 0
@@ -643,6 +665,47 @@ func _apply_runtime_window(
 		var view: Control = _views.get(entry.id) as Control
 		if view != null and is_instance_valid(view):
 			view.visible = false
+
+
+## 让运行时网格容器按当前窗口策略显示正确的列数。[br]
+## [param p_state] 是当前状态，[param p_policy] 是正在应用的窗口策略。
+## 第一次接管网格时保存作者列数。二维窗口使用实际可用列数，否则恢复作者列数。
+## 非网格容器或列数未变化时不写入，不修改条目、焦点或策略。
+func _sync_runtime_viewport_columns(
+	p_state: MenuState,
+	p_policy: WindowNavigationPolicy,
+) -> void:
+	var grid: GridContainer = view_container as GridContainer
+	if grid == null:
+		return
+	if _runtime_grid_source != grid:
+		_runtime_grid_source = grid
+		_runtime_grid_authored_columns = grid.columns
+		_runtime_grid_applied_columns = grid.columns
+	elif grid.columns != _runtime_grid_applied_columns:
+		_runtime_grid_authored_columns = grid.columns
+		_runtime_grid_applied_columns = grid.columns
+	var wanted: int = _runtime_grid_authored_columns
+	var columns: int = p_policy.get_viewport_columns(p_state)
+	if p_policy.has_grid_viewport() and columns > 0:
+		wanted = columns
+	if grid.columns != wanted:
+		grid.columns = wanted
+	_runtime_grid_applied_columns = grid.columns
+
+
+## 把运行时网格容器恢复到接管前的作者列数。[br]
+## 没有接管或容器已失效时只清空记录。重复调用安全，不修改其他布局属性或菜单状态。
+func _restore_runtime_viewport_columns() -> void:
+	if _runtime_grid_source != null and is_instance_valid(_runtime_grid_source):
+		var unchanged_since_apply: bool = (
+			_runtime_grid_source.columns == _runtime_grid_applied_columns
+		)
+		if unchanged_since_apply and _runtime_grid_source.columns != _runtime_grid_authored_columns:
+			_runtime_grid_source.columns = _runtime_grid_authored_columns
+	_runtime_grid_source = null
+	_runtime_grid_authored_columns = 0
+	_runtime_grid_applied_columns = 0
 
 
 ## 监听当前运行时容器的布局变化，无参数、无返回值。[br]
@@ -987,6 +1050,7 @@ func _scan_scene_views(p_hide: bool = true) -> void:
 ## 采用的预放视图隐藏并清除焦点，受管视图摘除延后释放。
 ## 不清理预览映射、[member _scene_views] 或 [member _scene_view_kinds]。
 func _clear_views() -> void:
+	_restore_runtime_viewport_columns()
 	var session: MenuSession = get_presented_session()
 	if session != null and session.state != null:
 		for entry: MenuEntryState in session.state.entries:
@@ -1029,6 +1093,7 @@ func _sync_preview_views() -> void:
 	var policy: NavigationPolicy = _preview_session.policy
 	var window_policy: WindowNavigationPolicy = policy as WindowNavigationPolicy
 	if _preview_layout_state != state or _preview_layout_policy != policy:
+		_restore_preview_viewport_columns()
 		_preview_layout_state = state
 		_preview_layout_policy = policy
 		for entry: MenuEntryState in state.entries:
@@ -1131,6 +1196,7 @@ func _capture_preview_layout_for(p_state: MenuState) -> void:
 ## [param p_state] 是当前预览状态，[param p_policy] 是已经准备好布局的窗口策略。
 ## 只处理 [member _preview_views] 里的临时或采用的视图，窗口之外全部隐藏。
 func _apply_preview_window(p_state: MenuState, p_policy: WindowNavigationPolicy) -> void:
+	_sync_preview_viewport_columns(p_state, p_policy)
 	var presented: Array[StringName] = p_policy.get_presented_entry_ids(p_state)
 	var shown: Dictionary[StringName, bool] = {}
 	var display_index: int = 0
@@ -1148,6 +1214,38 @@ func _apply_preview_window(p_state: MenuState, p_policy: WindowNavigationPolicy)
 		var view: Control = _preview_views.get(entry.id) as Control
 		if view != null and is_instance_valid(view):
 			view.visible = false
+
+
+## 让预览网格容器按当前窗口策略显示正确的列数。[br]
+## [param p_state] 是预览状态，[param p_policy] 是正在应用的窗口策略。
+## 第一次接管网格时保存作者列数。二维窗口使用实际可用列数，否则恢复作者列数。
+## 非网格容器或列数未变化时不写入，不修改条目、焦点或预览会话。
+func _sync_preview_viewport_columns(
+	p_state: MenuState,
+	p_policy: WindowNavigationPolicy,
+) -> void:
+	var grid: GridContainer = _preview_container as GridContainer
+	if grid == null:
+		return
+	if _preview_grid_source != grid:
+		_preview_grid_source = grid
+		_preview_grid_authored_columns = grid.columns
+	var wanted: int = _preview_grid_authored_columns
+	var columns: int = p_policy.get_viewport_columns(p_state)
+	if p_policy.has_grid_viewport() and columns > 0:
+		wanted = columns
+	if grid.columns != wanted:
+		grid.columns = wanted
+
+
+## 把预览网格容器恢复到接管前的作者列数。[br]
+## 没有接管或容器已失效时只清空记录。重复调用安全，不修改其他布局属性或预览条目。
+func _restore_preview_viewport_columns() -> void:
+	if _preview_grid_source != null and is_instance_valid(_preview_grid_source):
+		if _preview_grid_source.columns != _preview_grid_authored_columns:
+			_preview_grid_source.columns = _preview_grid_authored_columns
+	_preview_grid_source = null
+	_preview_grid_authored_columns = 0
 
 
 ## 从预览映射移除 [param p_entry_id] 的视图，并恢复预放实例或释放临时实例。[br]
@@ -1183,6 +1281,7 @@ func _remove_preview_view(p_entry_id: StringName) -> void:
 ## 采用的恢复原可见性与独立预览外观，临时创建的摘除并延后释放。[br]
 ## 不关闭预览标志，也不清空预览会话、容器、预放候选或原始可见性记录。
 func _clear_preview_views() -> void:
+	_restore_preview_viewport_columns()
 	if _preview_layout_state != null:
 		if _preview_layout_policy is WindowNavigationPolicy:
 			(_preview_layout_policy as WindowNavigationPolicy).invalidate_layout_cache(

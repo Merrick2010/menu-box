@@ -37,9 +37,18 @@ signal session_created(session: MenuSession, payload: Variant)
 ## 页面导航策略。[br]
 ## 构造新 [MenuSession] 时传入，并由会话回退为按实际控件布局导航的
 ## [LayoutNavigationPolicy]。[br]
+## 赋了 [member navigation_preset] 时本属性不生效，可直接写策略类实现自定义导航。[br]
 ## 只在新会话构造时读取。之后修改本属性不会替换已缓存会话的 [member MenuSession.policy]，[br]
 ## 可修改活动会话的 policy，或调用 [method invalidate] 后重建会话。
 @export var navigation_policy: NavigationPolicy = null
+
+## 易用的导航预设，优先于 [member navigation_policy]。[br]
+## 非空时每次新建会话（含编辑器预览）都会调用 [method MenuNavigationPreset.create_policy]
+## 创建独立策略。[br]
+## 为空时沿用 [member navigation_policy]，两者都为空时使用自动布局策略。[br]
+## 像 [member navigation_policy] 一样只在新会话构造时读取，修改后需
+## [method invalidate] 并重建，或直接修改活动会话的策略。
+@export var navigation_preset: MenuNavigationPreset = null
 
 ## 是否缓存并复用会话。[br]
 ## [method create_session] 直接返回 [member _session]，
@@ -92,7 +101,7 @@ func create_session(_p_context: MenuContext, p_payload: Variant = null) -> MenuS
 		return null
 	if not initial_focus_id.is_empty():
 		state.set_focus(initial_focus_id)
-	var session: MenuSession = MenuSession.new(state, navigation_policy)
+	var session: MenuSession = MenuSession.new(state, _resolve_navigation_policy())
 	if reuse_session:
 		_session = session
 	session_created.emit(session, p_payload)
@@ -104,7 +113,8 @@ func create_session(_p_context: MenuContext, p_payload: Variant = null) -> MenuS
 ## [member page_id] 为空时改用 [code]&"__preview__"[/code] 作为临时页面标识，仍可预览。[br]
 ## 条目收集失败（空或重复 id）时返回 null。[MenuState] 的条目数量校验失败时也返回 null。[br]
 ## 成功时返回新建 [MenuSession]，按 [member initial_focus_id] 尝试设置焦点，[br]
-## [member navigation_policy] 为 null 时使用内置布局导航策略。结果不进入任何缓存。
+## 导航优先取 [member navigation_preset]，其次 [member navigation_policy]。[br]
+## 两者均为空时使用内置布局导航策略。结果不进入任何缓存。
 func create_preview_session() -> MenuSession:
 	var entries: Array[MenuEntryState] = []
 	var seen: Dictionary[StringName, bool] = {}
@@ -118,7 +128,15 @@ func create_preview_session() -> MenuSession:
 		return null
 	if not initial_focus_id.is_empty():
 		state.set_focus(initial_focus_id)
-	return MenuSession.new(state, navigation_policy)
+	return MenuSession.new(state, _resolve_navigation_policy())
+
+
+## 读取页面声明，选出生效的导航策略。[br]
+## 预设优先，每次调用都创建独立实例。没有预设时返回显式策略，仍为空则由会话回退布局。
+func _resolve_navigation_policy() -> NavigationPolicy:
+	if navigation_preset != null:
+		return navigation_preset.create_policy()
+	return navigation_policy
 
 
 ## 丢弃缓存引用，使 [member _session] 变为 null。[br]

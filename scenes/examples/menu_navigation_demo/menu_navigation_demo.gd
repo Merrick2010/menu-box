@@ -4,8 +4,9 @@ extends MenuShowcaseBase
 ##
 ## 导航与翻页策略演示。
 ##
-## 同一组 12 个条目在六个标签下切换真实导航策略：按键独占分页、居中滚动、线性、[br]
-## 网格、实际布局与空间导航，右侧实时显示窗口、焦点与越界按键结果。
+## 同一组 12 个条目在八个标签下切换真实导航策略：按键独占分页、居中滚动、二维分页、[br]
+## 二维滚动、线性、网格、实际布局与空间导航，右侧实时显示窗口、焦点与越界按键结果。[br]
+## 所有方式都通过 [MenuNavigationPreset] 创建。二维模式直接使用随插件提供的网格预设。[br]
 ##
 
 
@@ -33,24 +34,44 @@ const MODE_LAYOUT: StringName = &"layout"
 ## 空间导航策略标识。
 const MODE_SPATIAL: StringName = &"spatial"
 
+## 二维区块翻页模式标识。
+const MODE_PAGED_GRID: StringName = &"paged_grid"
+
+## 二维居中滚动模式标识。
+const MODE_SCROLLING_GRID: StringName = &"scrolling_grid"
+
+## 随插件提供的两行三列分页预设，只读取，不修改共享资源。
+const PAGED_GRID_PRESET: MenuNavigationPreset = preload(
+	"res://addons/menu_box/resources/navigation_presets/paged_grid.tres"
+)
+
+## 随插件提供的两行三列居中滚动预设，只读取，不修改共享资源。
+const SCROLLING_GRID_PRESET: MenuNavigationPreset = preload(
+	"res://addons/menu_box/resources/navigation_presets/scrolling_grid.tres"
+)
+
 ## 标签与数字键对应的策略顺序。
 const MODE_ORDER: Array[StringName] = [
 	MODE_PAGED,
 	MODE_SCROLLING,
+	MODE_PAGED_GRID,
+	MODE_SCROLLING_GRID,
 	MODE_LINEAR,
 	MODE_GRID,
 	MODE_LAYOUT,
 	MODE_SPATIAL,
 ]
 
-## 六个策略标签的文案。
+## 八个导航标签的文案。
 const TAB_TITLES: Dictionary[StringName, String] = {
 	MODE_PAGED: "1  Paged 分页",
 	MODE_SCROLLING: "2  Scrolling 滚动",
-	MODE_LINEAR: "3  Linear 线性",
-	MODE_GRID: "4  Grid 网格",
-	MODE_LAYOUT: "5  Layout 布局",
-	MODE_SPATIAL: "6  Spatial 空间",
+	MODE_PAGED_GRID: "3  2D 翻页",
+	MODE_SCROLLING_GRID: "4  2D 滚动",
+	MODE_LINEAR: "5  Linear 线性",
+	MODE_GRID: "6  Grid 网格",
+	MODE_LAYOUT: "7  Layout 布局",
+	MODE_SPATIAL: "8  Spatial 空间",
 }
 
 
@@ -99,7 +120,7 @@ func _build_page() -> void:
 	var content: VBoxContainer = _add_shell(
 		"02 / 06 · 覆盖翻页 · NAVIGATION POLICIES",
 		"导航与翻页策略",
-		"用同一组 12 个条目体验六种策略：点击上方标签或按数字键 1–6 切换，方向键移动焦点。",
+		"同一组 12 个条目、八种方式：数字键 1–8 或点击标签切换，方向键移动焦点。",
 	)
 	var tab_row: HBoxContainer = make_hbox(8)
 	tab_row.name = "PolicyTabs"
@@ -258,6 +279,10 @@ func _mode_title(p_mode: StringName) -> String:
 			return "按键独占分页 · PagedNavigationPolicy"
 		MODE_SCROLLING:
 			return "居中滚动 · ScrollingNavigationPolicy"
+		MODE_PAGED_GRID:
+			return "二维区块翻页 · 两行三列预设"
+		MODE_SCROLLING_GRID:
+			return "二维居中滚动 · 两行三列预设"
 		MODE_LINEAR:
 			return "线性导航 · LinearNavigationPolicy"
 		MODE_GRID:
@@ -275,6 +300,10 @@ func _mode_rule(p_mode: StringName) -> String:
 			return "每页 4 项，共 3 页。↑↓ 先在页内移动；页尾继续向下翻到下一页首项，页首继续向上翻到上一页末项。"
 		MODE_SCROLLING:
 			return "窗口固定 5 项并随焦点滚动；通常焦点在窗口第 3 位，靠近开头或结尾时窗口贴边，焦点不再居中。"
+		MODE_PAGED_GRID:
+			return "四列三行排布，每次显示两行三列的区块。越过右边界转到右侧区块，越过下边界转到下方区块，保持区块内相对位置；总区域外不转移。"
+		MODE_SCROLLING_GRID:
+			return "四列三行排布，摄像机每次显示两行三列。焦点越过左、上中位时窗口逐列、逐行跟随；靠近总区域边缘则贴边。"
 		MODE_LINEAR:
 			return "单列纵向、不回绕；这里只显示前 6 项，体验按索引顺序移动。"
 		MODE_GRID:
@@ -285,35 +314,33 @@ func _mode_rule(p_mode: StringName) -> String:
 			return "按方向锥与横向惩罚在三列网格里选择候选；体验带角度偏好的最近邻居导航。"
 
 
-## 创建指定策略的新实例并填入演示参数。
+## 创建指定策略的新实例。统一的预设资源负责填入常用参数，无须手选策略类。
 func _make_policy(p_mode: StringName) -> NavigationPolicy:
+	if p_mode == MODE_PAGED_GRID:
+		return PAGED_GRID_PRESET.create_policy()
+	if p_mode == MODE_SCROLLING_GRID:
+		return SCROLLING_GRID_PRESET.create_policy()
+	var preset: MenuNavigationPreset = MenuNavigationPreset.new()
 	match p_mode:
 		MODE_PAGED:
-			var paged: PagedNavigationPolicy = PagedNavigationPolicy.new()
-			paged.page_size = 4
-			return paged
+			preset.mode = MenuNavigationPreset.Mode.PAGED
+			preset.page_size = 4
 		MODE_SCROLLING:
-			var scrolling: ScrollingNavigationPolicy = ScrollingNavigationPolicy.new()
-			scrolling.page_size = 5
-			return scrolling
+			preset.mode = MenuNavigationPreset.Mode.SCROLLING
+			preset.page_size = 5
 		MODE_LINEAR:
-			var linear: LinearNavigationPolicy = LinearNavigationPolicy.new()
-			linear.layout_axis = LinearNavigationPolicy.LayoutAxis.VERTICAL
-			linear.wrap_navigation = false
-			return linear
+			preset.mode = MenuNavigationPreset.Mode.LINEAR
+			preset.list_direction = LinearNavigationPolicy.LayoutAxis.VERTICAL
+			preset.wrap_navigation = false
 		MODE_GRID:
-			var grid: GridNavigationPolicy = GridNavigationPolicy.new()
-			grid.wrap_navigation = true
-			return grid
+			preset.mode = MenuNavigationPreset.Mode.GRID
+			preset.wrap_navigation = true
 		MODE_LAYOUT:
-			var layout: LayoutNavigationPolicy = LayoutNavigationPolicy.new()
-			layout.wrap_navigation = true
-			return layout
+			preset.mode = MenuNavigationPreset.Mode.AUTO
+			preset.wrap_navigation = true
 		_:
-			var spatial: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
-			spatial.cone_slope = 1.0
-			spatial.cross_penalty = 2.0
-			return spatial
+			preset.mode = MenuNavigationPreset.Mode.SPATIAL
+	return preset.create_policy()
 
 
 ## 标签点击或数字键切换策略：重置焦点、条目可见性与列数，再让展示器重新同步。
@@ -333,7 +360,8 @@ func _apply_mode(p_mode: StringName, p_reset_focus: bool) -> void:
 		set_tab_active(_tabs[mode], mode == p_mode)
 	_session.policy = _make_policy(p_mode)
 	var use_grid: bool = p_mode in [MODE_GRID, MODE_LAYOUT, MODE_SPATIAL]
-	_rows.columns = 3 if use_grid else 1
+	var use_four_columns: bool = p_mode in [MODE_PAGED_GRID, MODE_SCROLLING_GRID]
+	_rows.columns = 4 if use_four_columns else (3 if use_grid else 1)
 	var visible_limit: int = 6 if p_mode == MODE_LINEAR else ITEM_COUNT
 	for index: int in range(ITEM_COUNT):
 		_session.set_entry_visible(_item_id(index), index < visible_limit)
@@ -346,12 +374,12 @@ func _apply_mode(p_mode: StringName, p_reset_focus: bool) -> void:
 	_update_status()
 
 
-## 数字键 1–6 与六个标签一一对应，菜单导航键仍由路由器处理。
+## 数字键 1–8 与八个标签一一对应，菜单导航键仍由路由器处理。
 func _unhandled_key_input(p_event: InputEvent) -> void:
 	var key: InputEventKey = p_event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.keycode < KEY_1 or key.keycode > KEY_6:
+	if key.keycode < KEY_1 or key.keycode > KEY_8:
 		return
 	get_viewport().set_input_as_handled()
 	_on_tab_pressed(MODE_ORDER[key.keycode - KEY_1])
@@ -425,11 +453,27 @@ func _update_status() -> void:
 		var page_index: int = paged.get_page_index(state)
 		var page_count: int = paged.get_page_count(state)
 		var ids: Array[StringName] = paged.get_presented_entry_ids(state)
-		_window_label.text = "第 %d / %d 页 · 本页：%s" % [page_index + 1, page_count, _ids_summary(ids)]
+		if paged.has_grid_viewport():
+			var origin: Vector2i = paged.get_window_origin(state)
+			_window_label.text = "第 %d / %d 块 · 原点 (%d, %d) · 当前显示 %d 项" % [
+				page_index + 1, page_count, origin.x + 1, origin.y + 1, ids.size()
+			]
+		else:
+			_window_label.text = "第 %d / %d 页 · 本页：%s" % [
+				page_index + 1, page_count, _ids_summary(ids)
+			]
 		_window_label.add_theme_color_override("font_color", COLOR_WARN)
 	elif policy is ScrollingNavigationPolicy:
 		var scrolling: ScrollingNavigationPolicy = policy as ScrollingNavigationPolicy
 		var window_ids: Array[StringName] = scrolling.get_presented_entry_ids(state)
+		if scrolling.has_grid_viewport():
+			var origin: Vector2i = scrolling.get_window_origin(state)
+			_window_label.text = "摄像机原点 (%d, %d) · 显示 %d 项 · 靠近边缘时焦点解除固定" % [
+				origin.x + 1, origin.y + 1, window_ids.size()
+			]
+			_window_label.add_theme_color_override("font_color", COLOR_WARN)
+			_update_focus_status(state)
+			return
 		var start_index: int = scrolling.get_window_start(state)
 		var slot: int = window_ids.find(state.focus_id) + 1
 		_window_label.text = "窗口从第 %d 项开始，显示 %d 项 · 焦点位于窗口第 %d / %d 位" % [
@@ -445,11 +489,17 @@ func _update_status() -> void:
 	else:
 		_window_label.text = "三列 × 四行 · 12 项全部显示 · 行内左右回绕"
 		_window_label.add_theme_color_override("font_color", COLOR_WARN)
-	var focus_id: StringName = state.focus_id
+	_update_focus_status(state)
+
+
+## 将真实焦点条目的标签和展示值写入状态面板。[br]
+## [param p_state] 是当前菜单状态，读取其焦点条目，不修改任何值或焦点。
+func _update_focus_status(p_state: MenuState) -> void:
+	var focus_id: StringName = p_state.focus_id
 	if focus_id.is_empty():
 		_focus_label.text = "焦点：无"
 	else:
-		var entry: MenuEntryState = state.get_focused_entry()
+		var entry: MenuEntryState = p_state.get_focused_entry()
 		if entry == null:
 			_focus_label.text = "焦点：%s" % str(focus_id)
 		else:

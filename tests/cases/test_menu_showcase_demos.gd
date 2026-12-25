@@ -753,3 +753,119 @@ func test_complete_demo_business_flow_and_feedback() -> void:
 	expect_true(bag_label.text.contains("水壶 2 L"), "重置后行囊值区应显示两升水壶。")
 	expect_eq(controller.stack.get_depth(), 1, "重置后应仍停留在行囊主页，不自动离开演示。")
 	_unmount_scene(demo)
+
+
+## 验证演示用统一预设提供可直接切换的二维分页与二维居中滚动。[br]
+## 两种方式都使用四列排布、两行三列窗口，检查真实标签、窗口与方向键结果。
+func test_navigation_demo_two_dimensional_presets() -> void:
+	var demo: Control = await _mount_scene(SHOWCASE_PATHS[1])
+	expect_not_null(demo, "导航演示应能实例化并挂载。")
+	if demo == null:
+		return
+	var router: MenuInputRouter = demo.get("_router") as MenuInputRouter
+	var controller: MenuController = demo.get("_controller") as MenuController
+	var rows: GridContainer = demo.find_child("NavigationRowsHost", true, false) as GridContainer
+	var window_label: Label = _find_label(demo, "WindowLabel")
+	expect_not_null(router, "二维演示应保留真实路由器。")
+	expect_not_null(controller, "二维演示应保留真实控制器。")
+	expect_not_null(rows, "二维演示应有真实网格容器。")
+	expect_not_null(window_label, "二维演示应显示窗口摘要。")
+	if router == null or controller == null or rows == null or window_label == null:
+		_unmount_scene(demo)
+		return
+	var paged_tab: Button = demo.find_child("PolicyTab_paged_grid", true, false) as Button
+	expect_not_null(paged_tab, "演示应提供两行三列的二维分页标签。")
+	if paged_tab == null:
+		_unmount_scene(demo)
+		return
+	paged_tab.pressed.emit()
+	for _frame: int in range(4):
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	var session: MenuSession = controller.stack.get_active_session() as MenuSession
+	expect_not_null(session, "切换二维分页后应有活动会话。")
+	if session == null:
+		_unmount_scene(demo)
+		return
+	var paged: PagedNavigationPolicy = session.policy as PagedNavigationPolicy
+	expect_not_null(paged, "二维分页标签应创建 PagedNavigationPolicy。")
+	if paged == null:
+		_unmount_scene(demo)
+		return
+	expect_true(paged.has_grid_viewport(), "示例预设应启用二维显示区。")
+	expect_eq(paged.get_viewport_size(session.state), Vector2i(3, 2), "二维分页窗口应为三列两行。")
+	expect_eq(paged.get_page_count(session.state), 4, "四列三行按两行三列分区应为两列两行共四块。")
+	expect_eq(rows.columns, 3, "二维分页运行时网格应使用窗口的三列。")
+	expect_eq(
+		paged.get_presented_entry_ids(session.state),
+		[&"item_00", &"item_01", &"item_02", &"item_04", &"item_05", &"item_06"] as Array[StringName],
+		"初始二维区块应显示左上两行三列。",
+	)
+	router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	expect_eq(session.state.focus_id, &"item_01", "区块内向右应移动到下一列。")
+	router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	expect_eq(session.state.focus_id, &"item_02", "越过显示区右边界前仍位于区块右列。")
+	router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	expect_eq(session.state.focus_id, &"item_03", "越过显示区右边界应进入右侧区块同一行。")
+	router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	expect_eq(session.state.focus_id, &"item_03", "总区域最右列继续向右不应转移。")
+	session.set_focus(&"item_06")
+	router.route_intent(MenuIntent.move(Vector2i(0, 1)))
+	expect_eq(session.state.focus_id, &"item_10", "越过显示区下边界应进入下方区块同一列。")
+	router.route_intent(MenuIntent.move(Vector2i(0, 1)))
+	expect_eq(session.state.focus_id, &"item_10", "总区域最末行继续向下不应转移。")
+	expect_true(window_label.text.contains("原点 (1, 3)"), "界面应显示下方区块从原始第三行开始。")
+	# 作者在二维分页运行期间主动改列数。下一次仍切到二维预设时应由新显示区接管，
+	# 不能把上次临时写入的三列误当成作者选择；切回一维时演示会主动恢复单列。
+	rows.columns = 4
+	var scrolling_tab: Button = demo.find_child("PolicyTab_scrolling_grid", true, false) as Button
+	expect_not_null(scrolling_tab, "演示应提供二维居中滚动标签。")
+	if scrolling_tab == null:
+		_unmount_scene(demo)
+		return
+	scrolling_tab.pressed.emit()
+	for _frame: int in range(4):
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	session = controller.stack.get_active_session() as MenuSession
+	expect_not_null(session, "切换二维滚动后应有活动会话。")
+	if session == null:
+		_unmount_scene(demo)
+		return
+	var scrolling: ScrollingNavigationPolicy = session.policy as ScrollingNavigationPolicy
+	expect_not_null(scrolling, "二维滚动标签应创建 ScrollingNavigationPolicy。")
+	if scrolling == null:
+		_unmount_scene(demo)
+		return
+	expect_true(scrolling.has_grid_viewport(), "滚动预设应启用二维显示区。")
+	expect_eq(scrolling.get_viewport_size(session.state), Vector2i(3, 2), "滚动窗口应为三列两行。")
+	expect_eq(rows.columns, 3, "切换二维预设后，新的三列显示区应接管作者刚改过的网格列数。")
+	expect_eq(scrolling.get_window_origin(session.state), Vector2i.ZERO, "初始焦点应让摄像机贴住左上角。")
+	expect_eq(session.state.focus_id, &"item_00", "切换二维滚动后焦点应重置到第一项。")
+	router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	for _frame: int in range(3):
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	expect_eq(session.state.focus_id, &"item_02", "从首列连续右移两次应到达原始第一行中列。")
+	expect_eq(scrolling.get_window_origin(session.state), Vector2i(1, 0), "焦点越过左中列后摄像机应右移一列。")
+	expect_true(window_label.text.contains("摄像机原点 (2, 1)"), "界面应即时显示摄像机已水平滚动。")
+	router.route_intent(MenuIntent.move(Vector2i(0, 1)))
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	expect_eq(session.state.focus_id, &"item_06", "中列继续向下应移动到下一行同列。")
+	expect_eq(scrolling.get_window_origin(session.state), Vector2i(1, 1), "焦点越过上中行后摄像机应下移一行。")
+	router.route_intent(MenuIntent.move(Vector2i(0, 1)))
+	router.route_intent(MenuIntent.move(Vector2i(0, 1)))
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	expect_eq(session.state.focus_id, &"item_10", "到达最后一行后焦点应进入窗口底行。")
+	expect_eq(scrolling.get_window_origin(session.state), Vector2i(1, 1), "摄像机到达右下边界后应贴边固定。")
+	var list_tab: Button = demo.find_child("PolicyTab_paged", true, false) as Button
+	expect_not_null(list_tab, "演示应保留一维分页标签以验证退出二维模式。")
+	if list_tab != null:
+		list_tab.pressed.emit()
+		for _frame: int in range(4):
+			await (Engine.get_main_loop() as SceneTree).process_frame
+		session = controller.stack.get_active_session() as MenuSession
+		var one_dimensional: PagedNavigationPolicy = session.policy as PagedNavigationPolicy
+		expect_not_null(one_dimensional, "切回一维分页后应创建普通的分页策略。")
+		if one_dimensional != null:
+			expect_false(one_dimensional.has_grid_viewport(), "一维分页不应保有二维显示区。")
+		expect_eq(rows.columns, 1, "切回普通分页后，演示应主动选择单列布局。")
+	_unmount_scene(demo)
