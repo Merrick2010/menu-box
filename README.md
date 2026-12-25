@@ -12,7 +12,7 @@ MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点�
 2. 打开「项目设置 → 插件」，启用 MenuBox。插件会把两份起步模板补到项目的 `res://script_templates/`，已有文件不覆盖；本仓库已经带有这两个模板，可直接使用。
 3. 为 `MenuInputRouter` 配置输入。可以直接设 `confirm_key = KEY_ENTER`、`cancel_key = KEY_ESCAPE`、`move_up_key = KEY_W` 等逻辑键码，不必建立输入映射；也可以在「项目设置 → 输入映射」中建立工程动作，再把动作名填入 `confirm_action`、`cancel_action`、`move_up_action` 等槽位。
 
-动作名和直接按键都支持留空；留空时不绑定输入，插件不预设 `confirm` 或 `ui_accept` 等绑定。两种配置可以混用，同一事件只生成一个意图。键盘、手柄、鼠标和输入动作都经过同一个输入路由器。需要暂时禁用鼠标时，将 `MenuInputRouter.mouse_input_enabled` 设为 `false`，键盘和手柄仍可操作。详见[输入、焦点与鼠标](usage.md#6-输入焦点与鼠标)。
+动作名和直接按键都支持留空；留空时不绑定输入，插件不预设 `confirm` 或 `ui_accept` 等绑定。两种配置可以混用，同一事件只生成一个意图。键盘、手柄、鼠标和输入动作都经过同一个输入路由器。整条菜单鼠标链路默认关闭：`MenuInputRouter.mouse_input_enabled` 默认为 `false`，此时悬停不会移动焦点，左键不会激活条目，菜单里的原生控件也不响应鼠标；键盘和手柄不受影响。需要鼠标操作时，把 `mouse_input_enabled` 设为 `true`，条目悬停、点击和原生控件的鼠标交互都会恢复。详见[输入、焦点与鼠标](docs/manual/input.html#mouse)。
 
 新建继承 `MenuEntryView` 或 `NavigationPolicy` 的脚本时，在新建脚本对话框中勾选「使用模板」，再选「自定义条目视图」或「自定义导航策略」。模板只含对应覆写方法的空实现和简短注释。插件停用后，已经安装的模板仍然保留，方便继续编辑。
 
@@ -63,7 +63,7 @@ func _on_quit(_context: MenuContext, _entry: MenuEntryState) -> MenuResult:
 	return MenuResult.none()
 ```
 
-方向键移动焦点，确认键提交当前条目，取消键请求返回。鼠标悬停会聚焦条目，左键按下会提交。动作处理器返回 `MenuResult`：`none()` 留在原页，`push()` 打开另一页，`replace()` 替换当前页，`pop()` 和 `cancel_requested()` 返回上一层。业务结果还可以携带返回值，见手册中的[动作与结果](usage.md#5-动作与-menuresult)。
+方向键移动焦点，确认键提交当前条目，取消键请求返回。鼠标默认不参与：把路由器的 `mouse_input_enabled` 设为 `true` 之后，悬停才聚焦条目，左键按下才提交，原生控件也才接受鼠标。动作处理器返回 `MenuResult`：`none()` 留在原页，`push()` 打开另一页，`replace()` 替换当前页，`pop()` 和 `cancel_requested()` 返回上一层。业务结果还可以携带返回值，见手册中的[动作与返回结果](docs/manual/actions.html)。
 
 改变条目的显示文本和值时，先改运行时的 `metadata`，再通过会话写入新值：
 
@@ -99,7 +99,7 @@ MenuRoot（Control，全屏）
 
 子菜单打开时是否压暗父层由宿主的 `parent_dim_opacity` 控制。它接受 `0.0` 到 `1.0` 的黑色遮罩浓度：`0.0` 无遮罩，`0.5` 为半透明暗化，`1.0` 为纯黑。它只影响显示，在 `FROZEN` 和 `INPUT_ONLY` 两种模式下都生效。
 
-完整的登记方式、子场景脚本、返回值处理和层级行为见[场景式子菜单](usage.md#10-独立场景的子菜单)。
+完整的登记方式、子场景脚本、返回值处理和层级行为见[独立场景的子菜单](docs/manual/submenus.html)。需要弹层之外的常驻面板时，接着读[常驻面板与递归子菜单](docs/manual/persistent.html)。
 
 ## 多级可见菜单与图标焦点
 
@@ -118,7 +118,7 @@ host.register_submenu_node(
 
 常驻层在宿主接入时就会建立预览，不需要先压栈；空闲时不占焦点，也不遮挡角色页的输入。角色焦点变化时，可以用 `session.set_entry_value()` 更新装备栏的值与文本，它的展示器会立即刷新。节点由调用方所有，注销或卸载宿主时归还；弹出式层仍可使用独立 `.tscn` 或 `register_submenu_factory()`，每次需要新实例时再创建节点树。
 
-内置通用条目视图用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[多级可见菜单与常驻预览](usage.md#106-多级可见菜单与常驻预览)。
+内置通用条目视图用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[常驻面板与递归子菜单](docs/manual/persistent.html#idea)。
 
 ## 原生控件、富文本与提示音
 
@@ -134,11 +134,11 @@ func _ready() -> void:
 	controller.presenter.refresh()
 ```
 
-菜单焦点会交给真实控件；取消键先退出编辑，再参与菜单导航。用户改变开关、选项、滑条、数值或文本后，值写回当前条目会话。需要自定义范围、步长或下拉选项时，可以预放原生视图或在 `entry_view_factory` 中创建并调用 `configure()`，细节见[原生控件条目](usage.md#812-原生控件富文本与提示音)。
+菜单焦点会交给真实控件：按 Escape 先退出真实控件的编辑，之后的确认键和取消键才重新交给菜单。用户改变开关、选项、滑条、数值或文本后，值写回当前条目会话。原生控件同样受鼠标总开关控制，`mouse_input_enabled` 为 `false` 时只能改用键盘或手柄操作。需要自定义范围、步长或下拉选项时，可以预放原生视图或在 `entry_view_factory` 中创建并调用 `configure()`，细节见[原生控件、富文本与提示音](docs/manual/native.html)。
 
 通用条目视图仍使用 `MenuEntryViewDefault`。将它的 `display_mode` 设为 `DisplayMode.RICH_TEXT` 即可显示完整 BBCode；使用 `DisplayMode.PLAIN_TEXT` 时，只有 `[img]res://路径[/img]` 会被当作内嵌图标，其余标签按字面显示。标题与值都支持图标，省略宽高时按纹理原始尺寸显示。例如：`"恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"`。
 
-提示音由每个条目视图自己播放。`MenuEntryStyle.sound` 指向一个含确认、取消、禁用确认三个 WAV 槽位的 `MenuSound`；赋给 `MenuSkin` 的 `default_style`、`kind_styles` 或 `id_styles` 后，展示器只在动作实际生效时通知对应视图播放。视图之间各有播放器，不会相互停止；没有配置样式或对应槽位为空时静音。插件不自带音频文件：创建 `MenuSound`，把自行导入的 `AudioStreamWAV` 赋给所需槽位，再设为样式的 `sound`。例如 `var sound := MenuSound.new()`、`sound.confirm_sound = preload("res://ui/sounds/confirm.wav")`、`style.sound = sound`。完整规则见[每条目视图的提示音](usage.md#812-原生控件富文本与提示音)。
+提示音由每个条目视图自己播放。`MenuEntryStyle.sound` 指向一个含确认、取消、禁用确认三个 WAV 槽位的 `MenuSound`；赋给 `MenuSkin` 的 `default_style`、`kind_styles` 或 `id_styles` 后，展示器只在动作实际生效时通知对应视图播放。视图之间各有播放器，不会相互停止；没有配置样式或对应槽位为空时静音。插件不自带音频文件：创建 `MenuSound`，把自行导入的 `AudioStreamWAV` 赋给所需槽位，再设为样式的 `sound`。例如 `var sound := MenuSound.new()`、`sound.confirm_sound = preload("res://ui/sounds/confirm.wav")`、`style.sound = sound`。完整规则见[每条目视图的提示音](docs/manual/native.html#sound)与[什么时候响](docs/manual/native.html#sound-when)。
 
 ## 换外观
 
@@ -156,7 +156,7 @@ func _ready() -> void:
 
 这份预设去掉底板、右侧值和 `>` 标记，只显示居中的标题，使用 32 号 Determination Mono 字体；普通项是白色，焦点所在项是黄色，禁用项为暗灰色。颜色、字号、字体、间距、内边距、对齐、焦点标记和三种状态的面板都能通过 `MenuEntryStyle` 修改，再用 `MenuSkin` 的 `default_style`、`kind_styles`、`id_styles` 按未命中时的回退项、条目类型或条目 id 分配。样式可以存成 `.tres`，直接在检查器里调。
 
-需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(p_view_state)` 里，再赋给 `MenuEntry.view_scene`。编辑器的「自定义条目视图」模板可以生成起步脚本。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[条目外观与自定义视图](usage.md#8-条目外观与自定义视图)。
+需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(p_view_state)` 里，再赋给 `MenuEntry.view_scene`。编辑器的「自定义条目视图」模板可以生成起步脚本。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[自定义条目视图](docs/manual/views.html)和[皮肤与条目样式](docs/manual/skins.html)。
 
 ## 其他功能
 
@@ -164,13 +164,24 @@ func _ready() -> void:
 - **自定义条目视图**：可以继承 `MenuEntryView` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
 - **编辑器预览**：在检查器里修改页面、条目、策略、皮肤或视图模板，编辑器内可看到对应状态；继承基类的自制视图也有预览。预览不执行动作，也不创建真实业务栈。
-- **鼠标开关**：关闭 `mouse_input_enabled` 后，条目悬停和左键点击不再改变焦点或提交；`focus_entry()`、`activate_entry()` 也返回 `false`。总开关 `enabled` 保持开启。
+- **鼠标开关**：`mouse_input_enabled` 默认是 `false`，整条菜单鼠标链路都关着，包括条目的悬停和左键、展示器转交的指针事件以及原生菜单子控件的鼠标操作。要支持鼠标，把 `MenuInputRouter` 的 `mouse_input_enabled` 设为 `true`；键盘和手柄无论开关如何都不受影响，`enabled` 则是更高一层的总开关。关闭鼠标时 `focus_entry()` 和 `activate_entry()` 也返回 `false`。
 
 ## 使用手册与示例
 
-[usage.md](usage.md) 是完整手册，包含概念、可运行示例、常见扩展、排障和 API 速查。
+完整手册是 [docs/index.html](docs/index.html)：一份离线多页网站，直接双击首页就能在浏览器里读，不需要构建或联网。手册含 17 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障和 API 速查；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
 
-仓库里的 `scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用。`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
+不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；六个演示也可以单独打开：
+
+| 演示 | 看什么 |
+| --- | --- |
+| `res://scenes/examples/menu_input_demo/menu_input_demo.tscn` | 输入绑定与鼠标总开关 |
+| `res://scenes/examples/menu_navigation_demo/menu_navigation_demo.tscn` | 导航策略、翻页与滚动 |
+| `res://scenes/examples/menu_native_demo/menu_native_demo.tscn` | 原生控件、富文本、图标与提示音 |
+| `res://scenes/examples/menu_skin_demo/menu_skin_demo.tscn` | 皮肤、自定义条目视图与预放视图 |
+| `res://scenes/examples/menu_nested_demo/menu_nested_demo.tscn` | 多级嵌套、暂停策略与常驻面板 |
+| `res://scenes/examples/menu_complete_demo/menu_complete_demo.tscn` | 综合的业务菜单 |
+
+旧的三组示例仍在：`scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用；`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
 
 无头测试命令：
 

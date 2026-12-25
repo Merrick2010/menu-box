@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核心对象与数据流 · MenuBox 使用手册</title>
+<meta name="description" content="用一条确认流程串起 MenuEntry、MenuPage、MenuController、MenuContext、MenuSession、MenuState、MenuStack、MenuIntent 和 MenuResult。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="concepts">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html" aria-current="page"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">开始</p>
+    <h1>核心对象与数据流</h1>
+    <p class="lead">MenuBox 里的类名不少，但真正干活的路径只有一条：输入变成意图，意图交给会话，会话交给处理函数一个结果，栈根据结果切页或改数据。先分清场景里的配置和运行时的数据，再沿着一次确认走一遍，后面的章节就都好读了。</p>
+  </header>
+
+  <h2 id="layers">先分四层：配置、数据、流程、表现</h2>
+  <ol class="flow">
+    <li><strong>场景里的配置。</strong><code>MenuEntry</code> 和 <code>MenuPage</code> 是节点，摆在你保存的场景里。它们描述“这个菜单初始长什么样”：条目 id、初始值、显示文字、导航策略。它们是模板，不是正在使用的状态。</li>
+    <li><strong>运行时的数据。</strong><code>MenuEntryState</code> 是某次会话里一个条目的实时状态，<code>MenuState</code> 管一页的所有条目和当前焦点。你在处理器里读写的、传给视图的，都是这一层。改运行时数据不会写回场景里的 <code>MenuEntry</code>。</li>
+    <li><strong>流程和结果。</strong><code>MenuSession</code> 处理一页的意图，<code>MenuStack</code> 管整摞页面；<code>MenuInputRouter</code> 把按键变成 <code>MenuIntent</code>，处理函数返回 <code>MenuResult</code>，栈根据结果决定要不要压页、弹页或替换页面。</li>
+    <li><strong>看得见的部分。</strong><code>MenuPresenter</code> 盯着栈顶会话，按条目状态创建、更新视图；每个视图拿到一份 <code>MenuEntryViewState</code> 快照来画自己。视图不直接改会话。</li>
+  </ol>
+
+  <h3 id="entry-to-state">从 MenuEntry 到 MenuEntryState 到视图快照</h3>
+  <p>同一个条目在三层里各有一个对象，字段不全一样，作用也不同：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>层</th><th>对象</th><th>例子</th><th>谁改它</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>场景配置</td>
+          <td><code>MenuEntry</code></td>
+          <td><code>label = "音效"</code>，<code>value = true</code>，<code>value_text = "开启"</code></td>
+          <td>你，在编辑器里或实例化时</td>
+        </tr>
+        <tr>
+          <td>会话状态</td>
+          <td><code>MenuEntryState</code></td>
+          <td><code>id = &amp;"sound"</code>，<code>value = true</code>，<code>metadata[&amp;"value_text"] = "开启"</code></td>
+          <td>会话方法、处理函数、你的业务逻辑</td>
+        </tr>
+        <tr>
+          <td>视图快照</td>
+          <td><code>MenuEntryViewState</code></td>
+          <td><code>label = "音效"</code>，<code>value_text = "开启"</code>，<code>focused = true</code>，<code>enabled = true</code></td>
+          <td>展示器组装，视图只读</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>场景里的 <code>label</code>、<code>value_text</code>、<code>extra</code> 会变成运行时 <code>metadata</code> 里的内容；<code>entry_id</code> 变成 <code>id</code>，<code>is_enabled</code>、<code>value</code> 等字段名基本照搬。细节和对应表在<a href="sessions.html#entry-state">页面、会话与条目状态</a>。</p>
+
+  <h2 id="objects">对象一览：各管一件事</h2>
+
+  <h3 id="objects-data">数据和配置</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>对象</th><th>它是什么</th><th>你通常怎么碰它</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>MenuEntry</code></td>
+          <td>节点的初始条目，存 <code>entry_id</code>、<code>kind</code>、<code>value</code>、显示文字等</td>
+          <td>在根页或子页下摆节点，填检查器；<code>to_state()</code> 可拿到转换后的运行时状态</td>
+        </tr>
+        <tr>
+          <td><code>MenuPage</code></td>
+          <td>一页菜单的定义，也是会话的出生地；<code>page_id</code> 在控制器内唯一</td>
+          <td>场景里摆节点并填 id；调 <code>invalidate()</code> 丢掉缓存；监听 <code>session_created</code></td>
+        </tr>
+        <tr>
+          <td><code>MenuEntryState</code></td>
+          <td>一个条目的运行时状态：id、kind、值、是否可用、是否可见、能否聚焦、坐标、metadata、视图模板</td>
+          <td>处理函数收到的 <code>entry</code> 就是它；通过会话方法修改</td>
+        </tr>
+        <tr>
+          <td><code>MenuState</code></td>
+          <td>一页的运行时数据：<code>page_id</code>、<code>entries</code> 数组、<code>focus_id</code></td>
+          <td>一般通过会话间接读写；做自定义策略、视图时才直接查</td>
+        </tr>
+        <tr>
+          <td><code>MenuSession</code></td>
+          <td>一页菜单的一次运行时：持有 <code>state</code> 和导航 <code>policy</code>，负责处理意图、改条目、发信号</td>
+          <td><code>controller.stack.get_active_session()</code> 取得；改值、改焦点、增删条目都找它</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="objects-flow">流程和接线</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>对象</th><th>它是什么</th><th>你通常怎么碰它</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>MenuController</code></td>
+          <td>把各部件接起来的节点：初始化上下文、建栈、注册页面、绑定展示器和输入路由器</td>
+          <td>检查器填 <code>initial_page_id</code>、<code>presenter</code>、<code>router</code>；在 <code>_ready()</code> 里调 <code>setup()</code></td>
+        </tr>
+        <tr>
+          <td><code>MenuContext</code></td>
+          <td>这次运行的登记处：页面工厂、动作处理器、共享服务</td>
+          <td><code>controller.context</code>；<code>register_page_action()</code>、<code>register_action()</code>、<code>set_service()</code></td>
+        </tr>
+        <tr>
+          <td><code>MenuStack</code></td>
+          <td>会话栈，底层是根页，顶层接收输入；也负责把结果里的 push/pop 等变成实际栈操作</td>
+          <td><code>controller.stack</code>；<code>get_active_session()</code>、<code>dispatch()</code>；连它的信号</td>
+        </tr>
+        <tr>
+          <td><code>MenuIntent</code></td>
+          <td>一次输入想做什么：移动、聚焦、确认、激活、取消</td>
+          <td>通常由路由器生成；也可以在代码里 <code>MenuIntent.move(...)</code> 后交给 <code>stack.dispatch()</code></td>
+        </tr>
+        <tr>
+          <td><code>MenuResult</code></td>
+          <td>处理函数交回的结果：什么也不做、压页、弹页、替换、撤销、被拒绝</td>
+          <td>处理函数返回 <code>MenuResult.none()</code>、<code>push()</code>、<code>pop()</code> 等；有时查 <code>stack.dispatch()</code> 的返回值</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="objects-view">输入、表现和子菜单</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>对象</th><th>它是什么</th><th>你通常怎么碰它</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>MenuInputRouter</code></td>
+          <td>把键盘、手柄、鼠标变成意图，再交给栈</td>
+          <td>检查器里填确认、取消、四个方向的动作名或直接按键；鼠标总开关 <code>mouse_input_enabled</code></td>
+        </tr>
+        <tr>
+          <td><code>MenuPresenter</code></td>
+          <td>按会话状态建视图、更新焦点和文字、把鼠标事件转给路由器</td>
+          <td>检查器指定 <code>view_container</code>、皮肤；调 <code>refresh()</code>；查看 <code>get_view(entry_id)</code></td>
+        </tr>
+        <tr>
+          <td><code>MenuEntryViewState</code></td>
+          <td>给视图的一份条目快照，含已解析好的 <code>label</code>、<code>value_text</code> 和各种标志</td>
+          <td>自定义视图在 <code>_render_entry_view(view)</code> 里读它</td>
+        </tr>
+        <tr>
+          <td><code>MenuSceneHost</code></td>
+          <td>管独立场景做的子菜单：实例化、显示、暂停下层、输入隔离、返回后释放或保留</td>
+          <td>父场景里摆一个，登记子场景，把未注册的子菜单作为 <code>MenuResult.push()</code> 的目标</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="flow">一次确认，从按键到视图更新</h2>
+  <p>假设焦点停在根页的「设置」上，用户按下确认键。下面按发生顺序走一遍，先只走普通页面，不涉及场景子菜单和提示音：</p>
+
+  <ol class="flow">
+    <li><strong>路由器认出按键。</strong><code>MenuInputRouter</code> 在未处理的输入里看到确认键，把它变成一个 <code>MenuIntent.confirm()</code>。<code>route_event()</code> 或 <code>route_intent()</code> 返回 <code>true</code> 只说明“这个输入被菜单收下了”，不代表业务成功。</li>
+    <li><strong>意图交给栈顶会话。</strong>路由器调用 <code>stack.dispatch(intent)</code>。栈把意图转给最顶层会话；这一层只处理当前这一页，不知道别的页面。</li>
+    <li><strong>会话确认焦点并做检查。</strong><code>MenuSession</code> 找到焦点条目，依次检查：有没有焦点、条目在不在、是否可见、能否聚焦、是否禁用。有问题就给出拒绝结果，比如 <code>ENTRY_DISABLED</code>，不会去调处理器。</li>
+    <li><strong>按 id 找处理器。</strong>检查通过后，栈先找“当前页面 id + 条目 id”的页面动作，再找按条目 id 注册的全局动作。动作不是按 <code>kind</code> 自动分的——<code>kind</code> 只是你给条目分类用的普通 StringName，真正做什么由处理器决定。</li>
+    <li><strong>处理器返回 MenuResult。</strong>它可能读值、改显示文字，再交回一个结果。比如返回 <code>MenuResult.push(&amp;"settings")</code> 表示“把我换成设置页”。返回 <code>none()</code> 表示确认已处理完，栈保持原样。</li>
+    <li><strong>栈执行结果。</strong><code>PUSH</code> 会为设置页取得或新建会话再压上去，新会话成为栈顶；<code>POP</code> 弹掉当前页；<code>REPLACE</code> 替换顶层；<code>REJECTED</code> 表示这次请求没被接受（例如目标页没注册）。执行完，栈发出 <code>changed</code>、必要时发 <code>active_session_changed</code>，弹出子页时发 <code>submenu_returned</code>。</li>
+    <li><strong>展示器跟着更新。</strong><code>MenuPresenter</code> 监听着栈和会话，按新栈顶的会话更新或重建条目视图：移焦点、改文字、换页。写回值的处理器如果返回 <code>none()</code>，同一个会话会发出变更，展示器就地刷新文本。</li>
+  </ol>
+
+  <p>用一句话概括这条链：<strong>输入 → Intent → Stack → Session → 处理器 → MenuResult → Stack 执行 → Presenter</strong>。其中“输入”和“表现”都可以替换：你可以自己调用 <code>stack.dispatch()</code>，也可以自己把会话绑给一个展示器；但中间的会话和结果这套逻辑不变。</p>
+
+  <figure class="code-block">
+    <figcaption>一段处理函数里同时出现意图、状态和结果</figcaption>
+<pre><code>func _on_open_settings(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	# 不在这里调用 stack.push_page()，只把请求作为结果交回去。
+	return MenuResult.push(&amp;"settings")
+
+func _on_toggle_sound(_context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	var session: MenuSession = controller.stack.get_active_session()
+	var next_enabled: bool = not bool(entry.value)
+	entry.metadata[&amp;"value_text"] = "开启" if next_enabled else "关闭"
+	session.set_entry_value(entry.id, next_enabled)
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <h2 id="wiring">谁负责接线</h2>
+  <p>大多数项目只需要在 <code>MenuController</code> 上把 <code>presenter</code>、<code>router</code>（以及用子菜单时的 <code>scene_host</code>）指好，然后调一次 <code>controller.setup()</code>。它会把上下文建好、注册页面、让路由器拿到栈、让展示器盯住栈顶会话；路由器会收到 <code>stack</code>，展示器会收到 <code>stack</code> 和 <code>router</code>。业务代码不用自己再连一遍。</p>
+
+  <ul>
+    <li><code>controller.context</code> 和 <code>controller.stack</code> 在 <code>setup()</code> 成功后才可用。处理器里直接用已经初始化好的 <code>controller.stack</code>，或者拿 <code>_context</code> 参数做登记类操作。</li>
+    <li>用场景子菜单时，<code>MenuSceneHost</code> 会把根展示器和子场景里的展示器接到对应的会话上。根展示器在子菜单打开期间会隐藏或清空，不会和子菜单抢画面。</li>
+    <li>若想不用栈、把展示器固定到某个会话上观察，可以单独调 <code>presenter.bind_session(...)</code>；这是高级用法，普通菜单用默认绑定即可，见<a href="views.html#presenter">自定义条目视图</a>里的展示器说明。</li>
+  </ul>
+
+  <h2 id="ids">三套 id，别混着用</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>名字</th><th>在哪里唯一</th><th>用在哪</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>page_id</code></td>
+          <td>一个 <code>MenuController</code> 内唯一；普通页面和登记给宿主的场景子页不能重名</td>
+          <td><code>MenuResult.push(&amp;"settings")</code>、<code>register_page_action()</code> 的第一个参数、<code>initial_page_id</code></td>
+        </tr>
+        <tr>
+          <td><code>entry_id</code></td>
+          <td>同一页内唯一；不同页可以有同名条目</td>
+          <td>处理器收到的 <code>entry.id</code>；<code>set_entry_value()</code>、<code>set_focus()</code>、<code>register_page_action()</code> 的第二个参数</td>
+        </tr>
+        <tr>
+          <td><code>action_id</code></td>
+          <td>全局动作的键，全局唯一</td>
+          <td><code>context.register_action(&amp;"打开背包", handler)</code>，按条目 <code>id</code> 匹配，不分页面</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>这些 id 在 GDScript 里通常写成 <code>&amp;"settings"</code> 这样的 StringName。字符串字面量也能自动转，但统一用 <code>&amp;</code> 可以少一次转换，和插件里的写法也一致。</p>
+
+  <h2 id="result-is-request">MenuResult 只是请求，不是命令</h2>
+  <p>第一次读到这里，最容易误会的是 <code>push</code>、<code>pop</code>。它们只是普通的数据对象，写 <code>MenuResult.push(&amp;"settings")</code> 不会立刻做任何事；要等处理器把它返回给栈，栈才会去执行。也正因为如此：</p>
+  <ul>
+    <li>处理器里不要再直接调用 <code>stack.push_page()</code> 或再派发一次意图。那会在栈正处理当前动作时重入，得到 <code>BUSY</code>。要切页就返回结果，要改值就改完返回 <code>none()</code>。</li>
+    <li>处理器完全可以从别处拿到会话改值，不一定要用参数里的 <code>entry</code>；但返回结果必须是一个有效的 <code>MenuResult</code>，返回 <code>null</code> 会被当成非法结果拒绝。</li>
+    <li>想拿到“到底切页成功了没有”，就要用 <code>stack.dispatch()</code> 的返回值，或者听 <code>stack.action_rejected</code>；路由器的 <code>route_event()</code> 不汇报业务成败。</li>
+  </ul>
+
+  <p>结果有哪些种类、栈对每种结果做什么、为什么会被拒绝，都在<a href="actions.html">动作与返回值</a>。接下来，如果还没动手摆过菜单，建议先看<a href="getting-started.html">最小可运行菜单</a>，把这里的名字对到真实节点上。</p>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="install.html"><span class="dir-label">上一页</span><span class="title">安装与目录</span></a>
+    <a class="next" href="getting-started.html"><span class="dir-label">下一页</span><span class="title">最小可运行菜单</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

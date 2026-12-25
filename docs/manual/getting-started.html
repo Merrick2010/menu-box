@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零搭一个能跑的菜单 · MenuBox 使用手册</title>
+<meta name="description" content="从空的 Control 开始，搭出有根页和设置页的最小菜单：节点怎么摆、检查器填什么、脚本怎么写、怎么跑。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="getting-started">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html" aria-current="page"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">开始</p>
+    <h1>从零搭一个能跑的菜单</h1>
+    <p class="lead">这一章不铺开讲原理，直接搭一个完整的小菜单：根页有「设置」「音效」「退出」，设置页里有「返回」；音效可以在开启和关闭之间切换，退出能结束游戏。照着摆完节点、填好脚本，按 F6 就能用键盘操作。</p>
+  </header>
+
+  <h2 id="result">做完是什么样</h2>
+  <ul>
+    <li>进入场景后看到三个条目：设置、音效、退出。音效右边显示「开启」。</li>
+    <li>上下键移动高亮。在「设置」上按确认进入设置页，只有「返回」一项；按确认或取消回到根页。</li>
+    <li>在「音效」上按确认，值在 <code>true</code> / <code>false</code> 之间切换，右侧文字跟着变成「关闭」或「开启」。</li>
+    <li>在「退出」上按确认，游戏退出。在根页按取消不会有任何事——根页已经是最底层，插件不会替你退出游戏。</li>
+  </ul>
+  <p>输入用的是 Godot 自带的 <code>ui_up</code>、<code>ui_down</code>、<code>ui_accept</code>、<code>ui_cancel</code> 这几个输入动作。鼠标默认不参与，最后会讲怎么打开。</p>
+
+  <h2 id="tree">节点树：先摆成这个样子</h2>
+  <p>新建一个以 <code>Control</code> 为根的 Scene，根节点改名 <code>Main</code>，保存为 <code>main_menu.tscn</code>。然后按下面的树摆节点，括号里是节点类型：</p>
+
+  <figure class="code-block">
+    <figcaption>main_menu.tscn 的节点树</figcaption>
+<pre><code>Main (Control)                         ── 挂上 main_menu.gd
+├── Entries (VBoxContainer)
+├── MenuInputRouter (MenuInputRouter)
+├── MenuPresenter (MenuPresenter)       ── view_container = ../Entries
+└── MenuController (MenuController)     ── initial_page_id = root, auto_setup 关闭
+    │                                      presenter = ../MenuPresenter
+    │                                      router = ../MenuInputRouter
+    └── Pages (Node)
+        ├── RootPage (MenuPage)          ── page_id = root
+        │   ├── Settings (MenuEntry)     ── entry_id = settings, label = 设置
+        │   ├── Sound (MenuEntry)        ── entry_id = sound, label = 音效, kind = toggle,
+        │   │                               value = true, value_text = 开启
+        │   └── Quit (MenuEntry)         ── entry_id = quit, label = 退出
+        └── SettingsPage (MenuPage)      ── page_id = settings
+            └── Back (MenuEntry)         ── entry_id = back, label = 返回</code></pre>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>节点</th><th>要填的检查器属性</th><th>为什么</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Main</code></td>
+          <td>挂上脚本 <code>main_menu.gd</code>；锚点预设选「整个矩形」，让它铺满可见区域</td>
+          <td>脚本在 <code>_ready()</code> 里负责初始化、填输入动作和注册处理器</td>
+        </tr>
+        <tr>
+          <td><code>Entries</code></td>
+          <td>在 <code>Main</code> 里铺满并留点边距</td>
+          <td>它是条目视图的容器；<code>VBoxContainer</code> 会把里面的条目视图竖着排列</td>
+        </tr>
+        <tr>
+          <td><code>MenuInputRouter</code></td>
+          <td>检查器里可以全部留空，脚本里会设四个动作名</td>
+          <td>没有内置默认键位，必须明确告诉它哪个动作是确认、哪个是上</td>
+        </tr>
+        <tr>
+          <td><code>MenuPresenter</code></td>
+          <td><code>view_container</code> 指向 <code>Entries</code>；皮肤先不管</td>
+          <td>展示器把视图放进这个容器；不要手动往 <code>Entries</code> 里再塞别的 Control</td>
+        </tr>
+        <tr>
+          <td><code>MenuController</code></td>
+          <td><code>initial_page_id</code> 填 <code>root</code>；<code>auto_setup</code> 取消勾选；<code>presenter</code> 指 <code>MenuPresenter</code>，<code>router</code> 指 <code>MenuInputRouter</code></td>
+          <td>路由器、展示器是控制器的兄弟节点，自动查找只看控制器自己的子节点，所以这里要显式指定</td>
+        </tr>
+        <tr>
+          <td><code>RootPage</code></td>
+          <td><code>page_id</code> 填 <code>root</code>；<code>initial_focus_id</code> 留空</td>
+          <td>留空会选第一个可聚焦条目；页面内的 <code>MenuEntry</code> 都是它的子节点</td>
+        </tr>
+        <tr>
+          <td><code>SettingsPage</code></td>
+          <td><code>page_id</code> 填 <code>settings</code></td>
+          <td>处理器返回 <code>push(&amp;"settings")</code> 时，栈按这个 id 找页面</td>
+        </tr>
+        <tr>
+          <td><code>Sound</code></td>
+          <td><code>entry_id</code> 为 <code>sound</code>，<code>kind</code> 为 <code>toggle</code>，<code>value</code> 勾上（true），<code>value_text</code> 填 <code>开启</code></td>
+          <td>值由你的处理器来切换；<code>value_text</code> 是右侧显示文字</td>
+        </tr>
+        <tr>
+          <td>其余 <code>MenuEntry</code></td>
+          <td><code>entry_id</code> 和 <code>label</code> 按树里填，其他保持默认</td>
+          <td><code>label</code> 留空时会显示 <code>entry_id</code>，这里填中文只为好看</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>页面节点 <code>MenuPage</code> 直接作为 <code>MenuController</code> 的后代（这里是 <code>Pages</code> 的子节点），控制器会在初始化时收集它们。所有 <code>entry_id</code> 在同一页内不能重复，两个 <code>page_id</code> 不能重复。</p>
+
+  <h2 id="script">脚本 main_menu.gd</h2>
+  <p>整个脚本只有初始化、填输入和四个处理器。先贴完整代码，后面再解释几个决定：</p>
+
+  <figure class="code-block">
+    <figcaption>main_menu.gd</figcaption>
+<pre><code>extends Control
+
+@onready var controller: MenuController = $MenuController
+
+
+func _ready() -&gt; void:
+	if not controller.setup():
+		return
+
+	# 路由器没有默认键位，这里用 Godot 自带的 ui_* 动作。
+	var router: MenuInputRouter = controller.router
+	router.confirm_action = &amp;"ui_accept"
+	router.cancel_action = &amp;"ui_cancel"
+	router.move_up_action = &amp;"ui_up"
+	router.move_down_action = &amp;"ui_down"
+	# 鼠标链路默认关闭。这个例子只用键盘；想用鼠标时取消下一行的注释：
+	# router.mouse_input_enabled = true
+
+	var context: MenuContext = controller.context
+	context.register_page_action(&amp;"root", &amp;"settings", _on_open_settings)
+	context.register_page_action(&amp;"root", &amp;"sound", _on_toggle_sound)
+	context.register_page_action(&amp;"root", &amp;"quit", _on_quit)
+	context.register_page_action(&amp;"settings", &amp;"back", _on_back)
+
+
+func _on_open_settings(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	return MenuResult.push(&amp;"settings")
+
+
+func _on_toggle_sound(_context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	var session: MenuSession = controller.stack.get_active_session()
+	var next_enabled: bool = not bool(entry.value)
+	entry.metadata[&amp;"value_text"] = "开启" if next_enabled else "关闭"
+	session.set_entry_value(entry.id, next_enabled)
+	return MenuResult.none()
+
+
+func _on_back(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	return MenuResult.pop()
+
+
+func _on_quit(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	get_tree().quit()
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <h3 id="script-init">初始化放在哪里</h3>
+  <p><code>auto_setup</code> 关掉后，由 <code>Main</code> 在 <code>_ready()</code> 里调用一次 <code>controller.setup()</code>。它返回是否成功：节点引用没填对、页面 id 冲突之类的问题会让它返回 <code>false</code>，这时直接退出即可。成功后 <code>controller.context</code> 和 <code>controller.stack</code> 才可用。输入动作和处理器都在初始化之后设，这样出错时不会对半初始化的对象动手。</p>
+  <p>如果保持 <code>auto_setup</code> 开启，控制器会在自己的 <code>_ready()</code> 里先调用 <code>setup()</code>，早于父节点 <code>Main</code> 的 <code>_ready()</code>；之后在 <code>Main</code> 里再填动作和注册处理器也能工作。这里让它关掉，只是想让“初始化、设输入、注册处理器”都在明面上。已经初始化过再调 <code>setup()</code> 会直接返回 <code>true</code>。</p>
+
+  <h3 id="script-input">输入动作不是自动的</h3>
+  <p>路由器的每个动作槽位默认是空的，不会偷偷回退到 <code>ui_accept</code> 之类。所以脚本里明确把确认、取消、上、下指到 <code>ui_accept</code>、<code>ui_cancel</code>、<code>ui_up</code>、<code>ui_down</code>。左右没填，所以按左右没有反应，这个菜单不需要。<code>ui_*</code> 是 Godot 项目自带的输入动作，键盘和手柄都能触发；如果你的项目改过这些动作，以你的映射为准。</p>
+
+  <h3 id="script-handler">处理器里在做什么</h3>
+  <ul>
+    <li><code>_on_open_settings</code> 不碰任何状态，只返回 <code>MenuResult.push(&amp;"settings")</code>。切页由栈根据返回值完成；处理器里不要自己再调 <code>stack.push_page()</code>。</li>
+    <li><code>_on_toggle_sound</code> 拿到当前会话，算好新值；先改 <code>entry.metadata[&amp;"value_text"]</code>，再 <code>session.set_entry_value(entry.id, next_enabled)</code>。设置方法会通知展示器，视图于是用新的显示文字重画。只调 <code>set_entry_value()</code> 而不改 <code>value_text</code> 的话，右侧还会是旧文字。</li>
+    <li><code>_on_back</code> 返回 <code>MenuResult.pop()</code>，栈弹掉设置页，根页重新成为栈顶。设置页里按取消键也是同样的弹出效果，即使没有给取消单独写处理器。</li>
+    <li><code>_on_quit</code> 直接结束游戏，然后返回 <code>none()</code>。返回值仍要有，哪怕进程马上就没了。</li>
+  </ul>
+
+  <h2 id="run">运行起来试一遍</h2>
+  <ol class="flow">
+    <li>保存场景，按 <kbd>F6</kbd> 运行当前场景；如果把它设成了主场景，也可以按 <kbd>F5</kbd>。</li>
+    <li>用上下键移动高亮。若移动或确认没反应，先检查路由器四个 <code>*_action</code> 是否真的在 <code>_ready()</code> 里设上了，以及在「项目设置 → 输入映射」里 <code>ui_accept</code> 这些动作是否还在。</li>
+    <li>在「设置」上按确认，界面换成设置页的「返回」。按确认或取消，回到根页，焦点还停在「设置」上。</li>
+    <li>在「音效」上按确认，右侧文字在「开启」「关闭」之间切换。这个值存在会话里，不是写回场景里的 <code>value</code>。</li>
+    <li>在根页按取消：没反应是预期行为。想允许取消退出，就给根页的取消单独写逻辑，比如监听栈信号或在处理器里调用 <code>get_tree().quit()</code>；插件不会替根页决定这件事。</li>
+  </ol>
+
+  <h2 id="mouse">这个例子里怎么用鼠标</h2>
+  <p>默认状态下鼠标不做任何事：悬停不移动焦点，左键不激活条目。要让鼠标和键盘都能用，在初始化之后把路由器上的开关打开：</p>
+
+  <figure class="code-block">
+    <figcaption>把鼠标链路一起打开（仍是同一份 main_menu.gd）</figcaption>
+<pre><code>	router.mouse_input_enabled = true</code></pre>
+  </figure>
+
+  <p>这之后，鼠标悬停在条目上会移动焦点，左键会激活条目；键盘和手柄的行为不受影响。也可以在检查器里勾选同一个属性。鼠标的操作同样会先过焦点和可用性检查，被禁用的条目点了不会提交，而是得到一次 <code>ENTRY_DISABLED</code> 拒绝。想临时把整个路由器停掉（包括键盘），用的是另一个属性 <code>enabled</code>；只关鼠标不用动它。完整的输入规则见<a href="input.html">输入、焦点与鼠标</a>。</p>
+
+  <h2 id="notes">几个值得留意的地方</h2>
+  <ul>
+    <li><strong>“音效”条目的 <code>kind = toggle</code> 不会自动切换。</strong>插件没有“遇到 toggle 就取反”的规则，是 <code>_on_toggle_sound</code> 在改值。想换别的 kind 名字也行，处理器不看它。</li>
+    <li><strong>视图只负责显示。</strong>默认视图把 <code>value_text</code> 放在条目右侧；它不会替你改任何值，也不会自己响应点击。</li>
+    <li><strong>场景里的值只是初始值。</strong>运行时改的是会话里的 <code>MenuEntryState</code>；想恢复初始状态，可以重建会话，办法在<a href="sessions.html">下一章</a>。</li>
+    <li><strong>两页之间的切换会保留设置页会话。</strong><code>MenuPage.reuse_session</code> 默认是 <code>true</code>，再次进入同名页面通常复用上次的会话。这个例子的设置页只有「返回」，所以看不出差别；有自己的开关或输入框时就很明显，详见<a href="sessions.html#reuse">会话复用</a>。</li>
+  </ul>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="concepts.html"><span class="dir-label">上一页</span><span class="title">核心对象与数据流</span></a>
+    <a class="next" href="sessions.html"><span class="dir-label">下一页</span><span class="title">页面、会话与条目状态</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

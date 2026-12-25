@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>独立场景的子菜单 · MenuBox 使用手册</title>
+<meta name="description" content="用 MenuSceneHost 把独立场景作为子菜单：父场景怎么摆、子场景要求、三种登记来源、FROZEN 与 INPUT_ONLY、遮罩和返回数据。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="submenus">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html" aria-current="page"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">场景子菜单 · 第 13 章</p>
+  <h1>独立场景的子菜单</h1>
+  <p class="lead">设置面板、详情页、确认框往往比一页列表复杂，做成独立场景更好维护。子菜单场景有自己的节点、脚本、动画和展示器，但和根菜单共用同一个 <code>MenuStack</code> 与 <code>MenuContext</code>：压入时叠在上面，返回时把数据交回下层。</p>
+</header>
+
+<section >
+  <h2 id="when">它和普通页面差在哪</h2>
+  <p>普通的 <code>MenuPage</code> 是一组条目，一页页替换同一个展示器的内容。场景子菜单则是一整棵独立的 <code>Control</code> 子树：它自带展示器，盖在父界面之上，打开时把下面的输入隔开，关闭后回到原来的页面。适合这些情况：</p>
+  <ul>
+    <li>多级子菜单：根页 → 设置 → 高级选项，每一层都有自己的布局。</li>
+    <li>设置面板、详情页、确认框，或者带背景动画的暂停菜单。</li>
+    <li>需要一直显示在旁边、随选择变化的常驻面板（下一章讲）。</li>
+  </ul>
+  <p>子菜单的来源不限于打包的 <code>.tscn</code>：也可以借用场景里已经摆好的节点树，或交给工厂在需要时新建。</p>
+</section>
+
+<section >
+  <h2 id="parent">父场景：加一个 MenuSceneHost</h2>
+  <p>父界面除了原来的路由器、展示器和控制器，再多一个 <code>MenuSceneHost</code>，并给它一个铺满根界面的 <code>BaseLayer</code>。控制器要把 <code>scene_host</code> 指向宿主，<code>setup()</code> 时宿主才会附着、接管页面。</p>
+  <figure class="code">
+    <figcaption>父场景的节点树</figcaption>
+<pre><code>MenuRoot（Control，挂 main_menu.gd，铺满）
+├── BaseLayer（Control，整个根界面的内容都放这里）
+│   └── Entries（VBoxContainer，根菜单条目）
+├── MenuSceneHost（Control，铺满，盖在 BaseLayer 之上）
+├── MenuInputRouter
+├── MenuPresenter            view_container = BaseLayer/Entries
+└── MenuController           auto_setup 关闭，initial_page_id = root
+    │                        presenter / router / scene_host 都指向对应节点
+    └── Pages
+        └── RootPage         MenuPage，page_id = root
+            ├── Settings     MenuEntry，entry_id = settings，label = 设置
+            └── Quit         MenuEntry，entry_id = quit，label = 退出</code></pre>
+  </figure>
+  <p>检查器里把 <code>MenuSceneHost.base_layer</code> 指向 <code>BaseLayer</code>。这个引用要包含<strong>整个根界面</strong>，不能只填条目容器：宿主暂停下层时暂停的是 <code>base_layer</code> 整棵子树，留空的话它会退而使用展示器的容器，此时标题、背景动画等不在其中的控件就不会停。子菜单登记可以填在宿主的 <code>Submenus</code> 数组里，也可以像下面这样用代码登记。下面这个父脚本把设置场景登记为 <code>settings</code>，并处理打开、保存返回、取消返回和退出：</p>
+  <figure class="code">
+    <figcaption>main_menu.gd：登记设置场景，打开它，并接住返回的数据</figcaption>
+<pre><code>extends Control
+
+const SETTINGS_SCENE: PackedScene = preload("res://menus/settings.tscn")
+
+@onready var controller: MenuController = $MenuController
+@onready var host: MenuSceneHost = $MenuSceneHost
+
+
+func _ready() -&gt; void:
+    host.base_layer = $BaseLayer
+    if not host.register_submenu(&amp;"settings", SETTINGS_SCENE):
+        return
+    if not controller.setup():
+        return
+    var context: MenuContext = controller.context
+    context.register_page_action(&amp;"root", &amp;"settings", _on_open_settings)
+    context.register_page_action(&amp;"root", &amp;"quit", _on_quit)
+    context.register_page_action(&amp;"settings", &amp;"confirm", _on_confirm_settings)
+    context.register_page_action(&amp;"settings", &amp;"cancel", _on_cancel_settings)
+    controller.stack.submenu_returned.connect(_on_submenu_returned)
+
+
+func _on_open_settings(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    return MenuResult.push(&amp;"settings", {"from": &amp;"root"})
+
+
+func _on_confirm_settings(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    var session: MenuSession = controller.stack.get_active_session()
+    return MenuResult.pop({"volume": int(session.get_entry(&amp;"volume").value)})
+
+
+func _on_cancel_settings(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    return MenuResult.cancel_requested({"saved": false})
+
+
+func _on_quit(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    get_tree().quit()
+    return MenuResult.none()
+
+
+func _on_submenu_returned(
+    child_page_id: StringName,
+    _child_session: MenuSession,
+    _parent_session: MenuSession,
+    return_value: Variant,
+    cancelled: bool,
+) -&gt; void:
+    if child_page_id == &amp;"settings":
+        print("设置页关闭，取消：", cancelled, "，结果：", return_value)</code></pre>
+  </figure>
+  <p>注意所有页面的动作仍然注册在<strong>父控制器</strong>的同一个 <code>context</code> 上：<code>&amp;"settings"</code> 只是动作路由里的页面 id，处理函数写在父脚本里。子场景脚本不需要自己创建 <code>MenuContext</code> 或 <code>MenuStack</code>。如果某个子菜单只显示信息、不需要业务动作，那么子场景里只提供 <code>MenuPage</code> 和展示器就够了，不必在父脚本注册它的条目。</p>
+</section>
+
+<section >
+  <h2 id="child">子场景：一个匹配的 MenuPage 加展示器</h2>
+  <figure class="code">
+    <figcaption>settings.tscn 的节点树</figcaption>
+<pre><code>SettingsScene（Control，挂 settings_scene.gd）
+├── TitleLabel
+├── Entries（VBoxContainer）
+├── ValueLabel
+├── MenuPresenter            view_container = Entries
+└── SettingsPage             MenuPage，page_id = settings，reuse_session = true
+    ├── Volume               entry_id = volume，kind = slider，value = 60，value_text = 60%
+    ├── Music                entry_id = music，kind = check_button，value = true
+    ├── Confirm              entry_id = confirm，label = 保存并返回
+    └── Cancel               entry_id = cancel，label = 取消并返回</code></pre>
+  </figure>
+  <p>结构上有几条硬要求，宿主会逐项核对：</p>
+  <ul>
+    <li>场景根是 <code>Control</code> 或它的子类；</li>
+    <li>整个子场景里<strong>恰好有一个</strong> <code>MenuPage</code>，<code>page_id</code> 必须等于登记时用的 id；多了或对不上，压入都会失败；</li>
+    <li>至少有一个可绑定的 <code>MenuPresenter</code>。可以有多个，宿主都会自动收集，并分别对每个展示器调用 <code>bind_session(stack, session, controller.router, presenter.view_container)</code>，即把它们都固定到这一层的会话上。</li>
+  </ul>
+  <p>上面的滑条和开关沿用上一章的设定，由原生视图按 <code>kind</code> 接管，用户在控件里改的值直接写回本层会话；Confirm 和 Cancel 是普通按钮。如果暂不引入原生视图，这两项就只是普通条目，需要你另行注册动作来改值，确认处理器读取值的方式不变。子场景内部的标题、标签动画、背景和其他按钮都由它自己的脚本管理，插件不限制布局。</p>
+  <p>想给子页传初始数据，在子场景里接 <code>MenuPage.session_created(session, payload)</code>。它在会话新建时发出，<code>payload</code> 就是父页 <code>MenuResult.push(&amp;"settings", {...})</code> 里带的东西：</p>
+  <figure class="code">
+    <figcaption>settings_scene.gd：接收父级传来的 payload</figcaption>
+<pre><code>extends Control
+
+@onready var page: MenuPage = $SettingsPage
+
+
+func _ready() -&gt; void:
+    page.session_created.connect(_on_session_created)
+
+
+func _on_session_created(session: MenuSession, payload: Variant) -&gt; void:
+    if payload is Dictionary and payload.has("volume"):
+        var value: int = int(payload["volume"])
+        session.set_entry_value(&amp;"volume", value)
+        session.get_entry(&amp;"volume").metadata[&amp;"value_text"] = "%d%%" % value
+        session.upsert_entry(session.get_entry(&amp;"volume"))</code></pre>
+  </figure>
+  <p>这里的 <code>upsert_entry</code> 是为了在值恰好相同时也能刷新 <code>value_text</code>。一般情况下先改 <code>metadata</code>，再 <code>set_entry_value()</code> 即可，和普通页面的写法一致。</p>
+</section>
+
+<section >
+  <h2 id="register">登记：场景、固定节点、工厂三个入口</h2>
+  <p>推荐在 <code>controller.setup()</code> 前完成登记，或者直接填宿主的 <code>Submenus</code> 数组。宿主附着后也可以继续登记，新登记会立刻写入当前上下文；常驻页面还会马上建立预览。</p>
+  <figure class="code">
+    <figcaption>三种来源的登记方式</figcaption>
+<pre><code># 打包场景。省略后两个参数时：完全冻结父层（FROZEN）、弹出层（POPUP）
+if not host.register_submenu(&amp;"settings", SETTINGS_SCENE):
+    return
+
+# 打包场景，但只隔输入，让下面的背景动画继续运行
+if not host.register_submenu(&amp;"pause", PAUSE_SCENE, MenuSceneRegistration.ParentMode.INPUT_ONLY):
+    return
+
+# 借用一个已经实例化的节点树，做为弹出层
+if not host.register_submenu_node(&amp;"inventory", $InventoryRoot):
+    return
+
+# 借用固定节点，并让它成为始终可见的常驻面板（下一章详讲）
+if not host.register_submenu_node(
+    &amp;"equipment",
+    $EquipmentRoot,
+    MenuSceneRegistration.ParentMode.FROZEN,
+    MenuSceneRegistration.DisplayMode.PERSISTENT,
+):
+    return
+
+# 工厂：需要新实例时才调用，必须返回一棵新创建、尚未入树的 Control 节点树
+if not host.register_submenu_factory(&amp;"upgrade", _build_upgrade_panel):
+    return</code></pre>
+  </figure>
+  <p><strong>登记要求</strong>：<code>page_id</code> 非空；至少一种来源有效；不能和控制器里已有的普通页面 id 或其他登记重复；同一个固定节点只能登记一次。一个登记同时给了多种来源时，优先工厂，其次固定节点，最后打包场景——不建议这么写，只填一种最清楚。登记成功后，宿主附着时会把页面写入上下文，<code>MenuStack</code> 收到指向它的 <code>push</code> 时就能通过 <code>MenuContext.create_session()</code> 拿到宿主创建的会话（场景子页不调用普通页面的 <code>MenuPage.create_session()</code>）。</p>
+  <ul>
+    <li><strong>打包场景</strong>：第一次需要时才实例化。</li>
+    <li><strong>工厂</strong>：只在需要新实例时调用，返回的节点由宿主接管、释放时销毁。工厂返回 <code>null</code> 或不是节点，这次压入会被拒绝。</li>
+    <li><strong>固定节点</strong>：由你预先实例化，本来可以在宿主下，也可以在场景树别的节点下。宿主<em>借用而不拥有</em>它，接管时记下原来的父节点、同级顺序、可见性和处理模式，注销或卸载时原样归还。宿主释放自己创建的实例时，不会误删这个预放节点。</li>
+  </ul>
+  <p>无论来源如何，压入时都会核对结构：根是 <code>Control</code>、恰好一个匹配的 <code>MenuPage</code>、至少一个展示器。任一条件失败，这次 <code>push</code> 会被拒绝，当前菜单和栈保持不变；宿主自己创建的失败实例会被清理，调试器里能看到 <code>push_error</code> 的原因。</p>
+  <p>管理方法：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>unregister_submenu(page_id)</code></td><td>页面没有活动层、也没有空闲的弹出式缓存时返回 <code>true</code>；仍有活动层时返回 <code>false</code>。常驻页空闲时也能注销，注销会结束预览并归还或释放它，下次登记再重新建立。</td></tr>
+        <tr><td><code>detach()</code></td><td>只在没有子层处于活动状态时成功；卸载会归还借用的节点，并释放托管的弹出式实例。</td></tr>
+        <tr><td><code>get_layer_count(page_id)</code></td><td>活动层、空闲的弹出式缓存、常驻预览三者数量之和。</td></tr>
+        <tr><td><code>get_layer_root(session)</code></td><td>某个会话对应的层根 <code>Control</code>。</td></tr>
+        <tr><td><code>get_layer_session(page_id)</code></td><td>该页当前活动或保留的会话；常驻页空闲时也拿得到。</td></tr>
+        <tr><td><code>get_input_blocker()</code></td><td>宿主放置的输入拦截层；仅特殊布局需要调整层级时使用。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section >
+  <h2 id="layers">压入后：下面发生了什么</h2>
+  <p>每压入一个托管的子页，新的场景根显示出来，并且只有它的会话在共享栈顶。方向、确认、取消和鼠标都只作用于它；下面的视图还在，但收不到输入，宿主会自动放输入拦截层，不用你自己加遮罩按钮。</p>
+  <p>下层的暂停方式由<strong>最上面那个场景子页</strong>登记时的 <code>parent_mode</code> 决定，并统一应用到下面的场景层和 <code>base_layer</code>。宿主提供两种：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th><code>ParentMode</code></th><th>下层状态</th><th>适合</th></tr></thead>
+      <tbody>
+        <tr><td><code>FROZEN</code>（默认）</td><td>保持可见，但场景根的处理模式设为 <code>PROCESS_MODE_DISABLED</code>。动画、<code>Tween</code>、计时器和节点输入都停。恢复显示时还原原来的处理模式。</td><td>设置面板、对话框、暂停菜单；不希望背景继续动。</td></tr>
+        <tr><td><code>INPUT_ONLY</code></td><td>保持可见并继续原来的处理，但输入被拦截层和栈顶层隔离，不能操作下层菜单。</td><td>背景仍要播放的场景，例如暂停时的动态背景。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>根控制器的 <code>controller.presenter</code> 会被宿主固定到栈顶最近的普通页面会话（没有场景层时就是普通顶层）。最上面是场景子页时，根展示器会被隐藏或清空，免得根视图抢显示；子页自己的展示器固定在自己的会话上。弹回根页后，根展示器重新跟随根会话，原来的焦点和条目状态还在。</p>
+  <p><strong>不属于 <code>base_layer</code> 的 <code>Control</code> 不会被宿主暂停。</strong>标题、截图、背景等如果没放进 <code>BaseLayer</code>，就要么移进去，要么在自己的脚本里根据宿主信号开关处理。宿主会在活动层切换时发这些信号：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>信号</th><th>参数</th><th>时机</th></tr></thead>
+      <tbody>
+        <tr><td><code>layer_activated</code></td><td><code>page_id, scene_root, session</code></td><td>托管子菜单成为最上面一层。</td></tr>
+        <tr><td><code>layer_deactivated</code></td><td><code>page_id, scene_root, session</code></td><td>它不再是活动层（被盖住或离开）。</td></tr>
+        <tr><td><code>layer_released</code></td><td><code>page_id, scene_root</code></td><td>弹出层被真正释放时；会保留缓存的 <code>reuse_session = true</code> 不会发。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="code">
+    <figcaption>设置父层遮罩浓度，并在子菜单进出时做业务处理</figcaption>
+<pre><code>func _ready() -&gt; void:
+    # ... 省略 base_layer 与登记、setup ...
+    host.parent_dim_opacity = 0.5
+    host.layer_activated.connect(_on_layer_activated)
+    host.layer_deactivated.connect(_on_layer_deactivated)
+
+
+func _on_layer_activated(page_id: StringName, _scene_root: Control, _session: MenuSession) -&gt; void:
+    # 这里可以做界面外的业务：暂停背景音乐、记录打开日志等
+    print("进入子菜单：", page_id)
+
+
+func _on_layer_deactivated(page_id: StringName, _scene_root: Control, _session: MenuSession) -&gt; void:
+    print("离开子菜单：", page_id)</code></pre>
+  </figure>
+  <p><code>parent_dim_opacity</code> 控制父层黑色遮罩的浓度，范围 <code>0.0</code> 到 <code>1.0</code>：<code>0.0</code> 不暗化，<code>0.5</code> 是半透明黑，<code>1.0</code> 是不透明纯黑，检查器里也能调。遮罩只在最上方是场景子页时显示，随弹层、返回和释放自动同步；<code>FROZEN</code> 和 <code>INPUT_ONLY</code> 都能用。它只管显示，不会改父层的 <code>modulate</code>、暂停状态或输入隔离，运行中改浓度会立刻生效。</p>
+</section>
+
+<section >
+  <h2 id="reuse">POPUP 层的保留与递归打开</h2>
+  <p>一般的场景子菜单使用 <code>DisplayMode.POPUP</code>：压栈时显示，离栈后隐藏。离开后是保留还是销毁，看该层 <code>MenuPage.reuse_session</code>：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th><code>reuse_session</code></th><th>弹出后</th><th>再次打开</th></tr></thead>
+      <tbody>
+        <tr><td><code>true</code>（默认）</td><td>隐藏并停止处理，留着当空闲缓存，不发 <code>layer_released</code>。空闲层按后进先出的顺序等着被取用。</td><td>优先取回一个空闲层，复用原场景或节点、原会话、原展示器。焦点、值、动画状态都在；<code>session_created</code> 不重发，新传的 payload 不会自动覆盖旧状态；工厂缓存命中时不会再次调用。</td></tr>
+        <tr><td><code>false</code></td><td>隐藏，发出 <code>layer_released</code>，释放这一层。</td><td>重新实例化场景或调用工厂，重建会话和展示器，回到初始状态。借用的固定节点不会被销毁，只回到空闲，下次还能复用同一棵节点树。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>同一页面正在活动时再次 <code>push</code> 同一个 <code>page_id</code>，不会占用或覆盖原来那一层：宿主会另实例化一个场景、另一个 <code>MenuPage</code> 和一个独立的会话。所以“设置里再次打开设置”这种递归可以一直继续，每一层都能分别取消、返回并带不同的数据，等它们依次弹出后，空闲层再按后进先出的顺序被下次打开取用。</p>
+  <span id="return"></span>
+  <p>父页拿返回值不必指望子层主动通知自己——父控制器连接 <code>stack.submenu_returned</code> 就行。子层返回 <code>MenuResult.pop(data)</code> 时 <code>cancelled</code> 为 <code>false</code>、<code>return_value</code> 为 <code>data</code>；返回 <code>cancel_requested(data)</code> 或直接按取消键时 <code>cancelled</code> 为 <code>true</code>。按取消键时如果子页没有任何处理器，栈会自动弹出并带 <code>cancelled = true</code>、<code>return_value = null</code>；如果子页有处理器却返回 <code>none()</code>，那就什么也不弹。普通页面也共用这个信号，所以最好用 <code>child_page_id</code> 过滤。</p>
+  <p>想做一个一直显示、离栈也不隐藏的面板，把登记时的显示模式改成 <code>PERSISTENT</code> 即可，区别见<a href="persistent.html">常驻面板与递归子菜单</a>。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="editor-preview.html"><span class="dir-label">上一页</span><span class="title">编辑器预览与外观</span></a>
+    <a class="next" href="persistent.html"><span class="dir-label">下一页</span><span class="title">常驻面板与递归子菜单</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

@@ -551,6 +551,7 @@ func test_playground_grid_skips_hidden_disabled_and_nonfocusable_entries() -> vo
 	var session: MenuSession = _get_controller(scene).stack.get_active_session()
 	var presenter: MenuPresenter = _get_presenter(scene)
 	var router: MenuInputRouter = _get_router(scene)
+	router.mouse_input_enabled = true
 	var view_b: MenuEntryViewDefault = presenter.get_view(&"cell_b") as MenuEntryViewDefault
 	var view_c: MenuEntryViewDefault = presenter.get_view(&"cell_c") as MenuEntryViewDefault
 	var view_d: MenuEntryViewDefault = presenter.get_view(&"cell_d") as MenuEntryViewDefault
@@ -673,6 +674,7 @@ func test_playground_actions_preserve_views_and_override_back() -> void:
 ## 禁用条目的悬停和点击被拒绝且不执行动作。
 func test_mouse_hover_click_and_disabled_presenter_feedback() -> void:
 	var scene: Control = _mount_scene()
+	_get_router(scene).mouse_input_enabled = true
 	var stack: MenuStack = _get_controller(scene).stack
 	var presenter: MenuPresenter = _get_presenter(scene)
 	var root_session: MenuSession = stack.get_active_session()
@@ -732,7 +734,8 @@ func test_mouse_input_toggle_with_real_scene() -> void:
 		presenter.get_view(&"open_settings") as MenuEntryViewDefault
 	)
 	var help_view: MenuEntryViewDefault = presenter.get_view(&"open_help") as MenuEntryViewDefault
-	expect_true(router.mouse_input_enabled, "真实场景默认允许鼠标操作")
+	expect_false(router.mouse_input_enabled, "真实场景默认关闭鼠标操作")
+	router.mouse_input_enabled = true
 	router.mouse_input_enabled = false
 	var feedback_before: String = _get_feedback(scene)
 	var rejection_before: String = _get_rejection(scene)

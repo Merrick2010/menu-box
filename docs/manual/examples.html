@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示例、演示与测试 · MenuBox 使用手册</title>
+<meta name="description" content="示例总入口、六个独立演示与三组旧示例分别看什么；怎么用编辑器运行和无头测试。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="examples">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html" aria-current="page"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">实战 · 第 15 章</p>
+  <h1>示例、演示与测试</h1>
+  <p class="lead">手册里的代码片段都是从这些方向拆出来的。真正上手时，建议先跑总入口，看一遍每个主题做成菜单是什么样，再回到对应章节改自己的场景。</p>
+</header>
+
+<section >
+  <h2 id="hub">从哪里开始看</h2>
+  <p>示例都在项目的 <code>res://scenes/examples/</code> 下。总入口是：</p>
+  <p><code>res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn</code></p>
+  <p>它按主题列出六个独立演示：输入与鼠标、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合业务。总入口里选一项会打开对应的场景；也可以直接在编辑器的文件系统里打开某个演示场景，按 <strong>F6</strong> 单独运行它，不必绕道总入口。运行项目默认进入的就是总入口。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>演示</th><th>场景路径（都在 <code>res://scenes/examples/</code> 下）</th><th>适合对照</th></tr></thead>
+      <tbody>
+        <tr><td>输入与鼠标开关</td><td><code>menu_input_demo/menu_input_demo.tscn</code></td><td>键盘、手柄和鼠标的差别；默认关闭鼠标时菜单的样子；打开 <code>mouse_input_enabled</code> 后悬停、点击和原生控件鼠标交互恢复。</td></tr>
+        <tr><td>全部导航与翻页</td><td><code>menu_navigation_demo/menu_navigation_demo.tscn</code></td><td>Layout、Linear、Grid、Spatial 四种方向策略，以及 Paged、Scrolling 两种只改显示窗口的策略。</td></tr>
+        <tr><td>原生控件与富文本</td><td><code>menu_native_demo/menu_native_demo.tscn</code></td><td>真实控件条目、<code>DisplayMode</code> 与 <code>[img]</code> 图标，以及按样式播放的确认、取消、禁用提示音。</td></tr>
+        <tr><td>皮肤与自定义视图</td><td><code>menu_skin_demo/menu_skin_demo.tscn</code></td><td>内置皮肤、自建 <code>MenuSkin</code> / <code>MenuEntryStyle</code>，继承基类的条目视图和预放、工厂、模板视图。</td></tr>
+        <tr><td>多级嵌套与暂停策略</td><td><code>menu_nested_demo/menu_nested_demo.tscn</code></td><td>独立场景子菜单、FROZEN 与 INPUT_ONLY、返回数据、递归层、常驻层等层级行为。</td></tr>
+        <tr><td>综合完整业务</td><td><code>menu_complete_demo/menu_complete_demo.tscn</code></td><td>把页面、动作、值、子菜单和皮肤串成一个连贯的小菜单，看它们怎样一起工作。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warm">
+    <p><strong>没有音频资源。</strong>插件只提供 <code>MenuSound</code> 资源和播放规则，不附带任何音频文件。原生控件演示里的提示音需要项目自备 <code>.wav</code> 并自己装配；没装配时静音是正常现象，不是插件坏了。装配方法见<a href="native.html#sound">提示音</a>。</p>
+  </div>
+</section>
+
+<section >
+  <h2 id="classic">保留下来的三组旧示例</h2>
+  <p>新演示之外，原先的三组示例继续保留，并且仍是很好的“最小读本”：</p>
+  <ul>
+    <li><code>res://scenes/examples/menu_box_test/menu_box_test.tscn</code>：普通菜单，包含多种条目类型和页面切换，适合第一次运行后对照节点看 <code>MenuController</code> 是怎样接展示器和输入路由器的。</li>
+    <li><code>res://scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn</code>：场景式子菜单的专题示例，有根到设置、档案到高级的多层，演示返回数据、取消、递归、<code>reuse_session = false</code>、背景动画继续的 <code>INPUT_ONLY</code>，以及鼠标开关。</li>
+    <li><code>res://scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn</code>：常驻可见的专题示例，角色选择带原位替换的焦点图标，右侧是预放的常驻装备栏，还有一个用工厂临时生成的强化弹层。对应<a href="persistent.html">常驻面板与递归子菜单</a>。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="run">运行和调试</h2>
+  <p>在编辑器里打开一个示例场景，按 <strong>F6</strong> 运行当前场景。要运行项目本身，直接按 F5；主场景是上面说的总入口。如果焦点不在菜单上，先点一下游戏窗口。默认没有开启菜单鼠标，键盘操作用箭头键加回车；具体绑了哪些键，打开示例的 <code>MenuInputRouter</code> 在检查器里看，或者读场景里对应控制器的脚本。</p>
+  <p>看行为时有两类信息最有帮助：一是在控制器脚本里临时 <code>print()</code> 栈深度、焦点和 <code>MenuResult</code>；二是连接栈的信号。比如在任意脚本里加 <code>controller.stack.action_rejected.connect(func(id, reason): print(id, " 被拒：", reason))</code>，就能看到某个操作为什么没生效。常见原因见<a href="troubleshooting.html">排查问题</a>。</p>
+</section>
+
+<section >
+  <h2 id="tests">用无头测试确认行为</h2>
+  <p>插件自带测试。它们不打开窗口，适合改完代码后确认没把别处弄坏。在项目根目录执行（PowerShell 或 bash 都可以）：</p>
+  <figure class="code">
+    <figcaption>运行全部测试</figcaption>
+<pre><code class="language-powershell"># 先在文件管理器里进入含有 project.godot 的项目根目录，再打开终端
+godot --headless --path . --script res://tests/run_tests.gd</code></pre>
+  </figure>
+  <p>如果 <code>godot</code> 不在 PATH 里，把开头的 <code>godot</code> 换成编辑器可执行文件的完整路径。测试覆盖：条目状态与会话、结果类型、导航策略、展示器、输入路由器、普通菜单集成、场景子菜单的冻结与返回、递归、释放、鼠标、遮罩、闭锁键盘、皮肤查找、Deltarune、样式对面板和文字的覆盖、图标焦点、固定节点与工厂、常驻预览刷新，以及各个演示场景。新增功能时，按同样的方式在 <code>res://tests/cases/</code> 下补一个 <code>test_*.gd</code> 即可。</p>
+</section>
+
+<section >
+  <h2 id="own">照着手册搭自己的菜单</h2>
+  <p>不打算从示例改的话，最小的一条路是这样的：</p>
+  <ol>
+    <li>启用插件，按照<a href="getting-started.html">最小可运行菜单</a>摆好节点，先让根页能用键盘上下和确认。</li>
+    <li>打开一个“设置”类页面：给条目改 <code>entry_id</code>、<code>label</code>、<code>kind</code> 和初始值，在脚本里注册处理函数并返回 <code>MenuResult</code>。</li>
+    <li>值读写统一走 <code>MenuSession</code> 的方法。要改右侧文字，改 <code>metadata[&amp;"value_text"]</code> 后调用 <code>upsert_entry()</code>，别直接改场景里的 <code>MenuEntry</code> 节点。</li>
+    <li>需要鼠标时，在设置好控制器之后把 <code>controller.router.mouse_input_enabled</code> 设为 <code>true</code>；不需要就保持默认的关闭。</li>
+    <li>觉得默认外观不合适，再把 <code>MenuSkin</code> 或自己的条目视图换上去。最后才考虑多场景子菜单和常驻面板——普通页面先跑通。</li>
+  </ol>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="persistent.html"><span class="dir-label">上一页</span><span class="title">常驻面板与递归子菜单</span></a>
+    <a class="next" href="troubleshooting.html"><span class="dir-label">下一页</span><span class="title">排查问题</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

@@ -356,6 +356,7 @@ func test_layout_follows_hbox_and_skips_disabled_controls() -> void:
 	_press_key(fixture, KEY_LEFT)
 	_expect_focus(fixture, &"last")
 	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
+	router.mouse_input_enabled = true
 	expect_true(router.focus_entry(&"disabled"), "指针可请求聚焦任意存在的条目")
 	_expect_focus(fixture, &"last")
 	expect_true(router.focus_entry(&"first"), "指针可直接聚焦启用条目")

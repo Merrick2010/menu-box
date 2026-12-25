@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 速查 · MenuBox 使用手册</title>
+<meta name="description" content="MenuBox 各主要类的属性、方法、信号与枚举，供查阅；含 RejectionReason、MenuResult.Kind 与导航策略的导出字段。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="api">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html" aria-current="page"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">参考 · 第 17 章</p>
+  <h1>API 速查</h1>
+  <p class="lead">这一页按类列出公开成员，方便写到一半回来查名字和参数。讲解、行为和示例在前面的章节，这里只放签名和必要的短注。签名以插件源码为准，省略了方法体与内部辅助函数。</p>
+</header>
+
+<section >
+  <h2 id="conventions">读法</h2>
+  <ul>
+    <li>类名是插件的全局 <code>class_name</code>，脚本里直接写类名即可，不需要 <code>preload</code> 脚本。资源文件（皮肤、提示音、节点场景）仍按 <code>res://addons/menu_box/…</code> 的路径加载。</li>
+    <li><code>@export</code> 表示检查器里可设、也可在代码里赋值；<code>signal</code> 用 <code>.connect()</code> 连接。</li>
+    <li>信号中的 <code>reason</code> 类型是 <code>MenuResult.RejectionReason</code>；页面 id 和条目 id 都是 <code>StringName</code>。</li>
+    <li>带默认值的参数可以省略。<code>Variant = null</code> 表示接受任意类型，缺省为空。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="controller">MenuController、MenuPage、MenuEntry</h2>
+  <h3 id="api-controller">MenuController <span class="api-kind">Node</span></h3>
+  <p>一个菜单的装配点。负责创建 <code>MenuContext</code>、<code>MenuStack</code>，收集页面，把展示器绑到栈上，并把输入路由器和场景宿主接起来。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/components/menu_controller.gd</figcaption>
+<pre><code>class_name MenuController
+extends Node
+
+signal setup_completed
+
+@export var initial_page_id: StringName
+@export var auto_setup: bool = true
+@export var router: MenuInputRouter
+@export var presenter: MenuPresenter
+@export var scene_host: MenuSceneHost
+@export var preview_in_editor: bool = true
+
+var context: MenuContext
+var stack: MenuStack
+var pages: Dictionary[StringName, MenuPage]
+
+func setup() -&gt; bool
+func is_setup() -&gt; bool
+func get_page(page_id: StringName) -&gt; MenuPage
+func refresh_editor_preview() -&gt; void</code></pre></figure>
+  <p><code>auto_setup = true</code> 时在 <code>_ready()</code> 里自动调用 <code>setup()</code>；关闭后要自己调。已初始化时再次调用 <code>setup()</code> 直接返回 <code>true</code>。只初始化不会替你选择首页：配置 <code>initial_page_id</code>，或者在 <code>setup()</code> 成功后自行 <code>push_page()</code>。</p>
+
+  <h3 id="api-page">MenuPage <span class="api-kind">Node</span></h3>
+  <p>描述一个页面：它的条目、初始焦点、导航策略和会话缓存策略。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/components/menu_page.gd</figcaption>
+<pre><code>class_name MenuPage
+extends Node
+
+signal session_created(session: MenuSession, payload: Variant)
+
+@export var page_id: StringName
+@export var initial_focus_id: StringName
+@export var navigation_policy: NavigationPolicy
+@export var reuse_session: bool = true
+
+func create_session(context: MenuContext, payload: Variant = null) -&gt; MenuSession
+func get_cached_session() -&gt; MenuSession
+func invalidate() -&gt; void</code></pre></figure>
+  <ul>
+    <li><code>session_created</code> 只在<strong>新建</strong>会话时发出；命中缓存不会再发，新的 payload 会被忽略。</li>
+    <li><code>invalidate()</code> 只丢弃页面持有的缓存引用，不会移除栈中正在使用的会话。</li>
+  </ul>
+
+  <h3 id="api-entry">MenuEntry <span class="api-kind">Node</span></h3>
+  <p>写在场景里的条目初始数据。运行时不要直接改它，改会话里的 <code>MenuEntryState</code>。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/components/menu_entry.gd</figcaption>
+<pre><code>class_name MenuEntry
+extends Node
+
+@export var entry_id: StringName
+@export var kind: StringName = &amp;"button"
+@export var view_scene: PackedScene
+@export var value: Variant
+@export var label: String
+@export var value_text: String
+@export var is_enabled: bool = true
+@export var is_visible: bool = true
+@export var can_focus: bool = true
+@export var position: Vector2 = Vector2.ZERO
+@export var extra: Dictionary
+
+func to_state() -&gt; MenuEntryState</code></pre></figure>
+  <p><code>label</code>、<code>value_text</code> 非空时分别写入状态的 <code>metadata[&amp;"label"]</code>、<code>metadata[&amp;"value_text"]</code>；<code>extra</code> 的键转成 <code>StringName</code> 后合并进 <code>metadata</code>；<code>kind</code> 为空时取 <code>&amp;"button"</code>。</p>
+</section>
+
+<section >
+  <h2 id="data">数据：状态、视图快照与会话</h2>
+
+  <h3 id="api-entry-state">MenuEntryState <span class="api-kind">RefCounted</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_entry_state.gd</figcaption>
+<pre><code>class_name MenuEntryState
+extends RefCounted
+
+var id: StringName
+var kind: StringName
+var is_enabled: bool
+var is_visible: bool
+var can_focus: bool
+var value: Variant
+var position: Vector2
+var metadata: Dictionary[StringName, Variant]
+var view_scene: PackedScene
+var view_rect: Rect2
+
+func _init(id: StringName = &amp;"", kind: StringName = &amp;"button", value: Variant = null)</code></pre></figure>
+  <p><code>view_rect</code> 是展示器写回的实际视图矩形，业务不要设置它。构造出的状态还要填 <code>is_enabled</code>、<code>is_visible</code>、<code>can_focus</code> 和需要的 <code>metadata</code>；用 <code>MenuEntry.to_state()</code> 得到的则已经填好。</p>
+
+  <h3 id="api-view-state">MenuEntryViewState <span class="api-kind">RefCounted</span></h3>
+  <p>每次传给视图的只读快照。字段来自条目状态，加上当前是否聚焦、是否可用（要画成禁用样子）和是否处于编辑器预览。</p>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/views/menu_entry_view_state.gd</figcaption>
+<pre><code>class_name MenuEntryViewState
+extends RefCounted
+
+var entry_id: StringName
+var kind: StringName
+var label: String
+var value_text: String
+var value: Variant
+var position: Vector2
+var can_focus: bool
+var visible: bool
+var metadata: Dictionary[StringName, Variant]   # 浅拷贝
+var focused: bool
+var enabled: bool
+var using_preview: bool</code></pre></figure>
+  <p><code>label</code> 和 <code>value_text</code> 已经解析：有对应 metadata 键时用它，否则标题回退为条目 id、值文字回退为 <code>str(value)</code>。给视图的自定义数据（图标、角标等）也从 <code>metadata</code> 读。</p>
+
+  <h3 id="api-state">MenuState <span class="api-kind">RefCounted</span></h3>
+  <p>一个页面的全部运行时条目与焦点 id，通常通过 <code>session.state</code> 访问。</p>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_state.gd</figcaption>
+<pre><code>class_name MenuState
+extends RefCounted
+
+var page_id: StringName
+var entries: Array[MenuEntryState]
+var focus_id: StringName
+
+func find_entry(entry_id: StringName) -&gt; MenuEntryState
+func get_entry_ids() -&gt; Array[StringName]
+func get_focused_entry() -&gt; MenuEntryState
+func can_focus_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -&gt; bool
+func has_valid_focus(allow_disabled_focus: bool = false) -&gt; bool
+func set_focus(entry_id: StringName, allow_disabled_focus: bool = false) -&gt; bool
+func ensure_valid_focus(anchor_index: int = -1, allow_disabled_focus: bool = false) -&gt; void
+func replace_entries(entries: Array[MenuEntryState], allow_disabled_focus: bool = false) -&gt; bool
+func upsert_entry(entry: MenuEntryState, allow_disabled_focus: bool = false) -&gt; bool
+func remove_entry(entry_id: StringName, allow_disabled_focus: bool = false) -&gt; bool</code></pre></figure>
+  <p>业务改数据请走 <code>MenuSession</code> 的方法（它们会通知展示器）；直接改这里的数组、字典或字段不会触发界面更新。</p>
+
+  <h3 id="api-session">MenuSession <span class="api-kind">RefCounted</span></h3>
+  <p>一页运行中的逻辑。处理意图、修改条目状态并发出信号。</p>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_session.gd</figcaption>
+<pre><code>class_name MenuSession
+extends RefCounted
+
+signal changed()
+signal focus_changed(previous_id: StringName, current_id: StringName)
+signal action_rejected(entry_id: StringName, reason: MenuResult.RejectionReason)
+
+var state: MenuState
+var policy: NavigationPolicy
+
+func handle_intent(intent: MenuIntent) -&gt; MenuResult
+func get_entry(entry_id: StringName) -&gt; MenuEntryState
+func get_focused_entry() -&gt; MenuEntryState
+func set_entry_enabled(entry_id: StringName, enabled: bool) -&gt; bool
+func set_entry_visible(entry_id: StringName, visible: bool) -&gt; bool
+func set_entry_focusable(entry_id: StringName, focusable: bool) -&gt; bool
+func set_entry_value(entry_id: StringName, value: Variant) -&gt; bool
+func set_entry_position(entry_id: StringName, position: Vector2) -&gt; bool
+func replace_entries(entries: Array[MenuEntryState]) -&gt; bool
+func upsert_entry(entry: MenuEntryState) -&gt; bool
+func remove_entry(entry_id: StringName) -&gt; bool
+func set_focus(entry_id: StringName) -&gt; bool
+func refresh_focus() -&gt; void</code></pre></figure>
+  <p><code>set_entry_value()</code> 值没变时不会发信号。其余修改方法在条目不存在时返回 <code>false</code>，成功后发出 <code>changed</code>（焦点变化时还会有 <code>focus_changed</code>）。<code>set_focus(&amp;"")</code> 清空焦点。</p>
+</section>
+
+<section >
+  <h2 id="stack">MenuStack、MenuResult、MenuIntent</h2>
+  <h3 id="api-stack">MenuStack <span class="api-kind">RefCounted</span></h3>
+  <p>唯一的会话栈。所有切换页面、替换页面、返回和取消最终都在这里发生。通过 <code>controller.stack</code> 取得。</p>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_stack.gd</figcaption>
+<pre><code>class_name MenuStack
+extends RefCounted
+
+signal changed()
+signal active_session_changed(previous_session: MenuSession, current_session: MenuSession)
+signal focus_changed(previous_id: StringName, current_id: StringName)
+signal action_rejected(entry_id: StringName, reason: MenuResult.RejectionReason)
+signal submenu_returned(
+    child_page_id: StringName,
+    child_session: MenuSession,
+    parent_session: MenuSession,
+    return_value: Variant,
+    cancelled: bool,
+)
+
+func get_active_session() -&gt; MenuSession
+func get_depth() -&gt; int
+func is_empty() -&gt; bool
+func get_sessions() -&gt; Array[MenuSession]      # 栈底到栈顶的新数组
+func dispatch(intent: MenuIntent) -&gt; MenuResult
+
+# 直接管理（用于菜单外部的流程；在动作处理器里请改用返回值）
+func push_session(session: MenuSession) -&gt; bool
+func pop() -&gt; bool
+func replace_session(session: MenuSession) -&gt; bool
+func clear() -&gt; bool
+func push_page(page_id: StringName, payload: Variant = null) -&gt; bool
+func replace_page(page_id: StringName, payload: Variant = null) -&gt; bool</code></pre></figure>
+  <ul>
+    <li><code>submenu_returned</code> 在弹出之后发出，此时 <code>parent_session</code> 已经重新成为活动会话。普通页和场景子菜单只要原来有父会话都会发；用 <code>child_page_id</code> 过滤，用 <code>cancelled</code> 区分正常返回和取消。</li>
+    <li>直接 <code>clear()</code> 不会为每一层发 <code>submenu_returned</code>；直接 <code>pop()</code> 也不会带 <code>return_value</code>。对空栈调用会安全返回 <code>false</code>。</li>
+    <li>在处理函数执行期间栈处于处理中状态，从这里再调 <code>push_page()</code> / <code>replace_page()</code> / <code>dispatch()</code> 会被拒绝（<code>BUSY</code>）。</li>
+  </ul>
+
+  <h3 id="api-result">MenuResult <span class="api-kind">RefCounted</span></h3>
+  <p>会话对意图的处理结果，也是动作处理器的返回值。先看 <code>kind</code>，再读对应字段。</p>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_result.gd</figcaption>
+<pre><code>class_name MenuResult
+extends RefCounted
+
+enum Kind { NONE, FOCUS_MOVED, SUBMITTED, CANCEL_REQUESTED, PUSH, POP, REPLACE, REJECTED }
+enum RejectionReason {
+    NONE, NO_FOCUS, ENTRY_NOT_FOUND, ENTRY_HIDDEN, ENTRY_NOT_FOCUSABLE,
+    ENTRY_DISABLED, INVALID_DIRECTION, PAGE_NOT_FOUND, BUSY,
+    ACTION_NOT_FOUND, INVALID_ACTION_RESULT,
+}
+
+var kind: Kind
+var from_id: StringName
+var entry_id: StringName
+var page_id: StringName
+var payload: Variant
+var return_value: Variant
+var reason: RejectionReason
+
+static func none() -&gt; MenuResult
+static func focus_moved(from_id: StringName, to_id: StringName) -&gt; MenuResult
+static func submitted(entry_id: StringName) -&gt; MenuResult
+static func cancel_requested(return_value: Variant = null) -&gt; MenuResult
+static func push(page_id: StringName, payload: Variant = null) -&gt; MenuResult
+static func pop(return_value: Variant = null) -&gt; MenuResult
+static func replace(page_id: StringName, payload: Variant = null) -&gt; MenuResult
+static func rejected(entry_id: StringName, reason: RejectionReason) -&gt; MenuResult</code></pre></figure>
+  <p>业务代码通常返回 <code>none()</code>、<code>push()</code>、<code>replace()</code>、<code>pop()</code>、<code>cancel_requested()</code> 或 <code>rejected()</code>。<code>focus_moved()</code>、<code>submitted()</code> 主要出现在会话和栈的内部流程及 <code>stack.dispatch()</code> 的返回值里。</p>
+
+  <h3 id="api-intent">MenuIntent <span class="api-kind">RefCounted</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_intent.gd</figcaption>
+<pre><code>class_name MenuIntent
+extends RefCounted
+
+enum Kind { MOVE, FOCUS, CONFIRM, ACTIVATE, CANCEL }
+
+var kind: Kind
+var direction: Vector2i      # 仅 MOVE 使用：上下左右之一
+var entry_id: StringName     # 仅 FOCUS、ACTIVATE 使用
+
+static func move(direction: Vector2i) -&gt; MenuIntent
+static func focus(entry_id: StringName) -&gt; MenuIntent
+static func confirm() -&gt; MenuIntent
+static func activate(entry_id: StringName) -&gt; MenuIntent
+static func cancel() -&gt; MenuIntent</code></pre></figure>
+  <p><code>confirm()</code> 确认当前焦点，<code>activate(entry_id)</code> 通常来自鼠标点击；两者都会先检查条目是否可见、可聚焦、可用，禁用的确认会被拒绝并触发禁用提示音。直接派发用 <code>stack.dispatch(intent)</code>。</p>
+</section>
+
+<section >
+  <h2 id="context">MenuContext</h2>
+  <p>页面和动作的注册表，也是共享服务的存放处。通过 <code>controller.context</code> 取得。处理器签名为 <code>func(context: MenuContext, entry: MenuEntryState) -&gt; MenuResult</code>。</p>
+  <figure class="code"><figcaption>addons/menu_box/refcounted/core/menu_context.gd</figcaption>
+<pre><code>class_name MenuContext
+extends RefCounted
+
+# 页面
+func register_page(page_id: StringName, factory: Callable) -&gt; bool
+func unregister_page(page_id: StringName) -&gt; bool
+func has_page(page_id: StringName) -&gt; bool
+func create_session(page_id: StringName, payload: Variant = null) -&gt; MenuSession
+
+# 全局动作（只按条目 id 匹配）与页面动作（页面 id + 条目 id）
+func register_action(action_id: StringName, handler: Callable) -&gt; bool
+func unregister_action(action_id: StringName) -&gt; bool
+func has_action(action_id: StringName) -&gt; bool
+func register_page_action(page_id: StringName, entry_id: StringName, handler: Callable) -&gt; bool
+func unregister_page_action(page_id: StringName, entry_id: StringName) -&gt; bool
+func has_page_action(page_id: StringName, entry_id: StringName) -&gt; bool
+func resolve_action(page_id: StringName, entry_id: StringName) -&gt; Callable
+
+# 共享服务
+func set_service(service_id: StringName, service: Variant) -&gt; bool
+func unregister_service(service_id: StringName) -&gt; bool
+func has_service(service_id: StringName) -&gt; bool
+func get_service(service_id: StringName) -&gt; Variant</code></pre></figure>
+  <p>查找动作时先找页面专属处理器，再找同名的全局处理器。重复注册同一个键会覆盖并返回 <code>true</code>；空的 id、无效的 <code>Callable</code> 返回 <code>false</code>。<code>register_page()</code> 是给控制器和场景宿主注册页面工厂用的底层入口，普通用法是摆 <code>MenuPage</code> 节点。</p>
+</section>
+
+<section >
+  <h2 id="input">MenuInputRouter</h2>
+  <p>把键盘、手柄和鼠标事件变成 <code>MenuIntent</code>，也可以直接向它派发已有意图。六个动作名槽和六个直接按键槽全部可以为空。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/components/menu_input_router.gd</figcaption>
+<pre><code>class_name MenuInputRouter
+extends Node
+
+signal intent_generated(intent: MenuIntent)
+signal intent_processed(intent: MenuIntent, result: MenuResult,
+    previous_session: MenuSession, previous_entry: MenuEntryState)
+signal mouse_input_toggled(p_enabled: bool)
+signal enabled_toggled(p_enabled: bool)
+
+@export var enabled: bool = true               # 总开关：整个菜单的输入
+@export var mouse_input_enabled: bool = false  # 鼠标链路开关：默认关闭
+
+@export_group("Confirm")
+@export var confirm_action: StringName = &amp;""
+@export var confirm_key: Key = KEY_NONE
+# Cancel、Move Up、Move Down、Move Left、Move Right 同理：
+# cancel_action / cancel_key
+# move_up_action / move_up_key
+# move_down_action / move_down_key
+# move_left_action / move_left_key
+# move_right_action / move_right_key
+
+var stack: MenuStack
+
+func route_event(event: InputEvent) -&gt; bool
+func route_intent(intent: MenuIntent) -&gt; bool
+func focus_entry(entry_id: StringName) -&gt; bool
+func activate_entry(entry_id: StringName) -&gt; bool</code></pre></figure>
+  <ul>
+    <li><code>route_event()</code> / <code>route_intent()</code> 返回 <code>true</code> 只说明入口接下了事件或意图，<strong>不代表业务动作成功</strong>。需要结果时用 <code>stack.dispatch()</code>，或在 <code>intent_processed</code> 里看实际结果。</li>
+    <li><code>focus_entry()</code> 和 <code>activate_entry()</code> 供展示器在鼠标悬停、点击时调用，只在 <code>mouse_input_enabled</code> 与 <code>enabled</code> 都为 <code>true</code> 时生效。</li>
+    <li><code>mouse_input_toggled(p_enabled)</code>、<code>enabled_toggled(p_enabled)</code> 只在值变化时发出，<code>p_enabled</code> 是变化后的新值，仅通知，不生成意图。展示器监听它们，把新的鼠标许可同步到条目视图和原生控件上。关闭总开关时，原生控件的鼠标交互也一并禁止；重新打开 <code>enabled</code> 不会顺带打开 <code>mouse_input_enabled</code>，鼠标仍要两项都为 <code>true</code>。</li>
+    <li>动作名槽可以填 <code>&amp;"ui_accept"</code>、<code>&amp;"ui_cancel"</code>、<code>&amp;"ui_up"</code> 这类已注册的 InputMap 动作，也可填你自己动作；直接按键槽填 <code>KEY_*</code>，只响应键盘按下且非回显的事件，不查 InputMap。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="presenter">MenuPresenter</h2>
+  <p>把会话状态变成视图并维护焦点。一个展示器通常负责一个容器；子菜单和常驻面板可各有自己的展示器。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/views/menu_presenter.gd</figcaption>
+<pre><code>class_name MenuPresenter
+extends Control
+
+signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReason)
+
+@export var view_container: Control
+@export var entry_view_scene: PackedScene       # 整页替换的条目视图模板
+@export var skin: MenuSkin
+
+var entry_view_factory: Callable                # (entry) -&gt; Control，每次返回新实例
+var stack: MenuStack
+var router: MenuInputRouter
+
+func bind(stack: MenuStack, router: MenuInputRouter = null, view_container: Control = null) -&gt; void
+func bind_session(stack: MenuStack, session: MenuSession, router: MenuInputRouter = null, view_container: Control = null) -&gt; void
+func unbind() -&gt; void
+func refresh() -&gt; void
+func get_view(entry_id: StringName) -&gt; Control
+func get_presented_session() -&gt; MenuSession
+func get_pinned_session() -&gt; MenuSession
+func is_pinned_to(session: MenuSession) -&gt; bool
+func preview_session(session: MenuSession) -&gt; void        # 编辑器预览的底层入口
+func clear_editor_preview() -&gt; void</code></pre></figure>
+  <ul>
+    <li><code>bind()</code> 跟随栈顶；<code>bind_session()</code> 固定观察一个指定会话（可在栈外），<code>unbind()</code> 解除绑定并清掉动态视图；<code>refresh()</code> 重新同步视图，不动会话、数据和焦点。</li>
+    <li><code>get_view()</code> 返回某个条目当前的根视图控件，没有时为 <code>null</code>；要访问具体视图类的字段（例如 <code>display_mode</code>）时做类型转换并判空。</li>
+    <li>视图选择顺序：预放视图 → <code>entry.view_scene</code> → <code>entry_view_factory</code> → <code>entry_view_scene</code> → 内置默认视图。</li>
+    <li><code>feedback_requested</code> 是给自定义反馈（抖动、变红）用的；内置提示音由视图自己的播放器完成，见下。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="views">条目视图</h2>
+  <h3 id="api-view">MenuEntryView <span class="api-kind">PanelContainer</span></h3>
+  <p>自定义条目视图的基类，也是“能被自动换肤”的约定。子类重写 <code>_render_entry_view()</code> 来画自己的内容。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/views/menu_entry_view.gd</figcaption>
+<pre><code>class_name MenuEntryView
+extends PanelContainer
+
+@export var entry_id: StringName
+@export var preview_label: String = ""
+@export var preview_value_text: String = "预览"
+@export var preview_focused: bool = true
+@export var preview_enabled: bool = true
+
+# 由展示器调用；子类通常不重写这些
+func apply_state(entry: MenuEntryState) -&gt; void
+func set_focused(focused: bool) -&gt; void
+func set_enabled(enabled: bool) -&gt; void
+func apply_skin_style(style: MenuEntryStyle) -&gt; void
+func show_editor_preview() -&gt; void
+func _render_entry_view(view: MenuEntryViewState) -&gt; void   # 重写这个
+
+# 给子类和外部读取
+func get_entry_id() -&gt; StringName
+func get_view_kind() -&gt; StringName
+func get_label_text() -&gt; String
+func get_value_text() -&gt; String
+func is_focused() -&gt; bool
+func is_enabled() -&gt; bool
+func get_view_state() -&gt; MenuEntryViewState
+func get_skin_style() -&gt; MenuEntryStyle
+
+# 提示音
+func get_feedback_player() -&gt; AudioStreamPlayer
+func play_feedback_sound(stream: AudioStreamWAV) -&gt; void
+func stop_feedback_sound() -&gt; void</code></pre></figure>
+  <p>不继承这个基类的普通 <code>Control</code> 也能当条目视图，只需实现 <code>apply_state(entry: MenuEntryState)</code>；可选实现 <code>set_focused(bool)</code>、<code>apply_skin_style(MenuEntryStyle)</code>、<code>get_entry_id()</code>、<code>get_view_kind()</code>。不实现时没有自动换肤、快照和编辑器预览。</p>
+
+  <h3 id="api-default">MenuEntryViewDefault <span class="api-kind">MenuEntryView</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/nodes/views/menu_entry_view_default.gd</figcaption>
+<pre><code>class_name MenuEntryViewDefault
+extends MenuEntryView
+
+enum DisplayMode { PLAIN_TEXT, RICH_TEXT }
+@export var display_mode: DisplayMode = DisplayMode.PLAIN_TEXT</code></pre></figure>
+  <p><code>PLAIN_TEXT</code> 保留普通文字，只识别成对的 <code>[img]路径[/img]</code>；<code>RICH_TEXT</code> 按完整 BBCode 解析。两种模式都从 <code>metadata[&amp;"label"]</code>、<code>metadata[&amp;"value_text"]</code> 取原始文字。场景文件是 <code>nodes/views/menu_entry_view_default.tscn</code>。</p>
+
+  <h3 id="api-native">MenuEntryViewNative <span class="api-kind">MenuEntryView</span></h3>
+  <p>为条目创建真正的 Godot 控件（<code>CheckBox</code>、<code>HSlider</code>、<code>LineEdit</code> 等）并自动把值写回会话。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/views/menu_entry_view_native.gd</figcaption>
+<pre><code>class_name MenuEntryViewNative
+extends MenuEntryView
+
+signal native_value_changed(p_value: Variant)
+signal native_focus_requested
+signal native_pointer_focus_requested
+
+func configure(
+    kind: StringName,
+    minimum: float = 0.0,
+    maximum: float = 100.0,
+    step: float = 1.0,
+    options: PackedStringArray = PackedStringArray(),
+) -&gt; void
+
+func get_native_control() -&gt; Control
+func get_native_value() -&gt; Variant
+func has_native_focus() -&gt; bool
+func set_pointer_input_enabled(p_enabled: bool) -&gt; void</code></pre></figure>
+  <p><code>native_focus_requested</code> 与 <code>native_pointer_focus_requested</code> 是两条分开的通知：前者在真实控件通过键盘等非鼠标方式获得焦点时发出，不受鼠标开关影响；后者只在鼠标进入已启用鼠标交互的原生控件时发出，请求把菜单焦点同步到该条目。展示器已经连接这两个信号。</p>
+  <p><code>set_pointer_input_enabled(p_enabled)</code> 允许或禁止这个视图里的原生控件响应鼠标。传 <code>false</code> 会递归保存并忽略真实控件及后代的鼠标输入，必要时收起下拉弹窗；传 <code>true</code> 恢复原过滤器。它只影响鼠标，键盘焦点、编辑和控件可用性不变。视图独立使用时默认禁止鼠标，接入展示器后由展示器按路由器开关和当前层级自动同步，通常不需要手动调用。</p>
+  <p><code>kind</code> 取 <code>&amp;"check_box"</code>、<code>&amp;"check_button"</code>、<code>&amp;"option_button"</code>、<code>&amp;"slider"</code>、<code>&amp;"spin_box"</code>、<code>&amp;"progress_bar"</code>、<code>&amp;"line_edit"</code>、<code>&amp;"text_edit"</code>；旧名 <code>&amp;"toggle"</code>、<code>&amp;"choice"</code>、<code>&amp;"counter"</code> 仍可用。场景文件是 <code>nodes/views/menu_entry_view_native.tscn</code>。</p>
+</section>
+
+<section >
+  <h2 id="appearance">皮肤与提示音资源</h2>
+  <h3 id="api-style">MenuEntryStyle <span class="api-kind">Resource</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd</figcaption>
+<pre><code>class_name MenuEntryStyle
+extends Resource
+
+@export var minimum_size: Vector2 = Vector2.ZERO
+@export var padding_left: int = 0
+@export var padding_right: int = 0
+@export var padding_top: int = 0
+@export var padding_bottom: int = 0
+@export var content_separation: int = 0
+@export var show_panel: bool = false
+@export var show_value: bool = false
+@export var focus_marker: String = ""
+@export var focus_icon: Texture2D = null
+@export var focus_icon_size: Vector2 = Vector2.ZERO
+@export var marker_min_width: float = 0.0
+@export var name_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+@export var value_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+@export var name_font: Font = null
+@export var value_font: Font = null
+@export var marker_font: Font = null
+@export var name_font_size: int = 0
+@export var value_font_size: int = 0
+@export var marker_font_size: int = 0
+# 三组文字颜色（正常 / 聚焦 / 禁用）；标记只有正常与禁用两种，聚焦时沿用正常色
+@export var name_color: Color = Color.BLACK
+@export var name_focused_color: Color = Color.BLACK
+@export var name_disabled_color: Color = Color.BLACK
+@export var value_color: Color = Color.BLACK
+@export var value_focused_color: Color = Color.BLACK
+@export var value_disabled_color: Color = Color.BLACK
+@export var marker_color: Color = Color.BLACK
+@export var marker_disabled_color: Color = Color.BLACK
+@export var normal_panel: StyleBox = null
+@export var focused_panel: StyleBox = null
+@export var disabled_panel: StyleBox = null
+@export var sound: MenuSound = null</code></pre></figure>
+  <p>显示面板用 <code>show_panel = true</code>，显示右侧值文字用 <code>show_value = true</code>；二者默认关闭。三块面板留空时会用内置的中性灰后备样式。字体为 <code>null</code>、字号为 0 表示不覆盖、沿用外层；<code>focus_icon</code> 设置后优先于 <code>focus_marker</code>。</p>
+
+  <h3 id="api-skin">MenuSkin <span class="api-kind">Resource</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/menu_skins/menu_skin.gd</figcaption>
+<pre><code>class_name MenuSkin
+extends Resource
+
+@export var default_style: MenuEntryStyle
+@export var kind_styles: Dictionary[StringName, MenuEntryStyle]
+@export var id_styles: Dictionary[StringName, MenuEntryStyle]
+
+func get_style_for(entry: MenuEntryState) -&gt; MenuEntryStyle</code></pre></figure>
+  <p>查找顺序：<code>id_styles[id]</code> → <code>kind_styles[kind]</code> → <code>default_style</code> → <code>null</code>（视图回退到自己的中性配色）。<code>id_styles</code> 不区分页面。内置资源：<code>resources/menu_skins/blue.tres</code>、<code>resources/menu_skins/deltarune.tres</code>；没有其他皮肤或 presets 目录。</p>
+
+  <h3 id="api-sound">MenuSound <span class="api-kind">Resource</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/menu_sounds/menu_sound.gd</figcaption>
+<pre><code>class_name MenuSound
+extends Resource
+
+@export var confirm_sound: AudioStreamWAV
+@export var cancel_sound: AudioStreamWAV
+@export var disabled_confirm_sound: AudioStreamWAV</code></pre></figure>
+  <p>三个槽位都可以为 <code>null</code>（静音）。插件不附带音频资源。它挂在 <code>MenuEntryStyle.sound</code> 上，只对实现了提示音支持的内置条目视图（包括原生视图）生效。</p>
+</section>
+
+<section >
+  <h2 id="navigation">导航策略</h2>
+  <h3 id="api-policy">NavigationPolicy <span class="api-kind">Resource</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigation_policies/navigation_policy.gd</figcaption>
+<pre><code>class_name NavigationPolicy
+extends Resource
+
+@export var can_focus_disabled: bool = false
+
+func find_candidate(state: MenuState, from_entry: MenuEntryState, direction: Vector2i) -&gt; MenuEntryState
+func is_valid_direction(direction: Vector2i) -&gt; bool
+func can_focus_entry(state: MenuState, entry: MenuEntryState) -&gt; bool
+func is_valid_move(state: MenuState, from_entry: MenuEntryState, direction: Vector2i) -&gt; bool</code></pre></figure>
+  <p>自定义策略时重写 <code>find_candidate()</code>，返回目标条目或 <code>null</code>；在开头用 <code>is_valid_move()</code> 做通用检查，用 <code>can_focus_entry()</code> 判断候选是否可选。新建资源可用编辑器脚本模板“自定义导航策略”。</p>
+
+  <h3 id="api-layout">LayoutNavigationPolicy <span class="api-kind">GridNavigationPolicy</span></h3>
+  <p>没有新增导出字段。按展示器实际摆放的视图矩形导航：横排左右、纵排上下，网格按实际行列，支持 <code>wrap_navigation</code> 回绕与 <code>can_focus_disabled</code>。页面 <code>navigation_policy</code> 为空时就是它在工作；条目还没有 <code>view_rect</code> 时退回条目顺序的纵向导航。</p>
+
+  <h3 id="api-linear">LinearNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/linear_navigation_policies/linear_navigation_policy.gd</figcaption>
+<pre><code>class_name LinearNavigationPolicy
+extends NavigationPolicy
+
+enum LayoutAxis { HORIZONTAL, VERTICAL }
+
+@export var layout_axis: LayoutAxis = LayoutAxis.VERTICAL
+@export var wrap_navigation: bool = true</code></pre></figure>
+
+  <h3 id="api-grid">GridNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/grid_navigation_policies/grid_navigation_policy.gd</figcaption>
+<pre><code>class_name GridNavigationPolicy
+extends NavigationPolicy
+
+@export var wrap_navigation: bool = true
+@export var alignment_tolerance: float = 1.0</code></pre></figure>
+  <p>条目未展示（没有有效 <code>view_rect</code>）时用逻辑 <code>position</code>：横向只在 <code>y</code> 差不超过 <code>alignment_tolerance</code> 的行里找，纵向只在 <code>x</code> 差不超过容差的列里找。带位置的网格菜单需要给每个条目填 <code>position</code>。</p>
+
+  <h3 id="api-spatial">SpatialNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/spatial_navigation_policies/spatial_navigation_policy.gd</figcaption>
+<pre><code>class_name SpatialNavigationPolicy
+extends NavigationPolicy
+
+@export var cone_slope: float = 1.0   # 每前进 1 单位允许的横向偏移
+@export var cross_penalty: float = 2.0  # 横向偏差的评分权重，越大越偏向正前方</code></pre></figure>
+  <p>始终使用逻辑 <code>position</code>，只考虑方向点积为正的候选，评分是前进距离加横向偏差乘 <code>cross_penalty</code>，取最小；没有候选时不动，不回绕。</p>
+
+  <h3 id="api-window">WindowNavigationPolicy 及其子类</h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/window_navigation_policies/</figcaption>
+<pre><code>class_name WindowNavigationPolicy
+extends NavigationPolicy
+
+@export var page_size: int = 5
+
+func get_presented_entry_ids(state: MenuState) -&gt; Array[StringName]
+func get_window_start(state: MenuState) -&gt; int
+
+class_name PagedNavigationPolicy
+extends WindowNavigationPolicy
+func get_page_count(state: MenuState) -&gt; int
+func get_page_index(state: MenuState) -&gt; int
+
+class_name ScrollingNavigationPolicy
+extends WindowNavigationPolicy</code></pre></figure>
+  <p>两者都只决定展示器显示哪一段条目，不改会话数据，也不改变条目本身。查询方法都需要传入某个 <code>MenuState</code>（通常是 <code>session.state</code>）。</p>
+</section>
+
+<section >
+  <h2 id="host">场景子菜单：MenuSceneHost 与 MenuSceneRegistration</h2>
+  <h3 id="api-host">MenuSceneHost <span class="api-kind">Control</span></h3>
+  <p>管理独立场景或节点树形式的子菜单层：登记、实例化或借用、暂停下层、处理返回、按显示模式保留或释放。</p>
+  <figure class="code"><figcaption>addons/menu_box/nodes/components/menu_scene_host.gd</figcaption>
+<pre><code>class_name MenuSceneHost
+extends Control
+
+signal layer_activated(page_id: StringName, scene_root: Control, session: MenuSession)
+signal layer_deactivated(page_id: StringName, scene_root: Control, session: MenuSession)
+signal layer_released(page_id: StringName, scene_root: Control)
+
+@export var submenus: Array[MenuSceneRegistration]
+@export var base_layer: Control
+@export_range(0.0, 1.0, 0.01, "suffix:%") var parent_dim_opacity: float = 0.0
+
+func attach(controller: MenuController) -&gt; bool
+func detach() -&gt; bool
+func is_attached() -&gt; bool
+
+func register_submenu(page_id: StringName, scene: PackedScene,
+    parent_mode: ParentMode = FROZEN, display_mode: DisplayMode = POPUP) -&gt; bool
+func register_submenu_node(page_id: StringName, instance: Control,
+    parent_mode: ParentMode = FROZEN, display_mode: DisplayMode = POPUP) -&gt; bool
+func register_submenu_factory(page_id: StringName, factory: Callable,
+    parent_mode: ParentMode = FROZEN, display_mode: DisplayMode = POPUP) -&gt; bool
+func unregister_submenu(page_id: StringName) -&gt; bool
+
+func get_layer_root(session: MenuSession) -&gt; Control
+func get_layer_session(page_id: StringName) -&gt; MenuSession
+func get_layer_count(page_id: StringName) -&gt; int
+func get_input_blocker() -&gt; Control</code></pre></figure>
+  <ul>
+    <li>这里的 <code>ParentMode</code>、<code>DisplayMode</code> 是 <code>MenuSceneRegistration.ParentMode</code> / <code>MenuSceneRegistration.DisplayMode</code>，在调用处写全名或先 <code>const Mode = MenuSceneRegistration</code> 再用。</li>
+    <li>登记可以在 <code>setup()</code> 之前，也可以在宿主已附着之后；宿主附着后登记会立即写入上下文。常驻（PERSISTENT）的预览在宿主附着（或附着后登记）时建立。</li>
+    <li>宿主由 <code>MenuController.scene_host</code> 指定并在 <code>setup()</code> 时附着；<code>detach()</code> 只在没有活动子层时成功。控制器或宿主离开场景树时会做清理与归还。</li>
+    <li><code>get_layer_session()</code> 返回该页当前活动或保留的会话，没有时可能为 <code>null</code>，使用前判空。<code>get_layer_count()</code> 统计活动层、空闲弹出缓存与常驻预览。</li>
+  </ul>
+
+  <h3 id="api-registration">MenuSceneRegistration <span class="api-kind">Resource</span></h3>
+  <figure class="code"><figcaption>addons/menu_box/resources/menu_scene_registrations/menu_scene_registration.gd</figcaption>
+<pre><code>class_name MenuSceneRegistration
+extends Resource
+
+enum ParentMode { FROZEN, INPUT_ONLY }
+enum DisplayMode { POPUP, PERSISTENT }
+
+@export var page_id: StringName
+@export var scene: PackedScene
+@export var parent_mode: ParentMode = ParentMode.FROZEN
+@export var display_mode: DisplayMode = DisplayMode.POPUP
+
+var instance: Control
+var factory: Callable
+
+static func create(page_id: StringName, scene: PackedScene,
+    parent_mode: ParentMode = ParentMode.FROZEN, display_mode: DisplayMode = DisplayMode.POPUP) -&gt; MenuSceneRegistration
+static func create_from_node(page_id: StringName, instance: Control,
+    parent_mode: ParentMode = ParentMode.FROZEN, display_mode: DisplayMode = DisplayMode.POPUP) -&gt; MenuSceneRegistration
+static func create_from_factory(page_id: StringName, factory: Callable,
+    parent_mode: ParentMode = ParentMode.FROZEN, display_mode: DisplayMode = DisplayMode.POPUP) -&gt; MenuSceneRegistration</code></pre></figure>
+  <p>这是检查器里放进 <code>MenuSceneHost.submenus</code> 的资源类型。三种来源对应 <code>scene</code>、<code>instance</code>、<code>factory</code>；代码登记优先用宿主上的三个 <code>register_submenu*()</code> 方法。同时填多个来源时按工厂、固定节点、打包场景的顺序取第一个有效来源，但建议只填一种。</p>
+</section>
+
+<section >
+  <h2 id="files">插件文件在哪里</h2>
+  <p>下面的路径都相对于 <code>res://addons/menu_box/</code>，每个 <code>.gd</code> 旁边通常还有同名的 <code>.gd.uid</code>，不必手动引用。要在编辑器里改脚本可以按这张表找。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>路径</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>menu_box.gd</code></td><td>编辑器插件入口。启用时补装脚本模板，<code>install_script_templates()</code> 也是从这里调用的。</td></tr>
+        <tr><td><code>nodes/components/menu_controller.gd</code></td><td><code>MenuController</code></td></tr>
+        <tr><td><code>nodes/components/menu_page.gd</code></td><td><code>MenuPage</code></td></tr>
+        <tr><td><code>nodes/components/menu_entry.gd</code></td><td><code>MenuEntry</code></td></tr>
+        <tr><td><code>nodes/components/menu_input_router.gd</code></td><td><code>MenuInputRouter</code></td></tr>
+        <tr><td><code>nodes/components/menu_scene_host.gd</code></td><td><code>MenuSceneHost</code></td></tr>
+        <tr><td><code>nodes/views/menu_presenter.gd</code></td><td><code>MenuPresenter</code></td></tr>
+        <tr><td><code>nodes/views/menu_entry_view.gd</code></td><td><code>MenuEntryView</code> 基类</td></tr>
+        <tr><td><code>nodes/views/menu_entry_view_default.gd</code> / <code>.tscn</code></td><td>内置通用条目视图，含纯文字/富文本模式</td></tr>
+        <tr><td><code>nodes/views/menu_entry_view_native.gd</code> / <code>.tscn</code></td><td>原生控件条目视图</td></tr>
+        <tr><td><code>refcounted/core/menu_entry_state.gd</code></td><td><code>MenuEntryState</code></td></tr>
+        <tr><td><code>refcounted/core/menu_state.gd</code></td><td><code>MenuState</code></td></tr>
+        <tr><td><code>refcounted/core/menu_session.gd</code></td><td><code>MenuSession</code></td></tr>
+        <tr><td><code>refcounted/core/menu_stack.gd</code></td><td><code>MenuStack</code></td></tr>
+        <tr><td><code>refcounted/core/menu_context.gd</code></td><td><code>MenuContext</code></td></tr>
+        <tr><td><code>refcounted/core/menu_intent.gd</code>、<code>menu_result.gd</code></td><td><code>MenuIntent</code>、<code>MenuResult</code></td></tr>
+        <tr><td><code>refcounted/views/menu_entry_view_state.gd</code></td><td>传给视图的快照 <code>MenuEntryViewState</code></td></tr>
+        <tr><td><code>resources/navigation_policies/navigation_policy.gd</code></td><td>导航策略基类</td></tr>
+        <tr><td><code>resources/layout_navigation_policies/</code>、<code>linear_navigation_policies/</code>、<code>grid_navigation_policies/</code>、<code>spatial_navigation_policies/</code></td><td>四种方向策略</td></tr>
+        <tr><td><code>resources/window_navigation_policies/window_navigation_policy.gd</code></td><td>分页/滚动窗口策略基类，同目录还有 <code>paged_navigation_policy.gd</code>、<code>scrolling_navigation_policy.gd</code></td></tr>
+        <tr><td><code>resources/menu_entry_styles/menu_entry_style.gd</code></td><td><code>MenuEntryStyle</code></td></tr>
+        <tr><td><code>resources/menu_skins/menu_skin.gd</code>、<code>blue.tres</code>、<code>deltarune.tres</code></td><td>皮肤类型与两个内置皮肤</td></tr>
+        <tr><td><code>resources/menu_sounds/menu_sound.gd</code></td><td><code>MenuSound</code> 类型，自带目录里没有音频文件</td></tr>
+        <tr><td><code>resources/fonts/determination_mono.otf</code></td><td>Deltarune 皮肤使用的字体</td></tr>
+        <tr><td><code>resources/menu_scene_registrations/menu_scene_registration.gd</code></td><td><code>MenuSceneRegistration</code></td></tr>
+        <tr><td><code>templates/MenuEntryView/</code>、<code>templates/NavigationPolicy/</code></td><td>两份脚本模板及 <code>template.json</code>；项目根目录的 <code>script_templates/</code> 是补装后的副本</td></tr>
+        <tr><td><code>icons/</code></td><td>插件图标集（见首页的图标总览）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>示例在 <code>res://scenes/examples/</code>，测试在 <code>res://tests/</code>，都不属于插件运行时依赖。只想在另一个项目里用插件，复制 <code>addons/menu_box/</code> 并在项目设置里启用即可。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="troubleshooting.html"><span class="dir-label">上一页</span><span class="title">排查问题</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

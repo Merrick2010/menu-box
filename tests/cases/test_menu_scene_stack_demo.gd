@@ -260,6 +260,7 @@ func test_cached_settings_preserve_scene_session_values_and_focus() -> void:
 	var controller: MenuController = _get_controller(scene)
 	var host: MenuSceneHost = _get_host(scene)
 	var router: MenuInputRouter = _get_router(scene)
+	router.mouse_input_enabled = true
 	var stack: MenuStack = _get_stack(scene)
 	router.route_intent(MenuIntent.confirm())
 	var first_session: MenuSession = _get_active_session(scene)
@@ -346,6 +347,7 @@ func test_profile_scene_is_released_and_recreated_fresh() -> void:
 		return
 	var host: MenuSceneHost = _get_host(scene)
 	var router: MenuInputRouter = _get_router(scene)
+	router.mouse_input_enabled = true
 	router.activate_entry(&"open_profile")
 	_expect_stack(scene, PAGE_PROFILE, [PAGE_ROOT, PAGE_PROFILE] as Array[StringName], "打开档案后")
 	var first_session: MenuSession = _get_active_session(scene)
@@ -434,6 +436,7 @@ func test_three_levels_freeze_and_restore_in_order() -> void:
 		return
 	var host: MenuSceneHost = _get_host(scene)
 	var router: MenuInputRouter = _get_router(scene)
+	router.mouse_input_enabled = true
 	var base_layer: Control = scene.get_node("BaseLayer") as Control
 	var base_mode: Node.ProcessMode = base_layer.process_mode
 	var root_session: MenuSession = _get_active_session(scene)
@@ -501,6 +504,7 @@ func test_recursive_settings_creates_second_instance_and_restores_parent() -> vo
 		return
 	var host: MenuSceneHost = _get_host(scene)
 	var router: MenuInputRouter = _get_router(scene)
+	router.mouse_input_enabled = true
 	router.activate_entry(&"open_settings")
 	var parent_session: MenuSession = _get_active_session(scene)
 	var parent_root: Control = _get_layer_root(scene, parent_session)
@@ -582,6 +586,7 @@ func test_cancel_routing_and_clear_log_keep_stack_consistent() -> void:
 	if scene == null:
 		return
 	var router: MenuInputRouter = _get_router(scene)
+	router.mouse_input_enabled = true
 	var stack: MenuStack = _get_stack(scene)
 	expect_true(router.activate_entry(&"open_profile"), "打开档案子菜单")
 	expect_true(router.route_intent(MenuIntent.cancel()), "X / Esc 等价的路由取消由顶层处理")
@@ -620,7 +625,8 @@ func test_mouse_input_toggle_across_scene_layers_keeps_keyboard_working() -> voi
 	var profile_view: MenuEntryViewDefault = (
 		root_presenter.get_view(&"open_profile") as MenuEntryViewDefault
 	)
-	expect_true(router.mouse_input_enabled, "场景栈演示默认允许鼠标操作")
+	expect_false(router.mouse_input_enabled, "场景栈演示默认关闭鼠标操作")
+	router.mouse_input_enabled = true
 	router.mouse_input_enabled = false
 	profile_view.mouse_entered.emit()
 	settings_view.gui_input.emit(_make_left_click_event(true))

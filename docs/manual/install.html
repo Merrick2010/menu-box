@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装与目录 · MenuBox 使用手册</title>
+<meta name="description" content="把 MenuBox 装进 Godot 项目：插件启用、目录结构、脚本模板补装，以及怎么确认安装成功。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="install">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html" aria-current="page"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">开始</p>
+    <h1>安装与目录</h1>
+    <p class="lead">MenuBox 是 Godot 4.8 的编辑器插件。它不靠自动加载单例，也没有额外依赖：把插件目录放进项目、在项目设置里启用，就能开始搭菜单。这一章说清楚装了什么、脚本模板从哪来，以及怎么确认已经装好。</p>
+  </header>
+
+  <h2 id="requirements">需要准备什么</h2>
+  <ul>
+    <li>Godot <strong>4.8</strong>。插件用到的节点和资源以这个版本为准，更低的版本没有验证过。</li>
+    <li>插件本体在仓库的 <code>addons/menu_box/</code>，整个目录就是你要复制的东西。</li>
+    <li>菜单节点的脚本都随插件提供，不需要 C#、GDExtension、外部库或联网。</li>
+  </ul>
+
+  <h2 id="enable">把插件装进项目</h2>
+  <ol class="flow">
+    <li><strong>复制目录。</strong>把 <code>addons/menu_box/</code> 整个复制到你的项目里，目标路径是 <code>res://addons/menu_box/</code>。项目里已经有 <code>addons/</code> 的话，只把 <code>menu_box</code> 这个文件夹放进去，别顺手覆盖别的插件。</li>
+    <li><strong>启用插件。</strong>在编辑器里打开「项目 → 项目设置 → 插件」，在列表里找到 <strong>MenuBox</strong>，勾选启用。启用后插件会检查脚本模板，并把缺少的那几份补到项目里（下一步细说）。</li>
+    <li><strong>确认能用。</strong>新建或打开一个场景，在「添加节点」里搜索 <code>MenuController</code>、<code>MenuPresenter</code>、<code>MenuInputRouter</code>，应该都能找到；也可以直接运行仓库自带的示例总入口，见下面「先跑一个示例」。</li>
+  </ol>
+
+  <p>停用插件不会删除你已经放进场景的菜单节点和脚本，也不会删掉补装好的脚本模板。以后重新启用，项目照旧可用。</p>
+
+  <div class="callout">
+    <p><strong>插件和菜单是两回事。</strong><code>menu_box.gd</code> 只是一个编辑器插件入口，负责在启用时补装模板，不需要挂到任何菜单节点上。真正让菜单跑起来的是 <code>MenuController</code> 和它周围的几个节点。</p>
+  </div>
+
+  <h2 id="templates">脚本模板：新建脚本时的两个起点</h2>
+  <p>写自定义条目视图或自定义导航策略时，最省事的是从模板开始。仓库的 <code>addons/menu_box/templates/</code> 里有两份模板，启用插件时会把它们补到项目的脚本模板目录：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>模板来源（插件内）</th><th>补装到项目里的位置</th><th>脚本的基类</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>templates/MenuEntryView/menu_entry_view.gd</code></td>
+          <td><code>res://script_templates/MenuEntryView/menu_entry_view.gd</code></td>
+          <td>自定义条目视图，<code>extends MenuEntryView</code></td>
+        </tr>
+        <tr>
+          <td><code>templates/NavigationPolicy/navigation_policy.gd</code></td>
+          <td><code>res://script_templates/NavigationPolicy/navigation_policy.gd</code></td>
+          <td>自定义导航策略，<code>extends NavigationPolicy</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>在编辑器里新建脚本时，同时勾选「使用模板」，就能在模板列表里找到它们。模板只提供一个空骨架，比如自定义视图的 <code>_render_entry_view()</code>、自定义策略的 <code>find_candidate()</code>，具体怎么填看后面的<a href="views.html">自定义条目视图</a>和<a href="navigation.html">方向导航策略</a>。</p>
+
+  <p>补装有两个规矩，都是有意设计的：</p>
+  <ul>
+    <li><strong>只补缺，不覆盖。</strong>项目里已经有同名文件就跳过。你改过的模板不会被插件更新冲掉，所以想拿仓库的新版本，得自己对比或删掉旧文件再装。</li>
+    <li><strong>只有两份都写成功才返回 <code>true</code>。</strong>中途有一步失败时插件会发出警告并返回 <code>false</code>；此时已经写成功的部分不会回滚。</li>
+  </ul>
+
+  <p>正常情况下不需要手动调用。如果模板因为项目设置或权限没被补上，可以自行调用同一个静态方法，目标目录可以换成自己的模板目录：</p>
+
+  <figure class="code-block">
+    <figcaption>重新补装脚本模板</figcaption>
+<pre><code>const MENU_BOX_PLUGIN := preload("res://addons/menu_box/menu_box.gd")
+
+func _install_templates_again() -&gt; void:
+	# 不传参数时：来源是插件自带的 templates/，目标是 res://script_templates/。
+	var ok: bool = MENU_BOX_PLUGIN.install_script_templates()
+	print("模板补装：", ok)</code></pre>
+  </figure>
+
+  <p>方法签名是 <code>install_script_templates(source_root = TEMPLATE_SOURCE_ROOT, destination_root = TEMPLATE_DESTINATION_ROOT) -&gt; bool</code>，<code>res://</code>、<code>user://</code> 和普通文件路径都能用。插件脚本里还有 <code>TEMPLATE_SOURCE_ROOT</code>、<code>TEMPLATE_DESTINATION_ROOT</code>、<code>TEMPLATE_FILES</code> 三个常量，分别给出默认来源、默认目标和要补的文件清单。手动把两份模板复制到自己的项目里，效果也一样。</p>
+
+  <h2 id="layout">插件目录里有什么</h2>
+  <p>以后想翻源码、配资源或查文件放在哪，看这棵树就够了：</p>
+
+  <figure class="code-block">
+    <figcaption>addons/menu_box/</figcaption>
+<pre><code>addons/menu_box/
+├── menu_box.gd                 编辑器插件入口：启用时补装模板
+├── icons/                      25 个插件图标（SVG）
+├── nodes/
+│   ├── components/             菜单节点
+│   │   ├── menu_entry.gd       MenuEntry
+│   │   ├── menu_page.gd        MenuPage
+│   │   ├── menu_controller.gd  MenuController
+│   │   ├── menu_input_router.gd
+│   │   └── menu_scene_host.gd  MenuSceneHost
+│   └── views/                  条目视图
+│       ├── menu_presenter.gd   MenuPresenter
+│       ├── menu_entry_view.gd  自定义视图的基类
+│       ├── menu_entry_view_default.gd / .tscn
+│       └── menu_entry_view_native.gd / .tscn
+├── refcounted/
+│   ├── core/                   纯逻辑对象
+│   │   ├── menu_entry_state.gd
+│   │   ├── menu_state.gd
+│   │   ├── menu_session.gd
+│   │   ├── menu_stack.gd
+│   │   ├── menu_context.gd
+│   │   ├── menu_intent.gd
+│   │   └── menu_result.gd
+│   └── views/menu_entry_view_state.gd
+├── resources/
+│   ├── menu_scene_registrations/menu_scene_registration.gd
+│   ├── navigation_policies/navigation_policy.gd
+│   ├── layout_navigation_policies/
+│   ├── linear_navigation_policies/
+│   ├── grid_navigation_policies/
+│   ├── spatial_navigation_policies/
+│   ├── window_navigation_policies/   分页、滚动
+│   ├── menu_entry_styles/menu_entry_style.gd
+│   ├── menu_skins/                  menu_skin.gd、blue.tres、deltarune.tres
+│   ├── menu_sounds/menu_sound.gd
+│   └── fonts/determination_mono.otf
+├── templates/                  两份脚本模板的原始副本
+└── tests/                      插件测试用例（在仓库里运行）</code></pre>
+  </figure>
+
+  <p>几个容易找错的地方：</p>
+  <ul>
+    <li><strong>皮肤没有 presets 目录。</strong><code>resources/menu_skins/</code> 根下只有 <code>blue.tres</code> 和 <code>deltarune.tres</code> 两个现成皮肤，其余都要自己配，见<a href="skins.html">皮肤与条目样式</a>。</li>
+    <li><strong>提示音只有类型，没有音频。</strong><code>menu_sounds/</code> 里是 <code>MenuSound</code> 的脚本，插件不带任何 <code>.wav</code> 或现成声音资源，需要放入自己的音频，见<a href="native.html#sound">提示音</a>。</li>
+    <li><strong>仓库根目录还有示例和测试。</strong><code>scenes/examples/</code>、<code>tests/</code> 和 <code>script_templates/</code> 属于这个仓库，不需要一起复制进你的项目；你的项目只要有 <code>addons/menu_box/</code> 和之后补装的模板就够了。</li>
+  </ul>
+
+  <h2 id="run-example">先跑一个示例</h2>
+  <p>装完后，最省事的验证是运行仓库里的示例总入口。它把各个主题分开做成独立场景，每个都能单独打开：</p>
+
+  <figure class="code-block">
+    <figcaption>示例总入口（res://scenes/examples/）</figcaption>
+<pre><code>res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn</code></pre>
+  </figure>
+
+  <p>在编辑器里打开这个场景，按 <kbd>F6</kbd>（运行当前场景）即可。总入口按主题列出六个独立演示：输入与鼠标开关、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合完整业务。它们和保留的三组旧示例分别看什么，见<a href="examples.html">示例与测试</a>。</p>
+
+  <div class="callout warn">
+    <p><strong>示例只能先用键盘操作。</strong>新版本里 <code>MenuInputRouter.mouse_input_enabled</code> 默认是 <code>false</code>，整条鼠标链路都关着：悬停不会移动焦点，左键不会激活条目，原生菜单子控件也不响应鼠标。这不是坏了。想用鼠标时要显式把开关设为 <code>true</code>，见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
+  </div>
+
+  <h2 id="check">装好之后的自查</h2>
+  <ul>
+    <li>插件列表里 MenuBox 处于启用状态，控制台没有关于插件脚本的解析错误。</li>
+    <li><code>res://script_templates/MenuEntryView/menu_entry_view.gd</code> 与 <code>res://script_templates/NavigationPolicy/navigation_policy.gd</code> 都已存在（除非你刻意保留同名文件，插件本来就会跳过）。</li>
+    <li>示例总入口能打开，键盘上下移动、确认、取消都有反应。如果按键没有反应，先看示例是否覆盖了路由器的动作槽，或看<a href="troubleshooting.html">排查问题</a>。</li>
+  </ul>
+
+  <p>仓库根目录还带了自动化测试，用来确认插件本身没被改坏。它不是使用插件必须跑的步骤，命令和各示例看什么一起放在<a href="examples.html#tests">示例与测试</a>。</p>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="../index.html"><span class="dir-label">上一页</span><span class="title">手册首页</span></a>
+    <a class="next" href="concepts.html"><span class="dir-label">下一页</span><span class="title">核心对象与数据流</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

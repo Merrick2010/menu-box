@@ -18,7 +18,7 @@ var _event_log: Array[StringName] = []
 func test_defaults_are_empty_and_project_action_map_remains_available() -> void:
 	var router: MenuInputRouter = MenuInputRouter.new()
 	expect_true(router.enabled, "默认启用路由")
-	expect_true(router.mouse_input_enabled, "默认允许鼠标操作")
+	expect_false(router.mouse_input_enabled, "默认关闭鼠标操作")
 	expect_null(router.stack, "默认未绑定菜单栈")
 	expect_eq(router.confirm_action, &"", "确认动作名默认为空")
 	expect_eq(router.cancel_action, &"", "取消动作名默认为空")
@@ -138,6 +138,7 @@ func test_project_key_events_respect_press_echo_and_release() -> void:
 func test_rebind_visible_properties_and_disabled_router() -> void:
 	_generated_intents.clear()
 	var router: MenuInputRouter = MenuInputRouter.new()
+	router.mouse_input_enabled = true
 	var stack: MenuStack = MenuStack.new()
 	var session: MenuSession = _create_session(&"main", [&"a", &"b"])
 	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
@@ -179,6 +180,7 @@ func test_rebind_visible_properties_and_disabled_router() -> void:
 func test_mouse_input_toggle_blocks_pointer_only() -> void:
 	_generated_intents.clear()
 	var router: MenuInputRouter = MenuInputRouter.new()
+	router.mouse_input_enabled = true
 	var stack: MenuStack = MenuStack.new()
 	var session: MenuSession = _create_session(&"main", [&"a", &"b"])
 	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
@@ -473,3 +475,25 @@ func _on_intent_generated(p_intent: MenuIntent) -> void:
 func _record_action(p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	_event_log.append(&"action")
 	return MenuResult.none()
+
+
+## 路由开关只在值实际改变时通知展示器，重复赋值不产生多余同步。
+func test_pointer_and_enabled_setters_emit_only_on_change() -> void:
+	var router: MenuInputRouter = MenuInputRouter.new()
+	var pointer_values: Array[bool] = []
+	var enabled_values: Array[bool] = []
+	router.mouse_input_toggled.connect(func(p_enabled: bool) -> void: pointer_values.append(p_enabled))
+	router.enabled_toggled.connect(func(p_enabled: bool) -> void: enabled_values.append(p_enabled))
+	router.mouse_input_enabled = false
+	router.enabled = true
+	expect_true(pointer_values.is_empty(), "默认值重复赋值不发鼠标信号")
+	expect_true(enabled_values.is_empty(), "默认值重复赋值不发启用信号")
+	router.mouse_input_enabled = true
+	router.mouse_input_enabled = true
+	router.mouse_input_enabled = false
+	expect_eq(pointer_values, [true, false] as Array[bool], "鼠标开关按实际变化依次通知")
+	router.enabled = false
+	router.enabled = false
+	router.enabled = true
+	expect_eq(enabled_values, [false, true] as Array[bool], "启用开关按实际变化依次通知")
+	router.free()

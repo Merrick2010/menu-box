@@ -144,6 +144,7 @@ func test_highlight_switches_equipment_and_reuses_views() -> void:
 	var controller: MenuController = demo.get_controller_for_test()
 	var host: MenuSceneHost = demo.get_scene_host_for_test()
 	var router: MenuInputRouter = demo.get_router_for_test()
+	router.mouse_input_enabled = true
 	var stack: MenuStack = controller.stack
 	var party_session: MenuSession = stack.get_active_session()
 	var equipment_session: MenuSession = host.get_layer_session(&"equipment")

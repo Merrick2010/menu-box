@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编辑器预览与外观 · MenuBox 使用手册</title>
+<meta name="description" content="编辑器里不运行游戏也能看到通用视图和自定义视图；preview_* 字段、显示模式与它的限制。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="editor-preview">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html" aria-current="page"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">外观与视图 · 第 12 章</p>
+  <h1>编辑器预览与外观</h1>
+  <p class="lead">调一条菜单的间距、换一份皮肤，如果每改一次都要按 F5 进游戏看一眼，会很拖节奏。插件的工具脚本让含 <code>MenuController</code> 的场景在编辑器里就能显示条目，改检查器字段会直接重画。但预览只是“看外观”，不是运行菜单。</p>
+</header>
+
+<section >
+  <h2 id="what">打开一个含控制器的场景</h2>
+  <p>插件的节点、视图脚本都带 <code>@tool</code>。在编辑器里打开带 <code>MenuController</code> 的场景后，控制器会拿<strong>初始页</strong>建一个临时预览会话，驱动场景里的展示器。初始页上的每个 <code>MenuEntry</code> 都有四个只给预览用的字段，决定通用视图在编辑器里长什么样：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th><code>MenuEntry</code> 字段</th><th>预览时的含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>preview_label</code></td><td>标题文本的样例。</td></tr>
+        <tr><td><code>preview_value_text</code></td><td>右侧值文本的样例。</td></tr>
+        <tr><td><code>preview_focused</code></td><td>这一条是否按“有焦点”的样子画。</td></tr>
+        <tr><td><code>preview_enabled</code></td><td>这一条是否按“可用”的样子画；取消勾选就能看到禁用配色。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>在检查器里直接切换页面、条目这些节点，修改导航策略、<code>MenuPresenter.skin</code>、<code>MenuEntry.view_scene</code> 或 <code>MenuPresenter.entry_view_scene</code>，预览会按新配置重画。换皮肤、看 <code>focus_icon</code>、试不同视图场景，都可以先这样过一遍。</p>
+  <p>在这张场景里，预览<strong>不会</strong>：创建真实的业务会话，执行任何菜单动作，或进入你的 <code>MenuStack</code>。它也不会因为你在检查器里勾了一个按钮就切页。想看确认、返回、鼠标和暂停行为，仍然得运行项目。</p>
+  <p>如果不需要这个功能，把控制器的 <code>preview_in_editor</code> 设为 <code>false</code>；保存后编辑器就不再驱动预览。</p>
+</section>
+
+<section >
+  <h2 id="refresh">工具脚本里改了字段，手动通知一下</h2>
+  <p>用检查器改是自动刷新的；如果是在 <code>@tool</code> 脚本里改这些字段，编辑器不知道你改了数据，需要调用控制器的 <code>refresh_editor_preview()</code>。比如一个用于试皮肤的工具脚本：</p>
+  <figure class="code">
+    <figcaption>在编辑器里换皮肤后重画（<code>MenuPresenter</code> 与控制器同为场景根的子节点）</figcaption>
+<pre><code>@tool
+extends Control
+
+@onready var controller: MenuController = $MenuController
+@onready var presenter: MenuPresenter = $MenuPresenter
+
+func _ready() -&gt; void:
+    if not Engine.is_editor_hint():
+        return
+    presenter.skin = preload("res://ui/menus/card_skin.tres")
+    controller.refresh_editor_preview()</code></pre>
+  </figure>
+  <p>这段只会在编辑器里生效，运行游戏时 <code>_ready()</code> 直接返回，不会顶掉你真实的皮肤设置。工具脚本里要试别的显示内容，还可以用展示器底层的 <code>preview_session(session)</code> 和 <code>clear_editor_preview()</code>；它们不属于业务接口，正常游戏代码不要依赖预览会话，也不要往预览会话里写要保存的数据。</p>
+</section>
+
+<section >
+  <h2 id="custom-views">自定义视图也能单独预览</h2>
+  <p>继承 <code>MenuEntryView</code> 的 <code>@tool</code> 视图，在 <code>_ready()</code> 里调用 <code>show_editor_preview()</code>，就会用基类自带的 <code>preview_label</code>、<code>preview_value_text</code>、<code>preview_focused</code>、<code>preview_enabled</code> 画一个模拟状态：</p>
+  <figure class="code">
+    <figcaption>卡片视图在 _ready 里请求预览（<code>_render_entry_view()</code> 的写法见<a href="views.html#extend">自定义条目视图</a>）</figcaption>
+<pre><code>func _ready() -&gt; void:
+    if Engine.is_editor_hint():
+        show_editor_preview()</code></pre>
+  </figure>
+  <p>这样即使不通过展示器，单独打开这个卡片场景也能看到它带内容的样子，不再是一片空白。此时 <code>_render_entry_view()</code> 收到的快照里 <code>using_preview</code> 为 <code>true</code>，文本来自上面四个 <code>preview_*</code> 字段。运行后，展示器会用真实会话里的条目状态调用 <code>apply_state()</code>，预览内容被覆盖；不要把 <code>preview_*</code> 当成业务数据。</p>
+</section>
+
+<section >
+  <h2 id="look">它和运行时外观是什么关系</h2>
+  <p>内置的 <code>MenuEntryViewDefault</code> 本质仍是一个 <code>PanelContainer</code>。运行时如果没有匹配到皮肤样式，它用中性灰的后备外观；一旦 <code>MenuSkin</code> 命中了某个 <code>MenuEntryStyle</code>，底板、文字、字号和间距就由那个资源决定。编辑器里看到的也是这套规则，所以它会随检查器改动而变。</p>
+  <p>预览只回答“长什么样”。下面这些都不属于它的范围：</p>
+  <ul>
+    <li>动作结果与页面切换：处理器有没有注册、返回值对不对，要在运行中试。</li>
+    <li>窗口动画、过场和暂停整棵场景树：插件不包办这些，业务脚本自己去监听 <code>MenuStack.changed</code>、<code>focus_changed</code> 或 <code>action_rejected</code>。场景子菜单的层级暂停是少数例外，由 <code>MenuSceneHost</code> 负责。</li>
+    <li>提示音：内置提示音由条目视图在运行时播放，编辑器预览不会发声。</li>
+  </ul>
+  <p>调外观的常见顺序就是：先在编辑器里把布局、皮肤和视图调到顺眼，再按 F6 运行，验证焦点、确认和返回；如果有子菜单，再检查层级暂停和遮罩。外观的资源怎么改见<a href="skins.html">皮肤与条目样式</a>和<a href="views.html">自定义条目视图</a>。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="native.html"><span class="dir-label">上一页</span><span class="title">原生控件、富文本与提示音</span></a>
+    <a class="next" href="submenus.html"><span class="dir-label">下一页</span><span class="title">独立场景的子菜单</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

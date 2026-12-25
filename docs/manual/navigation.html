@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方向导航：五种选择 · MenuBox 使用手册</title>
+<meta name="description" content="Layout、Linear、Grid、Spatial 四种内置方向导航和自定义 NavigationPolicy；坐标、回绕、禁用条目的处理。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="navigation">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html" aria-current="page"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">导航</p>
+    <h1>方向导航：五种选择</h1>
+    <p class="lead">上下左右按下去以后，焦点该落到哪一项？这是页面上的 <code>navigation_policy</code> 决定的。插件自带四种常用策略，也留了基类让你自己写。页面没有指定策略时使用 <b>LayoutNavigationPolicy</b>，对大多数用容器排出来的菜单，它已经够用，连 <code>position</code> 都不用填。</p>
+  </header>
+
+  <h2 id="attach">策略放在哪，怎么换</h2>
+  <p>策略是 <code>NavigationPolicy</code> 类型的资源，放在 <code>MenuPage.navigation_policy</code> 上。留空就使用 Layout。可以在检查器里给页面新建一个资源，也可以在代码里赋：</p>
+
+  <figure class="code-block">
+    <figcaption>给页面设置导航策略</figcaption>
+<pre><code># 页面还没创建会话时（例如在 controller.setup() 之前，或首次压入之前）
+var policy := LinearNavigationPolicy.new()
+policy.layout_axis = LinearNavigationPolicy.LayoutAxis.HORIZONTAL
+policy.wrap_navigation = false
+controller.get_page(&amp;"root").navigation_policy = policy</code></pre>
+  </figure>
+
+  <p>会话创建时会读页面的策略。已经创建过的会话（包括复用后缓存着的）不会因为页面属性改了而自动换：直接改那份会话的 <code>policy</code>，当前会话是 <code>controller.stack.get_active_session().policy = policy</code>，缓存着的用 <code>page.get_cached_session().policy = policy</code>。运行时改 <code>session.policy</code> 立即对后续移动生效。多个页面共用同一个策略资源时，改一处资源字段会同时影响它们；想各调各的就 <code>duplicate()</code> 一份。</p>
+
+  <h2 id="choose">先看该选哪一个</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>策略</th><th>按什么找下一个</th><th>适合</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>LayoutNavigationPolicy</code>（默认）</td><td>展示出来的真实控件矩形</td><td>用 <code>VBoxContainer</code>、<code>HBoxContainer</code>、<code>GridContainer</code> 等排出来的页面</td></tr>
+        <tr><td><code>LinearNavigationPolicy</code></td><td>页面里的条目顺序</td><td>单列或单行列表，希望严格按顺序走</td></tr>
+        <tr><td><code>GridNavigationPolicy</code></td><td>逻辑坐标 <code>position</code>（或已显示时的实际矩形）</td><td>有明确行列坐标的菜单</td></tr>
+        <tr><td><code>SpatialNavigationPolicy</code></td><td>逻辑坐标，按方向锥和横向偏差打分</td><td>不规则排布的按钮、环形或斜向布局</td></tr>
+        <tr><td>自定义 <code>NavigationPolicy</code></td><td>你的 <code>find_candidate()</code></td><td>以上都不合意的规则</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>另外还有 <code>PagedNavigationPolicy</code> 和 <code>ScrollingNavigationPolicy</code>：它们管的是“条目太多时只显示一段”，会改变窗口中显示哪些条目，放到下一章<a href="window-navigation.html">翻页与滚动</a>单独讲。</p>
+
+  <h2 id="layout">LayoutNavigationPolicy：按真实布局走</h2>
+  <p>不指定策略时就是它。展示器把每个条目控件的矩形写进条目状态的 <code>view_rect</code>，策略读这些矩形：</p>
+  <ul class="plain">
+    <li>横向排布的菜单，左右键找相邻项；纵向排布的，上下键找相邻项。<code>GridContainer</code> 按实际行列移动，最后一行不满时也能正确走到同列或同行，不会按条目编号斜着跳。</li>
+    <li>移动的交叉轴上有重叠，就算同一行或同一列：横向移动时比较纵向中心是否落在对方范围内，纵向移动比较横向中心。宽高不同的控件也能对齐，不是只认等尺寸按钮。</li>
+    <li>默认跳过禁用、隐藏和不可聚焦的条目，继续沿这个方向找。</li>
+    <li><code>wrap_navigation</code> 默认 <code>true</code>：前方没有候选时，从同一行或同一列的另一端接着找，扫描时照样跳过不可用条目。一圈都没有别的可选条目就停在原地，不会绕回自己。设为 <code>false</code> 到边即停。</li>
+  </ul>
+
+  <p>比如一个普通的 <code>VBoxContainer</code> 里放四个条目，默认策略下：下键从第一项走到第二项，在最后一项再按下键会回到第一项。这通常不会让人困惑，但如果你希望列表底部“顶住”，就显式建一个 Layout 策略把回绕关掉：</p>
+
+  <figure class="code-block">
+    <figcaption>默认布局，但不回绕</figcaption>
+<pre><code>var layout := LayoutNavigationPolicy.new()
+layout.wrap_navigation = false
+controller.get_page(&amp;"root").navigation_policy = layout</code></pre>
+  </figure>
+
+  <p>还没显示出来的会话没有有效的视图矩形。为了建会话后、界面出现前也能修复焦点，Layout 在这种情况下临时退回到<b>按条目顺序纵向导航</b>：上下移动，左右不动，同样会跳过不可用条目并遵守回绕设置。界面显示出来后，下一次移动就按真实布局走。所以同样的条目，在显示前和显示后的路线可能略有不同，这是为了“先有焦点，再画出来”的兼容逻辑，不是两套布局。</p>
+
+  <p>鼠标悬停和左键直接作用于指针所在的条目，不走这一章的扫描（而且鼠标默认关闭，见<a href="input.html#mouse">输入章</a>）。</p>
+
+  <h2 id="linear">LinearNavigationPolicy：只认条目顺序</h2>
+  <p>条目顺序就是页面收集到条目的顺序，不由屏幕坐标决定。它只沿一个轴工作：</p>
+  <ul class="plain">
+    <li><code>layout_axis = LayoutAxis.VERTICAL</code>（默认）：只响应上、下。向上索引减，向下索引加。</li>
+    <li><code>layout_axis = LayoutAxis.HORIZONTAL</code>：只响应左、右。向左索引减，向右索引加。</li>
+    <li><code>wrap_navigation</code> 默认 <code>true</code>，走到两端绕到另一端；<code>false</code> 到边界停。</li>
+  </ul>
+
+  <figure class="code-block">
+    <figcaption>一排页签式的水平菜单</figcaption>
+<pre><code>var horizontal := LinearNavigationPolicy.new()
+horizontal.layout_axis = LinearNavigationPolicy.LayoutAxis.HORIZONTAL
+horizontal.wrap_navigation = true
+controller.get_page(&amp;"tabs").navigation_policy = horizontal</code></pre>
+  </figure>
+
+  <p>它不会自己根据布局方向切换轴。横着排的菜单忘了把 <code>layout_axis</code> 改成 <code>HORIZONTAL</code>，表现就是左右键没反应、上下键却在移动。另一个区别是：即使某个条目没显示（没有矩形），它也照样按顺序移动；这和 Layout 退回纵向顺序的行为不一样。</p>
+
+  <h2 id="grid">GridNavigationPolicy：按行列坐标</h2>
+  <p>给条目填 <code>position</code>（<code>MenuEntry.position</code> 或运行时 <code>MenuEntryState.position</code>），用逻辑坐标表示它在第几行第几列。例如三列两行：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>条目 id</th><th><code>position</code></th><th>位置</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>slot_1</code></td><td><code>Vector2(0, 0)</code></td><td>第一行左</td></tr>
+        <tr><td><code>slot_2</code></td><td><code>Vector2(1, 0)</code></td><td>第一行中</td></tr>
+        <tr><td><code>slot_3</code></td><td><code>Vector2(2, 0)</code></td><td>第一行右</td></tr>
+        <tr><td><code>slot_4</code></td><td><code>Vector2(0, 1)</code></td><td>第二行左</td></tr>
+        <tr><td><code>slot_5</code></td><td><code>Vector2(1, 1)</code></td><td>第二行中</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>在还没显示、条目还没有有效 <code>view_rect</code> 时，策略按坐标找：水平移动只看 y 差不超过 <code>alignment_tolerance</code>（默认 1.0）的条目，竖直移动只看 x 差不超过容差的条目；优先取按键方向上正向距离最近的可聚焦条目。默认回绕：该方向没有正向候选时，在同一行或同一列里取反向最远的位置绕回；<code>wrap_navigation = false</code> 就不绕。回绕同样跳过不可用条目，一圈只有自己可选时停在原地。同一格子的条目、与源坐标完全等距的候选不会被选中，所以不要依赖重叠格子的行为。</p>
+
+  <div class="callout">
+    <p><strong>已经显示出来以后，Grid 也先看实际矩形。</strong>只要当前条目有宽高都大于 0 的 <code>view_rect</code>，它就和 Layout 一样按真实控件的同行同列找下一个；没有有效矩形的单个条目会被跳过。也就是说 <code>position</code> 服务于“尚无布局”的数据场景，不能拿它去覆盖已显示控件的实际位置。想让路线符合预期，就让视觉排布和逻辑坐标一致。</p>
+  </div>
+
+  <figure class="code-block">
+    <figcaption>设置坐标，并关闭网格回绕</figcaption>
+<pre><code>var slots := [
+	Vector2(0, 0), Vector2(1, 0), Vector2(2, 0),
+	Vector2(0, 1), Vector2(1, 1),
+]
+for i: int in slots.size():
+	var entry: MenuEntry = controller.get_page(&amp;"slots").get_node("Slot%d" % (i + 1))
+	entry.position = slots[i]
+
+var grid := GridNavigationPolicy.new()
+grid.wrap_navigation = false
+grid.alignment_tolerance = 1.0
+controller.get_page(&amp;"slots").navigation_policy = grid</code></pre>
+  </figure>
+
+  <p>上面直接改 <code>MenuEntry.position</code> 的写法只在页面会话创建之前有效；已经创建了，就对会话里的条目用 <code>session.set_entry_position(&amp;"slot_1", Vector2(0, 0))</code>。坐标是逻辑值，可以不是整数，只要容差内对齐；也不用和像素坐标有任何比例关系。</p>
+
+  <h2 id="spatial">SpatialNavigationPolicy：不规则位置怎么打分</h2>
+  <p>按钮不是整齐行列时用它。它只看条目逻辑坐标 <code>position</code>（不会用 <code>view_rect</code> 替代），把每个候选按“方向锥”和横向偏差评分：</p>
+  <ul class="plain">
+    <li>候选必须在按键方向的前方：位置差与方向的点积大于 0。</li>
+    <li><code>cone_slope</code> 默认 <code>1.0</code>：每向这一方向前进 1 个单位，横向最多偏 <code>cone_slope</code> 个单位。设为 <code>0.0</code> 时只接受同一条轴线上完全对齐的候选。斜后方的按钮不会因为看起来近而被选中。</li>
+    <li><code>cross_penalty</code> 默认 <code>2.0</code>：评分 = 前进距离 + 横向偏差 × <code>cross_penalty</code>，取分数最小的。系数越大越偏好正对着按键方向的条目。</li>
+    <li>没有正向候选就返回空，不动焦点，不绕回。同分时保留页面条目顺序里较早的那个。</li>
+  </ul>
+
+  <p>举例：焦点在 <code>(0, 0)</code>，向右按。三个候选的位置和默认参数下的结果：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>候选</th><th><code>position</code></th><th>前进 / 横向偏差</th><th>允许进锥？</th><th>评分（<code>cross_penalty = 2.0</code>）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td><code>(4, 0)</code></td><td>4 / 0</td><td>是</td><td><code>4.0</code></td></tr>
+        <tr><td>B</td><td><code>(3, 2)</code></td><td>3 / 2</td><td>是（2 ≤ 3）</td><td><code>7.0</code></td></tr>
+        <tr><td>C</td><td><code>(1, 4)</code></td><td>1 / 4</td><td>否（4 &gt; 1）</td><td>不参与</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>默认会选 A。把 <code>cross_penalty</code> 降到 <code>0.3</code>，B 的分数变成 <code>3.0 + 0.6 = 3.6</code>，小于 A 的 4.0，就会选更近但偏一点的 B；把 <code>cone_slope</code> 降到 <code>0.5</code>，B 需要 <code>3 × 0.5 = 1.5</code> 才允许，2 超过它，B 也出局，只剩正前方的 A。</p>
+
+  <figure class="code-block">
+    <figcaption>给环形菜单设坐标，调宽方向锥</figcaption>
+<pre><code># 页面尚未创建会话时：给条目节点填逻辑坐标
+var page: MenuPage = controller.get_page(&amp;"ring")
+(page.get_node("North") as MenuEntry).position = Vector2(0, -3)
+(page.get_node("East") as MenuEntry).position = Vector2(4, 0)
+(page.get_node("South") as MenuEntry).position = Vector2(0, 3)
+(page.get_node("West") as MenuEntry).position = Vector2(-4, 0)
+(page.get_node("Center") as MenuEntry).position = Vector2(0, 0)
+
+var spatial := SpatialNavigationPolicy.new()
+spatial.cone_slope = 1.0
+spatial.cross_penalty = 2.0
+page.navigation_policy = spatial</code></pre>
+  </figure>
+
+  <p>坐标的 y 轴向下增大（和 Godot 界面一致）：<code>UP = Vector2(0, -1)</code>、<code>DOWN = Vector2(0, 1)</code>。上面这个十字布局在中心按左会去 West、按上会去 North。如果焦点在 North <code>(0, -3)</code> 按右：East 的前进距离（x 差）是 4、横向偏差（y 差）是 3，进锥（3 ≤ 4），评分 4 + 3×2 = 10；Center 的 x 差是 0，没有正向位移，不参与。跑一遍就能直观看出。</p>
+
+  <h2 id="custom">自己写一个导航策略</h2>
+  <p>继承 <code>NavigationPolicy</code>（一个 <code>Resource</code>），重写 <code>find_candidate(p_state: MenuState, p_from_entry: MenuEntryState, p_direction: Vector2i) -&gt; MenuEntryState</code>，返回下一个要聚焦的条目或 <code>null</code>。基类已经提供了三件省事的工具：<code>is_valid_direction()</code> 校验方向、<code>can_focus_entry(state, entry)</code> 判断条目是否可选、<code>is_valid_move(state, from_entry, direction)</code> 把前两项一起检查。基类的 <code>can_focus_disabled</code> 就是靠 <code>can_focus_entry()</code> 生效的，记得用它，别自己另写一套判断。</p>
+  <p>在编辑器「新建脚本 → 使用模板 → 自定义导航策略」生成的入口只有这一个函数，函数体先 <code>return null</code>，用来让脚本先通过解析。</p>
+
+  <figure class="code-block">
+    <figcaption>自定义策略：只走左右，按条目顺序，自动绕回</figcaption>
+<pre><code>@tool
+class_name WrapHorizontalPolicy
+extends NavigationPolicy
+
+
+func find_candidate(
+	p_state: MenuState,
+	p_from_entry: MenuEntryState,
+	p_direction: Vector2i,
+) -&gt; MenuEntryState:
+	if not is_valid_move(p_state, p_from_entry, p_direction):
+		return null
+	if p_direction.y != 0:
+		return null
+	var entries: Array[MenuEntryState] = p_state.entries
+	var count: int = entries.size()
+	var index: int = entries.find(p_from_entry)
+	if index &lt; 0 or count == 0:
+		return null
+	for step: int in range(1, count):
+		var candidate: MenuEntryState = entries[posmod(index + p_direction.x * step, count)]
+		if can_focus_entry(p_state, candidate):
+			return candidate
+	return null</code></pre>
+  </figure>
+
+  <p>逐行看：前两行把非法方向、向上下的请求挡掉；接着在条目数组里找到当前项，从它旁边开始走 <code>1</code> 到 <code>count - 1</code> 步，<code>posmod()</code> 让下标到头后绕回；第一个通过 <code>can_focus_entry()</code> 的就返回。步数到 <code>count - 1</code> 为止，所以永远不会返回当前项自己。</p>
+
+  <p>保存脚本后，在检查器里给页面新建 <code>WrapHorizontalPolicy</code> 资源并赋给 <code>navigation_policy</code>，或者用代码：</p>
+
+  <figure class="code-block">
+    <figcaption>使用刚写的策略</figcaption>
+<pre><code>var wrap := WrapHorizontalPolicy.new()
+wrap.can_focus_disabled = false
+controller.get_page(&amp;"tabs").navigation_policy = wrap</code></pre>
+  </figure>
+
+  <p>只拿到类名报错的话，先确认脚本已保存、没有解析错误，再让编辑器重新扫描一次脚本类。策略里不要直接改焦点或调用会话，<code>find_candidate()</code> 只负责“选谁”，移动焦点是会话的事。</p>
+
+  <h2 id="pitfalls">常见卡点</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>看到的现象</th><th>先查这里</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>方向键完全不移动，或只响应一个轴</td><td>Linear 只认 <code>layout_axis</code> 对应的两个方向；横排菜单要设 <code>HORIZONTAL</code>。确认路由器的方向键/动作已绑定，见<a href="input.html#router">输入章</a>。</td></tr>
+        <tr><td>走到列表尽头不绕回</td><td>Layout、Linear、Grid 的 <code>wrap_navigation</code> 被设成了 <code>false</code>；Spatial 和自定义策略本来就不保证回绕。</td></tr>
+        <tr><td>Grid 设了坐标但走错</td><td>界面已显示时优先用实际矩形，检查控件布局是否和坐标一致；坐标路径下检查 <code>alignment_tolerance</code> 和有没有重叠格子。</td></tr>
+        <tr><td>禁用的条目还能被选中</td><td>策略开了 <code>can_focus_disabled = true</code>。它只允许焦点停在禁用项上，确认仍会被<code>ENTRY_DISABLED</code>拒绝；想完全跳过就把条目的 <code>can_focus</code> 设为 <code>false</code> 或隐藏它。</td></tr>
+        <tr><td>刚建好会话时焦点修复的位置和显示后不同</td><td>Layout 在尚无视图矩形时按条目顺序纵向退避，属预期；显示后按真实布局。</td></tr>
+        <tr><td>换了策略没生效</td><td>赋给页面的属性只影响之后新建的会话；已存在或缓存中的会话要直接改它的 <code>policy</code>。</td></tr>
+        <tr><td>列表很长，想只显示一屏</td><td>不是这一章的“选择哪个”，而是窗口策略，见<a href="window-navigation.html">翻页与滚动</a>。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="input.html"><span class="dir-label">上一页</span><span class="title">输入、焦点与鼠标</span></a>
+    <a class="next" href="window-navigation.html"><span class="dir-label">下一页</span><span class="title">翻页与滚动</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

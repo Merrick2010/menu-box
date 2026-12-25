@@ -394,6 +394,10 @@ func _connect_router() -> void:
 		router.intent_generated.connect(_on_router_intent_generated)
 	if not router.intent_processed.is_connected(_on_router_intent_processed):
 		router.intent_processed.connect(_on_router_intent_processed)
+	if not router.enabled_toggled.is_connected(_on_router_pointer_state_changed):
+		router.enabled_toggled.connect(_on_router_pointer_state_changed)
+	if not router.mouse_input_toggled.is_connected(_on_router_pointer_state_changed):
+		router.mouse_input_toggled.connect(_on_router_pointer_state_changed)
 
 
 ## 断开本展示器与当前路由器的通知，无参数、无返回值。[br]
@@ -405,6 +409,10 @@ func _disconnect_router() -> void:
 		router.intent_generated.disconnect(_on_router_intent_generated)
 	if router.intent_processed.is_connected(_on_router_intent_processed):
 		router.intent_processed.disconnect(_on_router_intent_processed)
+	if router.enabled_toggled.is_connected(_on_router_pointer_state_changed):
+		router.enabled_toggled.disconnect(_on_router_pointer_state_changed)
+	if router.mouse_input_toggled.is_connected(_on_router_pointer_state_changed):
+		router.mouse_input_toggled.disconnect(_on_router_pointer_state_changed)
 	_feedback_view = null
 	_feedback_style = null
 
@@ -544,6 +552,7 @@ func _sync_views() -> void:
 		_apply_view_state(view, entry)
 		view.visible = entry.is_visible
 		_apply_view_focus(view, entry.id == state.focus_id)
+		_apply_pointer_input(view)
 		view_container.move_child(view, display_index)
 		display_index += 1
 	var existing_ids: Array[StringName] = []
@@ -836,6 +845,10 @@ func _connect_native_view(p_view: Control, p_entry_id: StringName) -> void:
 		var focus_handler: Callable = _on_native_focus_requested.bind(p_entry_id)
 		if not p_view.is_connected(&"native_focus_requested", focus_handler):
 			p_view.connect(&"native_focus_requested", focus_handler)
+	if p_view.has_signal(&"native_pointer_focus_requested"):
+		var pointer_handler: Callable = _on_native_pointer_focus_requested.bind(p_entry_id)
+		if not p_view.is_connected(&"native_pointer_focus_requested", pointer_handler):
+			p_view.connect(&"native_pointer_focus_requested", pointer_handler)
 
 
 ## 将原生控件的用户值写回展示器正在呈现的会话，无返回值。[br]
@@ -848,16 +861,67 @@ func _on_native_value_changed(p_value: Variant, p_entry_id: StringName) -> void:
 	session.set_entry_value(p_entry_id, p_value)
 
 
-## 把原生控件内的鼠标或键盘聚焦同步到菜单焦点，无返回值。[br]
-## [param p_entry_id] 是发出请求的原生条目。[br]
-## 实际能否聚焦由路由器和会话的可用性、可见性检查决定。
+## 把原生控件通过键盘或非鼠标方式获得的焦点同步到菜单，无返回值。[br]
+## [param p_entry_id] 是发出请求的原生条目。此处直接路由聚焦意图，因此只受路由器
+## 总开关约束，不读取鼠标开关。视图缺失、隐藏或会话拒绝时保持原状态。
 func _on_native_focus_requested(p_entry_id: StringName) -> void:
 	if router == null:
 		return
 	var view: Control = get_view(p_entry_id)
 	if view == null or not view.visible:
 		return
+	router.route_intent(MenuIntent.focus(p_entry_id))
+
+
+## 把原生控件上的鼠标悬停同步到菜单焦点，无返回值。[br]
+## [param p_entry_id] 是发出请求的原生条目。只有展示器当前允许鼠标操作且视图
+## 可见时才询问路由器，因此关闭鼠标开关或总开关时不会改变焦点。
+func _on_native_pointer_focus_requested(p_entry_id: StringName) -> void:
+	if not _is_pointer_input_allowed():
+		return
+	var view: Control = get_view(p_entry_id)
+	if view == null or not view.visible:
+		return
 	router.focus_entry(p_entry_id)
+
+
+## 判断当前是否应把鼠标交由菜单视图处理，无参数。[br]
+## 预览不接收操作。路由总开关或鼠标开关关闭时返回 false。固定模式还要求固定会话
+## 位于栈顶，普通模式在存在可显示会话时返回 true。
+func _is_pointer_input_allowed() -> bool:
+	if _is_editor_preview_active or router == null:
+		return false
+	if not router.enabled or not router.mouse_input_enabled:
+		return false
+	if _is_pinned:
+		return stack != null and stack.get_active_session() == _pinned_session
+	return true
+
+
+## 按当前路由器与固定会话状态同步一个视图的鼠标能力，无返回值。[br]
+## [param p_view] 是候选视图。只有提供 set_pointer_input_enabled 的视图会被调用，
+## 普通视图和未接入该协议的第三方视图保持不变。
+func _apply_pointer_input(p_view: Control) -> void:
+	if p_view == null or not is_instance_valid(p_view):
+		return
+	if p_view.has_method(&"set_pointer_input_enabled"):
+		p_view.call(&"set_pointer_input_enabled", _is_pointer_input_allowed())
+
+
+## 把所有运行时及预览视图重新同步到当前鼠标许可状态，无参数、无返回值。[br]
+## 用于路由器开关变化或固定会话不再位于栈顶而视图需要保留的场景。
+func _sync_all_view_pointer_input() -> void:
+	for view: Control in _views.values():
+		_apply_pointer_input(view)
+	for view: Control in _preview_views.values():
+		_apply_pointer_input(view)
+
+
+## 主路由器启用状态或鼠标开关变化时同步视图，无返回值。[br]
+## [param _p_enabled] 是变化后的开关值。具体许可由 [method _is_pointer_input_allowed]
+## 综合判断。键盘焦点不因鼠标关闭而清除。
+func _on_router_pointer_state_changed(_p_enabled: bool) -> void:
+	_sync_all_view_pointer_input()
 
 
 ## 扫描 [member view_container] 的直接子节点，重建候选预放视图及 kind 映射。[br]
@@ -958,6 +1022,7 @@ func _sync_preview_views() -> void:
 		_apply_view_state(view, entry)
 		view.visible = entry.is_visible
 		_apply_view_focus(view, entry.id == state.focus_id)
+		_apply_pointer_input(view)
 		_preview_container.move_child(view, display_index)
 		display_index += 1
 	var preview_ids: Array[StringName] = []
@@ -1095,6 +1160,8 @@ func _on_active_session_changed(
 	if _is_pinned:
 		if _p_current_session == _pinned_session:
 			_sync_views()
+		else:
+			_sync_all_view_pointer_input()
 		return
 	_clear_views()
 	_sync_views()
@@ -1107,6 +1174,7 @@ func _on_active_session_changed(
 func _on_stack_changed() -> void:
 	if _is_pinned:
 		if stack == null or stack.get_active_session() != _pinned_session:
+			_sync_all_view_pointer_input()
 			return
 	_sync_views()
 
@@ -1189,10 +1257,7 @@ func _on_stack_action_rejected(
 ## 不直接改焦点，路由器总开关 enabled 与后续会话校验决定是否生成意图。
 ## 被拒绝时由栈的 action_rejected 回流为反馈信号。
 func _on_view_mouse_entered(p_entry_id: StringName) -> void:
-	if _is_pinned:
-		if stack == null or stack.get_active_session() != _pinned_session:
-			return
-	if router == null or not router.mouse_input_enabled:
+	if not _is_pointer_input_allowed():
 		return
 	var view: Control = get_view(p_entry_id)
 	if view == null or not view.visible:
@@ -1210,10 +1275,7 @@ func _on_view_mouse_entered(p_entry_id: StringName) -> void:
 ## 路由器总开关与后续选中、动作校验由路由器和会话处理。事件已消费后即使激活被拒绝
 ## 也不会回退。不处理释放、右键或移动，不直接修改菜单状态。
 func _on_view_gui_input(p_event: InputEvent, p_entry_id: StringName) -> void:
-	if _is_pinned:
-		if stack == null or stack.get_active_session() != _pinned_session:
-			return
-	if router == null or not router.mouse_input_enabled:
+	if not _is_pointer_input_allowed():
 		return
 	if not (p_event is InputEventMouseButton):
 		return

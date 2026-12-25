@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面、会话与条目状态 · MenuBox 使用手册</title>
+<meta name="description" content="MenuEntry 怎样变成 MenuEntryState；MenuSession 的值、使能、可见、焦点与列表修改；payload、reuse_session 与 session_created。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="sessions">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html" aria-current="page"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">使用</p>
+    <h1>页面、会话与条目状态</h1>
+    <p class="lead">菜单里显示的数字、开关和文字，都来自<b>当前会话</b>里的条目状态，而不是场景节点上的初始值。这一章讲清楚这份运行时数据长什么样、怎么改、什么时候会通知界面，以及页面再次打开时为什么还保留着上次的值。</p>
+  </header>
+
+  <h2 id="entry-state">MenuEntry 是模板，MenuEntryState 才是正在用的数据</h2>
+  <p>场景里的 <code>MenuEntry</code> 描述初始状态。创建页面会话时，每个条目会通过 <code>to_state()</code> 变成一份 <code>MenuEntryState</code>；之后展示器、处理器、导航策略读写的都是后者。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>MenuEntry 属性</th><th>变成 MenuEntryState 的什么</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>entry_id</code></td><td><code>id</code></td><td>页内唯一</td></tr>
+        <tr><td><code>kind</code></td><td><code>kind</code></td><td>业务分类用的 StringName，留空时为 <code>&amp;"button"</code></td></tr>
+        <tr><td><code>value</code></td><td><code>value</code></td><td>任意 Variant，例如布尔、整数、字符串或枚举</td></tr>
+        <tr><td><code>label</code></td><td><code>metadata[&amp;"label"]</code></td><td>非空时才写入</td></tr>
+        <tr><td><code>value_text</code></td><td><code>metadata[&amp;"value_text"]</code></td><td>非空时才写入；右侧显示文字</td></tr>
+        <tr><td><code>is_enabled</code></td><td><code>is_enabled</code></td><td>是否允许确认和激活</td></tr>
+        <tr><td><code>is_visible</code></td><td><code>is_visible</code></td><td>是否显示；隐藏条目不能获得焦点</td></tr>
+        <tr><td><code>can_focus</code></td><td><code>can_focus</code></td><td>关闭后不能用方向键或焦点操作选中</td></tr>
+        <tr><td><code>position</code></td><td><code>position</code></td><td>网格、空间导航使用的逻辑坐标</td></tr>
+        <tr><td><code>extra</code></td><td><code>metadata</code></td><td>非空字典合并进来，键转成 StringName</td></tr>
+        <tr><td><code>view_scene</code></td><td><code>view_scene</code></td><td>这一个条目专用的视图模板</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><code>MenuEntryState</code> 的字段就是上表右边那一列，另外还有一个 <code>view_rect: Rect2</code>：它由展示器写入，表示这个条目实际显示出来的矩形，供布局导航使用，业务代码不要去写它。转换是单向的：运行时怎么改，都不会写回场景里的 <code>MenuEntry</code>。</p>
+
+  <p>条目显示文字有约定的回退：<code>metadata[&amp;"label"]</code> 没有时，通用视图显示 <code>id</code>；<code>metadata[&amp;"value_text"]</code> 没有时，显示 <code>str(value)</code>。所以只想改右侧文字，就改 <code>metadata[&amp;"value_text"]</code>；不想显示右侧文字，看<a href="skins.html#style">皮肤里的 <code>show_value</code></a>。</p>
+
+  <figure class="code-block">
+    <figcaption>看看一个条目的运行时数据</figcaption>
+<pre><code>var session: MenuSession = controller.stack.get_active_session()
+if session == null:
+	return
+for entry: MenuEntryState in session.state.entries:
+	print(entry.id, " kind=", entry.kind, " value=", entry.value,
+		" label=", entry.metadata.get(&amp;"label", String(entry.id)))</code></pre>
+  </figure>
+
+  <h2 id="get">取会话和条目</h2>
+  <p>处理器收到的 <code>entry</code> 参数，已经是当前会话里的那个 <code>MenuEntryState</code>，直接用就行。需要主动取的时候：</p>
+
+  <figure class="code-block">
+    <figcaption>常用的查询</figcaption>
+<pre><code>var session: MenuSession = controller.stack.get_active_session()
+if session == null:
+	return
+var volume: MenuEntryState = session.get_entry(&amp;"volume")
+if volume != null:
+	print("当前值：", volume.value)
+
+var focused: MenuEntryState = session.get_focused_entry()   # 没焦点时为 null
+print("焦点 id：", session.state.focus_id)
+print("底层按 id 查：", session.state.find_entry(&amp;"volume"))</code></pre>
+  </figure>
+
+  <p><code>get_active_session()</code> 拿的是栈顶会话。处理子菜单返回时，栈发出的 <code>submenu_returned</code> 已经把子会话和父会话作为参数给你了，优先用参数，不要假设此刻的栈顶一定是哪一个，见<a href="submenus.html#return">返回数据</a>。</p>
+
+  <h2 id="modify">改值、使能、可见和焦点</h2>
+  <p>所有修改都走 <code>MenuSession</code> 的方法，成功返回 <code>true</code>，条目不存在返回 <code>false</code>。改完会通知界面，并在必要时修复焦点。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>方法</th><th>效果</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>set_entry_value(id, value)</code></td><td>改值并通知视图；新旧值相同时不发信号</td></tr>
+        <tr><td><code>set_entry_enabled(id, enabled)</code></td><td>启用或禁用条目；焦点因此失效时会自动修复</td></tr>
+        <tr><td><code>set_entry_visible(id, visible)</code></td><td>显示或隐藏条目；隐藏后不能持有焦点</td></tr>
+        <tr><td><code>set_entry_focusable(id, focusable)</code></td><td>控制能否被选中，不影响确认时的可用性检查</td></tr>
+        <tr><td><code>set_entry_position(id, position)</code></td><td>改导航坐标，不需要重建所有视图</td></tr>
+        <tr><td><code>set_focus(id)</code></td><td>直接选中一个可聚焦条目；传空 StringName 清空焦点</td></tr>
+        <tr><td><code>refresh_focus()</code></td><td>只在当前焦点无效时按策略重找；还有效就不动</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>音量常见的写法是改完显示文字再写值。注意顺序：先改 <code>metadata</code>，再调设置方法，这样那一次通知里视图就能读到新的右侧文字。</p>
+
+  <figure class="code-block">
+    <figcaption>每次加 10，最多到 100</figcaption>
+<pre><code>func _on_volume(_context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	var session: MenuSession = controller.stack.get_active_session()
+	var value: int = clampi(int(entry.value) + 10, 0, 100)
+	entry.metadata[&amp;"value_text"] = "%d%%" % value
+	session.set_entry_value(entry.id, value)
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <h3 id="metadata">只改 metadata，或者同值也要刷新</h3>
+  <p><code>set_entry_*</code> 只认它管的那个字段。直接改 <code>entry.metadata[...]</code>、或者给同一个值重新赋值，都不会有人通知展示器。这时把条目再交回去：<code>session.upsert_entry(entry)</code>。它按 id 原位更新（没有这个 id 就追加），并通知界面刷新；同值也能刷新。导航坐标以外的变化不会重建视图，只是更新内容。</p>
+
+  <figure class="code-block">
+    <figcaption>改完 metadata 后手动通知</figcaption>
+<pre><code>var entry: MenuEntryState = session.get_entry(&amp;"weapon")
+entry.metadata[&amp;"value_text"] = "已装备"
+session.upsert_entry(entry)      # 让视图重新读这个条目
+
+# 场景节点的值被会话取走后，改了节点要手动转成状态再同步：
+var node := %Volume as MenuEntry
+node.value = 30
+session.upsert_entry(node.to_state())</code></pre>
+  </figure>
+
+  <div class="callout">
+    <p><strong>不要改 <code>session.state.entries</code> 或 <code>session.state.focus_id</code> 来当通知手段。</strong>直接改数组不会经过校验，也不会触发通知。增删和替换用下面的会话方法；改焦点用 <code>set_focus()</code>。</p>
+  </div>
+
+  <h2 id="list">增删条目和整页替换</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>方法</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>upsert_entry(entry)</code></td><td>按 id 更新已有条目，或把它追加到末尾；同值、只改 metadata 也会通知</td></tr>
+        <tr><td><code>remove_entry(id)</code></td><td>按 id 删除；焦点在它身上时会自动修复</td></tr>
+        <tr><td><code>replace_entries(entries)</code></td><td>整页替换。参数必须是非空的 <code>Array[MenuEntryState]</code>，每个 id 非空且不重复；不满足时返回 <code>false</code>，原列表不动</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>比如按一个按钮给菜单加上一项：先造一个 <code>MenuEntryState</code>，填好 id、kind、值和显示文字，再交给会话，最后可以把焦点移过去。</p>
+
+  <figure class="code-block">
+    <figcaption>动态追加一项并聚焦它</figcaption>
+<pre><code>func _on_add_extra(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	var session: MenuSession = controller.stack.get_active_session()
+	var index: int = session.state.entries.size()
+	var extra := MenuEntryState.new(StringName("extra_%d" % index), &amp;"toggle", true)
+	extra.metadata[&amp;"label"] = "附加选项 %d" % index
+	extra.metadata[&amp;"value_text"] = "开启"
+	if session.upsert_entry(extra):
+		session.set_focus(extra.id)
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <p>整页替换像是“换一批条目”。因为参数带类型，先声明好带类型的数组再传，否则 GDScript 可能因为数组类型不匹配而报错：</p>
+
+  <figure class="code-block">
+    <figcaption>用另一批条目替换当前页</figcaption>
+<pre><code>func _show_advanced_entries(session: MenuSession) -&gt; void:
+	var rows: Array[MenuEntryState] = []
+
+	var quality := MenuEntryState.new(&amp;"quality", &amp;"option", 2)
+	quality.metadata[&amp;"label"] = "画质"
+	quality.metadata[&amp;"value_text"] = "高"
+	rows.append(quality)
+
+	var vsync := MenuEntryState.new(&amp;"vsync", &amp;"toggle", true)
+	vsync.metadata[&amp;"label"] = "垂直同步"
+	vsync.metadata[&amp;"value_text"] = "开启"
+	rows.append(vsync)
+
+	if session.replace_entries(rows):
+		session.set_focus(&amp;"quality")</code></pre>
+  </figure>
+
+  <p>替换以后，之前注册的页面动作仍然按条目 id 匹配。原来叫 <code>volume</code> 的处理器不会自动套到新加的 <code>quality</code> 上；新条目要么在处理器里按 <code>kind</code> 分支，要么为对应 id 再注册一个动作。</p>
+
+  <h2 id="focus">焦点什么时候会自动修</h2>
+  <p>改值不会影响焦点。会让焦点失效的操作有：把当前焦点条目设为禁用、隐藏、不可聚焦，或者把它删掉、整页替换、清空焦点。发生这些情况时，会话会自己检查一遍：当前焦点还有效就不动；已经无效，就按页面当前的导航策略找一个可用的条目。这一步在会话里完成，不要求视图已经画出来。</p>
+  <p><code>set_focus(id)</code> 只接受可聚焦的条目，传空会清空焦点；<code>refresh_focus()</code> 只做“失效时修复”，不会把焦点挪到“更好”的位置。不同策略怎么挑下一个，见<a href="navigation.html">方向导航策略</a>。</p>
+
+  <h2 id="reuse">再次打开还保留上次的值：会话复用</h2>
+  <p><code>MenuPage.reuse_session</code> 默认是 <code>true</code>。意思是：这一页从栈上弹出后，它的会话不会马上丢弃，而是留在页面里当缓存；下次再压入同一个普通页面时，直接复用这个会话。焦点、改过的值、临时加的条目都还在。这通常是设置界面的预期行为——退出再进设置，开关不该被重置。</p>
+  <p>如果希望每次打开都是场景里的初始状态，把这个页面的 <code>reuse_session</code> 取消勾选（或者在检查器里设为 <code>false</code>）。此后每次压入都会新建会话：值回到初始值，焦点按 <code>initial_focus_id</code> 重新选，动态加的条目也没有了。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>做什么</th><th>复用打开（默认）</th><th>关闭复用</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>弹出后再压入同一页</td><td>同一会话，保留上次的修改</td><td>新建会话，回到初始状态</td></tr>
+        <tr><td>首次创建或每次新建时</td><td colspan="2"><code>session_created</code> 发一次，带 <code>session</code> 和这次 push 的 <code>payload</code></td></tr>
+        <tr><td>命中缓存再次压入</td><td>不发 <code>session_created</code>，新 payload 不生效</td><td>照常新建并发信号</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="session-created">menu 页面的 session_created：把 push 时带的数据塞进去</h3>
+  <p><code>MenuPage</code> 有信号 <code>session_created(session: MenuSession, payload: Variant)</code>。压页时附带的 payload（<code>MenuResult.push(&amp;"settings", {"volume": 42})</code> 的第二个参数）会原样传给它，插件不解释内容，由你决定怎么用。在设置页的 <code>MenuPage</code> 节点上连这个信号，或者代码连接：</p>
+
+  <figure class="code-block">
+    <figcaption>在新建设置页会话时应用 payload</figcaption>
+<pre><code>func _ready() -&gt; void:
+	# 要在 controller.setup() 之前连好，否则初始页创建时可能已经错过信号。
+	$MenuController/Pages/SettingsPage.session_created.connect(_on_settings_created)
+
+func _on_settings_created(session: MenuSession, payload: Variant) -&gt; void:
+	if payload is Dictionary and payload.has("volume"):
+		var volume := int(payload["volume"])
+		session.set_entry_value(&amp;"volume", volume)</code></pre>
+  </figure>
+
+  <p>如果这次压入命中了缓存，<code>session_created</code> 不会再发，新带的 payload 会被忽略。这不是 bug，而是“复用同一份会话”的直接结果。想让每次打开都应用新的 payload，就给这个页面关掉 <code>reuse_session</code>，或者页面已经存在时自己找到会话改值。场景子菜单的 payload 和这里是同一套机制，子场景的写法见<a href="submenus.html#child">子场景要求</a>。</p>
+
+  <h3 id="invalidate">invalidate()：把缓存扔掉，重新开始</h3>
+  <p><code>MenuPage.invalidate()</code> 丢弃页面里缓存的会话引用。它不会把已经在栈里的会话移除或重置，只是让下一次压入没有缓存可用，从而新建会话。典型时机是关闭菜单、重新开始一局，或从设置页返回之后想清除设置页的草稿：</p>
+
+  <figure class="code-block">
+    <figcaption>关闭菜单后清掉设置页的缓存</figcaption>
+<pre><code>func close_menu() -&gt; void:
+	controller.stack.clear()
+	controller.get_page(&amp;"settings").invalidate()</code></pre>
+  </figure>
+
+  <div class="callout warn">
+    <p><strong>不要用 <code>invalidate()</code> 去“刷新当前界面”。</strong>它只管页面缓存的引用，屏幕上已显示的会话照旧；当前界面要刷新用 <code>session.upsert_entry()</code> 或 <code>presenter.refresh()</code>。另外，<code>stack.clear()</code> 会一次清空整摞会话且不逐个发 <code>submenu_returned</code>，适合在菜单外部收尾，不适合在动作处理器里调用（会得到 <code>BUSY</code>）。</p>
+  </div>
+
+  <h2 id="signals">会话发出的信号</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>信号</th><th>含义</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>changed</code></td><td>条目列表、值、显示文字、使能等发生变化后发出；<code>upsert_entry()</code> 也会触发</td></tr>
+        <tr><td><code>focus_changed(previous_id, current_id)</code></td><td>焦点从一个条目换到另一个后发出</td></tr>
+        <tr><td><code>action_rejected(entry_id, reason)</code></td><td>这个会话上的一次意图被拒绝，<code>reason</code> 是 <code>MenuResult.RejectionReason</code> 的值</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>这些是会话自己的信号。会话换了以后，之前连的那个会话不一定还是栈顶；页面切换、栈顶变化、子菜单返回这些，建议连 <code>controller.stack</code> 的信号，统一在<a href="actions.html#lifecycle">动作、处理器与返回值</a>里说明。</p>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="getting-started.html"><span class="dir-label">上一页</span><span class="title">最小可运行菜单</span></a>
+    <a class="next" href="actions.html"><span class="dir-label">下一页</span><span class="title">动作与返回值</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

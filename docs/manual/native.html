@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原生控件、富文本与提示音 · MenuBox 使用手册</title>
+<meta name="description" content="MenuEntryViewNative 支持的控件与 configure；MenuEntryViewDefault 的富文本与原尺寸图标；MenuSound 提示音何时响、每视图如何播放。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="native">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html" aria-current="page"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">外观与视图 · 第 11 章</p>
+  <h1>原生控件、富文本与提示音</h1>
+  <p class="lead">有些设置项用文字菜单改起来别扭：音量适合拖动滑条，画质用下拉框，昵称得能输入。原生视图把这些条目换成真正的 Godot 控件，改动直接写回会话；通用视图则支持富文本和图标。提示音三个小功能共用一套样式。</p>
+</header>
+
+<section >
+  <h2 id="enable">让条目变成原生控件</h2>
+  <p>原生控件由 <code>MenuEntryViewNative</code> 提供，场景在 <code>res://addons/menu_box/nodes/views/menu_entry_view_native.tscn</code>。只让部分条目用原生视图，最方便的是在 <code>entry_view_factory</code> 里按 <code>kind</code> 分流：普通按钮继续用默认视图，设置项用原生视图。</p>
+  <figure class="code">
+    <figcaption>按钮用通用视图，其余条目用原生控件，并配置滑条和下拉框</figcaption>
+<pre><code>const NATIVE_VIEW := preload("res://addons/menu_box/nodes/views/menu_entry_view_native.tscn")
+const DEFAULT_VIEW := preload("res://addons/menu_box/nodes/views/menu_entry_view_default.tscn")
+
+func _build_row(entry: MenuEntryState) -&gt; Control:
+    if entry.kind == &amp;"button":
+        return DEFAULT_VIEW.instantiate()
+    var view := NATIVE_VIEW.instantiate() as MenuEntryViewNative
+    match entry.kind:
+        &amp;"slider":
+            view.configure(&amp;"slider", 0.0, 100.0, 5.0)
+        &amp;"option_button":
+            view.configure(&amp;"option_button", 0.0, 0.0, 1.0,
+                PackedStringArray(["标准", "性能", "画质"]))
+    return view
+
+# setup() 之后
+presenter.entry_view_factory = _build_row
+presenter.refresh()</code></pre>
+  </figure>
+  <p>如果整页都想用原生控件，不用写工厂，直接把上面的 <code>NATIVE_VIEW</code> 填进 <code>presenter.entry_view_scene</code>，再 <code>refresh()</code> 即可。也可以只给某一条目指定它。选择顺序和其它自定义视图一样，见<a href="views.html#select">视图一章</a>。</p>
+</section>
+
+<section >
+  <h2 id="kinds">kind 与原生控件对照</h2>
+  <p>原生视图按条目的 <code>kind</code> 决定创建哪种 Godot 控件。默认的范围是 0–100、步长 1；下拉框不配置选项时会放“标准、性能、画质”三项示例。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th><code>kind</code></th><th>创建的控件</th><th>写入会话的 <code>value</code></th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>check_box</code></td><td><code>CheckBox</code></td><td><code>bool</code></td><td>复选框；<code>label</code> 作为控件文字。</td></tr>
+        <tr><td><code>check_button</code></td><td><code>CheckButton</code></td><td><code>bool</code></td><td>开关按钮；旧名 <code>toggle</code> 仍能映射过来。</td></tr>
+        <tr><td><code>option_button</code></td><td><code>OptionButton</code></td><td><code>int</code>，选中项的索引</td><td>用 <code>configure()</code> 的 <code>options</code> 填选项；旧名 <code>choice</code> 仍可用。</td></tr>
+        <tr><td><code>slider</code></td><td><code>HSlider</code></td><td><code>float</code></td><td>用 <code>configure()</code> 设最小、最大、步长；横向撑满。</td></tr>
+        <tr><td><code>spin_box</code></td><td><code>SpinBox</code></td><td><code>float</code></td><td>数值框，可输入，也有上下调节；旧名 <code>counter</code> 仍可用。</td></tr>
+        <tr><td><code>progress_bar</code></td><td><code>ProgressBar</code></td><td>不写回</td><td>只读显示，带百分比；不接收焦点，不会改会话。</td></tr>
+        <tr><td><code>line_edit</code></td><td><code>LineEdit</code></td><td><code>String</code></td><td>单行输入；<code>label</code> 作为占位提示，<code>value</code> 作为初始文本。</td></tr>
+        <tr><td><code>text_edit</code></td><td><code>TextEdit</code></td><td><code>String</code></td><td>多行输入；<code>label</code> 作为占位提示，默认换行，最小约 420×104。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>不认识的 <code>kind</code> 会回退成复选框，不会报错。新代码请用表中正式的名字；三个旧名只是兼容。</p>
+  <p>原生视图只画控件本身。复选框和开关把条目标题当作控件文字；单行、多行文本把标题当作占位提示；<strong>滑条、数值框、下拉框和进度条不会额外显示条目标题</strong>。要给这些设置项一个可见的名字，在它们上方放一个普通的 <code>Label</code>，或用富文本条目做小节标题。另外，原生视图不套用 <code>MenuEntryStyle</code> 的面板、字号、颜色、内边距这些字段，只有样式里的 <code>sound</code> 会被它拿去用；控件本身继承外层 <code>Theme</code>。</p>
+
+  <h3 id="configure">configure：范围和选项</h3>
+  <p>签名是 <code>configure(kind, minimum = 0.0, maximum = 100.0, step = 1.0, options = PackedStringArray())</code>。它会重建内部的原生控件，所以把配置放在工厂创建视图的时候。如果条目之后改了 <code>kind</code>，视图会自动按新类型重建控件，但之前设的范围和选项也会回到默认值；需要自定义就重新 <code>configure()</code> 一次。下拉框的选中索引会被夹在有效范围内，越界不会崩。</p>
+</section>
+
+<section >
+  <h2 id="values">值怎么进会话</h2>
+  <p>用户在原生控件上做出改动时，控件发信号给视图，视图再发 <code>native_value_changed(p_value)</code>，展示器接住它并写入当前展示会话的条目值——相当于替你调了一次 <code>session.set_entry_value(id, value)</code>。这条路径只改值：不改条目的结构，不提交菜单动作，也不移动焦点。</p>
+  <figure class="code">
+    <figcaption>读取原生控件写入的值</figcaption>
+<pre><code># 任何时候都可以读
+var volume: float = float(session.get_entry(&amp;"volume").value)
+
+# 想在值变化时做点什么，可以监听条目的值变化
+session.changed.connect(_on_session_changed)
+
+func _on_session_changed() -&gt; void:
+    var current := controller.stack.get_active_session()
+    $VolumeLabel.text = "%d%%" % int(current.get_entry(&amp;"volume").value)</code></pre>
+  </figure>
+  <p>因为展示器已经写回值，你不需要再给滑条或复选框注册一个“确认处理器”去手动改值；那样既多余，也可能和控件自己的键盘操作打架。条目的 <code>value</code> 由控件显示，<code>metadata[&amp;"value_text"]</code> 不会自动跟着变；如果同一个值还要在普通条目上显示，自己更新 <code>value_text</code> 并 <code>upsert_entry()</code> 即可。进度条是只读的，展示器只会把会话里的 <code>value</code> 送进去，不监听回写。</p>
+  <p>直接拿视图对象也能查询和接入：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>成员</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>get_native_control()</code></td><td>返回内部真实的 Godot 控件（<code>SpinBox</code> 内部另有输入框，焦点实际在它里面），方便再做额外配置，例如给 <code>HSlider</code> 设刻度。尚未配置时返回 <code>null</code>。</td></tr>
+        <tr><td><code>get_native_value()</code></td><td>直接从控件读当前值：复选框和开关是 <code>bool</code>，下拉是索引，数值控件是 <code>float</code>，文本是 <code>String</code>。只读进度条因为没有焦点、用户改不了，返回的是它的显示值。</td></tr>
+        <tr><td><code>has_native_focus()</code></td><td>真实控件此刻是否持有键盘焦点。</td></tr>
+        <tr><td><code>native_value_changed(p_value)</code></td><td>值变化时发出；展示器已连接，所以单独使用这个视图（不经过展示器）时，要自己连接这个信号来保存值。</td></tr>
+        <tr><td><code>native_focus_requested</code></td><td>原生控件通过键盘等非鼠标方式获得真实焦点时发出。展示器用它同步菜单焦点，平时不用管。</td></tr>
+        <tr><td><code>native_pointer_focus_requested</code></td><td>鼠标进入已启用鼠标交互的原生控件时发出，请求把菜单焦点同步到该条目；只在允许指针输入时才会发出，与键盘焦点信号分开。</td></tr>
+        <tr><td><code>set_pointer_input_enabled(p_enabled: bool)</code></td><td>允许或禁止这个视图的原生控件响应鼠标。独立使用时默认禁止；接入展示器后由它按路由器和当前层级自动同步，通常不用自己调。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="code">
+    <figcaption>单独拿一个视图做额外监听</figcaption>
+<pre><code>var view := presenter.get_view(&amp;"volume") as MenuEntryViewNative
+if view != null:
+    view.native_value_changed.connect(func(_value: Variant) -&gt; void:
+        print("音量现在是 ", view.get_native_value())
+    )</code></pre>
+  </figure>
+</section>
+
+<section >
+  <h2 id="edit-focus">焦点与编辑：Escape 先还给你控件</h2>
+  <p>原生条目和普通条目最不一样的地方是：菜单焦点到达它时，视图会把<strong>真实的键盘焦点</strong>交给原生控件。这时方向键、确认键、空格、字母等先由控件自己处理——滑条被方向键改值，单行文本接收输入，文本框里还能移动光标。这些按键被控件用掉了，就不会再传到菜单输入路由器。</p>
+  <p>编辑完想回到菜单导航，按一次 <kbd>Escape</kbd>：原生视图会释放真实控件的焦点，并把这个按键用掉，屏幕上的条目仍然被菜单聚焦着。之后方向键、确认键重新由菜单路由器处理；如果配置的路由器取消键就是 <kbd>Escape</kbd>，再按一次才会触发菜单的取消，例如从子页返回。拖动滑条或点复选框之后，如果真实焦点还在控件上，同样可以按 <kbd>Escape</kbd> 退出编辑再走。</p>
+  <p>因为按键先给了控件，原生条目上的 <code>confirm</code> 处理器通常不会被触发——勾选、调值本身就是操作，值会直接写回会话。把它们当作“直接改值”的控件；需要“按下后推页、返回数据”的按钮，还是用普通条目。</p>
+</section>
+
+<section >
+  <h2 id="mouse">鼠标默认关闭，原生控件也一样</h2>
+  <p><strong>新版本里，整条菜单鼠标链路默认关闭，包括这里的原生控件。</strong>在 <code>MenuInputRouter.mouse_input_enabled</code> 保持默认的 <code>false</code> 时，悬停不会改变菜单焦点，鼠标也点不了复选框、拖不了滑条、拉不开下拉框、不能点进输入框。键盘和手柄照常工作。</p>
+  <p>要让玩家用鼠标操作原生控件，把总开关打开：</p>
+  <figure class="code">
+    <figcaption>显式开启菜单鼠标</figcaption>
+<pre><code>func _ready() -&gt; void:
+    # ... setup() ...
+    controller.router.mouse_input_enabled = true</code></pre>
+  </figure>
+  <p>开启后，鼠标移到已启用的原生控件上会请求把菜单焦点同步到这一条，点击、拖动、展开下拉和编辑文本都恢复；值变化仍然自动写回会话。再设回 <code>false</code>，打开的控件弹出菜单会收起，原生控件整棵子树重新忽略鼠标，已经保存的原鼠标过滤器会在下次开启时还原。路由器总开关 <code>enabled</code> 为 <code>false</code> 时，鼠标也一样不可用。</p>
+  <p>展示器会自己根据路由器和当前活动层同步原生控件的鼠标权限：被上层场景子菜单盖住的页面，即使全局开关是开的，里面的原生控件也点不了。你不需要手动去改它们的 <code>mouse_filter</code>。输入开关的完整说明见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
+  <p>视图自身也有一个公开方法 <code>set_pointer_input_enabled(p_enabled: bool) -&gt; void</code>。它只负责这一件事：让真实控件及其后代允许或忽略鼠标。关闭时会保存控件原来的鼠标过滤器，必要时把已经打开的下拉弹窗收起；再次开启时恢复。键盘焦点和编辑不受它影响。把原生视图单独拿出来用时它默认是关的；通过展示器使用时，展示器会根据路由器开关和当前层自动调用，你一般不必自己碰。需要监听“鼠标进来了，菜单焦点该跟过去”时，连接 <code>native_pointer_focus_requested</code>；键盘方式拿到焦点仍然是 <code>native_focus_requested</code>。</p>
+</section>
+
+<section >
+  <h2 id="rich-text">富文本：通用视图的两种文字模式</h2>
+  <p>不写自定义视图也能让条目的标题和值带格式。<code>MenuEntryViewDefault</code> 有一个导出属性 <code>display_mode</code>，取值是 <code>MenuEntryViewDefault.DisplayMode</code> 里的两种：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>模式</th><th>行为</th></tr></thead>
+      <tbody>
+        <tr><td><code>PLAIN_TEXT</code>（默认）</td><td>保留普通文字的观感；只识别成对的 <code>[img]路径[/img]</code>，把它当作原尺寸图标显示，其他方括号照字面显示。</td></tr>
+        <tr><td><code>RICH_TEXT</code></td><td>按完整的 BBCode 解析：粗体、斜体、颜色、对齐、链接、文字特效和 <code>[img]</code> 都可以用。省略宽高时按纹理原尺寸显示。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>两种模式都是从条目的 <code>label</code>、<code>value_text</code> 读原始文本，所以文本要放在 <code>metadata</code> 里，写完调用 <code>upsert_entry()</code> 让视图刷新：</p>
+  <figure class="code">
+    <figcaption>把说明条目改成富文本并填入带格式的内容</figcaption>
+<pre><code>var row := presenter.get_view(&amp;"description") as MenuEntryViewDefault
+if row != null:
+    row.display_mode = MenuEntryViewDefault.DisplayMode.RICH_TEXT
+
+var session := controller.stack.get_active_session()
+var entry := session.get_entry(&amp;"description")
+entry.metadata[&amp;"label"] = "恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"
+entry.metadata[&amp;"value_text"] = "[color=#ffd166]就绪[/color]"
+session.upsert_entry(entry)</code></pre>
+  </figure>
+  <p>几点要注意：</p>
+  <ul>
+    <li><code>[img]</code> 的路径写 Godot 资源路径，建议用 <code>res://</code>。图标按纹理的原始像素显示，不会套用 <code>focus_icon_size</code>；普通的 16 像素图标没问题，尺寸大的纹理请自己准备合适的小图。</li>
+    <li>“原尺寸”不是“按字体大小缩放”。如果你需要的是焦点箭头或风格统一的小图标，应该用样式里的 <code>focus_icon</code>，别和正文里的 <code>[img]</code> 混为一谈。</li>
+    <li>运行中改 <code>display_mode</code> 会立刻按当前快照重绘。样式里的字体、颜色、对齐仍然生效；没有在样式里指定字体时，就继承外层 <code>Theme</code>。</li>
+    <li>别给用了 BBCode 的文本再套一层不属于它的格式；只有 <code>RICH_TEXT</code> 模式解析完整标签，<code>PLAIN_TEXT</code> 下 <code>[b]</code> 之类的标签会原样露出来。</li>
+  </ul>
+  <p>使用自定义视图时，富文本由你自己的 <code>RichTextLabel</code> 负责，这里的 <code>display_mode</code> 只属于通用视图。</p>
+</section>
+
+<section >
+  <h2 id="sound">提示音：给样式的 sound 填三个槽</h2>
+  <p><code>MenuSound</code> 是一个很小的资源，只存三个 <code>AudioStreamWAV</code> 槽位：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>字段</th><th>什么时候响</th></tr></thead>
+      <tbody>
+        <tr><td><code>confirm_sound</code></td><td>确认或激活成功，最终结果不是 <code>NONE</code> 也不是拒绝。</td></tr>
+        <tr><td><code>cancel_sound</code></td><td>取消被接受，返回 <code>CANCEL_REQUESTED</code> 的结果。</td></tr>
+        <tr><td><code>disabled_confirm_sound</code></td><td>确认或激活禁用条目，被 <code>ENTRY_DISABLED</code> 拒绝时。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>槽位留空就是静音。<strong>插件本身不带任何音频文件或预设声音</strong>，需要你把项目里的 WAV 填进去。做法是给 <code>MenuEntryStyle</code> 的 <code>sound</code> 赋一个 <code>MenuSound</code>：</p>
+  <figure class="code">
+    <figcaption>给蓝色皮肤加提示音，不修改内置的共享资源</figcaption>
+<pre><code>const BLUE_SKIN := preload("res://addons/menu_box/resources/menu_skins/blue.tres")
+
+func _apply_sound() -&gt; void:
+    var sound := MenuSound.new()
+    sound.confirm_sound = preload("res://audio/ui_confirm.wav")
+    sound.cancel_sound = preload("res://audio/ui_cancel.wav")
+    sound.disabled_confirm_sound = preload("res://audio/ui_disabled.wav")
+
+    var style := BLUE_SKIN.default_style.duplicate() as MenuEntryStyle
+    style.sound = sound
+
+    var skin := MenuSkin.new()
+    skin.default_style = style
+
+    presenter.skin = skin
+    presenter.refresh()</code></pre>
+  </figure>
+  <p>也可以不抄代码：在检查器里新建 <code>MenuSound</code> 资源，填好三个 WAV 另存为 <code>.tres</code>，再把它拖到某个 <code>MenuEntryStyle</code> 的 <code>Sound</code> 上。一个样式一份声音，可以给“危险”的条目用另一套音色。展示器按 <code>id_styles</code>、<code>kind_styles</code>、<code>default_style</code> 的命中结果取样式，没命中样式或样式没填 <code>sound</code>，都不响。要用现成的 <code>blue.tres</code>，就像上面一样先 <code>duplicate()</code> 一份样式再赋声音，别直接改共享的预设资源。</p>
+</section>
+
+<section >
+  <h2 id="sound-when">哪些操作会响，哪些不会</h2>
+  <p>提示音跟着一次菜单意图走：输入路由器发出意图前，展示器记下这次操作来自哪个条目、命中的是哪份样式；意图处理完成后，再根据最终结果让那个视图播放对应的声音。所以它反应的是实际结果，而不是“按了确认键”。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>这次操作的结果</th><th>声音</th></tr></thead>
+      <tbody>
+        <tr><td>确认、激活成功：返回了 <code>submitted</code>、<code>push</code>、<code>pop</code>、<code>replace</code>、<code>cancel_requested</code> 等非 <code>NONE</code> 的结果</td><td><code>confirm_sound</code></td></tr>
+        <tr><td>确认或激活一个禁用条目，被 <code>ENTRY_DISABLED</code> 拒绝</td><td><code>disabled_confirm_sound</code></td></tr>
+        <tr><td>取消被接受，结果为 <code>CANCEL_REQUESTED</code></td><td><code>cancel_sound</code></td></tr>
+        <tr><td><code>NONE</code>（例如没有处理器的空操作）；方向移动、聚焦；其它拒绝，如 <code>NO_FOCUS</code>、<code>ACTION_NOT_FOUND</code>、<code>BUSY</code></td><td>不响</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>注意两点：</p>
+  <ul>
+    <li>在根页按取消、没注册处理器时，结果是 <code>NONE</code>，没有声音。子页按取消能返回、没注册处理器时，结果是 <code>CANCEL_REQUESTED</code>，会响取消音。</li>
+    <li>直接调用 <code>stack.dispatch()</code> 或 <code>session.handle_intent()</code> 不经过路由器，不会自动播放。自己写输入路径时要自行调用视图的播放方法。</li>
+  </ul>
+  <p>原生控件有自己的一小段声音规则。真实控件持有焦点时，由于按键先交给控件，路由器收不到这些按键：</p>
+  <ul>
+    <li>按 <kbd>Escape</kbd> 退出原生编辑时，按当前条目样式播放一次 <code>cancel_sound</code>。</li>
+    <li>控件接受的确认类按键会按种类播放一次反馈：下拉框的方向键和确认动作，按钮类的确认动作，滑条、数值框用于调值的按键（上下左右、翻页、首尾）算作操作。条目可用时播 <code>confirm_sound</code>，不可用时播 <code>disabled_confirm_sound</code>。</li>
+    <li>只是“按键种类匹配”就响一次，不代表每次值变化都响；鼠标点击、拖动、输入文本和普通的数值变化不播提示音。</li>
+    <li>按键没被原生控件处理时，会继续到菜单路由器，按上面那张结果表来。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="sound-players">每个视图一个播放器，切页不会截断</h2>
+  <p>继承 <code>MenuEntryView</code> 的视图在初始化时都带一个子节点 <code>AudioStreamPlayer</code>，名为 <code>MenuFeedbackPlayer</code>。同一个视图再次播放新提示音时会从头开始并覆盖上一段；不同条目各用各的播放器，互不影响。与声音相关的可用方法：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><code>get_feedback_player()</code></td><td>拿到本视图自己的 <code>AudioStreamPlayer</code>。</td></tr>
+        <tr><td><code>play_feedback_sound(stream)</code></td><td>让本视图从头播一段 <code>AudioStreamWAV</code>；传 <code>null</code> 等同于停止。如果视图已经离开场景树（比如确认后切了页、原条目被释放），会自动在场景根建一个临时的 <code>MenuFeedbackPlayer</code>（在 <code>menu_box_feedback_players</code> 组里），播完自动释放，所以返回音或翻页音不会被页面切换截掉。</td></tr>
+        <tr><td><code>stop_feedback_sound()</code></td><td>只停本视图的提示音，不影响别的条目。没有音频或播放器已释放时调用也安全。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>提示音由展示器在意图处理完成后自动驱动，普通条目和原生视图都不需要你手动调用。自己写继承 <code>MenuEntryView</code> 的视图时，也可以手动按需播放，例如拿到 <code>get_skin_style().sound</code> 后调 <code>play_feedback_sound()</code>。不用继承基类的普通 <code>Control</code> 没有内置播放器，要自己加。</p>
+  <p>按钮因禁用而被点、却没声音时，别的反馈可以挂在展示器的 <code>feedback_requested(entry_id, reason)</code> 信号上做抖动或变色；两者是分开的。样式没有命中、没有配置 <code>sound</code>、槽位为空，是提示音不响的三个最常见原因。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="views.html"><span class="dir-label">上一页</span><span class="title">自定义条目视图</span></a>
+    <a class="next" href="editor-preview.html"><span class="dir-label">下一页</span><span class="title">编辑器预览与外观</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

@@ -62,6 +62,7 @@ func _create_sound_controller(p_style: MenuEntryStyle) -> MenuController:
 	controller.name = &"SoundController"
 	controller.auto_setup = false
 	var router: MenuInputRouter = MenuInputRouter.new()
+	router.mouse_input_enabled = true
 	router.name = &"Router"
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.name = &"Presenter"

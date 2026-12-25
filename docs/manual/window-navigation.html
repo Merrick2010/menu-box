@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>翻页与滚动：列表太长时只显示一段 · MenuBox 使用手册</title>
+<meta name="description" content="PagedNavigationPolicy 分页与 ScrollingNavigationPolicy 滚动：只显示一段条目时进退怎么算，窗口怎样查询。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="window-navigation">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html" aria-current="page"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">导航 · 第 08 章</p>
+  <h1>翻页与滚动：列表太长时只显示一段</h1>
+  <p class="lead">一个页面有二十个技能，窗口却只有九行高。翻页和滚动两种策略把条目切成一段一段展示，焦点走到边缘时自动换段；会话、条目和动作处理器都不用改。</p>
+</header>
+
+<section >
+  <h2 id="idea">同一页，只露出其中一段</h2>
+  <p>前面几章的方向策略决定“焦点往哪走”。这一章的两种策略还多做一件事：决定“哪些条目现在显示”。它们都派生自 <code>WindowNavigationPolicy</code>，挂到 <code>MenuPage.navigation_policy</code> 上使用。会话里仍然是完整的一页条目，值、启用状态、处理器都没有变化；变的只是展示器当前摆出来的是哪几条。</p>
+  <ul>
+    <li><strong>Paged（翻页）</strong>：每页固定放 <code>page_size</code> 条，一次只显示焦点所在的那一页，到页尾再按前进方向才换页。</li>
+    <li><strong>Scrolling（滚动窗口）</strong>：窗口跟着焦点连续滑动，焦点通常停在窗口中间，列表看起来是在“滚动”。</li>
+  </ul>
+
+  <h3 id="layout">先有一份正常排好的布局</h3>
+  <p>两种策略都读容器里条目的真实位置。它们把当前所有可见条目排成一个行优先的完整序列：从上到下，同一行从左到右；还没有有效位置时，就按页面里的声明顺序，当作单列处理。然后按这个序列切窗口，再把窗口里的条目重新摆进容器。因此，你的条目视图照常放进 <code>view_container</code> 就行，不需要先手工排序。</p>
+  <ul>
+    <li>隐藏的条目（<code>is_visible = false</code>）不占位置，也不显示。</li>
+    <li>禁用或不可聚焦的条目仍然占着一个位置，也计入 <code>page_size</code>，只是方向移动默认不会停到它上面。把 <code>can_focus_disabled</code> 设为 <code>true</code> 后，禁用的条目也可以被停在上面。</li>
+    <li>翻页不会改条目的值、可用性或 <code>metadata</code>。没显示出来的条目还在会话里，处理器照样能通过 <code>session.get_entry(id)</code> 读写。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="setup">接入：设一个 page_size</h2>
+  <p>在场景检查器里选中 <code>MenuPage</code>，点 <code>Navigation Policy</code> 的“新建”，选 <code>PagedNavigationPolicy</code> 或 <code>ScrollingNavigationPolicy</code>，把 <code>page_size</code> 改成一屏想放的数量。也可以在脚本里创建：</p>
+  <figure class="code">
+    <figcaption>给还没打开过的页面设置翻页</figcaption>
+<pre><code>var paged := PagedNavigationPolicy.new()
+paged.page_size = 4
+
+controller.get_page(&amp;"skills").navigation_policy = paged</code></pre>
+  </figure>
+  <p><code>page_size</code> 默认是 5；小于 1 的值按 1 处理，也就是一次一条。页面第一次创建会话时会读取这个属性，之后一直沿用。如果页面已经打开、正在显示，改页面上的属性不会换掉当前会话手里的策略，要改会话的 <code>policy</code>，再让展示器重排：</p>
+  <figure class="code">
+    <figcaption>给正在显示的页面换策略</figcaption>
+<pre><code>var session := controller.stack.get_active_session()
+session.policy = paged
+controller.presenter.refresh()</code></pre>
+  </figure>
+  <p>改 <code>page_size</code> 也是同样的道理：策略是多个页面可能共用的资源，正在用的会话会在下一次重排时读到新值，调一次 <code>presenter.refresh()</code> 最稳妥。</p>
+  <aside class="note" role="note">
+    <p><strong>布局缓存。</strong>每个策略会按状态记住首次测量到的完整布局，之后只裁窗口，不反复重排。如果你在运行中手动挪动了条目视图，或者改了容器的列数，需要让缓存作废：<code>(session.policy as WindowNavigationPolicy).invalidate_layout_cache(session.state)</code>，再调 <code>presenter.refresh()</code>。普通地运行菜单、翻页、增删条目，展示器会自己处理。</p>
+  </aside>
+</section>
+
+<section >
+  <h2 id="paged">Paged：一页一页翻</h2>
+  <p>假设有 10 个可见条目，<code>page_size = 4</code>，完整序列会切成 4、4、2 三页。展示器只摆出焦点所在的那一页：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>页</th><th>包含的条目</th><th>显示时怎么排</th></tr></thead>
+      <tbody>
+        <tr><td>第 1 页</td><td>第 1–4 条</td><td>从左上角开始，按原来的列数一行行摆</td></tr>
+        <tr><td>第 2 页</td><td>第 5–8 条</td><td>同上</td></tr>
+        <tr><td>第 3 页</td><td>第 9–10 条</td><td>只剩两条，就按实际数量摆</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="page-turns">页内照常走，到页尾才翻</h3>
+  <p>进入第 1 页后，方向键先在页内按重排后的行列移动，和普通布局没有区别。要翻页，得同时满足两个条件：焦点已经在本页该方向的末尾（按这个方向已经找不到页内邻居，后面也没有其他本页条目），并且你继续按正向键。这时焦点跳到下一页第一个可聚焦的条目；反向则从页首退到上一页最后一个可聚焦的条目。</p>
+  <ul>
+    <li>单列竖排的列表：在页尾继续按下，翻到下一页；在第 2 页第一项按上，退回上一页。</li>
+    <li>单行横排的菜单：在页尾继续按右，翻到下一页；在页首按左，退回上一页。</li>
+    <li>多列网格：横向、纵向都可以翻，但要先有对应的行或列。例如 3 列、每页 4 条时，第 1 页会摆成“第一行 3 条，第二行 1 条”。焦点在第一行最右一项时按右，本页后面还有条目，不会翻页；到了本页最后一个可聚焦项再按右或按下，才会进入下一页。</li>
+    <li>第一页再往前、最后一页再往后都不会动，也不会绕一圈回到开头。</li>
+  </ul>
+  <p>方向必须和原始布局匹配：整个列表只有一行，按上下不会翻页；只有一列，按左右不会翻页。不可聚焦的页尾项不挡翻页，焦点会直接落到下一页第一个可聚焦的条目。如果某一页里没有任何可聚焦的条目，它会被跳过，继续往后找。</p>
+
+  <figure class="code">
+    <figcaption>在页面上显示“第 n / 总数 页”</figcaption>
+<pre><code># 假设页面上有个名为 PageLabel 的 Label，并且已保存 controller 引用
+func _on_stack_focus_changed(_previous_id: StringName, _current_id: StringName) -&gt; void:
+    var session := controller.stack.get_active_session()
+    var policy := session.policy as PagedNavigationPolicy
+    if policy == null:
+        return
+    var page_index := policy.get_page_index(session.state)
+    if page_index &lt; 0:
+        return
+    $PageLabel.text = "第 %d / %d 页" % [page_index + 1, policy.get_page_count(session.state)]
+
+# setup 之后
+controller.stack.focus_changed.connect(_on_stack_focus_changed)</code></pre>
+  </figure>
+  <p><code>get_page_count(state)</code> 是总页数，<code>get_page_index(state)</code> 是从 0 开始的当前页索引；没有焦点或没有可见条目时，索引会是 -1，所以上面先判断再拼接。如果页面会动态增删条目，也可以把这段更新挂到 <code>changed</code> 信号上。</p>
+</section>
+
+<section >
+  <h2 id="scrolling">Scrolling：焦点不动，窗口跟着滑</h2>
+  <p>滚动窗口里没有“页”的概念。任意时刻，窗口都是包含焦点的那一段连续条目，最多 <code>page_size</code> 条。焦点在完整序列里往前走，窗口跟着往后滑。</p>
+  <p>以 <code>page_size = 9</code> 的竖向列表为例。焦点在序列中段时，总是停在可见窗口从 1 数起的第 5 位，上下各有四条作为上下文。当焦点接近开头，窗口就贴在开头不动，焦点在窗口里往下走；接近结尾时窗口贴在结尾，焦点继续在窗口里走，列表内容不再变化。</p>
+  <p>公式是 <code>ceil(page_size / 2)</code>：9 条时是第 5 位，4 条时是第 2 位。窗口紧贴开头或结尾时，焦点当然不会停在中间那一位，这不是 bug。</p>
+  <p>在网格里也一样稳：方向移动先在完整原布局里找到邻居，再按原来的列数重排新窗口，不会因为窗口临时换了起始位置就跳行。窗口跟着焦点立即更新，没有补间动画；想让它滑得柔和，是外层界面自己做的事。</p>
+</section>
+
+<section >
+  <h2 id="choose">两种窗口怎么选</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Paged</th><th>Scrolling</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">显示范围</th><td>焦点所在的一整页</td><td>包含焦点的连续窗口</td></tr>
+        <tr><th scope="row">焦点的位置</th><td>随页内方向移动变化；翻页后落在新页第一项或上一页最后一项</td><td>中段时固定在窗口中点，贴开头或结尾时会在窗口内移动</td></tr>
+        <tr><th scope="row">什么时候换内容</th><td>到达页边界后再按正向键</td><td>每次焦点移动后，必要时滑动窗口</td></tr>
+        <tr><th scope="row">适合</th><td>存档列表、角色列表、关卡选择；一页是一个清楚的单位</td><td>长设置列表、物品清单、技能目录；希望始终看到上下几项</td></tr>
+        <tr><th scope="row">到头了</th><td>不翻，也不回绕</td><td>窗口贴住开头或结尾</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>想按“页”给玩家反馈（例如页码、翻页音效），用 Paged，配合 <code>focus_changed</code> 和查询方法；只想安静地容纳更多条目，用 Scrolling。两者都不改变条目本身，也不改变确认后的动作流程。</p>
+</section>
+
+<section >
+  <h2 id="query">查询窗口，排错时看这里</h2>
+  <p>下面的方法都接收一个 <code>MenuState</code>，传 <code>session.state</code> 即可。它们只读取状态和策略缓存，不会移动焦点。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th>返回什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>get_presented_entry_ids(state)</code></td><td>当前窗口要显示的条目 <code>id</code>，顺序就是容器里的顺序；基类默认返回空数组。</td></tr>
+        <tr><td><code>get_window_start(state)</code></td><td>窗口第一个条目在完整序列里的索引（从 0 开始）；没有可见条目时返回 -1。</td></tr>
+        <tr><td><code>get_ordered_entries(state)</code></td><td>全部可见条目组成的行优先序列，不只是当前窗口。</td></tr>
+        <tr><td><code>get_page_count(state)</code> <span class="dim">（仅 Paged）</span></td><td>总页数。</td></tr>
+        <tr><td><code>get_page_index(state)</code> <span class="dim">（仅 Paged）</span></td><td>焦点所在页的索引，从 0 开始；没有焦点时返回 -1。</td></tr>
+        <tr><td><code>is_layout_ready(state)</code></td><td>是否已经记录过一次完整布局。没有记录前展示器会先摆出全部可见条目，等布局有效后再裁窗口。</td></tr>
+        <tr><td><code>invalidate_layout_cache(state = null)</code></td><td>丢掉某个状态的布局缓存，不传则丢掉全部；下次查询重新测量。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>翻页或滚动不生效时，按顺序确认：页面的 <code>navigation_policy</code> 确实是这两种策略之一；会话已经拿到它（运行中换策略要赋给 <code>session.policy</code>）；焦点能移动；<code>page_size</code> 大于 1；布局有效且可见条目确实超过了一屏。焦点在最后一页的最后一个条目上按正向键没有反应，是预期的到头行为。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="navigation.html"><span class="dir-label">上一页</span><span class="title">方向导航策略</span></a>
+    <a class="next" href="skins.html"><span class="dir-label">下一页</span><span class="title">皮肤与条目样式</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

@@ -10,7 +10,8 @@ extends Node
 ## 把 InputMap 动作、直接按键与指针入口转换为 [MenuIntent]，再同步派发给 [member stack]。[br]
 ## 每个逻辑动作有动作名和直接按键两个槽位，可单独或同时设置。[br]
 ## 只负责路由，不维护菜单状态。派发被业务拒绝仍算路由成功。[br]
-## [member enabled] 是全部入口的总开关，[member mouse_input_enabled] 只控制鼠标入口。
+## [member enabled] 是全部入口的总开关，[member mouse_input_enabled] 只控制鼠标入口。[br]
+## 鼠标操作默认关闭，键盘和手柄不受影响。
 ##
 
 
@@ -31,19 +32,39 @@ signal intent_processed(
 	previous_entry: MenuEntryState,
 )
 
+## 鼠标操作开关发生变化时发出。[br]
+## [param p_enabled] 是新的 [member mouse_input_enabled] 值。仅通知状态变化，不生成意图。
+signal mouse_input_toggled(p_enabled: bool)
 
-## 路由总开关。[br]
+## 路由总开关发生变化时发出。[br]
+## [param p_enabled] 是新的 [member enabled] 值。仅通知状态变化，不生成意图。
+signal enabled_toggled(p_enabled: bool)
+
+
+## 路由总开关，默认启用。[br]
 ## 为 [code]false[/code] 时 [method route_event]、[method route_intent]、[method focus_entry] 与
-## [method activate_entry] 都直接返回 [code]false[/code]，不发出信号，也不向菜单栈派发。[br]
+## [method activate_entry] 都直接返回 [code]false[/code]，不发出意图信号，也不向菜单栈派发。[br]
+## 关闭后展示器同步禁止原生控件的鼠标交互并恢复指针悬停反馈。[br]
 ## 它不会清空已有焦点或修改栈。再次设为 [code]true[/code] 后下一次入口调用即恢复。
-@export var enabled: bool = true
+@export var enabled: bool = true:
+	set(p_value):
+		if enabled == p_value:
+			return
+		enabled = p_value
+		enabled_toggled.emit(enabled)
 
-## 是否允许指针悬停和左键点击操作菜单。[br]
+## 是否允许鼠标操作菜单，默认关闭。[br]
 ## 为 [code]false[/code] 时 [method focus_entry] 与 [method activate_entry]
-## 返回 [code]false[/code] 且不生成意图，展示器的悬停和左键处理也会忽略鼠标操作。[br]
-## 关闭后动作事件与直接调用 [method route_intent] 不受影响，也不会清除已有焦点。[br]
-## 下一次指针事件才读取新设置，且鼠标入口仍必须满足 [member enabled]。
-@export var mouse_input_enabled: bool = true
+## 返回 [code]false[/code] 且不生成意图，展示器忽略悬停与点击，原生子控件也不响应鼠标。[br]
+## 为 [code]true[/code] 时恢复悬停、点击和原生控件鼠标交互，鼠标入口仍必须满足 [member enabled]。[br]
+## 切换时发出 [signal mouse_input_toggled]。键盘、手柄与直接调用 [method route_intent]
+## 不受本开关影响，关闭也不会清除已有焦点。
+@export var mouse_input_enabled: bool = false:
+	set(p_value):
+		if mouse_input_enabled == p_value:
+			return
+		mouse_input_enabled = p_value
+		mouse_input_toggled.emit(mouse_input_enabled)
 
 @export_group("Confirm")
 

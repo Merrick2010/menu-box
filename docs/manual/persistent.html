@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常驻面板与递归子菜单 · MenuBox 使用手册</title>
+<meta name="description" content="POPUP 与 PERSISTENT 的区别，reuse_session 决定什么；同时看到两层面板、常驻预览、递归子菜单和注销规则。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="persistent">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html" aria-current="page"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">场景子菜单 · 第 14 章</p>
+  <h1>常驻面板与递归子菜单</h1>
+  <p class="lead">有些菜单不是“打开一个、盖住前一个”。角色选择在左，装备栏在右：你左右换角色时，右边的装备要立刻跟着换；确认进入装备栏操作时，角色栏还得留在屏幕上。这一章讲怎么让一个普通 <code>MenuPage</code> 在栈外也一直显示，以及怎样反复打开同一层。</p>
+</header>
+
+<section >
+  <h2 id="idea">先看效果：角色页与装备栏</h2>
+  <p>场景里摆好角色页和装备栏。启动后，角色页在栈顶，方向键在角色之间移动，右边的装备栏同步显示当前角色的武器和防具——这一整块装备栏是一个常驻的 <code>PERSISTENT</code> 层，可见但空闲：它被冻结，不接收输入，也不抢焦点。</p>
+  <p>在角色页确认后，动作返回 <code>MenuResult.push(&amp;"equipment")</code>。栈里还是同一个装备栏会话，只是它现在到了顶层，可以上下选择武器、防具、饰品或离开；下方的角色页按 <code>FROZEN</code> 暂停，但仍然看得见。在装备栏里选“离开”会 <code>pop()</code>，装备栏<strong>不会隐藏或释放</strong>，而是回到空闲冻结，角色页恢复原来的焦点和选中标记。</p>
+  <p>如果某个条目要打开更强的第三层，比如用工厂临时生成的强化面板，那就是普通的弹出层；这时角色页和装备栏都在下面暂停，它自己拿全部焦点，关掉后仍回到装备栏。想把这三层完整跑一遍，可以打开旧示例 <code>res://scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn</code>；下面用更聚焦的代码把关键步骤拆开。</p>
+</section>
+
+<section >
+  <h2 id="modes">POPUP 与 PERSISTENT 的区别</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th><code>DisplayMode</code></th><th>不在栈顶时</th><th>压栈 / 离栈</th></tr></thead>
+      <tbody>
+        <tr><td><code>POPUP</code>（默认）</td><td>不可见。没压栈就不显示；离栈后按 <code>MenuPage.reuse_session</code> 隐藏缓存或直接释放。</td><td>压栈时可见并接收焦点。</td></tr>
+        <tr><td><code>PERSISTENT</code></td><td>宿主一接入就建立预览并<strong>一直可见</strong>。空闲时整层冻结、不可交互、不占焦点，不算“活动层”。</td><td>压栈后成为顶层才开始接收输入；离栈又回到空闲预览。始终是同一份会话、同一份节点。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>常驻页的 <code>reuse_session</code> 不起作用：它永远保留自己的会话和节点。宿主已经自动把它的展示器固定到这个会话上，所以你可以随时通过 <code>host.get_layer_session(&amp;"equipment")</code> 拿到会话并改值，展示器会自己跟着更新——<strong>不需要先压栈，也不需要手动 <code>refresh()</code></strong>。</p>
+</section>
+
+<section >
+  <h2 id="setup">把装备栏做成预放的常驻层</h2>
+  <p>装备栏不必是单独的 <code>.tscn</code>：直接在父场景里摆一棵带 <code>MenuPage</code> 和展示器的节点树，用 <code>register_submenu_node()</code> 借用它并指定 <code>PERSISTENT</code> 即可。</p>
+  <figure class="code">
+    <figcaption>父场景里同时摆着基础层和装备栏节点树</figcaption>
+<pre><code>MenuRoot（Control，挂 menu_root.gd）
+├── BaseLayer（Control，角色选择界面都放这里）
+│   ├── Entries（VBoxContainer）
+│   ├── MenuPresenter        view_container = Entries
+│   └── RootPage             MenuPage，page_id = root
+│       ├── Heroes ...       角色条目，以及一个 entry_id = equipment 的条目
+│       └── Quit
+├── EquipmentRoot（Control，预先摆好的装备栏，由宿主借用）
+│   ├── Title
+│   ├── Entries（VBoxContainer）
+│   ├── MenuPresenter        view_container = Entries
+│   └── EquipmentPage        MenuPage，page_id = equipment，initial_focus_id = weapon
+│       ├── Weapon           label = 武器，value_text = 铁剑
+│       ├── Armor            label = 防具
+│       ├── Accessory        label = 饰品
+│       ├── Upgrade          label = 强化所选装备
+│       └── Leave            label = 离开装备栏
+├── MenuSceneHost
+├── MenuInputRouter
+└── MenuController           auto_setup 关闭，initial_page_id = root
+                             scene_host、presenter、router 按实际节点指定</code></pre>
+  </figure>
+  <p>角色的条目和动作属于 <code>root</code>，装备栏的条目和动作属于 <code>equipment</code>；两者都是这个根控制器里的 <code>MenuPage</code>，动作也照常注册在父控制器的 <code>context</code> 上。区别只在登记方式：装备栏的 <code>MenuPage</code> 位于被借用的节点树里，宿主把它登记成子菜单页面。</p>
+  <figure class="code">
+    <figcaption>登记常驻装备栏，并在角色焦点变化时同步数据</figcaption>
+<pre><code>extends Control
+
+const HERO_GEAR := {
+    &amp;"knight": {&amp;"weapon": [&amp;"iron_sword", "铁剑"], &amp;"armor": [&amp;"old_plate", "旧板甲"]},
+    &amp;"mage": {&amp;"weapon": [&amp;"oak_staff", "橡木法杖"], &amp;"armor": [&amp;"cloth_robe", "布袍"]},
+}
+
+@onready var controller: MenuController = $MenuController
+@onready var host: MenuSceneHost = $MenuSceneHost
+
+var _current_hero: StringName = &amp;"knight"
+
+
+func _ready() -&gt; void:
+    host.base_layer = $BaseLayer
+    if not host.register_submenu_node(
+        &amp;"equipment",
+        $EquipmentRoot,
+        MenuSceneRegistration.ParentMode.FROZEN,
+        MenuSceneRegistration.DisplayMode.PERSISTENT,
+    ):
+        return
+    if not controller.setup():
+        return
+    var context: MenuContext = controller.context
+    context.register_page_action(&amp;"root", &amp;"equipment", _on_open_equipment)
+    context.register_page_action(&amp;"equipment", &amp;"leave", _on_leave_equipment)
+    controller.stack.focus_changed.connect(_on_stack_focus_changed)
+
+
+func _on_open_equipment(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    return MenuResult.push(&amp;"equipment")
+
+
+func _on_leave_equipment(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    return MenuResult.pop()
+
+
+func _on_stack_focus_changed(_previous_id: StringName, p_current_id: StringName) -&gt; void:
+    if not HERO_GEAR.has(p_current_id):
+        return
+    _current_hero = p_current_id
+    var equipment: MenuSession = host.get_layer_session(&amp;"equipment")
+    if equipment == null:
+        return
+    var gear: Dictionary = HERO_GEAR[p_current_id]
+    for slot: StringName in gear:
+        var pair: Array = gear[slot]
+        _set_slot(equipment, slot, pair[0], pair[1])
+
+
+func _set_slot(session: MenuSession, slot: StringName, value: StringName, text: String) -&gt; void:
+    var entry := session.get_entry(slot)
+    if entry == null:
+        return
+    entry.metadata[&amp;"value_text"] = text
+    session.set_entry_value(slot, value)
+    session.upsert_entry(entry)</code></pre>
+  </figure>
+  <p>几点说明：</p>
+  <ul>
+    <li><code>HERO_GEAR</code> 只是业务数据，换成你的角色表即可。这里用 <code>focus_changed</code> 的 <code>current_id</code> 判断当前角色；不属于角色表的 id（例如装备栏自己的条目）直接忽略。</li>
+    <li><code>_set_slot()</code> 改的是<strong>会话</strong>：值用 <code>set_entry_value()</code>，右侧文字放在 <code>metadata[&amp;"value_text"]</code> 后 <code>upsert_entry()</code>。值写法和普通页面完全一样。</li>
+    <li>取会话用 <code>host.get_layer_session(&amp;"equipment")</code>，活动层和空闲预览拿到的都是同一个对象。展示器已由宿主绑定，不需要为了刷新去压栈，也不用 <code>presenter.refresh()</code>。</li>
+    <li>装备栏节点的初始值和 <code>&amp;"knight"</code> 对应，这样还没移动焦点时预览也是正确的。若你的第一个角色不是 knight，改初始值或一开始就调用一次同步。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="flow">一整套交互的流程</h2>
+  <ol>
+    <li><strong>启动。</strong>角色页在栈顶。装备栏是唯一可见的常驻层，但整层冻结：焦点、方向键都属于角色页。</li>
+    <li><strong>左右选人。</strong>栈的 <code>focus_changed</code> 触发上面的回调，装备栏的空闲会话被改值，右侧文字立即变化。</li>
+    <li><strong>在角色页确认“装备”。</strong>返回 <code>MenuResult.push(&amp;"equipment")</code>。同一个装备栏会话成为活动层，可上下选择武器、防具、饰品、强化或离开；下方的角色页按 <code>FROZEN</code> 暂停，仍可见。</li>
+    <li><strong>在装备栏选“离开”。</strong>返回 <code>MenuResult.pop()</code>。装备栏转入空闲冻结，不隐藏也不释放；角色页恢复焦点，之前的值都还在。</li>
+    <li><strong>第三个弹出层。</strong>若装备栏能打开“强化”，那就返回 <code>MenuResult.push(&amp;"upgrade", payload)</code>，由工厂生成一个普通弹出场景；下面的角色页和装备栏一起暂停，但仍可见。强化页确认或取消后返回结果，业务再改装备值，装备栏继续显示。</li>
+  </ol>
+  <figure class="code">
+    <figcaption>用工厂生成第三层“强化”面板</figcaption>
+<pre><code>const UPGRADE_SCENE: PackedScene = preload("res://menus/upgrade.tscn")
+
+# _ready() 里，在 controller.setup() 之前或之后都可以登记普通弹出层
+if not host.register_submenu_factory(&amp;"upgrade", _build_upgrade_panel):
+    return
+
+func _build_upgrade_panel() -&gt; Control:
+    return UPGRADE_SCENE.instantiate()
+
+
+func _on_open_upgrade(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    return MenuResult.push(&amp;"upgrade", {"hero": _current_hero})</code></pre>
+  </figure>
+  <p>工厂没有参数，只要求返回一棵<strong>新建且尚未入树</strong>的 <code>Control</code> 节点树；它可以直接实例化一个打包场景，也可以自己拼节点。返回的场景同样必须恰好有一个匹配的 <code>MenuPage</code>（这里是 <code>page_id = upgrade</code>）和至少一个展示器，注册时不需要给它显示模式，默认就是 <code>POPUP</code>。强化页的 <code>MenuPage.reuse_session</code> 决定它关掉后是隐藏缓存（下次不调用工厂）还是释放（下次再调工厂）；这和常驻装备栏的规则没有关系。</p>
+</section>
+
+<section >
+  <h2 id="lifetime">注销、来源选择与几个容易混淆的点</h2>
+  <ul>
+    <li><strong>注销常驻页。</strong><code>host.unregister_submenu(&amp;"equipment")</code> 在它空闲时也能成功，会结束预览并归还借用的 <code>EquipmentRoot</code> 或释放宿主创建的实例；再次登记时会重新建立预览。如果它此刻正在栈里活动，先用返回或切页结束这一层再注销。宿主节点被卸载时也会结束预览。</li>
+    <li><strong>借用的节点归你。</strong><code>MenuSceneHost</code> 接管 <code>EquipmentRoot</code> 时只记录它原来的父节点、同级顺序、可见性和处理模式，注销或卸载时归还。不要自己提前 <code>queue_free()</code> 借出的节点，否则宿主没有东西可归还。</li>
+    <li><strong>一个常驻页面一份会话。</strong>再压一次同一个 id 不会得到第二个常驻实例；要打开“另一份独立的同一页面”，那是普通弹出层的递归行为，或者用工厂生成带不同 <code>page_id</code> 的页面。</li>
+    <li><strong>常驻与弹出层的来源选择。</strong>已经存在于场景树、每次都要使用同一份对象和状态的界面，用 <code>register_submenu_node()</code>；数量不定、每层都要独立状态的界面，用 <code>register_submenu_factory()</code>。节点树方式可以直接在场景设计器里摆，不需要先打包成场景。</li>
+    <li><strong>只给想动起来的层选 INPUT_ONLY。</strong><code>PERSISTENT</code> 只决定可见性；下层是被冻结还是只隔输入，仍然由最上面那个场景子页登记的 <code>parent_mode</code> 决定，和上一章一样。</li>
+  </ul>
+  <p>常驻面板“看得见但不出来、不刷新或者抢焦点”，多半是显示模式没设对、页面里缺少匹配的 <code>MenuPage</code> 或展示器，或者你试图靠压栈来刷新数据。排查时先确认这三件事，再对照<a href="troubleshooting.html#submenus">排查问题</a>里场景子菜单的那几条。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="submenus.html"><span class="dir-label">上一页</span><span class="title">独立场景的子菜单</span></a>
+    <a class="next" href="examples.html"><span class="dir-label">下一页</span><span class="title">示例、演示与测试</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

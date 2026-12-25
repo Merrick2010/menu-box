@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自定义条目视图 · MenuBox 使用手册</title>
+<meta name="description" content="MenuPresenter 怎样选视图；预放视图、entry_view_scene、工厂与全局模板；继承 MenuEntryView 或写鸭子视图，以及皮肤配合。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="views">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html" aria-current="page"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">外观与视图 · 第 10 章</p>
+  <h1>自定义条目视图</h1>
+  <p class="lead">皮肤能把通用条目改成你喜欢的样子；再往前一步，条目这一行本身画什么、怎么排，可以完全交给你自己的场景。展示器只负责挑视图、把条目状态送进去、告诉你何时聚焦何时禁用。</p>
+</header>
+
+<section >
+  <h2 id="select">展示器怎样挑一个视图</h2>
+  <p>每次给一个条目生成视图，<code>MenuPresenter</code> 按固定顺序尝试下面五个来源，先成功的就用：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>顺序</th><th>来源</th><th>范围</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>容器里已经放好的预放视图，<code>id</code> 和条目一致</td><td>单个条目，优先级最高</td></tr>
+        <tr><td>2</td><td>条目的 <code>view_scene</code></td><td>单个条目</td></tr>
+        <tr><td>3</td><td><code>presenter.entry_view_factory</code> 返回的控件</td><td>按传入的条目决定，可用于按 <code>kind</code> 分流</td></tr>
+        <tr><td>4</td><td><code>presenter.entry_view_scene</code></td><td>整个展示器</td></tr>
+        <tr><td>5</td><td>内置的 <code>MenuEntryViewDefault</code></td><td>兜底</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><code>MenuEntry.view_scene</code> 在页面场景的检查器里给一条条目指定一个 <code>PackedScene</code>。会话创建时它会复制进条目的 <code>MenuEntryState.view_scene</code>。</li>
+    <li><code>presenter.entry_view_scene</code> 是整页统一的模板。如果某条条目有自己的模板，就用条目自己的。</li>
+    <li>第 2、4 步的模板根节点必须是 <code>Control</code>；根不是 <code>Control</code> 时会释放实例、<code>push_warning</code>，然后继续往下一级回退。</li>
+    <li>工厂在第 3 步：返回 <code>Control</code> 就用它；返回空或别的类型会继续看第 4 步。工厂每次都会被要求给出一个新实例。</li>
+  </ul>
+  <p>运行时改了条目的 <code>view_scene</code> 再 <code>upsert_entry()</code>，如果 <code>kind</code> 没变，展示器会复用原来的视图，不会因为换了模板就重建。换了模板要调 <code>presenter.refresh()</code>。反之，<code>kind</code> 变了会重建该条目的视图。</p>
+</section>
+
+<section >
+  <h2 id="presenter">先认识 MenuPresenter 的几个方法</h2>
+  <p><code>MenuPresenter</code> 是“把会话画到容器里”的那一端。由 <code>MenuController</code> 装配时，控制器会替它完成绑定，你只管把 <code>view_container</code> 指到条目容器上。自己搭展示器或者做工具时，才会直接调这些方法：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>bind(stack, router = null, view_container = null)</code></td><td>跟随栈顶会话显示。重复调用会清理旧的绑定和旧视图。</td></tr>
+        <tr><td><code>bind_session(stack, session, router = null, view_container = null)</code></td><td>固定展示某个会话，不管它是不是栈顶。适合做常驻预览或独立的详情栏。</td></tr>
+        <tr><td><code>unbind()</code></td><td>断开与会话、栈、路由器的监听，清掉动态视图，取消固定；容器引用保留。</td></tr>
+        <tr><td><code>refresh()</code></td><td>重新扫描预放视图，并按当前绑定重新同步。换了容器、皮肤、全局或逐条模板、工厂之后调用。</td></tr>
+        <tr><td><code>get_view(entry_id)</code></td><td>拿当前条目对应的视图控件，改它的额外属性时用，例如设 <code>display_mode</code>。</td></tr>
+        <tr><td><code>get_presented_session()</code> / <code>get_pinned_session()</code> / <code>is_pinned_to(session)</code></td><td>查询当前正在展示的会话、被固定展示的会话，以及是否固定到了某个会话。</td></tr>
+        <tr><td><code>preview_session(session)</code> / <code>clear_editor_preview()</code></td><td>编辑器预览用的底层接口，由控制器驱动，普通业务一般不用直接调用。</td></tr>
+        <tr><td><code>entry_view_factory</code>（变量）</td><td>一个 <code>Callable</code>，不是导出属性，在代码里赋值。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>refresh()</code> 只重建、重同步视图，不会移动焦点，也不会改条目的值或会话。</p>
+</section>
+
+<section >
+  <h2 id="extend">继承 MenuEntryView：最省事的自定义卡片</h2>
+  <p>推荐的方式是写一个继承 <code>MenuEntryView</code> 的视图场景，根节点可以直接用 <code>PanelContainer</code>。基类已经替你做了这些事：</p>
+  <ul>
+    <li>接收 <code>apply_state()</code>，把条目状态复制成一份 <code>MenuEntryViewState</code> 快照，再交给你的 <code>_render_entry_view()</code>。</li>
+    <li>焦点、可用状态和皮肤变化时自动重绘，并保留本地焦点外观。</li>
+    <li>支持编辑器的 <code>preview_*</code> 预览和提示音播放。</li>
+    <li>作为预放视图时提供 <code>entry_id</code>、<code>get_entry_id()</code> 等现成方法。</li>
+  </ul>
+  <p>模板在 <code>res://script_templates/MenuEntryView/menu_entry_view.gd</code>（启用插件时补装，见<a href="install.html#templates">安装一章</a>）。在编辑器里给一个继承它的脚本挂到场景根上，在 <code>_render_entry_view()</code> 里改自己的子节点即可。</p>
+
+  <h3 id="card-code">一个两列卡片：左边标题，右边值</h3>
+  <p>搭一个场景：根是 <code>PanelContainer</code>，挂脚本 <code>menu_card_row.gd</code>；下面放 <code>Row</code>（<code>HBoxContainer</code>），里面两个 <code>Label</code>：<code>Title</code> 和 <code>Value</code>。把 <code>Row</code> 和两个 <code>Label</code> 的 <code>mouse_filter</code> 都设为 <em>Ignore</em>，鼠标事件留给根节点，根保持基类设置的 <em>Stop</em>。脚本如下：</p>
+  <figure class="code">
+    <figcaption>menu_card_row.gd</figcaption>
+<pre><code>@tool
+class_name MenuCardRow
+extends MenuEntryView
+
+@onready var _title: Label = $Row/Title
+@onready var _value: Label = $Row/Value
+
+func _ready() -&gt; void:
+    if Engine.is_editor_hint():
+        show_editor_preview()
+
+func _render_entry_view(view: MenuEntryViewState) -&gt; void:
+    if not is_node_ready():
+        return
+    _title.text = view.label
+    _value.text = view.value_text
+    _value.visible = not view.value_text.is_empty()
+    _title.add_theme_color_override(
+        "font_color",
+        Color("#ffd166") if view.focused else Color("#e8ecff")
+    )
+    var alpha := 1.0 if view.enabled else 0.4
+    _title.modulate.a = alpha
+    _value.modulate.a = alpha</code></pre>
+  </figure>
+  <p>几处容易忽略的细节：</p>
+  <ul>
+    <li>用 <code>@onready</code> 取子节点时，<code>_render_entry_view()</code> 可能比 <code>_ready()</code> 先被调用，所以先判断 <code>is_node_ready()</code>，没准备好就直接返回，等下一次通知再画。</li>
+    <li><code>view.label</code> 和 <code>view.value_text</code> 已经解析好了：有 <code>metadata[&amp;"label"]</code> 就用它，没有就退回条目 <code>id</code>；右侧值优先 <code>metadata[&amp;"value_text"]</code>，其次是非空 <code>value</code> 的字符串。</li>
+    <li><code>view.focused</code>、<code>view.enabled</code> 是“该怎么画”，不是会话的真实状态。视图不要在这里改条目，纯显示即可。</li>
+    <li>如果确实要写 <code>_init()</code>，第一行先调用 <code>super()</code>：基类在 <code>_init()</code> 里清掉默认面板样式、设置鼠标过滤、焦点模式并创建提示音播放器。</li>
+    <li>基类的 <code>apply_state()</code>、<code>set_focused()</code>、<code>set_enabled()</code>、<code>apply_skin_style()</code> 已经串好流程，一般不要重写；要改外观就写 <code>_render_entry_view()</code>。</li>
+  </ul>
+
+  <h3 id="card-mount">把卡片挂上去</h3>
+  <p>三种做法任选：把 <code>menu_card_row.tscn</code> 填进某一条条目的 <code>View Scene</code>；填进 <code>presenter.entry_view_scene</code> 让整页都用它；或者在运行时用工厂按条件实例化：</p>
+  <figure class="code">
+    <figcaption>按 kind 给不同条目配不同视图</figcaption>
+<pre><code>const CARD_ROW := preload("res://ui/menu_card_row.tscn")
+const TOGGLE_ROW := preload("res://ui/menu_toggle_row.tscn")
+
+func _build_view(entry: MenuEntryState) -&gt; Control:
+    if entry.kind == &amp;"toggle":
+        return TOGGLE_ROW.instantiate()
+    return CARD_ROW.instantiate()
+
+# setup() 之后
+presenter.entry_view_factory = _build_view
+presenter.refresh()</code></pre>
+  </figure>
+  <p>预放视图比工厂优先级还高：如果容器里已经有了同一 <code>id</code> 的视图，工厂不会为那条条目再被调用。</p>
+</section>
+
+<section >
+  <h2 id="skin">自定义视图怎样配合 MenuSkin</h2>
+  <p>只要继承了 <code>MenuEntryView</code>，展示器就会把匹配到的 <code>MenuEntryStyle</code> 通过 <code>apply_skin_style()</code> 送进来（没有匹配时为 <code>null</code>）。之后在 <code>_render_entry_view()</code> 里用 <code>get_skin_style()</code> 读到它，自己决定哪些字段生效。样式总是在状态之前到达，所以把状态和样式放在同一次渲染里读最稳妥。</p>
+  <figure class="code">
+    <figcaption>让卡片可选地听从皮肤的字色、字体和 show_value</figcaption>
+<pre><code>func _render_entry_view(view: MenuEntryViewState) -&gt; void:
+    if not is_node_ready():
+        return
+    var style := get_skin_style()
+    _title.text = view.label
+    _value.text = view.value_text
+    if style != null:
+        var name_color := style.name_focused_color if view.focused else style.name_color
+        if not view.enabled:
+            name_color = style.name_disabled_color
+        _title.add_theme_color_override("font_color", name_color)
+        if style.name_font != null:
+            _title.add_theme_font_override("font", style.name_font)
+        if style.name_font_size &gt; 0:
+            _title.add_theme_font_size_override("font_size", style.name_font_size)
+        _value.visible = style.show_value and not view.value_text.is_empty()
+    else:
+        _title.add_theme_color_override(
+            "font_color",
+            Color("#ffd166") if view.focused else Color("#e8ecff")
+        )
+        _title.remove_theme_font_override("font")
+        _title.remove_theme_font_size_override("font_size")
+        _value.visible = not view.value_text.is_empty()
+    var alpha := 1.0 if view.enabled else 0.4
+    _title.modulate.a = alpha
+    _value.modulate.a = alpha</code></pre>
+  </figure>
+  <p>上面只读了几项作示范；<code>MenuEntryStyle</code> 的其他字段同样可以直接读，比如 <code>focus_icon</code>、<code>focus_icon_size</code>、<code>show_panel</code>、面板资源、间距等。字段含义见<a href="skins.html#style">样式一章</a>。不给自定义视图配皮肤也没关系，<code>get_skin_style()</code> 返回 <code>null</code> 时走自己的配色即可。</p>
+</section>
+
+<section >
+  <h2 id="snapshot">快照 MenuEntryViewState 里有什么</h2>
+  <p><code>_render_entry_view(view)</code> 收到的不是会话里那个会被改来改去的条目对象，而是一份复制出来的只读快照（<code>RefCounted</code>）。你每次被通知时重新按它画就行，不用自己监听会话。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>字段</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>entry_id</code> / <code>kind</code></td><td>条目标识和业务类型。</td></tr>
+        <tr><td><code>label</code> / <code>value_text</code></td><td>已经解析好的标题和值文字，来源同上文。</td></tr>
+        <tr><td><code>value</code></td><td>原始值，类型是 <code>Variant</code>，可能是布尔、数字、字符串等。</td></tr>
+        <tr><td><code>position</code></td><td>条目在页面里声明的逻辑坐标，用于网格或空间导航。</td></tr>
+        <tr><td><code>can_focus</code> / <code>visible</code> / <code>enabled</code></td><td>可聚焦、可见、可用。</td></tr>
+        <tr><td><code>focused</code></td><td>当前是否应该画焦点外观。</td></tr>
+        <tr><td><code>metadata</code></td><td><code>Dictionary[StringName, Variant]</code>，是条目 <code>metadata</code> 的浅拷贝。</td></tr>
+        <tr><td><code>using_preview</code></td><td>这份快照是否来自编辑器预览的 <code>preview_*</code> 属性。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>自定义字段统一放在条目的 <code>extra</code> 里，它们会合并进 <code>metadata</code>；视图里这样读：</p>
+  <figure class="code">
+    <figcaption>读取条目自带的图标、角标等扩展字段</figcaption>
+<pre><code>var icon: Texture2D = view.metadata.get(&amp;"icon", null) as Texture2D
+var badge: String = str(view.metadata.get(&amp;"badge", ""))
+var accent: Color = view.metadata.get(&amp;"accent", Color.WHITE)</code></pre>
+  </figure>
+  <p>浅拷贝的意思是：你在快照的 <code>metadata</code> 里增删顶层键，不会影响会话里的条目；但里面装的数组、子字典、对象仍然是同一个引用，别就地改它们。在编辑器预览里 <code>metadata</code> 是空的，<code>label</code> 和 <code>value_text</code> 来自 <code>preview_label</code>、<code>preview_value_text</code>，所以用到自定义字段的视图在预览时要有缺省值的打算。</p>
+  <p>继承基类的视图还可以随时查询：<code>get_entry_id()</code>、<code>get_label_text()</code>、<code>get_value_text()</code>、<code>get_view_state()</code>、<code>get_skin_style()</code>、<code>is_focused()</code>、<code>is_enabled()</code>。后两个同样只是当前画法，不是业务状态。</p>
+</section>
+
+<section >
+  <h2 id="duck">不继承基类：鸭子类型的普通 Control</h2>
+  <p>已经有一个现成的控件场景，不想继承 <code>MenuEntryView</code>，也可以直接当条目视图用。展示器用 <code>has_method()</code> 看它会什么：</p>
+  <ul>
+    <li>必须有 <code>apply_state(entry: MenuEntryState) -&gt; void</code>：收下真实条目状态并更新显示。</li>
+    <li>可选 <code>set_focused(focused: bool)</code>：切换焦点外观。</li>
+    <li>可选 <code>apply_skin_style(style: MenuEntryStyle)</code>：只有实现了才会收到样式，没实现就不会被调用，也不会报错。没有匹配皮肤时传进来的是 <code>null</code>。</li>
+  </ul>
+  <p>禁用状态在 <code>apply_state()</code> 里从 <code>entry.is_enabled</code> 读，不要等一个单独的 <code>set_enabled</code> 回调。下面是一个最小示例，脚本挂在 <code>HBoxContainer</code> 根上，下面一个 <code>Label</code>：</p>
+  <figure class="code">
+    <figcaption>一个不继承 MenuEntryView 的预放视图</figcaption>
+<pre><code>@tool
+extends HBoxContainer
+
+@export var entry_id: StringName = &amp;"volume"
+
+func get_entry_id() -&gt; StringName:
+    return entry_id
+
+func apply_state(entry: MenuEntryState) -&gt; void:
+    $Label.text = str(entry.metadata.get(&amp;"label", String(entry.id)))
+    visible = entry.is_visible
+    modulate.a = 1.0 if entry.is_enabled else 0.45
+
+func set_focused(focused: bool) -&gt; void:
+    $Label.modulate = Color("#ffd166") if focused else Color.WHITE</code></pre>
+  </figure>
+  <p>这样写的好处是轻；代价是没有基类提供的编辑器快照预览、统一的焦点和提示音处理，换肤也得自己读样式。如果只是要改内置条目的画法，继承基类通常更省心。</p>
+</section>
+
+<section >
+  <h2 id="preplaced">预放视图：直接在容器里摆好</h2>
+  <p>有时每条目的布局差别很大，用同一个模板反而别扭。这时可以把各自定制的 <code>Control</code> 直接放进 <code>presenter.view_container</code> 下面，展示器会接管它们——这就是预放视图。它排在选择顺序的第一位。</p>
+  <p>要求：</p>
+  <ul>
+    <li>必须是 <code>view_container</code> 的<strong>直接子节点</strong>。</li>
+    <li><code>get_entry_id()</code> 返回非空、唯一的条目 <code>id</code>，和页面上的条目对得上；重复的只认先发现的。</li>
+    <li>实现 <code>apply_state(entry)</code> 接收数据；用 <code>MenuEntryView</code> 基类的话这两个方法已经现成。</li>
+    <li>可选 <code>get_view_kind()</code> 声明自己只服务某种 <code>kind</code>：返回空 <code>&amp;""</code> 表示任意类型，返回具体值则只有条目类型相同才会采用。</li>
+  </ul>
+  <p>被采用的预放节点不会被销毁：<code>unbind()</code> 或条目移走后，它仍留在容器里，只是被隐藏。它原有的焦点、可见性、样式和状态都会跟着会话更新；容器里没采用的节点会被隐藏。运行中新增或替换了预放节点，调一次 <code>presenter.refresh()</code> 重新识别；节点被移出容器后再放回来也一样。</p>
+</section>
+
+<section >
+  <h2 id="checks">自定义视图的常见毛病</h2>
+  <ul>
+    <li><strong>视图空白或没数据</strong>：<code>_render_entry_view()</code> 在 <code>_ready()</code> 之前被调用时，<code>@onready</code> 变量还是空的，记得先判断 <code>is_node_ready()</code>。</li>
+    <li><strong>视图有了但收不到鼠标</strong>：根必须是 <code>Control</code>，放在 <code>view_container</code> 下；<code>mouse_filter</code> 不要是整个子树都是 <em>Ignore</em>，子控件也不要截走事件。根给个最小尺寸或内容，别缩成零大小。</li>
+    <li><strong>换肤不生效</strong>：自定义视图得自己在 <code>_render_entry_view()</code> 里读 <code>get_skin_style()</code>；不继承基类的 <code>Control</code> 需要实现 <code>apply_skin_style()</code> 才收得到样式。</li>
+    <li><strong>改了模板没变化</strong>：已有视图不会因为 <code>view_scene</code> 变了就重建，调 <code>presenter.refresh()</code>；或者改 <code>kind</code> 让它按新类型重建。</li>
+    <li><strong>改了元数据不重绘</strong>：通过 <code>session.upsert_entry()</code> 或 setter 改；直接改会话里的对象后别忘了 <code>upsert_entry()</code>。</li>
+    <li><strong>预放视图不出现</strong>：检查它是不是容器的直接子节点、<code>get_entry_id()</code> 和条目 <code>id</code> 是否一致、<code>get_view_kind()</code> 是否限制了类型；加了新节点记得 <code>refresh()</code>。</li>
+  </ul>
+  <p>下一章看内置的<a href="native.html">原生控件、富文本和提示音</a>，它们本身也是两种特殊的条目视图。</p>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="skins.html"><span class="dir-label">上一页</span><span class="title">皮肤与条目样式</span></a>
+    <a class="next" href="native.html"><span class="dir-label">下一页</span><span class="title">原生控件、富文本与提示音</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

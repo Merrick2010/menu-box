@@ -15,8 +15,13 @@ extends MenuEntryView
 ## [param p_value] 是 Boolean、float、int 或 String，由控件种类决定。
 signal native_value_changed(p_value: Variant)
 
-## 原生控件收到真实焦点时发出，可用于把菜单焦点同步到该条目。
+## 原生控件通过键盘或其他非鼠标方式收到真实焦点时发出。[br]
+## 展示器据此同步菜单焦点，不受鼠标操作开关影响，也不表示允许鼠标输入。
 signal native_focus_requested
+
+## 鼠标进入已启用的原生控件时发出，请求把菜单焦点同步到该条目。[br]
+## 仅在 [method set_pointer_input_enabled] 为 true 时发出，与键盘焦点信号分开。
+signal native_pointer_focus_requested
 
 
 ## 当前原生控件，尚未配置或为只读进度时为 null。
@@ -27,6 +32,15 @@ var _native_kind: StringName = &"check_box"
 
 ## 包裹原生控件的边距容器。
 var _margin: MarginContainer = null
+
+## 当前是否允许原生控件响应鼠标。默认关闭，不影响键盘焦点。
+var _pointer_input_enabled: bool = false
+
+## 被禁用的原生控件及其后代保存的原始鼠标过滤器，键为实例 ID，值为枚举整数。
+var _pointer_filters: Dictionary[int, int] = {}
+
+## 与 [member _pointer_filters] 对应的控件引用，用于安全检查和恢复原值。
+var _pointer_controls: Dictionary[int, Control] = {}
 
 
 ## 初始化透明条目根节点和边距容器。[br]
@@ -122,8 +136,72 @@ func configure(
 		focus_control.mouse_entered.connect(_on_native_mouse_entered)
 	if focus_control.focus_mode != Control.FOCUS_NONE:
 		focus_control.focus_entered.connect(_on_native_focus_entered)
+	_apply_pointer_state()
 	if _view_state != null:
 		_render_entry_view(_view_state)
+
+
+## 允许或禁止原生控件响应鼠标，无返回值。[br]
+## [param p_enabled] 为 false 时递归忽略真实控件及后代的鼠标输入并保存原过滤器。
+## 为 true 时恢复原过滤器。只影响鼠标，键盘焦点、编辑和本方法设置的按钮可用性不变。[br]
+## 独立使用本视图时默认禁止，接入展示器后由其根据路由器和会话状态同步。
+func set_pointer_input_enabled(p_enabled: bool) -> void:
+	_pointer_input_enabled = p_enabled
+	if p_enabled:
+		_restore_pointer_filters()
+	elif _native_control is OptionButton:
+		var option: OptionButton = _native_control as OptionButton
+		option.get_popup().hide()
+	_apply_pointer_state()
+
+
+## 把当前指针开关应用到真实控件树，无参数、无返回值。[br]
+## 关闭时安装忽略过滤器并监听新加入的后代。开启时恢复已保存的原过滤器。
+func _apply_pointer_state() -> void:
+	if _native_control == null:
+		return
+	if _pointer_input_enabled:
+		_restore_pointer_filters()
+	else:
+		_disable_pointer_subtree(_native_control)
+
+
+## 递归禁用一个节点树中所有 Control 的鼠标命中，并保存原过滤器值。[br]
+## [param p_node] 是原生控件或其后代。非 Control 节点只继续遍历并监听子节点加入。[br]
+## 正在打开的控件弹出菜单由 [method set_pointer_input_enabled] 负责关闭。
+func _disable_pointer_subtree(p_node: Node) -> void:
+	if p_node == null or not is_instance_valid(p_node):
+		return
+	if p_node is Control:
+		var control: Control = p_node as Control
+		var instance_id: int = control.get_instance_id()
+		if not _pointer_filters.has(instance_id):
+			_pointer_filters[instance_id] = control.mouse_filter
+			_pointer_controls[instance_id] = control
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not p_node.child_entered_tree.is_connected(_on_pointer_child_entered):
+		p_node.child_entered_tree.connect(_on_pointer_child_entered)
+	for child: Node in p_node.get_children():
+		_disable_pointer_subtree(child)
+
+
+## 后代节点进入已监听的控件树时，在鼠标禁用期间立即拦截新控件。[br]
+## [param p_node] 是刚加入的节点。鼠标开关已启用时不改动新节点。
+func _on_pointer_child_entered(p_node: Node) -> void:
+	if not _pointer_input_enabled:
+		_disable_pointer_subtree(p_node)
+
+
+## 恢复禁用时保存的全部鼠标过滤器，并清理已释放控件的记录，无参数、无返回值。[br]
+## 不恢复窗口内部实现创建且从未被记录的控件。不会修改当前指针开关。
+func _restore_pointer_filters() -> void:
+	for instance_id: int in _pointer_filters.keys():
+		var candidate: Variant = _pointer_controls.get(instance_id)
+		if is_instance_valid(candidate):
+			var control: Control = candidate as Control
+			control.mouse_filter = _pointer_filters[instance_id] as Control.MouseFilter
+	_pointer_filters.clear()
+	_pointer_controls.clear()
 
 
 ## 返回当前原生控件，未配置时为 null。
@@ -279,7 +357,8 @@ func _on_native_text_edit_changed() -> void:
 		native_value_changed.emit((_native_control as TextEdit).text)
 
 
-## 用户把真实焦点移到控件时请求菜单同步焦点，无参数。
+## 键盘操作把真实焦点移到控件时请求菜单同步焦点，无参数。[br]
+## 不检查鼠标开关，也不由鼠标进入事件触发。已聚焦的条目不再请求。
 func _on_native_focus_entered() -> void:
 	if _is_focused:
 		return
@@ -287,12 +366,11 @@ func _on_native_focus_entered() -> void:
 
 
 ## 鼠标进入真实控件时请求把菜单焦点同步到本条目，无返回值。[br]
-## 已聚焦的条目不再请求，避免与展示器同步时形成重复派发。[br]
-## 是否允许鼠标聚焦由路由器决定，控件自身仍保留原生交互。
+## 鼠标开关关闭或条目已聚焦时不请求。是否允许聚焦还由路由器决定。
 func _on_native_mouse_entered() -> void:
-	if _is_focused:
+	if not _pointer_input_enabled or _is_focused:
 		return
-	native_focus_requested.emit()
+	native_pointer_focus_requested.emit()
 
 
 ## 取消键退出原生编辑并把其余未处理方向键交还菜单路由器。[br]

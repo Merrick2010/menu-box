@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动作、处理器与返回值 · MenuBox 使用手册</title>
+<meta name="description" content="页面动作与全局动作的注册、解析顺序和处理器写法；MenuResult 的各种返回值、失败原因、生命周期与栈信号。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="actions">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html" aria-current="page"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">使用</p>
+    <h1>动作、处理器与返回值</h1>
+    <p class="lead">插件负责把“选中了哪一项”变成一次确认，再检查能不能确认。确认之后具体做什么，全部由你注册的处理器决定。<b>处理器返回一个 <code>MenuResult</code>，菜单栈照着它决定留在原页、打开下一页还是返回。</b>把这一条理清，大部分“点了没反应”和“为什么又回不去了”的问题就都有答案了。</p>
+  </header>
+
+  <h2 id="register">注册动作：按“页面 + 条目 id”找到你的函数</h2>
+  <p>控制器初始化之后，所有页面共用 <code>controller.context</code>。处理器必须接收两个参数，返回一个 <code>MenuResult</code>：</p>
+
+  <figure class="code-block">
+    <figcaption>处理器的最小形式</figcaption>
+<pre><code>func _handler(context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <p>常用的注册方法有两个：</p>
+  <ul class="plain">
+    <li><code>context.register_page_action(page_id, entry_id, handler)</code>：只处理指定页面里的指定条目。</li>
+    <li><code>context.register_action(action_id, handler)</code>：全局动作。参数 <code>action_id</code> 按<b>条目 id</b> 匹配，不区分页面。解析顺序是先找页面专属动作，找不到再用全局动作，所以一个全局的 <code>back</code> 可以给多页里同名的“返回”条目共用。</li>
+  </ul>
+
+  <figure class="code-block">
+    <figcaption>一个页面专属动作，一个全局动作</figcaption>
+<pre><code>func _register_actions() -&gt; void:
+	var context: MenuContext = controller.context
+	context.register_page_action(&amp;"root", &amp;"settings", _on_open_settings)
+	context.register_action(&amp;"back", _on_back)   # 任何页里 id 为 back 的条目都会找到它</code></pre>
+  </figure>
+
+  <p>注册返回布尔值：同一个键再次注册会覆盖旧处理器并返回 <code>true</code>；空 id、空页面 id 或无效的 Callable 返回 <code>false</code>。对应的 <code>unregister_page_action(page_id, entry_id)</code>、<code>unregister_action(action_id)</code> 返回是否真的移除了已有项，<code>has_page_action()</code>、<code>has_action()</code> 可以查询。</p>
+
+  <div class="callout">
+    <p><strong>没有“按 kind 注册动作”的接口。</strong><code>kind</code> 只是你自己用来分类的标签（比如 <code>toggle</code>、<code>slider</code>），插件不会看到 <code>toggle</code> 就自动帮你切换。要让多种条目共用一套逻辑，就在处理器里判断 <code>entry.kind</code>、<code>entry.id</code> 或 <code>entry.metadata</code>。</p>
+  </div>
+
+  <figure class="code-block">
+    <figcaption>一个处理器按 kind 分流</figcaption>
+<pre><code>func _on_shared_action(_context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	match entry.kind:
+		&amp;"toggle":
+			return _toggle(entry)
+		&amp;"cycle":
+			return _next_option(entry)
+		_:
+			return MenuResult.none()</code></pre>
+  </figure>
+
+  <h3 id="services">共享对象放在 MenuContext</h3>
+  <p>音频总线、存档对象、回调集合这类需要跨页面使用的东西，可以放进 <code>MenuContext</code>，不必到处传引用：</p>
+
+  <figure class="code-block">
+    <figcaption>存放和取出一个服务对象</figcaption>
+<pre><code>context.set_service(&amp;"audio", audio_service)
+context.set_service(&amp;"save_slot", {"index": 2})
+
+var audio: Variant = context.get_service(&amp;"audio")
+var slot: Dictionary = context.get_service(&amp;"save_slot")</code></pre>
+  </figure>
+
+  <p>还有 <code>has_service(service_id)</code>、<code>unregister_service(service_id)</code>。取不到时 <code>get_service()</code> 返回 <code>null</code>，用之前判断一下更稳妥。服务只是在控制器初始化后存在、控制器还在就还在；它不是 autoload，控制器被释放后也就没有了。</p>
+
+  <h2 id="results">处理器返回什么：MenuResult 是一张请求单</h2>
+  <p><code>MenuResult</code> 是纯数据对象，通常用静态工厂创建。它只是“请求”，真正改栈的是栈自己。比如 <code>MenuResult.push(&amp;"settings")</code> 本身不会打开任何东西，要等处理器把它返回给栈。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>工厂</th><th>含义</th><th>栈随后做什么</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>MenuResult.none()</code></td><td>动作做完了，不需要切页</td><td>保留当前会话，留在原页</td></tr>
+        <tr><td><code>MenuResult.push(page_id, payload = null)</code></td><td>打开一个页面或场景子菜单</td><td>创建会话后压栈；失败时拒绝，原页保留</td></tr>
+        <tr><td><code>MenuResult.replace(page_id, payload = null)</code></td><td>用新页面替换当前页</td><td>替换栈顶；被替换的页不保留</td></tr>
+        <tr><td><code>MenuResult.pop(return_value = null)</code></td><td>正常结束当前页</td><td>当前是子页时弹出并发出返回信号</td></tr>
+        <tr><td><code>MenuResult.cancel_requested(return_value = null)</code></td><td>取消当前页</td><td>当前是子页时弹出，返回信号里 <code>cancelled</code> 为 <code>true</code></td></tr>
+        <tr><td><code>MenuResult.rejected(entry_id, reason)</code></td><td>说明这次操作为什么不做</td><td>发出 <code>action_rejected</code>，不切页</td></tr>
+        <tr><td><code>MenuResult.focus_moved(from_id, to_id)</code></td><td>焦点已经移动</td><td>主要供会话内部产生结果</td></tr>
+        <tr><td><code>MenuResult.submitted(entry_id)</code></td><td>条目已通过确认检查</td><td>主要供会话内部派发</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>写业务处理器时，用到的通常是前六种。最后两种是会话交给栈继续处理的结果类型，你自己返回它们没有意义。每个结果的字段有 <code>kind</code>（<code>MenuResult.Kind</code> 的一个值）、<code>from_id</code>、<code>entry_id</code>、<code>page_id</code>、<code>payload</code>、<code>return_value</code>、<code>reason</code>，按 <code>kind</code> 取用相关字段。</p>
+
+  <h3 id="examples">几个常见动作的写法</h3>
+  <figure class="code-block">
+    <figcaption>带数据打开设置页，或者把当前页换成确认页</figcaption>
+<pre><code>func _on_open_settings(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	return MenuResult.push(&amp;"settings", {"from": &amp;"root"})
+
+
+func _on_open_confirm(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	return MenuResult.replace(&amp;"confirm", {"danger": true})</code></pre>
+  </figure>
+
+  <p><code>push</code> 和 <code>replace</code> 的目标页面必须已经在控制器注册；如果目标是场景子菜单，还要由 <code>MenuSceneHost</code> 登记成功。目标不存在或场景无效时，这次压入会被拒绝并发出 <code>action_rejected</code>，原来的页面仍然在。普通页面的 <code>replace</code> 不发出任何返回信号：被换掉的页不是“返回”，它的缓存还在页面里，下次再压入是否复用由 <code>reuse_session</code> 决定。</p>
+
+  <div class="callout warn">
+    <p><strong>处理器里只返回一个结果。</strong>做保存、改值这类工作之后返回 <code>none()</code>；要打开下一页就返回 <code>push()</code>。不要在处理器里再调用 <code>stack.push_page()</code> 或 <code>stack.dispatch()</code>：处理器执行期间栈正在处理这次意图，重入会得到 <code>BUSY</code>。切页统一交给返回值，处理器返回后栈才会动作。</p>
+  </div>
+
+  <h2 id="return">pop、取消键和返回值</h2>
+  <p>处理器可以把一个值带回给父页面。<code>pop(value)</code> 和 <code>cancel_requested(value)</code> 都会弹出一个非根会话，区别只在父页面收到信号时 <code>cancelled</code> 是 <code>false</code> 还是 <code>true</code>：</p>
+
+  <figure class="code-block">
+    <figcaption>“保存并返回”与“放弃修改”</figcaption>
+<pre><code>func _on_save_and_back(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	var session: MenuSession = controller.stack.get_active_session()
+	return MenuResult.pop({"volume": int(session.get_entry(&amp;"volume").value)})
+
+
+func _on_discard_and_back(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+	return MenuResult.cancel_requested({"saved": false})</code></pre>
+  </figure>
+
+  <p>用户直接按取消键是另一条路：路由器产生取消意图，会话生成不带返回值的取消结果，有父页就弹出，父页收到 <code>cancelled = true</code>、<code>return_value = null</code>。这条默认行为<b>不需要给取消键注册处理器</b>。根页没有父级，取消结果不会改变栈；想从根页退出游戏或回到标题画面，就自己在处理器里做（比如调用音频淡出后 <code>get_tree().quit()</code>），见<a href="getting-started.html#script">最小菜单里的退出条目</a>。</p>
+
+  <p><code>return_value</code> 可以是任意 Variant：字典、数组、自定义 RefCounted 都行。它按引用传递，不保证深拷贝；返回后别再修改同一个字典来“补数据”，需要的话在返回前填完整。</p>
+
+  <h3 id="submenu-returned">在父页接收返回</h3>
+  <figure class="code-block">
+    <figcaption>连接共享栈的 submenu_returned</figcaption>
+<pre><code>func _ready() -&gt; void:
+	# ……初始化 controller 之后
+	controller.stack.submenu_returned.connect(_on_submenu_returned)
+
+
+func _on_submenu_returned(
+	child_page_id: StringName,
+	_child_session: MenuSession,
+	_parent_session: MenuSession,
+	return_value: Variant,
+	cancelled: bool,
+) -&gt; void:
+	if child_page_id != &amp;"settings":
+		return
+	if cancelled:
+		return
+	if return_value is Dictionary:
+		apply_settings(return_value)</code></pre>
+  </figure>
+
+  <p>不管弹出的是普通 <code>MenuPage</code> 还是独立场景子菜单，只要它原来有父会话，栈都会发这个信号。信号<b>在弹出之后</b>发出，这时父会话已经重新成为活动会话（参数里也直接给了 <code>parent_session</code>）。正常返回和显式取消都会发，所以要用 <code>cancelled</code> 区分；子页面用 <code>child_page_id</code> 区分。多个页面共用这个信号时，先判断 id 再处理，不要假设“返回的一定是设置页”。</p>
+
+  <p>直接按取消键和返回 <code>cancel_requested(value)</code> 的 <code>cancelled</code> 都是 <code>true</code>，差别是后者能带数据。如果子页本来就没有父页（比如它是唯一的根），<code>pop</code> 同样不会让栈变空。</p>
+
+  <h2 id="lifecycle">一次确认的前后：信号与生命周期</h2>
+  <p>把一次确认从按键到重新显示串起来，大致是下面这样。方向移动、取消、聚焦也走同一条派发路径，只省略确认检查那几步。</p>
+
+  <ol class="flow">
+    <li><strong>输入变成意图。</strong>路由器或你自己的代码把一个按键/调用变成 <code>MenuIntent</code>，例如 <code>MenuIntent.confirm()</code>。</li>
+    <li><strong>栈交给顶层会话。</strong><code>MenuStack.dispatch(intent)</code> 把意图交给当前会话，焦点移动等即时结果在这里完成并返回。</li>
+    <li><strong>会话检查能否确认。</strong>依次检查：有没有焦点（<code>NO_FOCUS</code>）、条目是否存在（<code>ENTRY_NOT_FOUND</code>）、是否隐藏（<code>ENTRY_HIDDEN</code>）、是否不可聚焦（<code>ENTRY_NOT_FOCUSABLE</code>）、是否禁用（<code>ENTRY_DISABLED</code>）。有一步不过就返回被拒绝的结果，并发出 <code>action_rejected</code>。</li>
+    <li><strong>通过后得到“已提交”。</strong>会话返回 <code>SUBMITTED(entry_id)</code>，栈据此找动作：先找这个页面的专属动作，再找全局动作。都没有就是 <code>ACTION_NOT_FOUND</code>。</li>
+    <li><strong>调用处理器。</strong>处理器可以改当前会话的值、写服务、准备数据。期间再次派发意图或直接改栈都会被拒绝成 <code>BUSY</code>。处理器的返回值不是 <code>MenuResult</code>（包括忘了写 return 得到 <code>null</code>）时会得到 <code>INVALID_ACTION_RESULT</code>。</li>
+    <li><strong>栈执行结果。</strong><code>push</code> 创建新会话并压栈，<code>replace</code> 换掉栈顶，<code>pop</code> / <code>cancel_requested</code> 弹出当前会话并发出 <code>submenu_returned</code>，<code>none</code> 和业务自己返回的 <code>rejected</code> 不切页。压页失败时原栈不变。</li>
+    <li><strong>展示器跟着变。</strong>栈发出活动会话、焦点、内容变化等信号，展示器据此绑定新会话或刷新视图；子页弹出时，父页重新接手显示，值还是离开时的样子。</li>
+  </ol>
+
+  <p>控制器不另外复制一套栈的信号。需要监听状态就连接 <code>controller.stack</code>：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>MenuStack 的信号</th><th>什么时候发出</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>changed()</code></td><td>当前会话的通用状态变化，或栈的活动状态发生变化</td></tr>
+        <tr><td><code>active_session_changed(previous_session, current_session)</code></td><td>压栈、弹栈、替换或清空导致顶层会话改变</td></tr>
+        <tr><td><code>focus_changed(previous_id, current_id)</code></td><td>栈顶会话的焦点 id 改变</td></tr>
+        <tr><td><code>action_rejected(entry_id, reason)</code></td><td>确认了不可用条目、没有处理器、处理器返回值无效、目标页不存在等</td></tr>
+        <tr><td><code>submenu_returned(child_page_id, child_session, parent_session, return_value, cancelled)</code></td><td>子页通过 <code>pop</code> 或 <code>cancel_requested</code> 返回（包括直接按取消键）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><code>MenuPresenter</code> 已经在监听这些信号维护视图。你额外监听时，保存刷新类的工作通常连 <code>changed</code> 或 <code>active_session_changed</code>，错误反馈连 <code>action_rejected</code>。想同步拿一次操作的结果，可以自己调 <code>var result: MenuResult = controller.stack.dispatch(MenuIntent.confirm())</code>，然后看 <code>result.kind</code> 是 <code>REJECTED</code>、<code>SUBMITTED</code> 还是别的；路由器只负责把意图送进栈，不把这个结果作为自己的返回值。</p>
+
+  <h3 id="reasons">被拒绝的原因</h3>
+  <p><code>reason</code> 是 <code>MenuResult.RejectionReason</code> 的枚举值。打印它比只打印“失败了”有用得多：</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>枚举值</th><th>含义</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>NONE</code></td><td>没有拒绝原因，只在非拒绝结果或未指定原因时用</td></tr>
+        <tr><td><code>NO_FOCUS</code></td><td>当前没有可确认的焦点条目</td></tr>
+        <tr><td><code>ENTRY_NOT_FOUND</code></td><td>指定的条目标识不存在</td></tr>
+        <tr><td><code>ENTRY_HIDDEN</code></td><td>条目存在但当前不可见</td></tr>
+        <tr><td><code>ENTRY_NOT_FOCUSABLE</code></td><td>条目存在但不能获得焦点</td></tr>
+        <tr><td><code>ENTRY_DISABLED</code></td><td>条目被禁用。确认和激活总会因此拒绝；是否还能聚焦由导航策略的 <code>can_focus_disabled</code> 决定</td></tr>
+        <tr><td><code>INVALID_DIRECTION</code></td><td>移动方向不是单位四方向（只会在移动意图里出现）</td></tr>
+        <tr><td><code>PAGE_NOT_FOUND</code></td><td>目标页面未注册、工厂没能创建有效会话，或得到的会话已经在栈里</td></tr>
+        <tr><td><code>BUSY</code></td><td>会话或栈正在同步处理上一次意图（包括处理器执行期间），不能重入</td></tr>
+        <tr><td><code>ACTION_NOT_FOUND</code></td><td>已提交的条目没有页面专属动作，也没有同名全局动作</td></tr>
+        <tr><td><code>INVALID_ACTION_RESULT</code></td><td>处理器的返回值不是 <code>MenuResult</code>，包括返回 <code>null</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="code-block">
+    <figcaption>把拒绝原因接到错误提示上</figcaption>
+<pre><code>func _on_action_rejected(entry_id: StringName, reason: MenuResult.RejectionReason) -&gt; void:
+	if reason == MenuResult.RejectionReason.ENTRY_DISABLED:
+		print("条目 %s 当前不可用" % entry_id)
+	else:
+		push_warning("菜单操作被拒绝：entry=%s reason=%s" % [entry_id, reason])</code></pre>
+  </figure>
+
+  <h2 id="stack-api">直接操作栈：适合菜单外部</h2>
+  <p><code>MenuStack</code> 也提供直接管理的方法：<code>push_session</code>、<code>push_page</code>、<code>replace_session</code>、<code>replace_page</code>、<code>pop</code>、<code>clear</code>、<code>get_active_session</code>、<code>get_depth</code>、<code>is_empty</code>、<code>get_sessions</code>。这些适合<b>菜单外部流程</b>，例如关卡脚本从暂停界面打开背包、关闭菜单时清理栈：</p>
+
+  <figure class="code-block">
+    <figcaption>外部脚本打开、收尾</figcaption>
+<pre><code># 从游戏脚本直接打开背包（payload 可选）
+if not controller.stack.push_page(&amp;"inventory", {"filter": &amp;"quest"}):
+	push_warning("背包页面没有注册")
+
+# 关闭整个菜单
+var count_before: int = controller.stack.get_depth()
+controller.stack.clear()
+
+# 取整摞会话，顺序从栈底到栈顶，是新数组
+for session: MenuSession in controller.stack.get_sessions():
+	print(session.state.page_id)</code></pre>
+  </figure>
+
+  <p>直接 <code>pop()</code> 会以空返回值正常返回上一层，不会为子页逐个派发一个“业务返回”；<code>clear()</code> 一次清空整个栈，也<b>不会逐个发出</b> <code>submenu_returned</code>。如果需要靠返回数据做保存，别用 <code>clear()</code> 代替正常的 <code>pop</code>。栈为空时 <code>get_active_session()</code> 是 <code>null</code>，<code>get_depth()</code> 是 0。</p>
+
+  <div class="callout">
+    <p>需要每次操作都拿到结果、又不想经过输入设备时，用 <code>stack.dispatch(...)</code> 配合 <code>MenuIntent</code>；从按钮或外部逻辑直接切页用 <code>push_page()</code> 等直接方法。两者都不能在处理器执行期间重入。输入侧的写法见<a href="input.html">输入、焦点与鼠标</a>。</p>
+  </div>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="sessions.html"><span class="dir-label">上一页</span><span class="title">页面、会话与条目状态</span></a>
+    <a class="next" href="input.html"><span class="dir-label">下一页</span><span class="title">输入、焦点与鼠标</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排查问题 · MenuBox 使用手册</title>
+<meta name="description" content="按现象查：没有视图、确认无反应、BUSY、push 被拒、返回后数据旧、鼠标无反应、皮肤不生效、常驻面板不刷新。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="troubleshooting">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html" aria-current="page"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+<header class="page-header">
+  <p class="eyebrow">实战 · 第 16 章</p>
+  <h1>排查问题</h1>
+  <p class="lead">菜单“没反应”通常不是插件坏了，而是某一步没有接上：条目没被展示、输入没生成意图、处理器没注册，或者返回的结果没有被识别。下面按现象归类，先看第一条，再顺着往下找。</p>
+</header>
+
+<section >
+  <h2 id="first">先做三个检查</h2>
+  <ol>
+    <li><strong>控制器初始化成功了吗？</strong>在脚本里 <code>if not controller.setup(): return</code>，或看 <code>controller.is_setup()</code>。初始化失败时通常已经打印了原因，例如页面 id 为空、没有初始页或 <code>MenuSceneHost</code> 登记有问题。</li>
+    <li><strong>有东西被展示吗？</strong>空白画面先看 <code>MenuPresenter.view_container</code> 是否指向一个真实存在、大小不为零的 <code>Control</code>，条目是否可见、可聚焦。</li>
+    <li><strong>输入到达了吗？</strong>临时连上 <code>controller.router.intent_generated</code> 和 <code>controller.stack.action_rejected</code> 打印一下。有意图、被拒绝，就去看拒绝原因；连意图都没有，是输入绑定或上层控件消费的问题。</li>
+  </ol>
+</section>
+
+<section >
+  <h2 id="views">看不到、动不了、刷新不对</h2>
+
+  <h3 id="blank">画面是空白的</h3>
+  <ul>
+    <li><code>MenuPresenter.view_container</code> 是否已指定；<code>controller.setup()</code> 是否成功；<code>initial_page_id</code> 是否对应已注册的页面。</li>
+    <li>条目是否都有非空且页内唯一的 <code>entry_id</code>。空 id 的条目会被拒绝或忽略。</li>
+    <li>自定义视图的根节点是不是 <code>Control</code>，并且确实放在 <code>view_container</code> 下面。未继承基类的视图还要有 <code>apply_state(entry)</code>。</li>
+  </ul>
+
+  <h3 id="focus">看不到焦点</h3>
+  <ul>
+    <li>当前条目是否存在且 <code>can_focus</code> 为 <code>true</code>、<code>is_visible</code> 为 <code>true</code>。页面的 <code>initial_focus_id</code> 为空时默认取第一个可聚焦条目；一个都没有时焦点为空。</li>
+    <li>自定义视图是否真的在 <code>set_focused(true)</code>（或继承基类时 <code>_render_entry_view</code> 里）改变了外观。基类不替你画任何东西。</li>
+    <li>预放进容器的视图是不是 <code>view_container</code> 的<strong>直接子节点</strong>，并且有可识别的 id。</li>
+  </ul>
+
+  <h3 id="text-not-refresh">改了文字或值，界面不更新</h3>
+  <ul>
+    <li>值必须通过 <code>session.set_entry_value()</code> 改；改了 <code>metadata</code>（如 <code>value_text</code>）之后还要调用 <code>session.upsert_entry(entry)</code>，同值也一样。</li>
+    <li>直接改场景里的 <code>MenuEntry</code> 节点不会影响正在运行的会话。要改运行中的数据，先取 <code>session.get_entry(id)</code>，改完按上一条写回。</li>
+    <li>换了 <code>presenter.skin</code>、皮肤里的字段、<code>entry_view_scene</code>、已有条目的 <code>view_scene</code> 之后调 <code>presenter.refresh()</code>。它不是每帧调用的东西。</li>
+  </ul>
+
+  <h3 id="custom-view">自定义视图不显示、没有焦点、鼠标点不动</h3>
+  <ul>
+    <li>继承 <code>MenuEntryView</code> 时，若重写了 <code>_init()</code>，第一行要 <code>super()</code>。用 <code>@tool</code> 且 <code>_ready()</code> 里调用 <code>show_editor_preview()</code> 的，运行时要等 <code>is_node_ready()</code> 为真再动子控件。</li>
+    <li>根节点 <code>mouse_filter</code> 保持 <code>STOP</code>，子控件设成 <code>IGNORE</code>，否则点击会被子控件吃掉。视图要有 <code>custom_minimum_size</code> 或由子内容撑出大小，否则尺寸可能为零。</li>
+    <li>视图只负责显示。它改 <code>modulate</code> 画禁用外观没问题，但不要把它当作改变了条目状态；真实状态以会话为准。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="actions">确认没反应、返回结果不对</h2>
+  <ul>
+    <li><strong>确认键没有产生任何动作。</strong>检查确认键有没有绑定：动作名槽要填已在 InputMap 注册的动作，或填直接按键码；留空不会回退到 <code>ui_accept</code>。</li>
+    <li><strong>有动作但处理器没执行。</strong>注册的 <code>page_id</code> + <code>entry_id</code> 和当前会话的页面、焦点条目是否一致。用 <code>context.has_page_action()</code>、<code>resolve_action()</code> 检查；注意全局动作只用条目 id 匹配，不分页面。</li>
+    <li><strong>处理器执行了但菜单没变。</strong>处理函数必须返回 <code>MenuResult</code>，不能什么都不返回（那等于 <code>null</code>，会被当作 <code>INVALID_ACTION_RESULT</code>）。想留在原页就返回 <code>MenuResult.none()</code>。</li>
+    <li><strong>处理器里不要再调用 <code>stack.push_page()</code> 或 <code>router.route_intent()</code>。</strong>处理函数返回期间栈是锁定的，第二次切页会得到 <code>BUSY</code>。把要去的页面写在返回值里，一次只返回一个结果。</li>
+    <li><strong>返回了 <code>PAGE_NOT_FOUND</code> 或 <code>INVALID_ACTION_RESULT</code>。</strong>目标 id 没有注册；或者目标是一个场景子菜单，但它登记失败、场景无效；或者处理器返回的不是 <code>MenuResult</code>。普通页面的 id 不能为空。</li>
+    <li><strong>在根页按取消没有退出游戏。</strong>这是设计如此。根页没有父会话，取消不会改变栈。要退出，给一个条目注册返回 <code>get_tree().quit()</code> 的处理器，并在处理器里手动退出。</li>
+    <li><strong>返回后父页的值还是旧的。</strong>如果父页 <code>reuse_session = true</code>（默认），弹回后恢复的是原来那份缓存会话，暂停期间外部改动不会自动应用。父级处理器收到 <code>submenu_returned</code> 的 <code>return_value</code> 后，按业务需要写到父页会话；或者把父页的 <code>reuse_session</code> 设为 <code>false</code>。</li>
+    <li><strong>再次打开，payload 没有生效。</strong>命中缓存页时不会再次发出 <code>session_created</code>，新的 payload 会被忽略。要么把这一页的 <code>reuse_session</code> 设为 <code>false</code>，要么由打开它的代码自己取会话再应用数据。</li>
+  </ul>
+  <p>所有拒绝原因的含义见本章末尾的<a href="#reasons">拒绝原因对照表</a>。</p>
+</section>
+
+<section >
+  <h2 id="mouse">鼠标、键盘与焦点</h2>
+  <ul>
+    <li><strong>鼠标没反应，键盘正常。</strong>新版本默认关闭整条菜单鼠标链路。在控制器初始化之后设置 <code>controller.router.mouse_input_enabled = true</code>。同时确认总开关 <code>router.enabled</code> 为 <code>true</code>；场景子菜单共用同一个路由器，所以这个开关也会影响它们。</li>
+    <li><strong><code>mouse_input_enabled</code> 为 <code>true</code> 了，悬停仍没高亮。</strong>检查条目是否可聚焦、可用：悬停和点击同样经过聚焦与确认检查。还要确认顶层会话的展示器已绑定、<code>view_container</code> 可见并且没有被上层 Control 或输入拦截层盖住。</li>
+    <li><strong>打开鼠标后，原生控件还是点不了。</strong>确认用的是 <code>MenuEntryViewNative</code>，并检查是否在原生控件进入编辑后菜单退出、或其他覆盖控件截了鼠标事件。自定义原生控件不在插件管理范围内。</li>
+    <li><strong>方向键没反应。</strong>Linear 只响应它配置的轴；显式 Grid 在条目没有被展示（没有有效 <code>view_rect</code>）时按逻辑 <code>position</code> 导航，Spatial 始终用逻辑坐标；Layout 则看展示后的实际控件。另外检查是不是有别的 Control 在 <code>_unhandled_input</code> 之前消费了按键，或按钮拥有真实焦点。</li>
+    <li><strong>鼠标/键盘事件被上层 GUI 吃掉。</strong>路由器的 <code>route_event()</code> 放在 <code>_unhandled_input()</code> 里处理，任何抢先接受该事件的 Control 都会让菜单收不到。把焦点还给菜单，或调整 <code>mouse_filter</code> 让上层不要消费。</li>
+    <li><strong>直接按键区分不了 Shift+A 或物理键位。</strong>直接按键只比较 <code>keycode</code>，不读 <code>physical_keycode</code>，也不检查修饰键。要这些行为，改用 InputMap 动作名槽。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="navigation">导航与翻页的困惑</h2>
+  <ul>
+    <li><strong>禁用条目挡住了方向键。</strong>布局策略会沿方向跳过禁用、隐藏、不可聚焦的条目继续找。想回绕，把 <code>wrap_navigation</code> 设为 <code>true</code>（默认就是）；<code>false</code> 时到边界就停。</li>
+    <li><strong>禁用条目还能被焦点选中吗？</strong>默认不会参与导航。设置 <code>can_focus_disabled = true</code> 后，方向导航可以停在禁用条目上，确认时给出 <code>ENTRY_DISABLED</code> 并播放禁用提示音；想彻底跳过，把它的 <code>can_focus</code> 或 <code>is_visible</code> 设为 <code>false</code>。直接指向禁用条目的聚焦请求仍会被拒绝。</li>
+    <li><strong>Linear 横着排，左右键却不动。</strong>Linear 默认轴是 <code>VERTICAL</code>，只响应上下。横排菜单要设成 <code>LayoutAxis.HORIZONTAL</code>。</li>
+    <li><strong>显式 Grid 找不到邻居。</strong>条目未被展示时按逻辑 <code>position</code> 找，没有给 <code>position</code> 就都是 (0,0)；已经展示且写了有效 <code>view_rect</code> 的优先按实际矩形。重合格子或等距候选不保证顺序，别依赖。</li>
+    <li><strong>Spatial 的某个方向永远不动。</strong>Spatial 只接受正前方锥形内的候选，不会绕回；没有正向候选就停在原地。想更容易选中“斜一点”的目标，调大 <code>cone_slope</code>；想让方向更正，调大 <code>cross_penalty</code>。</li>
+    <li><strong>翻页/滚动不按预期切。</strong>分页和滚动读的是展示器容器的真实布局，先确认页码尺寸、列数和原始排列确实按你想的摆好了。换了 <code>navigation_policy</code> 之后调用 <code>presenter.refresh()</code>，让它重新按新窗口布局。注意 Paged 在页末才翻页、不绕回；Scrolling 没有翻页动作，只是让窗口跟着焦点滚动。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="skin">皮肤、图标与提示音</h2>
+  <ul>
+    <li><strong>套了皮肤却没有变化。</strong>先确认赋值后调用了 <code>presenter.refresh()</code>；再确认视图实现了 <code>apply_skin_style()</code>：内置视图和继承基类的视图会收到，普通 Control 不会。最后看样式是否命中——<code>id_styles</code>、<code>kind_styles</code>、<code>default_style</code> 依次回退，都没有就是中性灰后备。</li>
+    <li><strong>继承基类的自定义视图换肤无效。</strong>基类只是把匹配到的 <code>MenuEntryStyle</code> 交给你；自己的 <code>_render_entry_view()</code> 里要用 <code>get_skin_style()</code> 读颜色、字号、面板等字段并应用到子控件，并在样式为空时回退到自带配色。</li>
+    <li><strong>焦点图标不出现。</strong>检查样式是否命中（<code>id_styles</code> 不分页面），<code>focus_icon</code> 是否为有效 <code>Texture2D</code>，<code>focus_icon_size</code> 的宽高是否都大于 0。设了 <code>focus_icon</code> 后文字 <code>focus_marker</code> 会被取代，这是预期行为；自定义视图要自己读这两个字段。</li>
+    <li><strong>提示音不响。</strong>插件不自带音频，先确认项目有导入的 WAV 并赋给了 <code>MenuSound</code> 的槽位，又把 <code>MenuSound</code> 赋给了命中的 <code>MenuEntryStyle.sound</code>。再核对槽位是否用对：确认成功用 <code>confirm_sound</code>，被接受的取消用 <code>cancel_sound</code>，禁用被拒用 <code>disabled_confirm_sound</code>；槽位为 <code>null</code> 就静音。空处理器返回 <code>none()</code>、纯移动焦点、普通拒绝都不响；直接调用会话或栈也不会自动播。</li>
+    <li><strong>鼠标点原生控件会响吗？</strong>不会。原生视图只在自身的键盘交互里发声；文本输入、点击拖动、值变化本身不播提示音。菜单层的提示音规则仍由路由器的意图触发。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="submenus">场景子菜单与常驻面板</h2>
+  <ul>
+    <li><strong>压入场景子菜单失败。</strong>按顺序检查：来源是否有效；根是不是 <code>Control</code>；节点树里是不是<strong>恰好一个</strong> <code>MenuPage</code> 且 <code>page_id</code> 等于登记 id；至少有一个能绑定的 <code>MenuPresenter</code>；这个 id 没有和普通页或其他登记重复；控制器已经设了 <code>scene_host</code> 并成功 <code>setup()</code>。失败原因会以错误日志打印，压入失败时原来的页面和栈保持不变。</li>
+    <li><strong>登记失败的类型。</strong><code>register_submenu()</code> 的场景为空或无法读取；<code>register_submenu_node()</code> 的节点不是 <code>Control</code>；<code>register_submenu_factory()</code> 的 <code>Callable</code> 无效；或者这个固定节点已经被登记过。同一固定节点只能登记一次，同一个页面 id 只能对应一份登记。</li>
+    <li><strong>压入后下层仍在响应输入。</strong>确认下层确实被底部 <code>base_layer</code> 包住——<code>MenuSceneHost.base_layer</code> 不是 <code>view_container</code>，它应当包含整个基础界面（标题、背景上的按钮等）。不在 <code>base_layer</code> 里的兄弟 Control 宿主不会暂停，把它们放进去，或连接 <code>layer_activated</code> / <code>layer_deactivated</code> 自己管理。</li>
+    <li><strong>INPUT_ONLY 的下层还在动，是预期的吗？</strong>是。它只隔离输入，不暂停处理；要让动画、计时器、Tween 都停下，用 <code>FROZEN</code>。</li>
+    <li><strong>想注销一个场景子菜单，却返回了 <code>false</code>。</strong>它还有活动层。先用返回、取消或切页结束这一层，再注销；<code>PERSISTENT</code> 层的空闲预览不算活动层，但注销会结束预览并归还或释放节点。</li>
+    <li><strong>常驻装备栏不出现、不刷新或抢焦点。</strong>显示模式必须是 <code>DisplayMode.PERSISTENT</code>；页面里恰好一个匹配的 <code>MenuPage</code>，以及一个负责装备栏的 <code>MenuPresenter</code>。栈外它只显示预览、不接输入；要更新数据，用 <code>host.get_layer_session(&amp;"equipment")</code> 改会话，不要靠压栈，也不需要手动 <code>refresh()</code>。</li>
+    <li><strong>固定节点不见了。</strong>被借用的节点仍归调用方所有，宿主注销、卸载时归还，不会删除它。反过来，你也不要自己提前释放借出的节点。只有工厂返回的临时层由宿主释放。</li>
+    <li><strong>同一页面压了两次，两个焦点/两份数据在跳。</strong>同一页面 id 可以递归压入多个实例，它们有各自独立的场景、会话和展示器。回归用 <code>submenu_returned</code> 时不要假设“栈顶就是子页”，要用参数：<code>child_page_id</code>、<code>child_session</code>、<code>parent_session</code>、<code>return_value</code>、<code>cancelled</code>。焦点与高亮类信号是全局的，常驻面板的展示器也会收到其他会话的焦点变化；需要限定范围时用 <code>child_session</code> 或 <code>parent_session</code> 判断。</li>
+    <li><strong>返回了值，父页却收不到。</strong><code>submenu_returned</code> 监听在 <code>controller.stack</code> 上，不在子场景里。普通页返回和场景子菜单返回都会发这个信号，所以不要认为一定是子场景；用 <code>child_page_id</code> 区分。</li>
+  </ul>
+</section>
+
+<section >
+  <h2 id="reasons">拒绝原因对照表</h2>
+  <p>拒绝原因来自 <code>MenuResult.RejectionReason</code>。<code>stack.action_rejected(entry_id, reason)</code> 会带着它发出，<code>presenter.feedback_requested(entry_id, reason)</code> 也会。打印它，比盯着画面猜快得多。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>原因</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>NONE</code></td><td>没有拒绝。用这个值表示“不是一次拒绝”。</td></tr>
+        <tr><td><code>NO_FOCUS</code></td><td>当前会话没有焦点条目。先聚焦一个可聚焦条目。</td></tr>
+        <tr><td><code>ENTRY_NOT_FOUND</code></td><td>意图指定的条目 id 在当前会话里不存在。</td></tr>
+        <tr><td><code>ENTRY_HIDDEN</code></td><td>目标条目当前 <code>is_visible = false</code>，不能成为焦点或接收确认。</td></tr>
+        <tr><td><code>ENTRY_NOT_FOCUSABLE</code></td><td>目标条目 <code>can_focus = false</code>，不能接收焦点或确认。</td></tr>
+        <tr><td><code>ENTRY_DISABLED</code></td><td>对禁用条目确认或被鼠标激活，或策略允许选择禁用项时聚焦到了它。会被拒绝，触发禁用提示音。</td></tr>
+        <tr><td><code>INVALID_DIRECTION</code></td><td>方向不是四个单位向量之一（上下左右）。</td></tr>
+        <tr><td><code>PAGE_NOT_FOUND</code></td><td>要打开、替换的目标页面 id 没有注册，或场景子菜单登记无效。</td></tr>
+        <tr><td><code>BUSY</code></td><td>栈正在一次处理中，又试图切页或派发新意图。不要在处理器里直接调栈。</td></tr>
+        <tr><td><code>ACTION_NOT_FOUND</code></td><td>确认的条目没有注册任何处理器。</td></tr>
+        <tr><td><code>INVALID_ACTION_RESULT</code></td><td>处理器返回的不是 <code>MenuResult</code>（例如没有返回值的 <code>null</code>）。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <p><strong>要结果时直接派发。</strong><code>router.route_intent()</code> 返回 <code>true</code> 只说明这个意图被入口接下了，不说明业务成功。在代码里需要判断结果时，用 <code>controller.stack.dispatch(MenuIntent.confirm())</code>，检查返回的 <code>MenuResult.kind</code> 与 <code>reason</code>。</p>
+  </div>
+</section>
+</article>
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="examples.html"><span class="dir-label">上一页</span><span class="title">示例、演示与测试</span></a>
+    <a class="next" href="api.html"><span class="dir-label">下一页</span><span class="title">API 速查</span></a>
+  </nav>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>

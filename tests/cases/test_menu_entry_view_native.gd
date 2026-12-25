@@ -337,12 +337,14 @@ func _handle_native_integration_action(
 func _create_presented_native_menu(
 	p_entries: Array[MenuEntryState],
 	p_sound: MenuSound,
+	p_mouse_enabled: bool = true,
 ) -> MenuController:
 	var controller: MenuController = MenuController.new()
 	controller.name = &"NativeIntegrationController"
 	controller.auto_setup = false
 	var router: MenuInputRouter = MenuInputRouter.new()
 	router.name = &"Router"
+	router.mouse_input_enabled = p_mouse_enabled
 	var presenter: MenuPresenter = MenuPresenter.new()
 	presenter.name = &"Presenter"
 	var container: VBoxContainer = VBoxContainer.new()
@@ -474,6 +476,83 @@ func test_presented_native_values_focus_and_feedback() -> void:
 	expect_true(name_player.playing, "取消音由获得过焦点的原生输入视图播放")
 	controller.queue_free()
 	await _wait_frames(2)
+
+
+## 鼠标开关默认关闭。关与开会同步拦截、恢复真实原生控件，键盘路径不受影响。
+func test_native_pointer_policy_defaults_off_and_restores_real_controls() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var original_root_size: Vector2i = tree.root.size
+	tree.root.size = Vector2i(1152, 648)
+	var check_entry: MenuEntryState = _make_state(&"check_box", false, "鼠标切换")
+	check_entry.id = &"pointer_toggle"
+	var slider_entry: MenuEntryState = _make_state(&"slider", 30.0, "鼠标悬停")
+	slider_entry.id = &"pointer_slider"
+	var entries: Array[MenuEntryState] = [check_entry, slider_entry]
+	var controller: MenuController = _create_presented_native_menu(entries, null, false)
+	await _wait_frames(4)
+	var check_view: MenuEntryViewNative = controller.presenter.get_view(
+		&"pointer_toggle"
+	) as MenuEntryViewNative
+	var slider_view: MenuEntryViewNative = controller.presenter.get_view(
+		&"pointer_slider"
+	) as MenuEntryViewNative
+	expect_not_null(check_view, "默认关闭时不阻止创建真实复选框")
+	expect_not_null(slider_view, "默认关闭时不阻止创建真实滑条")
+	if check_view == null or slider_view == null:
+		controller.queue_free()
+		await _wait_frames(2)
+		tree.root.size = original_root_size
+		return
+	var check_native: CheckBox = check_view.get_native_control() as CheckBox
+	var slider_native: HSlider = slider_view.get_native_control() as HSlider
+	var session: MenuSession = controller.stack.get_active_session()
+	expect_false(controller.router.mouse_input_enabled, "路由器的鼠标操作默认关闭")
+	expect_true(controller.router.enabled, "路由器的原生控件交互默认启用")
+	expect_eq(session.state.focus_id, &"pointer_toggle", "键盘初始焦点仍是首项")
+	expect_eq(check_native.mouse_filter, Control.MOUSE_FILTER_IGNORE, "默认关闭时复选框忽略鼠标")
+	expect_eq(slider_native.mouse_filter, Control.MOUSE_FILTER_IGNORE, "默认关闭时滑条忽略鼠标")
+	var check_point: Vector2 = check_native.get_global_rect().get_center()
+	var slider_point: Vector2 = slider_native.get_global_rect().get_center()
+	await _move_pointer_to(slider_point)
+	expect_eq(session.state.focus_id, &"pointer_toggle", "关闭时鼠标悬停不改变菜单焦点")
+	await _click_window_point(check_point)
+	expect_false(check_native.button_pressed, "关闭时真实鼠标点击不切换控件")
+	expect_eq(session.state.find_entry(&"pointer_toggle").value, false, "关闭时点击不改写会话值")
+	await _press_key(KEY_SPACE)
+	expect_true(
+		check_view.get_feedback_player().stream != null or check_native.button_pressed,
+		"关闭鼠标时键盘空格仍驱动原生控件"
+	)
+	expect_true(check_native.button_pressed, "键盘空格切换真实复选框")
+	expect_eq(session.state.find_entry(&"pointer_toggle").value, true, "键盘切换仍写回会话")
+	controller.router.mouse_input_enabled = true
+	await _wait_frames(2)
+	expect_eq(check_native.mouse_filter, Control.MOUSE_FILTER_STOP, "重新启用鼠标恢复复选框原有过滤设置")
+	expect_eq(slider_native.mouse_filter, Control.MOUSE_FILTER_STOP, "重新启用鼠标恢复滑条原有过滤设置")
+	await _move_pointer_to(slider_point)
+	expect_eq(session.state.focus_id, &"pointer_slider", "启用后悬停滑条同步菜单焦点")
+	await _click_window_point(check_point)
+	expect_false(check_native.button_pressed, "启用后点击复选框真实切换状态")
+	expect_eq(session.state.find_entry(&"pointer_toggle").value, false, "启用后的点击写回会话")
+	expect_eq(session.state.focus_id, &"pointer_toggle", "启用后的点击交还菜单焦点")
+	controller.router.mouse_input_enabled = false
+	await _wait_frames(2)
+	expect_eq(check_native.mouse_filter, Control.MOUSE_FILTER_IGNORE, "再次关闭立即拦截复选框")
+	expect_eq(slider_native.mouse_filter, Control.MOUSE_FILTER_IGNORE, "再次关闭立即拦截滑条")
+	await _move_pointer_to(slider_point)
+	expect_eq(session.state.focus_id, &"pointer_toggle", "再次关闭后悬停不再抢占焦点")
+	controller.router.mouse_input_enabled = true
+	await _wait_frames(2)
+	controller.router.enabled = false
+	await _wait_frames(2)
+	expect_eq(check_native.mouse_filter, Control.MOUSE_FILTER_IGNORE, "全局禁用时也拦截原生控件")
+	expect_eq(session.state.focus_id, &"pointer_toggle", "全局禁用不丢弃当前键盘焦点")
+	controller.router.enabled = true
+	await _wait_frames(2)
+	expect_eq(check_native.mouse_filter, Control.MOUSE_FILTER_STOP, "解除全局禁用后按路由开关恢复鼠标")
+	controller.queue_free()
+	await _wait_frames(2)
+	tree.root.size = original_root_size
 
 
 ## 向根窗口发送一次指针移动，让真实控件处理悬停。

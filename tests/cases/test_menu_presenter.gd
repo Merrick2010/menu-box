@@ -257,6 +257,7 @@ func test_pointer_routes_intents_and_feedback() -> void:
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
 	var router: MenuInputRouter = MenuInputRouter.new()
+	router.mouse_input_enabled = true
 	router.stack = stack
 	var container: Control = Control.new()
 	var presenter: MenuPresenter = MenuPresenter.new()
@@ -381,6 +382,7 @@ func test_stack_feedback_lifecycle_and_refresh() -> void:
 	var stack: MenuStack = MenuStack.new()
 	expect_true(stack.push_session(session), "测试菜单栈压栈成功")
 	var router: MenuInputRouter = MenuInputRouter.new()
+	router.mouse_input_enabled = true
 	router.stack = stack
 	router.confirm_action = &"confirm"
 	var container: Control = Control.new()

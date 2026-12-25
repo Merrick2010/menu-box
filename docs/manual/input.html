@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>输入、焦点与鼠标 · MenuBox 使用手册</title>
+<meta name="description" content="MenuInputRouter 的输入槽位怎么填；默认关闭的鼠标链路怎么显式开启；焦点规则、直接操作栈和输入排查。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="input">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html" aria-current="page"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+</ul></div></nav>
+  <div class="main-column">
+    <main id="content">
+<article>
+  <header class="page-header">
+    <p class="eyebrow">使用</p>
+    <h1>输入、焦点与鼠标</h1>
+    <p class="lead"><code>MenuInputRouter</code> 坐在按键和菜单之间：它把按下的动作名或键码变成一条“菜单意图”，交给菜单栈。键盘、手柄、鼠标各有入口，但最终都落到同一套意图上。<b>先记住一个默认值：鼠标操作在 MenuBox 里默认关闭。</b>键盘和手柄按你配置的绑定照常工作，要让鼠标也能用，需要显式打开。</p>
+  </header>
+
+  <h2 id="mouse">鼠标默认关闭：怎样打开，打开后有什么</h2>
+  <p>新版本里，<code>MenuInputRouter.mouse_input_enabled</code> 默认是 <code>false</code>，而且关的不只是某一处：整条菜单鼠标链路都停着。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>鼠标操作</th><th>默认（<code>false</code>）</th><th>设为 <code>true</code> 且总开关开启</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>指针悬停到菜单条目上</td><td>不改变焦点</td><td>悬停即请求聚焦该条目</td></tr>
+        <tr><td>左键点击菜单条目</td><td>不激活、不提交</td><td>激活该条目，能确认就提交</td></tr>
+        <tr><td>菜单里的原生子控件（<code>CheckBox</code>、<code>HSlider</code>、<code>LineEdit</code> 等）</td><td>不响应指针：点不动、拖不了、不能选字，也打不开下拉列表</td><td>恢复原本的鼠标操作</td></tr>
+        <tr><td>键盘、手柄、直接调用 <code>route_intent()</code></td><td colspan="2">不受这个开关影响；关掉鼠标也不会清掉已有焦点</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>打开方式就是在<b>输入路由器</b>上把开关设为 <code>true</code>。可以在场景检查器里勾选 <code>MenuInputRouter</code> 的 <code>Mouse Input Enabled</code>，也可以在脚本里改：</p>
+
+  <figure class="code-block">
+    <figcaption>让当前菜单支持鼠标</figcaption>
+<pre><code># 在 controller.setup() 成功之后
+controller.router.mouse_input_enabled = true</code></pre>
+  </figure>
+
+  <p>控制器有一个路由器，它接管的场景子菜单共用同一个路由器，所以这一处改动对所有层生效。运行中随时可以再关掉：下一帧起悬停和点击就不再理会，键盘操作和当前焦点保持原样。这个开关保存在路由器节点上，不会自动存档；想在下次启动时记住玩家的选择，由你的设置数据决定何时把它设回 <code>true</code>。</p>
+
+  <p>想给玩家一个菜单里的“鼠标操作”开关，要考虑到鼠标关着时他点不了普通按钮：把它做成能用键盘确认的菜单条目，在处理器里翻路由器的开关，并更新文字：</p>
+
+  <figure class="code-block">
+    <figcaption>一个能用键盘切换的“鼠标操作”条目</figcaption>
+<pre><code>func _on_toggle_mouse(_context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	var router: MenuInputRouter = controller.router
+	router.mouse_input_enabled = not router.mouse_input_enabled
+	var session: MenuSession = controller.stack.get_active_session()
+	entry.metadata[&amp;"value_text"] = "已开启" if router.mouse_input_enabled else "已关闭"
+	session.set_entry_value(entry.id, router.mouse_input_enabled)
+	session.upsert_entry(entry)   # set_entry_value 不改 metadata，补一次通知让文字刷新
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <p>如果界面里用了原生控件，鼠标打开后还可能需要它自己的键盘焦点配合，见<a href="native.html">原生控件、富文本与提示音</a>。鼠标开启时，悬停和点击同样要经过焦点与确认检查：悬停到禁用或不可聚焦的条目上不会把它选成焦点；点击禁用的条目会被拒绝为 <code>ENTRY_DISABLED</code>，这时展示器的 <code>feedback_requested</code> 能收到拒绝原因，可用来做抖动或提示，见<a href="#feedback">下方反馈</a>。</p>
+
+  <div class="callout">
+    <p><strong><code>enabled</code> 和 <code>mouse_input_enabled</code> 不是一回事。</strong><code>enabled</code> 默认 <code>true</code>，是路由器的总开关：关掉它，确认、取消、方向、键盘手柄、鼠标、<code>route_event()</code>、<code>route_intent()</code>、<code>focus_entry()</code>、<code>activate_entry()</code> 全部停摆，原生控件的鼠标交互也一起暂停。只想关鼠标，保持 <code>enabled</code> 不动，改 <code>mouse_input_enabled</code> 就好。</p>
+  </div>
+
+  <h3 id="toggle-signals">开关变化时收到通知</h3>
+  <p>两个开关都有对应的信号：<code>mouse_input_toggled(p_enabled: bool)</code> 和 <code>enabled_toggled(p_enabled: bool)</code>，只在值真的变化时发出，参数 <code>p_enabled</code> 就是变化后的新值。它们只是通知，不会替你生成意图。适合拿来刷新界面上的“鼠标：开/关”文字，或者广播给设置模块：</p>
+
+  <figure class="code-block">
+    <figcaption>让界面标签跟着鼠标开关变</figcaption>
+<pre><code>func _ready() -&gt; void:
+	# ……controller.setup() 之后
+	controller.router.mouse_input_toggled.connect(_on_mouse_toggled)
+	_update_mouse_label(controller.router.mouse_input_enabled)
+
+
+func _on_mouse_toggled(enabled: bool) -&gt; void:
+	_update_mouse_label(enabled)
+
+
+func _update_mouse_label(enabled: bool) -&gt; void:
+	%MouseHint.text = "鼠标操作：%s" % ("开" if enabled else "关")</code></pre>
+  </figure>
+
+  <h2 id="router">路由器在做什么</h2>
+  <p>路由器是一个普通节点，挂在菜单场景里。它监听 <code>_unhandled_input</code>：只有没被别的控件先吃掉的输入才会到这里。若某个 <code>LineEdit</code>、自定义 Control 或上层脚本先用掉了按键，路由器收不到是正常现象。识别成功后，路由器会把事件标记为已处理，同一事件不会继续传下去。</p>
+  <p>使用 <code>MenuController.setup()</code> 时，控制器会把自己的 <code>stack</code> 交给路由器（也可以在检查器或代码里手动指定 <code>router.stack</code>）。路由器不保存菜单状态，只管“这条输入对应哪条意图”。<code>route_event()</code> 或 <code>route_intent()</code> 返回 <code>true</code> 只表示“入口接受了这次输入”，不代表业务一定成功：栈为空、页面没注册、条目被禁用，入口照样可能返回 <code>true</code>，真正的结果由菜单栈给出。</p>
+
+  <h3 id="action-slots">动作名槽：使用 InputMap 里的动作</h3>
+  <p>六个逻辑动作各有两个槽位：一个填 InputMap 的<b>动作名</b>，一个填<b>直接按键</b>。动作名槽如下，默认全是空的，插件不会替你设置任何键位，也不会悄悄回退到 <code>ui_accept</code>。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>逻辑动作</th><th>动作名属性</th><th>直接按键属性</th><th>意图</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>确认</td><td><code>confirm_action</code></td><td><code>confirm_key</code></td><td><code>MenuIntent.confirm()</code></td></tr>
+        <tr><td>取消</td><td><code>cancel_action</code></td><td><code>cancel_key</code></td><td><code>MenuIntent.cancel()</code></td></tr>
+        <tr><td>上移</td><td><code>move_up_action</code></td><td><code>move_up_key</code></td><td><code>MenuIntent.move(Vector2i.UP)</code></td></tr>
+        <tr><td>下移</td><td><code>move_down_action</code></td><td><code>move_down_key</code></td><td><code>MenuIntent.move(Vector2i.DOWN)</code></td></tr>
+        <tr><td>左移</td><td><code>move_left_action</code></td><td><code>move_left_key</code></td><td><code>MenuIntent.move(Vector2i.LEFT)</code></td></tr>
+        <tr><td>右移</td><td><code>move_right_action</code></td><td><code>move_right_key</code></td><td><code>MenuIntent.move(Vector2i.RIGHT)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>动作名必须非空，并且已经在「项目设置 → 输入映射」里存在；不存在的动作视为没绑定。它可以接收任何映射到该动作的事件，包括键盘、手柄按钮、手柄轴、组合键。下面的写法直接借用 Godot 自带的 UI 动作（箭头键、回车、Esc 等），键盘和常见手柄都能用，前提是你的工程保留了这些默认动作：</p>
+
+  <figure class="code-block">
+    <figcaption>借用 Godot 内置的 ui_* 动作</figcaption>
+<pre><code>func _bind_actions() -&gt; void:
+	var router: MenuInputRouter = controller.router
+	router.confirm_action = &amp;"ui_accept"
+	router.cancel_action = &amp;"ui_cancel"
+	router.move_up_action = &amp;"ui_up"
+	router.move_down_action = &amp;"ui_down"
+	router.move_left_action = &amp;"ui_left"
+	router.move_right_action = &amp;"ui_right"</code></pre>
+  </figure>
+
+  <p>如果手柄要按你的习惯来，在项目输入映射里新建动作（例如 <code>menu_confirm</code>），给它加手柄按钮或摇杆轴，再把 <code>router.confirm_action</code> 指向 <code>&amp;"menu_confirm"</code> 即可。摇杆死区、轴方向都用工程里动作的设置，插件不加另一套。触屏或自定义设备也走这条路：把事件转成工程动作，或自己调 <code>route_intent()</code>。</p>
+
+  <h3 id="key-slots">直接按键槽：不查 InputMap 的快捷写法</h3>
+  <p>直接按键槽适合“WASD 加回车、Esc”这种固定键位。它只匹配 <code>InputEventKey</code>：按下事件、不是回显，比较的是<b>逻辑键码</b> <code>keycode</code>，不看 <code>physical_keycode</code>，也不检查 Ctrl、Shift、Alt、Meta——所以 Shift+A 仍然会命中 <code>KEY_A</code>。它不响应 <code>InputEventAction</code>，也不直接接手柄。键盘布局不固定的游戏请用 InputMap 动作。</p>
+
+  <figure class="code-block">
+    <figcaption>WASD、回车、Esc 直接写键码</figcaption>
+<pre><code>func _bind_direct_keys() -&gt; void:
+	var router: MenuInputRouter = controller.router
+	router.move_up_key = KEY_W
+	router.move_down_key = KEY_S
+	router.move_left_key = KEY_A
+	router.move_right_key = KEY_D
+	router.confirm_key = KEY_ENTER
+	router.cancel_key = KEY_ESCAPE</code></pre>
+  </figure>
+
+  <p>动作名槽和直接按键槽可以只填一个，也可以同时填：例如 <code>confirm_action = &amp;"ui_accept"</code> 再配 <code>confirm_key = KEY_ENTER</code>，回车被两边都命中也只会产生一次意图。一次事件最多命中一个逻辑动作，检查顺序固定是：确认、取消、上、下、左、右。运行时改这些属性立即生效，不用重建路由器；插件任何时候都不会修改你的输入映射。</p>
+
+  <h2 id="focus">焦点与确认前的检查</h2>
+  <p>焦点是“现在选中了哪个条目”。方向意图交给当前页面的导航策略找下一个候选，见<a href="navigation.html">方向导航策略</a>。确认或激活则针对某个条目，会话按固定顺序检查：</p>
+
+  <ol class="flow">
+    <li><strong>有没有焦点</strong>：没有焦点 → <code>NO_FOCUS</code>。鼠标激活指定条目时按条目检查，不要求它已经是焦点。</li>
+    <li><strong>条目在不在</strong>：这个 id 不存在 → <code>ENTRY_NOT_FOUND</code>。</li>
+    <li><strong>是否可见</strong>：隐藏条目 → <code>ENTRY_HIDDEN</code>。</li>
+    <li><strong>能否聚焦</strong>：<code>can_focus</code> 为 <code>false</code> → <code>ENTRY_NOT_FOCUSABLE</code>。</li>
+    <li><strong>是否启用</strong>：<code>is_enabled</code> 为 <code>false</code> → <code>ENTRY_DISABLED</code>。即使导航策略允许焦点停在禁用条目上，确认也一定会被这一条挡住。</li>
+  </ol>
+
+  <p>通过之后才是“已提交”，然后交给<a href="actions.html#register">已注册的处理器</a>。这些拒绝都会带着原因通知出来：栈上发 <code>action_rejected(entry_id, reason)</code>，展示器再转成 <code>feedback_requested(entry_id, reason)</code>。方向移动、改值、改可见性之后，会话会自动修复失效的焦点：还有效就不动，失效了才找下一个。想手动把焦点放到某个条目上，用 <code>session.set_focus(&amp;"volume")</code>；传空 StringName 清空。</p>
+
+  <h3 id="cycle">一个“循环切换选项”的处理器</h3>
+  <p>确认键的意图进来后，业务里最常见的形态是改值然后留在原地。下面这个条目每次确认在三个选项之间轮换：</p>
+
+  <figure class="code-block">
+    <figcaption>用方向键选中，用确认键轮换值</figcaption>
+<pre><code>const QUALITY_NAMES: Array[String] = ["低", "中", "高"]
+
+func _on_cycle_quality(_context: MenuContext, entry: MenuEntryState) -&gt; MenuResult:
+	var choices := ["low", "medium", "high"]
+	var index: int = maxi(choices.find(str(entry.value)), 0)
+	var next: int = (index + 1) % choices.size()
+	var session: MenuSession = controller.stack.get_active_session()
+	entry.metadata[&amp;"value_text"] = QUALITY_NAMES[next]
+	session.set_entry_value(entry.id, choices[next])
+	return MenuResult.none()</code></pre>
+  </figure>
+
+  <h2 id="programmatic">用代码生成意图</h2>
+  <p>屏幕上的虚拟按键、剧情脚本、教程引导都可能需要“替玩家按一下”。路由器的 <code>route_intent(intent)</code> 接受任意 <code>MenuIntent</code>，不受 <code>mouse_input_enabled</code> 影响，但受总开关 <code>enabled</code> 约束。它会先发 <code>intent_generated</code>，再在 <code>stack</code> 不为空时立刻交给 <code>MenuStack.dispatch()</code> 并同步处理完，最后发 <code>intent_processed</code>。</p>
+
+  <figure class="code-block">
+    <figcaption>模拟移动、确认、直接聚焦和鼠标式的激活</figcaption>
+<pre><code>var router: MenuInputRouter = controller.router
+router.route_intent(MenuIntent.move(Vector2i.DOWN))
+router.route_intent(MenuIntent.confirm())
+router.route_intent(MenuIntent.focus(&amp;"settings"))
+router.route_intent(MenuIntent.activate(&amp;"settings"))
+router.route_intent(MenuIntent.cancel())</code></pre>
+  </figure>
+
+  <p>注意这里用的是通用的 <code>route_intent(MenuIntent.focus(...))</code>，不需要打开鼠标。路由器另外提供的两个便捷方法是给鼠标链路准备的：<code>focus_entry(id)</code> 和 <code>activate_entry(id)</code>。它们只有在 <code>mouse_input_enabled</code> 和 <code>enabled</code> 都为 <code>true</code> 时才会生成意图并返回 <code>true</code>，否则直接返回 <code>false</code>，没有任何副作用——这也是那个默认开关能拦住整条鼠标链路的原因之一。</p>
+
+  <h3 id="processed">想知道这一步到底成没成</h3>
+  <p><code>route_intent()</code> 的布尔返回值只说“路由器接受了”。它有同步派发的结果信号 <code>intent_processed(intent, result, previous_session, previous_entry)</code>：</p>
+
+  <figure class="code-block">
+    <figcaption>记录每次意图的结果</figcaption>
+<pre><code>func _ready() -&gt; void:
+	# ……controller.setup() 之后
+	controller.router.intent_processed.connect(_on_intent_processed)
+
+
+func _on_intent_processed(
+	intent: MenuIntent,
+	result: MenuResult,
+	_previous_session: MenuSession,
+	_previous_entry: MenuEntryState,
+) -&gt; void:
+	if result.kind == MenuResult.Kind.REJECTED:
+		print("意图 %s 被拒绝：%s" % [intent.kind, result.reason])</code></pre>
+  </figure>
+
+  <p>没有栈的时候 <code>route_intent()</code> 仍会发信号并返回 <code>true</code>，此时 <code>result</code> 是 <code>MenuResult.none()</code>，<code>previous_session</code> 和 <code>previous_entry</code> 为空。想绕过路由器直接拿结果，就在自己的脚本里同步调用 <code>controller.stack.dispatch(intent)</code>，它的返回值和上面 <code>result</code> 是同一回事。</p>
+
+  <h3 id="custom-input">自己接输入设备</h3>
+  <p>如果输入来自虚拟摇杆、触屏按钮或某个中间层，最简单的做法是直接调 <code>route_intent()</code>：左、右按钮各发一次 <code>MenuIntent.move(Vector2i.LEFT)</code> 或 <code>RIGHT</code>，确认按钮发 <code>MenuIntent.confirm()</code>。想复用已有的动作名或键码绑定，就把 <code>InputEvent</code> 交给 <code>router.route_event(event)</code>，它返回这次事件是否生成了意图。不要对同一事件既调 <code>route_event()</code> 又发 <code>route_intent()</code>，否则会确认两次。</p>
+
+  <figure class="code-block">
+    <figcaption>一个虚拟方向按钮被按下时</figcaption>
+<pre><code>func _on_virtual_button_pressed(direction: Vector2i) -&gt; void:
+	# 只接受上下左右四个单位方向；其他值会被拒绝为 INVALID_DIRECTION
+	controller.router.route_intent(MenuIntent.move(direction))</code></pre>
+  </figure>
+
+  <h2 id="feedback">被拒绝时的反馈</h2>
+  <p>展示器 <code>MenuPresenter</code> 有一个信号 <code>feedback_requested(entry_id, reason)</code>。菜单操作被会话或栈拒绝时同步发出，普通绑定下它转发栈的拒绝；固定到某个会话的展示器只在这个会话是活动会话时转发。它自身不会做任何动画或放音效，只把原因告诉你。没有焦点、页面不存在这类错误，<code>entry_id</code> 可能是空标识或页面 id，用之前判断一下。</p>
+
+  <figure class="code-block">
+    <figcaption>禁用条目被点击时抖一下</figcaption>
+<pre><code>func _ready() -&gt; void:
+	# ……controller.setup() 之后
+	controller.presenter.feedback_requested.connect(_on_feedback_requested)
+
+
+func _on_feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReason) -&gt; void:
+	if reason != MenuResult.RejectionReason.ENTRY_DISABLED:
+		return
+	var view: Control = controller.presenter.get_view(entry_id)
+	if view == null:
+		return
+	var tween := create_tween()
+	var origin: Vector2 = view.position
+	tween.tween_property(view, "position", origin + Vector2(6, 0), 0.04)
+	tween.tween_property(view, "position", origin - Vector2(6, 0), 0.08)
+	tween.tween_property(view, "position", origin, 0.04)</code></pre>
+  </figure>
+
+  <p>抖动结束后位置回到 <code>origin</code>，不会和容器的布局长期打架（这里的 <code>view.position</code> 是容器给的布局位置，连续改两次再复原）。如果视图由容器重新排版，最好把动画放在视图内部的子节点上。想要“禁用时响一声”或“确认成功响一声”，不用自己写——在皮肤里挂 <code>MenuSound</code> 就行，哪些情况响、哪些情况不响，见<a href="native.html#sound">提示音</a>。</p>
+
+  <nav class="pager" aria-label="章节翻页">
+    <a class="prev" href="actions.html"><span class="dir-label">上一页</span><span class="title">动作与返回值</span></a>
+    <a class="next" href="navigation.html"><span class="dir-label">下一页</span><span class="title">方向导航策略</span></a>
+  </nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：mouse_input_enabled、payload、MenuResult、reuse_session、子菜单返回值。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：全部页面正文与代码</span></p>
+</dialog>
+</body>
+</html>
