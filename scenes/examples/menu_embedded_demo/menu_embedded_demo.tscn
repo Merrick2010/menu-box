@@ -1,0 +1,395 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scenes/examples/menu_embedded_demo/menu_embedded_demo.gd" id="1_root"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_embedded/menu_embedded_config.gd" id="2_config"]
+[ext_resource type="PackedScene" path="res://scenes/examples/menu_embedded_demo/scene_workshop_option.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://scenes/examples/menu_embedded_demo/publication_workshop_source.gd" id="4_source"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="5_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="6_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="7_presenter"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="8_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="9_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="10_policy"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.086275, 0.164706, 0.266667, 1, 0.031373, 0.05098, 0.090196, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_surface"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_return"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.109804, 0.164706, 0.262745, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Resource" id="Resource_linear_policy"]
+script = ExtResource("10_policy")
+
+[sub_resource type="Resource" id="Resource_scene_config"]
+script = ExtResource("2_config")
+scene = ExtResource("3_scene")
+dim_outer = 0.0
+override_recreate_on_enter = true
+recreate_on_enter = true
+
+[sub_resource type="Resource" id="Resource_source_config"]
+script = ExtResource("2_config")
+dim_outer = 0.0
+override_recreate_on_enter = true
+recreate_on_enter = true
+
+[node name="MenuEmbeddedDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_root")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137, 0.066667, 0.12549, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PageMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 12
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Header" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titles" type="VBoxContainer" parent="PageMargin/PageColumn/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Eyebrow" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "06 / 07 · 内嵌子菜单与双来源 · EMBEDDED SUBMENUS"
+
+[node name="PageTitle" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 29
+text = "内嵌子菜单与双来源演示"
+
+[node name="Intro" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 15
+text = "同一外层页并列两条真实入口：独立 PackedScene 子场景，以及场景里现成的节点树。外层焦点移到选项即进入内层，无需先确认。"
+autowrap_mode = 3
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/Header"]
+custom_minimum_size = Vector2(190, 42)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="EntryTabs" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SceneTab" type="Button" parent="PageMargin/PageColumn/EntryTabs"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text = "① PackedScene ·「画面工坊」"
+
+[node name="SourceTab" type="Button" parent="PageMargin/PageColumn/EntryTabs"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+text = "② 现有节点树 ·「发布工坊」"
+
+[node name="TabTip" type="Label" parent="PageMargin/PageColumn/EntryTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "↑↓ 或鼠标点击标签切换入口"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="OuterViewContainer" type="VBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="ReturnPanel" type="PanelContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_return")
+
+[node name="ReturnRow" type="HBoxContainer" parent="PageMargin/PageColumn/ReturnPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ReturnCaption" type="Label" parent="PageMargin/PageColumn/ReturnPanel/ReturnRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "最近一次内层返回"
+vertical_alignment = 1
+
+[node name="ReturnValue" type="Label" parent="PageMargin/PageColumn/ReturnPanel/ReturnRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 16
+text = "尚未返回 · 内层确认数值并返回外层后，这里显示带回结果。"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="FooterHint" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "键盘：↑↓ 切换入口（焦点移入即内嵌）· Enter 确认或切换 · Esc 在子层后退；内层根页 Esc 收起并恢复外层焦点，再按 Esc 回总入口。鼠标可点标签、移到条目、点击确认。再次进入会重新创建内层实例。"
+autowrap_mode = 3
+
+[node name="EmbeddedSourceLibrary" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="PublicationWorkshopSource" type="Control" parent="EmbeddedSourceLibrary"]
+layout_mode = 1
+anchors_preset = 0
+script = ExtResource("4_source")
+
+[node name="Surface" type="PanelContainer" parent="EmbeddedSourceLibrary/PublicationWorkshopSource"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_surface")
+
+[node name="Body" type="VBoxContainer" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 23
+text = "② 现有节点树 · 发布工坊"
+
+[node name="SourceTag" type="Label" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "embedded_source · 进入时复制节点树"
+vertical_alignment = 1
+
+[node name="Brief" type="Label" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "这是外层场景里现成的节点树：进入时由内嵌视图复制，原模板留在隐藏库中。先进入第二层「调整可见范围」，确认或取消后回到本层主菜单，再把已保存范围带回外层展示。"
+autowrap_mode = 3
+
+[node name="Entries" type="VBoxContainer" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Status" type="Label" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 15
+text = "当前范围：仅好友。"
+autowrap_mode = 3
+
+[node name="Footer" type="Label" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/Surface/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "键盘：↑↓ 选择 · Enter 确认 · Esc 在子页只退一层；回到根页后再按 Esc 才结束嵌入并交还外层焦点。"
+autowrap_mode = 3
+
+[node name="MenuInputRouter" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource"]
+script = ExtResource("6_router")
+mouse_input_enabled = true
+confirm_key = 4194309
+cancel_key = 4194305
+move_up_key = 4194320
+move_down_key = 4194322
+move_left_key = 4194319
+move_right_key = 4194321
+
+[node name="MenuPresenter" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource" node_paths=PackedStringArray("view_container")]
+script = ExtResource("7_presenter")
+view_container = NodePath("../Surface/Body/Entries")
+
+[node name="MenuController" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource" node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("5_controller")
+initial_page_id = &"publish_root"
+auto_setup = false
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="PublishRootPage" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController"]
+script = ExtResource("8_page")
+page_id = &"publish_root"
+initial_focus_id = &"publish_edit_audience"
+navigation_policy = SubResource("Resource_linear_policy")
+
+[node name="PublishAudienceEdit" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController/PublishRootPage"]
+script = ExtResource("9_entry")
+entry_id = &"publish_edit_audience"
+kind = &"choice"
+label = "调整可见范围"
+value = "仅好友"
+
+[node name="PublishReturn" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController/PublishRootPage"]
+script = ExtResource("9_entry")
+entry_id = &"publish_return"
+kind = &"return"
+label = "带回当前范围并返回外层"
+value_text = "返回外层 · 结束本次嵌入"
+
+[node name="PublishAudiencePage" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController"]
+script = ExtResource("8_page")
+page_id = &"publish_audience_page"
+initial_focus_id = &"publish_audience"
+navigation_policy = SubResource("Resource_linear_policy")
+
+[node name="PublishAudienceChoice" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController/PublishAudiencePage"]
+script = ExtResource("9_entry")
+entry_id = &"publish_audience"
+kind = &"choice"
+label = "可见范围"
+value = "仅好友"
+
+[node name="PublishApply" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController/PublishAudiencePage"]
+script = ExtResource("9_entry")
+entry_id = &"publish_apply"
+kind = &"confirm"
+label = "确认范围并回到本层主菜单"
+value_text = "保存草稿 · 之后可带回外层"
+
+[node name="PublishDiscard" type="Node" parent="EmbeddedSourceLibrary/PublicationWorkshopSource/MenuController/PublishAudiencePage"]
+script = ExtResource("9_entry")
+entry_id = &"publish_discard"
+kind = &"cancel"
+label = "取消修改"
+value_text = "丢弃草稿 · 恢复已保存范围"
+
+[node name="OuterRouter" type="Node" parent="."]
+script = ExtResource("6_router")
+mouse_input_enabled = true
+confirm_key = 4194309
+cancel_key = 4194305
+move_up_key = 4194320
+move_down_key = 4194322
+move_left_key = 4194319
+move_right_key = 4194321
+
+[node name="OuterPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("7_presenter")
+view_container = NodePath("../PageMargin/PageColumn/OuterViewContainer")
+
+[node name="OuterController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("5_controller")
+initial_page_id = &"embedded_root"
+auto_setup = false
+router = NodePath("../OuterRouter")
+presenter = NodePath("../OuterPresenter")
+
+[node name="RootPage" type="Node" parent="OuterController"]
+script = ExtResource("8_page")
+page_id = &"embedded_root"
+initial_focus_id = &"scene_option"
+navigation_policy = SubResource("Resource_linear_policy")
+
+[node name="SceneOption" type="Node" parent="OuterController/RootPage"]
+script = ExtResource("9_entry")
+entry_id = &"scene_option"
+kind = &"embedded_submenu"
+label = "PackedScene 子场景 ·「画面工坊」"
+embedded_config = SubResource("Resource_scene_config")
+
+[node name="SourceOption" type="Node" parent="OuterController/RootPage" node_paths=PackedStringArray("embedded_source")]
+script = ExtResource("9_entry")
+entry_id = &"source_option"
+kind = &"embedded_submenu"
+label = "现有节点树 embedded_source ·「发布工坊」"
+embedded_config = SubResource("Resource_source_config")
+embedded_source = NodePath("../../../EmbeddedSourceLibrary/PublicationWorkshopSource")

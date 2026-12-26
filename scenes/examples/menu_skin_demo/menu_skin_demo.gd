@@ -5,7 +5,8 @@ extends MenuShowcaseBase
 ## 皮肤与自定义样式演示。
 ##
 ## 同一组菜单在零值继承、Blue 预设、Deltarune 预设与自定义分层样式之间实时切换，[br]
-## 右侧显示当前资源、样式查找顺序与每个条目命中的层级。
+## 右侧显示当前资源、样式查找顺序与每个条目命中的层级。[br]
+## 界面、皮肤与菜单节点声明在场景树中，脚本只负责绑定、更新显示与处理交互。
 ##
 
 
@@ -17,6 +18,9 @@ const BLUE_SKIN_PATH: String = "res://addons/menu_box/resources/menu_skins/blue.
 
 ## Deltarune 预设资源路径（使用插件自带字体）。
 const DELTARUNE_SKIN_PATH: String = "res://addons/menu_box/resources/menu_skins/deltarune.tres"
+
+## 自定义分层皮肤资源路径。
+const CUSTOM_SKIN_PATH: String = "res://scenes/examples/menu_skin_demo/custom_skin.tres"
 
 ## 零值继承模式标识。
 const SKIN_ZERO: StringName = &"zero"
@@ -33,178 +37,63 @@ const SKIN_CUSTOM: StringName = &"custom"
 ## 皮肤标签顺序。
 const SKIN_ORDER: Array[StringName] = [SKIN_ZERO, SKIN_BLUE, SKIN_DELTARUNE, SKIN_CUSTOM]
 
-## 四个标签的文案。
-const TAB_TITLES: Dictionary[StringName, String] = {
-	SKIN_ZERO: "1  零值继承",
-	SKIN_BLUE: "2  Blue 预设",
-	SKIN_DELTARUNE: "3  Deltarune 预设",
-	SKIN_CUSTOM: "4  自定义分层",
-}
-
-
-## 菜单控制器。
-var _controller: MenuController = null
-
-## 输入路由器。
-var _router: MenuInputRouter = null
-
-## 菜单展示器。
-var _presenter: MenuPresenter = null
 
 ## 当前活动会话。
 var _session: MenuSession = null
 
-## 承载四个条目的容器。
-var _rows: VBoxContainer = null
-
 ## 当前皮肤模式标识。
 var _active_key: StringName = SKIN_ZERO
 
-## 四个皮肤标签按钮。
-var _tabs: Dictionary[StringName, Button] = {}
-
-## 当前皮肤名称标签。
-var _skin_name_label: Label = null
-
-## 当前皮肤资源说明标签。
-var _skin_source_label: Label = null
-
-## 当前样式命中情况标签。
-var _lookup_label: Label = null
-
-## 最近一次确认或拒绝的反馈标签。
-var _feedback_label: Label = null
+## 场景中声明的菜单条目，用于按 id / kind / default 统计命中层级。
+var _skin_entries: Array[MenuEntry] = []
 
 ## 缓存的预设资源：模式标识 → MenuSkin。
 var _loaded_skins: Dictionary[StringName, MenuSkin] = {}
 
 
-## 构建皮肤标签、菜单面板与说明面板。
-func _build_page() -> void:
-	var content: VBoxContainer = _add_shell(
-		"04 / 06 · 皮肤与自定义视图 · SKINS",
-		"皮肤与自定义样式",
-		"点击标签或按数字键 1–4：同一菜单立刻换成零值继承、Blue 预设、Deltarune 预设或自定义分层皮肤。",
-	)
-	var tab_row: HBoxContainer = make_hbox(8)
-	tab_row.name = "SkinTabs"
-	content.add_child(tab_row)
-	for key: StringName in SKIN_ORDER:
-		var tab: Button = make_button(TAB_TITLES[key], false)
-		tab.name = "SkinTab_%s" % str(key)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.custom_minimum_size = Vector2(0.0, 38.0)
-		tab.add_theme_font_size_override("font_size", 16)
-		tab.pressed.connect(_on_tab_pressed.bind(key))
-		tab_row.add_child(tab)
-		_tabs[key] = tab
-	var row: HBoxContainer = make_hbox(18)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(row)
-	var preview: PanelContainer = make_panel(COLOR_SURFACE, COLOR_BORDER, 18, 16)
-	preview.name = "SkinPreviewPanel"
-	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview.size_flags_stretch_ratio = 1.12
-	row.add_child(preview)
-	var preview_box: VBoxContainer = make_vbox(8)
-	preview.add_child(preview_box)
-	preview_box.add_child(make_label("皮肤预览 · 同一组条目，四套外观", 16, COLOR_MUTED))
-	var preview_scroll: ScrollContainer = make_scroll()
-	preview_scroll.name = "SkinPreviewScroll"
-	preview_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_box.add_child(preview_scroll)
-	_rows = VBoxContainer.new()
-	_rows.name = "SkinMenuRows"
-	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rows.add_theme_constant_override("separation", 8)
-	preview_scroll.add_child(_rows)
-	_presenter = MenuPresenter.new()
-	_presenter.name = "MenuPresenter"
-	_presenter.view_container = _rows
-	add_child(_presenter)
-	var page: MenuPage = MenuPage.new()
-	page.name = "SkinPage"
-	page.page_id = PAGE_ID
-	page.initial_focus_id = &"morning"
-	page.navigation_policy = LinearNavigationPolicy.new()
-	for spec: Dictionary in _entry_specs():
-		var entry: MenuEntry = MenuEntry.new()
-		entry.name = "SkinEntry_%s" % str(spec["id"])
-		entry.entry_id = spec["id"] as StringName
-		entry.kind = spec["kind"] as StringName
-		entry.label = str(spec["label"])
-		entry.value_text = str(spec["value"])
-		entry.value = spec["value"]
-		page.add_child(entry)
-	_controller = MenuController.new()
-	_controller.add_child(page)
-	_router = MenuInputRouter.new()
-	_router.name = "MenuInputRouter"
-	_router.confirm_action = &"confirm"
-	_router.cancel_action = &"ui_cancel"
-	_router.move_up_action = &"move_up"
-	_router.move_down_action = &"move_down"
-	_router.move_left_action = &"move_left"
-	_router.move_right_action = &"move_right"
-	add_child(_router)
-	_controller.name = "MenuController"
-	_controller.presenter = _presenter
-	_controller.router = _router
-	_controller.auto_setup = false
-	_controller.initial_page_id = PAGE_ID
-	add_child(_controller)
+## 菜单控制器绑定。
+@onready var _controller: MenuController = $MenuController
+
+## 输入路由器绑定。
+@onready var _router: MenuInputRouter = $MenuInputRouter
+
+## 菜单展示器绑定。
+@onready var _presenter: MenuPresenter = $MenuPresenter
+
+## 四个皮肤标签按钮绑定。
+@onready var _tabs: Dictionary[StringName, Button] = {
+	SKIN_ZERO: %SkinTab_zero,
+	SKIN_BLUE: %SkinTab_blue,
+	SKIN_DELTARUNE: %SkinTab_deltarune,
+	SKIN_CUSTOM: %SkinTab_custom,
+}
+
+## 当前皮肤名称标签绑定。
+@onready var _skin_name_label: Label = %CurrentSkinLabel
+
+## 当前皮肤资源说明标签绑定。
+@onready var _skin_source_label: Label = %SkinSourceLabel
+
+## 当前样式命中情况标签绑定。
+@onready var _lookup_label: Label = %SkinLookupLabel
+
+## 最近一次确认或拒绝的反馈标签绑定。
+@onready var _feedback_label: Label = %SkinFeedbackLabel
+
+
+## 绑定返回按钮与标题，启动菜单并应用默认的零值继承皮肤。
+func _ready() -> void:
+	back_button = %BackToHubButton
+	page_title_label = %PageTitle
 	_controller.setup()
 	_session = _controller.stack.get_active_session()
 	_controller.stack.action_rejected.connect(_on_action_rejected)
-	_build_info_panel(row)
+	var page: MenuPage = _controller.get_page(PAGE_ID)
+	if page != null:
+		for child: Node in page.get_children():
+			if child is MenuEntry:
+				_skin_entries.append(child as MenuEntry)
 	_apply_skin(SKIN_ZERO)
-
-
-## 四个条目的固定配置：两个普通种类 + 两个 choice 种类，便于观察分层覆盖。
-func _entry_specs() -> Array[Dictionary]:
-	return [
-		{"id": &"morning", "kind": &"button", "label": "晨间整理", "value": "准备出发"},
-		{"id": &"outfit", "kind": &"choice", "label": "行装选择", "value": "轻装上阵"},
-		{"id": &"difficulty", "kind": &"choice", "label": "探索难度", "value": "标准"},
-		{"id": &"journal", "kind": &"button", "label": "查看旅行日志", "value": "3 条记录"},
-	]
-
-
-## 构建右侧说明、层级图例与反馈面板。
-func _build_info_panel(p_row: HBoxContainer) -> void:
-	var panel: PanelContainer = make_panel(COLOR_SURFACE, COLOR_BORDER, 18, 16)
-	panel.name = "SkinInfoPanel"
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_stretch_ratio = 0.88
-	p_row.add_child(panel)
-	var box: VBoxContainer = make_vbox(8)
-	panel.add_child(box)
-	box.add_child(make_label("当前皮肤 · 查找顺序 · 实时反馈", 16, COLOR_MUTED))
-	_skin_name_label = make_label("", 23, COLOR_ACCENT, true)
-	_skin_name_label.name = "CurrentSkinLabel"
-	box.add_child(_skin_name_label)
-	_skin_source_label = make_label("", 16, COLOR_TEXT, true)
-	_skin_source_label.name = "SkinSourceLabel"
-	_skin_source_label.add_theme_constant_override("line_spacing", 3)
-	box.add_child(_skin_source_label)
-	_lookup_label = make_label("", 16, COLOR_WARN, true)
-	_lookup_label.name = "SkinLookupLabel"
-	_lookup_label.add_theme_constant_override("line_spacing", 3)
-	box.add_child(_lookup_label)
-	_feedback_label = make_label("最近确认：等待按 Enter", 16, COLOR_ACCENT, true)
-	_feedback_label.name = "SkinFeedbackLabel"
-	box.add_child(_feedback_label)
-	var hint: Label = make_label(
-		"零值继承：MenuEntryStyle 的字段保持 false / 0 / 空时视为“不额外覆盖”，"
-		+ "条目视图沿用自身内置中性外观；只填写想改的字段，例如 show_panel、"
-		+ "name_font_size、focused_panel。\n"
-		+ "匹配顺序：id_styles → kind_styles → default_style；都没有匹配时才使用视图内置外观。",
-		15,
-		COLOR_MUTED,
-		true,
-	)
-	hint.name = "SkinHint"
-	box.add_child(hint)
 
 
 ## 返回模式的显示名。
@@ -224,71 +113,29 @@ func _skin_title(p_key: StringName) -> String:
 func _resolve_skin(p_key: StringName) -> MenuSkin:
 	match p_key:
 		SKIN_ZERO:
-			var neutral: MenuSkin = MenuSkin.new()
-			neutral.default_style = MenuEntryStyle.new()
-			return neutral
+			return _make_zero_skin()
 		SKIN_BLUE:
-			if not _loaded_skins.has(SKIN_BLUE):
-				var blue: MenuSkin = load(BLUE_SKIN_PATH) as MenuSkin
-				if blue != null:
-					_loaded_skins[SKIN_BLUE] = blue
-			return _loaded_skins.get(SKIN_BLUE) as MenuSkin
+			return _load_cached_skin(SKIN_BLUE, BLUE_SKIN_PATH)
 		SKIN_DELTARUNE:
-			if not _loaded_skins.has(SKIN_DELTARUNE):
-				var delta: MenuSkin = load(DELTARUNE_SKIN_PATH) as MenuSkin
-				if delta != null:
-					_loaded_skins[SKIN_DELTARUNE] = delta
-			return _loaded_skins.get(SKIN_DELTARUNE) as MenuSkin
+			return _load_cached_skin(SKIN_DELTARUNE, DELTARUNE_SKIN_PATH)
 		_:
-			if not _loaded_skins.has(SKIN_CUSTOM):
-				_loaded_skins[SKIN_CUSTOM] = _make_custom_skin()
-			return _loaded_skins.get(SKIN_CUSTOM) as MenuSkin
+			return _load_cached_skin(SKIN_CUSTOM, CUSTOM_SKIN_PATH)
 
 
-## 组装自定义分层皮肤：零值 default，kind 覆盖 choice，id 覆盖 difficulty。
-func _make_custom_skin() -> MenuSkin:
-	var skin: MenuSkin = MenuSkin.new()
-	skin.default_style = MenuEntryStyle.new()
-	var kind_style: MenuEntryStyle = _make_tier_style(
-		Color("0f3538"), Color("115e59"), Color("2dd4bf"), "2dd4bf", 1
-	)
-	skin.kind_styles[&"choice"] = kind_style
-	var id_style: MenuEntryStyle = _make_tier_style(
-		Color("3b2a0b"), Color("5a3c0b"), Color("fbbf24"), "fde68a", 2
-	)
-	skin.id_styles[&"difficulty"] = id_style
-	return skin
+## 零值继承在运行时新建空白皮肤，不引用任何预设文件。
+func _make_zero_skin() -> MenuSkin:
+	var neutral: MenuSkin = MenuSkin.new()
+	neutral.default_style = MenuEntryStyle.new()
+	return neutral
 
 
-## 为自定义分层生成带边框与焦点标记的样式。
-func _make_tier_style(
-	p_bg: Color,
-	p_focus_bg: Color,
-	p_border: Color,
-	p_text: Color,
-	p_border_width: int,
-) -> MenuEntryStyle:
-	var style: MenuEntryStyle = MenuEntryStyle.new()
-	style.minimum_size = Vector2(0.0, 58.0)
-	style.padding_left = 16
-	style.padding_right = 16
-	style.padding_top = 8
-	style.padding_bottom = 8
-	style.show_panel = true
-	style.show_value = true
-	style.focus_marker = "◆ "
-	style.marker_min_width = 24.0
-	style.name_font_size = 21
-	style.value_font_size = 18
-	style.marker_font_size = 21
-	style.name_color = Color(p_text)
-	style.name_focused_color = Color.WHITE
-	style.value_color = Color(p_text)
-	style.value_focused_color = Color(p_text)
-	style.marker_color = Color(p_text)
-	style.normal_panel = _make_box(p_bg, 10, p_border, p_border_width, 0, 0)
-	style.focused_panel = _make_box(p_focus_bg, 10, Color(p_text), p_border_width + 1, 0, 0)
-	return style
+## 按模式缓存并加载静态皮肤资源，缺失时保留空结果。
+func _load_cached_skin(p_key: StringName, p_path: String) -> MenuSkin:
+	if not _loaded_skins.has(p_key):
+		var skin: MenuSkin = load(p_path) as MenuSkin
+		if skin != null:
+			_loaded_skins[p_key] = skin
+	return _loaded_skins.get(p_key) as MenuSkin
 
 
 ## 标签点击或数字键切换皮肤：先释放标签焦点，再换皮肤并让展示器刷新。
@@ -347,18 +194,19 @@ func _update_info(p_key: StringName, p_skin: MenuSkin) -> void:
 			) % DELTARUNE_SKIN_PATH
 		_:
 			source = (
-				"资源：运行时新建自定义 MenuSkin；default_style 保持零值，kind_styles[choice] 用青色，"
+				"资源：%s\n"
+				+ "静态 MenuSkin；default_style 保持零值，kind_styles[choice] 用青色，"
 				+ "id_styles[difficulty] 用金色。"
-			)
+			) % CUSTOM_SKIN_PATH
 	_skin_source_label.text = source
 	var lines: PackedStringArray = PackedStringArray()
 	if p_skin == null:
 		lines.append("皮肤资源未加载：请检查预设路径与导入状态。")
 	else:
 		lines.append("条目命中层级（id > kind > default）：")
-		for spec: Dictionary in _entry_specs():
-			var id: StringName = spec["id"] as StringName
-			var kind: StringName = spec["kind"] as StringName
+		for entry: MenuEntry in _skin_entries:
+			var id: StringName = entry.entry_id
+			var kind: StringName = entry.kind
 			var tier: String = "default_style"
 			if p_skin.id_styles.has(id):
 				tier = "id_styles[%s]" % str(id)
@@ -366,7 +214,7 @@ func _update_info(p_key: StringName, p_skin: MenuSkin) -> void:
 				tier = "kind_styles[%s]" % str(kind)
 			elif p_skin.default_style == null:
 				tier = "未匹配 · 视图内置外观"
-			lines.append("· %s → %s" % [str(spec["label"]), tier])
+			lines.append("· %s → %s" % [entry.label, tier])
 	if p_key == SKIN_ZERO:
 		lines.append("四条都未设置 id / kind 覆盖；default 为全零值，不会额外绘制面板或限制尺寸。")
 	_lookup_label.text = "\n".join(lines)

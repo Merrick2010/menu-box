@@ -1,6 +1,333 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=37 format=3]
 
-[ext_resource type="Script" path="res://scenes/examples/menu_persistent_demo/menu_persistent_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://scenes/examples/menu_persistent_demo/menu_persistent_demo.gd" id="1_root_script"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="2_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="PackedScene" path="res://addons/menu_box/nodes/views/menu_entry_view_default.tscn" id="5_entry_view"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="6_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="7_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="8_linear_policy"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="9_style"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="10_skin"]
+[ext_resource type="Texture2D" path="res://scenes/examples/menu_persistent_demo/diamond_focus.svg" id="11_diamond"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_scene_host.gd" id="12_scene_host"]
+
+[sub_resource type="StyleBoxFlat" id="SB_gold_normal"]
+bg_color = Color(0.0784314, 0.129412, 0.227451, 1)
+border_color = Color(0.188235, 0.282353, 0.4, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_gold_focused"]
+bg_color = Color(0.145098, 0.231373, 0.376471, 1)
+border_color = Color(1, 0.827451, 0.419608, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_gold_disabled"]
+bg_color = Color(0.0666667, 0.105882, 0.172549, 1)
+border_color = Color(0.133333, 0.207843, 0.298039, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="Resource" id="gold_style"]
+script = ExtResource("9_style")
+minimum_size = Vector2(500, 66)
+padding_left = 17
+padding_right = 17
+padding_top = 8
+padding_bottom = 8
+content_separation = 11
+show_panel = true
+show_value = true
+focus_marker = ">"
+focus_icon = ExtResource("11_diamond")
+focus_icon_size = Vector2(28, 28)
+marker_min_width = 32.0
+name_font_size = 25
+value_font_size = 18
+marker_font_size = 24
+name_color = Color(0.898039, 0.929412, 1, 1)
+name_focused_color = Color(1, 0.964706, 0.839216, 1)
+name_disabled_color = Color(0.592157, 0.658824, 0.768627, 1)
+value_color = Color(0.662745, 0.768627, 0.933333, 1)
+value_focused_color = Color(1, 0.865412, 0.547294, 1)
+value_disabled_color = Color(0.509804, 0.6, 0.745098, 1)
+marker_color = Color(1, 0.827451, 0.419608, 1)
+marker_disabled_color = Color(0.435294, 0.505882, 0.611765, 1)
+normal_panel = SubResource("SB_gold_normal")
+focused_panel = SubResource("SB_gold_focused")
+disabled_panel = SubResource("SB_gold_disabled")
+
+[sub_resource type="Resource" id="skin_gold"]
+script = ExtResource("10_skin")
+default_style = SubResource("gold_style")
+
+[sub_resource type="StyleBoxFlat" id="SB_cyan_normal"]
+bg_color = Color(0.0784314, 0.129412, 0.227451, 1)
+border_color = Color(0.188235, 0.282353, 0.4, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_cyan_focused"]
+bg_color = Color(0.145098, 0.231373, 0.376471, 1)
+border_color = Color(0.439216, 0.882353, 0.909804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_cyan_disabled"]
+bg_color = Color(0.0666667, 0.105882, 0.172549, 1)
+border_color = Color(0.133333, 0.207843, 0.298039, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="Resource" id="cyan_style"]
+script = ExtResource("9_style")
+minimum_size = Vector2(430, 62)
+padding_left = 17
+padding_right = 17
+padding_top = 8
+padding_bottom = 8
+content_separation = 11
+show_panel = true
+show_value = true
+focus_marker = ">"
+focus_icon = ExtResource("11_diamond")
+focus_icon_size = Vector2(28, 28)
+marker_min_width = 32.0
+name_font_size = 25
+value_font_size = 18
+marker_font_size = 24
+name_color = Color(0.898039, 0.929412, 1, 1)
+name_focused_color = Color(1, 0.964706, 0.839216, 1)
+name_disabled_color = Color(0.592157, 0.658824, 0.768627, 1)
+value_color = Color(0.662745, 0.768627, 0.933333, 1)
+value_focused_color = Color(0.562588, 0.908235, 0.929647, 1)
+value_disabled_color = Color(0.509804, 0.6, 0.745098, 1)
+marker_color = Color(0.439216, 0.882353, 0.909804, 1)
+marker_disabled_color = Color(0.435294, 0.505882, 0.611765, 1)
+normal_panel = SubResource("SB_cyan_normal")
+focused_panel = SubResource("SB_cyan_focused")
+disabled_panel = SubResource("SB_cyan_disabled")
+
+[sub_resource type="Resource" id="skin_cyan"]
+script = ExtResource("10_skin")
+default_style = SubResource("cyan_style")
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_normal"]
+bg_color = Color(0.113725, 0.109804, 0.219608, 1)
+border_color = Color(0.333333, 0.27451, 0.560784, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_focused"]
+bg_color = Color(0.145098, 0.231373, 0.376471, 1)
+border_color = Color(0.760784, 0.647059, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_disabled"]
+bg_color = Color(0.0862745, 0.0862745, 0.172549, 1)
+border_color = Color(0.243137, 0.207843, 0.403922, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="Resource" id="violet_style"]
+script = ExtResource("9_style")
+minimum_size = Vector2(500, 60)
+padding_left = 17
+padding_right = 17
+padding_top = 8
+padding_bottom = 8
+content_separation = 11
+show_panel = true
+show_value = true
+focus_marker = ">"
+focus_icon = ExtResource("11_diamond")
+focus_icon_size = Vector2(28, 28)
+marker_min_width = 32.0
+name_font_size = 25
+value_font_size = 18
+marker_font_size = 24
+name_color = Color(0.898039, 0.929412, 1, 1)
+name_focused_color = Color(1, 0.964706, 0.839216, 1)
+name_disabled_color = Color(0.592157, 0.658824, 0.768627, 1)
+value_color = Color(0.662745, 0.768627, 0.933333, 1)
+value_focused_color = Color(0.813412, 0.724706, 1, 1)
+value_disabled_color = Color(0.509804, 0.6, 0.745098, 1)
+marker_color = Color(0.760784, 0.647059, 1, 1)
+marker_disabled_color = Color(0.435294, 0.505882, 0.611765, 1)
+normal_panel = SubResource("SB_violet_normal")
+focused_panel = SubResource("SB_violet_focused")
+disabled_panel = SubResource("SB_violet_disabled")
+
+[sub_resource type="Resource" id="skin_violet"]
+script = ExtResource("10_skin")
+default_style = SubResource("violet_style")
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_compact_normal"]
+bg_color = Color(0.113725, 0.109804, 0.219608, 1)
+border_color = Color(0.333333, 0.27451, 0.560784, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_compact_focused"]
+bg_color = Color(0.145098, 0.231373, 0.376471, 1)
+border_color = Color(0.760784, 0.647059, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_compact_disabled"]
+bg_color = Color(0.0862745, 0.0862745, 0.172549, 1)
+border_color = Color(0.243137, 0.207843, 0.403922, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="Resource" id="violet_compact_style"]
+script = ExtResource("9_style")
+minimum_size = Vector2(420, 50)
+padding_left = 17
+padding_right = 17
+padding_top = 6
+padding_bottom = 6
+content_separation = 8
+show_panel = true
+show_value = true
+focus_marker = ">"
+focus_icon = ExtResource("11_diamond")
+focus_icon_size = Vector2(28, 28)
+marker_min_width = 32.0
+name_font_size = 21
+value_font_size = 16
+marker_font_size = 20
+name_color = Color(0.898039, 0.929412, 1, 1)
+name_focused_color = Color(1, 0.964706, 0.839216, 1)
+name_disabled_color = Color(0.592157, 0.658824, 0.768627, 1)
+value_color = Color(0.662745, 0.768627, 0.933333, 1)
+value_focused_color = Color(0.813412, 0.724706, 1, 1)
+value_disabled_color = Color(0.509804, 0.6, 0.745098, 1)
+marker_color = Color(0.760784, 0.647059, 1, 1)
+marker_disabled_color = Color(0.435294, 0.505882, 0.611765, 1)
+normal_panel = SubResource("SB_violet_compact_normal")
+focused_panel = SubResource("SB_violet_compact_focused")
+disabled_panel = SubResource("SB_violet_compact_disabled")
+
+[sub_resource type="Resource" id="skin_violet_compact"]
+script = ExtResource("10_skin")
+default_style = SubResource("violet_compact_style")
+
+[sub_resource type="StyleBoxFlat" id="SB_equipment_panel"]
+bg_color = Color(0.0627451, 0.113725, 0.192157, 1)
+border_color = Color(0.172549, 0.286275, 0.392157, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="SB_upgrade_panel"]
+bg_color = Color(0.0980392, 0.105882, 0.203922, 0.94)
+border_color = Color(0.454902, 0.380392, 0.721569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="SB_popup_panel"]
+bg_color = Color(0.0588235, 0.101961, 0.180392, 0.9)
+border_color = Color(0.188235, 0.286275, 0.415686, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="Resource" id="linear_wrap"]
+script = ExtResource("8_linear_policy")
+wrap_navigation = true
 
 [node name="MenuPersistentDemo" type="Control"]
 layout_mode = 3
@@ -9,4 +336,255 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_demo")
+script = ExtResource("1_root_script")
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0392157, 0.0745098, 0.133333, 1)
+[node name="BaseLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+[node name="PartyMargin" type="MarginContainer" parent="BaseLayer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.52
+anchor_bottom = 1.0
+grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 38
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
+[node name="PartyColumn" type="VBoxContainer" parent="BaseLayer/PartyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+[node name="EyebrowLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.827451, 0.419608, 1)
+theme_override_font_sizes/font_size = 15
+text = "INTERACTIVE DEMO · MULTI-LEVEL VISIBLE MENU"
+[node name="TitleLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.929412, 0.952941, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "多级可见式菜单测试台"
+[node name="SubtitleLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 18
+text = "角色选择始终留在背景里；确认角色后，焦点交给常驻装备栏。"
+[node name="HeaderDivider" type="ColorRect" parent="BaseLayer/PartyMargin/PartyColumn"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.168627, 0.243137, 0.356863, 1)
+[node name="SectionLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.827451, 0.419608, 1)
+theme_override_font_sizes/font_size = 20
+text = "① 角色选择 · 菱形图标标记焦点 · 选择即预览"
+[node name="PartyRowsHost" type="VBoxContainer" parent="BaseLayer/PartyMargin/PartyColumn"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+[node name="PartyViewSpacer" type="Control" parent="BaseLayer/PartyMargin/PartyColumn"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+[node name="StatusLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+custom_minimum_size = Vector2(480, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.611765, 0.913725, 0.839216, 1)
+theme_override_font_sizes/font_size = 17
+text = ""
+autowrap_mode = 3
+[node name="ResultLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+custom_minimum_size = Vector2(480, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.827451, 0.419608, 1)
+theme_override_font_sizes/font_size = 16
+text = "最近返回：尚无。"
+autowrap_mode = 3
+[node name="MouseToggleButton" type="Button" parent="BaseLayer/PartyMargin/PartyColumn"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+tooltip_text = "切换菜单与常驻装备栏的鼠标许可；方向键、Z / Enter 与按钮自身的键盘操作不受影响。"
+text = "开启鼠标输入  M"
+[node name="MouseStatusLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+custom_minimum_size = Vector2(480, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 15
+text = "鼠标输入：已拦截（默认）· 可用 ↑↓、Z / Enter 操作；按 M 或点上方按钮解除。"
+autowrap_mode = 3
+[node name="HintLabel" type="Label" parent="BaseLayer/PartyMargin/PartyColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 15
+text = "↑↓ 切换条目 · Z / Enter 确认 · Esc / X 取消或返回 · M 或上方按钮切换鼠标；开启后才可悬停与左键确认"
+autowrap_mode = 3
+[node name="PartyPresenter" type="Node" parent="BaseLayer" node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../PartyMargin/PartyColumn/PartyRowsHost")
+entry_view_scene = ExtResource("5_entry_view")
+skin = SubResource("skin_gold")
+[node name="EquipmentPersistentRoot" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.54
+anchor_top = 0.155
+anchor_right = 0.975
+anchor_bottom = 0.91
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+[node name="EquipmentPanel" type="PanelContainer" parent="EquipmentPersistentRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("SB_equipment_panel")
+[node name="EquipmentMargin" type="MarginContainer" parent="EquipmentPersistentRoot/EquipmentPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+[node name="EquipmentColumn" type="VBoxContainer" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 9
+[node name="EquipmentEyebrow" type="Label" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin/EquipmentColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.439216, 0.882353, 0.909804, 1)
+theme_override_font_sizes/font_size = 15
+text = "PERSISTENT NODE · 装备栏"
+[node name="EquipmentTitle" type="Label" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin/EquipmentColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.929412, 0.952941, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "焰刃的装备"
+[node name="EquipmentSubtitle" type="Label" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin/EquipmentColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 16
+text = "当前角色：焰刃 · 赤焰剑士｜常驻节点树只改写会话数据，不创建新控件"
+autowrap_mode = 3
+[node name="EquipmentDivider" type="ColorRect" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin/EquipmentColumn"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.172549, 0.286275, 0.392157, 1)
+[node name="EquipmentRowsHost" type="VBoxContainer" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin/EquipmentColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+[node name="EquipmentHint" type="Label" parent="EquipmentPersistentRoot/EquipmentPanel/EquipmentMargin/EquipmentColumn"]
+layout_mode = 2
+custom_minimum_size = Vector2(430, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 15
+text = "焦点在装备栏时角色选择保持可见但已暂停。\n确认槽位打开强化预览；返回后仍停留本页。"
+autowrap_mode = 3
+[node name="EquipmentPage" type="Node" parent="EquipmentPersistentRoot"]
+script = ExtResource("6_page")
+page_id = &"equipment"
+initial_focus_id = &"weapon"
+navigation_policy = SubResource("linear_wrap")
+reuse_session = true
+[node name="EquipmentEntry_weapon" type="Node" parent="EquipmentPersistentRoot/EquipmentPage"]
+script = ExtResource("7_entry")
+entry_id = &"weapon"
+label = "赤焰长剑"
+value_text = "攻击 +18"
+[node name="EquipmentEntry_armor" type="Node" parent="EquipmentPersistentRoot/EquipmentPage"]
+script = ExtResource("7_entry")
+entry_id = &"armor"
+label = "赤钢肩铠"
+value_text = "防御 +12"
+[node name="EquipmentEntry_accessory" type="Node" parent="EquipmentPersistentRoot/EquipmentPage"]
+script = ExtResource("7_entry")
+entry_id = &"accessory"
+label = "战士徽章"
+value_text = "暴击 +6%"
+[node name="LeaveEquipmentEntry" type="Node" parent="EquipmentPersistentRoot/EquipmentPage"]
+script = ExtResource("7_entry")
+entry_id = &"leave_equipment"
+label = "离开装备栏"
+value_text = "POP · 返回角色"
+[node name="EquipmentPresenter" type="Node" parent="EquipmentPersistentRoot" node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../EquipmentPanel/EquipmentMargin/EquipmentColumn/EquipmentRowsHost")
+entry_view_scene = ExtResource("5_entry_view")
+skin = SubResource("skin_cyan")
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("3_router")
+confirm_action = &"confirm"
+cancel_action = &"cancel"
+move_up_action = &"move_up"
+move_down_action = &"move_down"
+move_left_action = &"move_left"
+move_right_action = &"move_right"
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("2_controller")
+auto_setup = false
+initial_page_id = &"party"
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../BaseLayer/PartyPresenter")
+preview_in_editor = false
+[node name="MenuPages" type="Node" parent="MenuController"]
+[node name="PartyPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("6_page")
+page_id = &"party"
+initial_focus_id = &"hero_ember"
+navigation_policy = SubResource("linear_wrap")
+reuse_session = true
+[node name="HeroEntry0" type="Node" parent="MenuController/MenuPages/PartyPage"]
+script = ExtResource("7_entry")
+entry_id = &"hero_ember"
+label = "焰刃 · 赤焰剑士"
+value_text = "定位 · 爆发"
+[node name="HeroEntry1" type="Node" parent="MenuController/MenuPages/PartyPage"]
+script = ExtResource("7_entry")
+entry_id = &"hero_aria"
+label = "霜羽 · 霜华游侠"
+value_text = "定位 · 灵巧"
+position = Vector2(1, 0)
+[node name="HeroEntry2" type="Node" parent="MenuController/MenuPages/PartyPage"]
+script = ExtResource("7_entry")
+entry_id = &"hero_sage"
+label = "岚心 · 星辉术士"
+value_text = "定位 · 法术"
+position = Vector2(2, 0)
+[node name="MenuSceneHost" type="Control" parent="."]
+script = ExtResource("12_scene_host")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+parent_dim_opacity = 0.0
+
+[connection signal="pressed" from="BaseLayer/PartyMargin/PartyColumn/MouseToggleButton" to="." method="_on_mouse_toggle_pressed"]

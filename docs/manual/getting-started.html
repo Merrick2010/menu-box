@@ -245,6 +245,8 @@ func _on_quit(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
     <li>在根页按取消：没反应是预期行为。想允许取消退出，就给根页的取消单独写逻辑，比如监听栈信号或在处理器里调用 <code>get_tree().quit()</code>；插件不会替根页决定这件事。</li>
   </ol>
 
+  <p>跑通这个小菜单后，想继续看更多用法，可以运行仓库的<code>res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn</code>。总入口把输入与鼠标、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合完整业务、内嵌子场景菜单七个主题做成可以单独打开的演示；它们大多直接在编辑器的 <code>.tscn</code> 场景里声明界面，适合边看边改。每项看什么、怎样运行，见<a href="examples.html">示例与测试</a>。</p>
+
   <h2 id="mouse">这个例子里怎么用鼠标</h2>
   <p>默认状态下鼠标不做任何事：悬停不移动焦点，左键不激活条目。要让鼠标和键盘都能用，在初始化之后把路由器上的开关打开：</p>
 

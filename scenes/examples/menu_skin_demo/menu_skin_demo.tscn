@@ -1,12 +1,347 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/examples/menu_skin_demo/menu_skin_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://scenes/examples/menu_skin_demo/menu_skin_demo.gd" id="1_mxfei"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="2_me3vb"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="3_jns5a"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="4_ped5o"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="5_cea7o"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="6_r1sqq"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="7_5qmli"]
 
-[node name="MenuSkinDemo" type="Control"]
+[sub_resource type="Gradient" id="Gradient_fyqee"]
+colors = PackedColorArray(0.08627451, 0.16470589, 0.26666668, 1, 0.03137255, 0.050980393, 0.09019608, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_uprmy"]
+gradient = SubResource("Gradient_fyqee")
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wocg1"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7dqc8"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="Resource" id="Resource_cche5"]
+script = ExtResource("6_r1sqq")
+
+[node name="MenuSkinDemo" type="Control" unique_id=359413416]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_demo")
+script = ExtResource("1_mxfei")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=595753099]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.043137256, 0.06666667, 0.1254902, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="." unique_id=871801870]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_uprmy")
+expand_mode = 1
+
+[node name="PageMargin" type="MarginContainer" parent="." unique_id=2073963337]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 14
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin" unique_id=1445397930]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="PageMargin/PageColumn" unique_id=522274382]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titles" type="VBoxContainer" parent="PageMargin/PageColumn/Header" unique_id=97891012]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="PageEyebrow" type="Label" parent="PageMargin/PageColumn/Header/Titles" unique_id=1599261366]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "04 / 06 · 皮肤与自定义视图 · SKINS"
+
+[node name="PageTitle" type="Label" parent="PageMargin/PageColumn/Header/Titles" unique_id=54744846]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.9098039, 0.93333334, 0.9843137, 1)
+text = "皮肤与自定义样式"
+
+[node name="SceneBadge" type="Label" parent="PageMargin/PageColumn/Header" unique_id=1664427446]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "F6 独立运行"
+horizontal_alignment = 2
+
+[node name="PageSubtitle" type="Label" parent="PageMargin/PageColumn" unique_id=717278969]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "点击标签或按数字键 1–4：同一菜单立刻换成零值继承、Blue 预设、Deltarune 预设或自定义分层皮肤。"
+autowrap_mode = 3
+
+[node name="PageContent" type="VBoxContainer" parent="PageMargin/PageColumn" unique_id=250948346]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="SkinTabs" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent" unique_id=548742640]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SkinTab_zero" type="Button" parent="PageMargin/PageColumn/PageContent/SkinTabs" unique_id=884859291]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "1  零值继承"
+
+[node name="SkinTab_blue" type="Button" parent="PageMargin/PageColumn/PageContent/SkinTabs" unique_id=1719265167]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "2  Blue 预设"
+
+[node name="SkinTab_deltarune" type="Button" parent="PageMargin/PageColumn/PageContent/SkinTabs" unique_id=272820210]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "3  Deltarune 预设"
+
+[node name="SkinTab_custom" type="Button" parent="PageMargin/PageColumn/PageContent/SkinTabs" unique_id=122724541]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "4  自定义分层"
+
+[node name="PreviewRow" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent" unique_id=245584748]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="SkinPreviewPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/PreviewRow" unique_id=1956839783]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.12
+theme_override_styles/panel = SubResource("StyleBoxFlat_wocg1")
+
+[node name="PreviewBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinPreviewPanel" unique_id=280841778]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PreviewHeading" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinPreviewPanel/PreviewBox" unique_id=837798781]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "皮肤预览 · 同一组条目，四套外观"
+
+[node name="SkinPreviewScroll" type="ScrollContainer" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinPreviewPanel/PreviewBox" unique_id=1813123203]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SkinMenuRows" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinPreviewPanel/PreviewBox/SkinPreviewScroll" unique_id=1306244262]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SkinInfoPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/PreviewRow" unique_id=1618694698]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.88
+theme_override_styles/panel = SubResource("StyleBoxFlat_7dqc8")
+
+[node name="InfoBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel" unique_id=1229003757]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InfoHeading" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel/InfoBox" unique_id=1770598178]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "当前皮肤 · 查找顺序 · 实时反馈"
+
+[node name="CurrentSkinLabel" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel/InfoBox" unique_id=404647137]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+autowrap_mode = 3
+
+[node name="SkinSourceLabel" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel/InfoBox" unique_id=1189152114]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.9098039, 0.93333334, 0.9843137, 1)
+autowrap_mode = 3
+
+[node name="SkinLookupLabel" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel/InfoBox" unique_id=868653111]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.9843137, 0.7490196, 0.14117648, 1)
+autowrap_mode = 3
+
+[node name="SkinFeedbackLabel" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel/InfoBox" unique_id=1873598786]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "最近确认：等待按 Enter"
+autowrap_mode = 3
+
+[node name="SkinHint" type="Label" parent="PageMargin/PageColumn/PageContent/PreviewRow/SkinInfoPanel/InfoBox" unique_id=1235382081]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "零值继承：MenuEntryStyle 的字段保持 false / 0 / 空时视为“不额外覆盖”，条目视图沿用自身内置中性外观；只填写想改的字段，例如 show_panel、name_font_size、focused_panel。
+匹配顺序：id_styles → kind_styles → default_style；都没有匹配时才使用视图内置外观。"
+autowrap_mode = 3
+
+[node name="PageFooter" type="HBoxContainer" parent="PageMargin/PageColumn" unique_id=1790501852]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FooterHint" type="Label" parent="PageMargin/PageColumn/PageFooter" unique_id=1120397348]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "Esc 或右侧按钮返回总入口 · 演示不会自动跳转"
+vertical_alignment = 1
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/PageFooter" unique_id=163185356]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="MenuPresenter" type="Node" parent="." unique_id=1137847516 node_paths=PackedStringArray("view_container")]
+script = ExtResource("2_me3vb")
+view_container = NodePath("../PageMargin/PageColumn/PageContent/PreviewRow/SkinPreviewPanel/PreviewBox/SkinPreviewScroll/SkinMenuRows")
+
+[node name="MenuInputRouter" type="Node" parent="." unique_id=221971550]
+script = ExtResource("3_jns5a")
+confirm_action = &"confirm"
+cancel_action = &"ui_cancel"
+move_up_action = &"move_up"
+move_down_action = &"move_down"
+move_left_action = &"move_left"
+move_right_action = &"move_right"
+
+[node name="MenuController" type="Node" parent="." unique_id=674738723 node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("4_ped5o")
+initial_page_id = &"skin_demo"
+auto_setup = false
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="SkinPage" type="Node" parent="MenuController" unique_id=1391221369]
+script = ExtResource("5_cea7o")
+page_id = &"skin_demo"
+initial_focus_id = &"morning"
+navigation_policy = SubResource("Resource_cche5")
+
+[node name="SkinEntry_morning" type="Node" parent="MenuController/SkinPage" unique_id=347747119]
+script = ExtResource("7_5qmli")
+entry_id = &"morning"
+value = "准备出发"
+label = "晨间整理"
+value_text = "准备出发"
+
+[node name="SkinEntry_outfit" type="Node" parent="MenuController/SkinPage" unique_id=1017623738]
+script = ExtResource("7_5qmli")
+entry_id = &"outfit"
+kind = &"choice"
+value = "轻装上阵"
+label = "行装选择"
+value_text = "轻装上阵"
+
+[node name="SkinEntry_difficulty" type="Node" parent="MenuController/SkinPage" unique_id=1280350708]
+script = ExtResource("7_5qmli")
+entry_id = &"difficulty"
+kind = &"choice"
+value = "标准"
+label = "探索难度"
+value_text = "标准"
+
+[node name="SkinEntry_journal" type="Node" parent="MenuController/SkinPage" unique_id=1828979842]
+script = ExtResource("7_5qmli")
+entry_id = &"journal"
+value = "3 条记录"
+label = "查看旅行日志"
+value_text = "3 条记录"
+
+[connection signal="pressed" from="PageMargin/PageColumn/PageContent/SkinTabs/SkinTab_zero" to="." method="_on_tab_pressed" binds= [&"zero"]]
+[connection signal="pressed" from="PageMargin/PageColumn/PageContent/SkinTabs/SkinTab_blue" to="." method="_on_tab_pressed" binds= [&"blue"]]
+[connection signal="pressed" from="PageMargin/PageColumn/PageContent/SkinTabs/SkinTab_deltarune" to="." method="_on_tab_pressed" binds= [&"deltarune"]]
+[connection signal="pressed" from="PageMargin/PageColumn/PageContent/SkinTabs/SkinTab_custom" to="." method="_on_tab_pressed" binds= [&"custom"]]
+[connection signal="pressed" from="PageMargin/PageColumn/PageFooter/BackToHubButton" to="." method="_return_to_hub"]

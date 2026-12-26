@@ -1,6 +1,169 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scenes/examples/menu_navigation_demo/menu_navigation_demo.gd" id="1_demo"]
+[ext_resource type="Resource" path="res://addons/menu_box/resources/navigations/navigation_presets/paged_grid.tres" id="2_paged_grid"]
+[ext_resource type="Resource" path="res://addons/menu_box/resources/navigations/navigation_presets/scrolling_grid.tres" id="3_scrolling_grid"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="4_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="5_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="6_presenter"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="7_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="8_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="9_entry_style"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="10_skin"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/navigation_presets/menu_navigation_preset.gd" id="11_preset"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.086275, 0.164706, 0.266667, 1, 0.031373, 0.05098, 0.090196, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+width = 64
+height = 64
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_panel"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_entry_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.109804, 0.164706, 0.262745, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_entry_focused"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.05098, 0.231373, 0.227451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.368627, 0.917647, 0.831373, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_entry_disabled"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Resource" id="Resource_navigation_entry_style"]
+script = ExtResource("9_entry_style")
+minimum_size = Vector2(0, 50)
+padding_left = 12
+padding_right = 12
+padding_top = 4
+padding_bottom = 4
+content_separation = 8
+show_panel = true
+show_value = true
+marker_min_width = 22.0
+value_alignment = 2
+name_font_size = 22
+value_font_size = 19
+marker_font_size = 22
+name_color = Color(0.909804, 0.933333, 0.984314, 1)
+name_focused_color = Color(1, 1, 1, 1)
+value_color = Color(0.615686, 0.690196, 0.811765, 1)
+value_focused_color = Color(0.368627, 0.917647, 0.831373, 1)
+marker_color = Color(0.368627, 0.917647, 0.831373, 1)
+normal_panel = SubResource("StyleBoxFlat_entry_normal")
+focused_panel = SubResource("StyleBoxFlat_entry_focused")
+disabled_panel = SubResource("StyleBoxFlat_entry_disabled")
+
+[sub_resource type="Resource" id="Resource_navigation_skin"]
+script = ExtResource("10_skin")
+default_style = SubResource("Resource_navigation_entry_style")
+
+[sub_resource type="Resource" id="Resource_preset_paged"]
+script = ExtResource("11_preset")
+resource_name = "按键独占分页 · 每页四项"
+mode = 4
+page_size = 4
+
+[sub_resource type="Resource" id="Resource_preset_scrolling"]
+script = ExtResource("11_preset")
+resource_name = "居中滚动 · 每屏五项"
+mode = 5
+page_size = 5
+
+[sub_resource type="Resource" id="Resource_preset_linear"]
+script = ExtResource("11_preset")
+resource_name = "单列线性 · 不回绕"
+mode = 1
+
+[sub_resource type="Resource" id="Resource_preset_grid"]
+script = ExtResource("11_preset")
+resource_name = "三列网格 · 行内回绕"
+mode = 2
+wrap_navigation = true
+
+[sub_resource type="Resource" id="Resource_preset_layout"]
+script = ExtResource("11_preset")
+resource_name = "自动布局 · 回绕"
+mode = 0
+wrap_navigation = true
+
+[sub_resource type="Resource" id="Resource_preset_spatial"]
+script = ExtResource("11_preset")
+resource_name = "自由空间 · 方向锥"
+mode = 3
 
 [node name="MenuNavigationDemo" type="Control"]
 layout_mode = 3
@@ -10,3 +173,415 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_demo")
+paged_preset = SubResource("Resource_preset_paged")
+scrolling_preset = SubResource("Resource_preset_scrolling")
+paged_grid_preset = ExtResource("2_paged_grid")
+scrolling_grid_preset = ExtResource("3_scrolling_grid")
+linear_preset = SubResource("Resource_preset_linear")
+grid_preset = SubResource("Resource_preset_grid")
+layout_preset = SubResource("Resource_preset_layout")
+spatial_preset = SubResource("Resource_preset_spatial")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137, 0.066667, 0.12549, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+
+[node name="PageMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 14
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titles" type="VBoxContainer" parent="PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="PageEyebrow" type="Label" parent="PageMargin/PageColumn/HeaderRow/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "02 / 06 · 覆盖翻页 · NAVIGATION POLICIES"
+
+[node name="PageTitle" type="Label" parent="PageMargin/PageColumn/HeaderRow/Titles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 33
+text = "导航与翻页策略"
+
+[node name="SceneBadge" type="Label" parent="PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "F6 独立运行"
+horizontal_alignment = 2
+
+[node name="PageSubtitle" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 17
+text = "同一组 12 个条目、八种方式：数字键 1–8 或点击标签切换，方向键移动焦点。"
+autowrap_mode = 3
+
+[node name="PageContent" type="VBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="PolicyTabs" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PolicyTab_paged" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "1  Paged 分页"
+
+[node name="PolicyTab_scrolling" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "2  Scrolling 滚动"
+
+[node name="PolicyTab_paged_grid" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "3  2D 翻页"
+
+[node name="PolicyTab_scrolling_grid" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "4  2D 滚动"
+
+[node name="PolicyTab_linear" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "5  Linear 线性"
+
+[node name="PolicyTab_grid" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "6  Grid 网格"
+
+[node name="PolicyTab_layout" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "7  Layout 布局"
+
+[node name="PolicyTab_spatial" type="Button" parent="PageMargin/PageColumn/PageContent/PolicyTabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+tooltip_text = "点击或按数字键切换策略"
+text = "8  Spatial 空间"
+
+[node name="BodyRow" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="NavigationMenuPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.28
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_panel")
+
+[node name="NavigationMenuColumn" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationMenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MenuCaption" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationMenuPanel/NavigationMenuColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 16
+text = "策略试验场 · 12 个条目"
+
+[node name="MenuHint" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationMenuPanel/NavigationMenuColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 16
+text = "↑ ↓ ← → 移动 · 标签也可用 Tab 聚焦后按 Enter"
+
+[node name="NavigationScroll" type="ScrollContainer" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationMenuPanel/NavigationMenuColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="NavigationRowsHost" type="GridContainer" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationMenuPanel/NavigationMenuColumn/NavigationScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 1
+
+[node name="NavigationStatusPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="NavigationStatusColumn" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StatusCaption" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 16
+text = "当前策略 · 实时反馈"
+
+[node name="ModeLabel" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 23
+autowrap_mode = 3
+
+[node name="RuleLabel" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 3
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="WindowLabel" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="FocusLabel" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="ResultLabel" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 17
+text = "按键结果：等待方向键"
+autowrap_mode = 3
+
+[node name="NavigationHint" type="Label" parent="PageMargin/PageColumn/PageContent/BodyRow/NavigationStatusPanel/NavigationStatusColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "分页提示：首页首项再向上、末页末项再向下都保持原位。\n滚动提示：到窗口两端后焦点不再居中。"
+autowrap_mode = 3
+
+[node name="PageFooter" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FooterHint" type="Label" parent="PageMargin/PageColumn/PageFooter"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "Esc 或右侧按钮返回总入口 · 演示不会自动跳转"
+vertical_alignment = 1
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/PageFooter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("6_presenter")
+view_container = NodePath("../PageMargin/PageColumn/PageContent/BodyRow/NavigationMenuPanel/NavigationMenuColumn/NavigationScroll/NavigationRowsHost")
+skin = SubResource("Resource_navigation_skin")
+
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("5_router")
+confirm_action = &"confirm"
+cancel_action = &"cancel"
+move_up_action = &"move_up"
+move_down_action = &"move_down"
+move_left_action = &"move_left"
+move_right_action = &"move_right"
+
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("4_controller")
+initial_page_id = &"navigation_demo"
+auto_setup = false
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="NavigationPage" type="Node" parent="MenuController"]
+script = ExtResource("7_page")
+page_id = &"navigation_demo"
+initial_focus_id = &"item_00"
+navigation_preset = SubResource("Resource_preset_paged")
+
+[node name="NavigationEntry00" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_00"
+label = "选项 01"
+value_text = "第 01 项"
+position = Vector2(0, 0)
+
+[node name="NavigationEntry01" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_01"
+label = "选项 02"
+value_text = "第 02 项"
+position = Vector2(1, 0)
+
+[node name="NavigationEntry02" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_02"
+label = "选项 03"
+value_text = "第 03 项"
+position = Vector2(2, 0)
+
+[node name="NavigationEntry03" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_03"
+label = "选项 04"
+value_text = "第 04 项"
+position = Vector2(0, 1)
+
+[node name="NavigationEntry04" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_04"
+label = "选项 05"
+value_text = "第 05 项"
+position = Vector2(1, 1)
+
+[node name="NavigationEntry05" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_05"
+label = "选项 06"
+value_text = "第 06 项"
+position = Vector2(2, 1)
+
+[node name="NavigationEntry06" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_06"
+label = "选项 07"
+value_text = "第 07 项"
+position = Vector2(0, 2)
+
+[node name="NavigationEntry07" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_07"
+label = "选项 08"
+value_text = "第 08 项"
+position = Vector2(1, 2)
+
+[node name="NavigationEntry08" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_08"
+label = "选项 09"
+value_text = "第 09 项"
+position = Vector2(2, 2)
+
+[node name="NavigationEntry09" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_09"
+label = "选项 10"
+value_text = "第 10 项"
+position = Vector2(0, 3)
+
+[node name="NavigationEntry10" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_10"
+label = "选项 11"
+value_text = "第 11 项"
+position = Vector2(1, 3)
+
+[node name="NavigationEntry11" type="Node" parent="MenuController/NavigationPage"]
+script = ExtResource("8_entry")
+entry_id = &"item_11"
+label = "选项 12"
+value_text = "第 12 项"
+position = Vector2(2, 3)

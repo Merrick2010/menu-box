@@ -1,12 +1,569 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/examples/menu_native_demo/menu_native_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://scenes/examples/menu_native_demo/menu_native_demo.gd" id="1_tqdfk"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="2_uppki"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="3_qf7t8"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="4_wa4p5"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="5_yfhft"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="6_qmdt1"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="7_mg5pa"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="8_q13g0"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="9_rh87y"]
 
-[node name="MenuNativeDemo" type="Control"]
+[sub_resource type="Gradient" id="Gradient_os84m"]
+colors = PackedColorArray(0.08627451, 0.16470589, 0.26666668, 1, 0.03137255, 0.050980393, 0.09019608, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ec0fw"]
+gradient = SubResource("Gradient_os84m")
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_og1qd"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1wuwp"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ratql"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iwn6h"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fyorx"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mekg5"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.9647059, 0.89411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmaai"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.54901963, 0.9607843, 0.9019608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_862b0"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Resource" id="Resource_prqcw"]
+script = ExtResource("3_qf7t8")
+minimum_size = Vector2(0, 46)
+padding_left = 8
+padding_right = 8
+padding_top = 2
+padding_bottom = 2
+
+[sub_resource type="Resource" id="Resource_efdj6"]
+script = ExtResource("3_qf7t8")
+minimum_size = Vector2(0, 112)
+padding_left = 8
+padding_right = 8
+padding_top = 2
+padding_bottom = 2
+
+[sub_resource type="Resource" id="Resource_45o1h"]
+script = ExtResource("4_wa4p5")
+default_style = SubResource("Resource_prqcw")
+id_styles = Dictionary[StringName, ExtResource("3_qf7t8")]({
+&"note": SubResource("Resource_efdj6")
+})
+
+[sub_resource type="Resource" id="Resource_6xvwq"]
+script = ExtResource("8_q13g0")
+
+[node name="MenuNativeDemo" type="Control" unique_id=11974533]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_demo")
+script = ExtResource("1_tqdfk")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1211957976]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.043137256, 0.06666667, 0.1254902, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="." unique_id=791794060]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_ec0fw")
+expand_mode = 1
+
+[node name="PageMargin" type="MarginContainer" parent="." unique_id=1251342488]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 14
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin" unique_id=1478946319]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="PageMargin/PageColumn" unique_id=1863116733]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitlesColumn" type="VBoxContainer" parent="PageMargin/PageColumn/HeaderRow" unique_id=151874184]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="PageEyebrow" type="Label" parent="PageMargin/PageColumn/HeaderRow/TitlesColumn" unique_id=251342412]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "03 / 06 · 原生与富文本 · NATIVE CONTROLS"
+
+[node name="PageTitle" type="Label" parent="PageMargin/PageColumn/HeaderRow/TitlesColumn" unique_id=2029905928]
+layout_mode = 2
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.9098039, 0.93333334, 0.9843137, 1)
+text = "原生控件、富文本与声音"
+
+[node name="SceneBadge" type="Label" parent="PageMargin/PageColumn/HeaderRow" unique_id=832494195]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "F6 独立运行"
+horizontal_alignment = 2
+
+[node name="PageSubtitle" type="Label" parent="PageMargin/PageColumn" unique_id=1397274899]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "这些不是仿制的标签：复选框、开关、下拉框、滑条、数值框、进度条和文本框都是真实 Godot 控件。"
+autowrap_mode = 3
+
+[node name="PageContent" type="VBoxContainer" parent="PageMargin/PageColumn" unique_id=893422253]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CardsRow" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent" unique_id=2060837764]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RichTextPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/CardsRow" unique_id=1435669325]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+theme_override_styles/panel = SubResource("StyleBoxFlat_og1qd")
+
+[node name="RichBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/CardsRow/RichTextPanel" unique_id=2046480344]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RichHeading" type="Label" parent="PageMargin/PageColumn/PageContent/CardsRow/RichTextPanel/RichBox" unique_id=1253522897]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "富文本 DisplayMode.RICH_TEXT"
+
+[node name="RichTextSample" type="RichTextLabel" parent="PageMargin/PageColumn/PageContent/CardsRow/RichTextPanel/RichBox" unique_id=1143888188]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+bbcode_enabled = true
+text = "[b][color=#5eead4]内置图标[/color][/b] [img]res://addons/menu_box/icons/menu_box.svg[/img] [color=#fbbf24]金色强调[/color] · [color=#fb7185]珊瑚提示[/color]"
+fit_content = true
+scroll_active = false
+
+[node name="IconSizeInfo" type="Label" parent="PageMargin/PageColumn/PageContent/CardsRow/RichTextPanel/RichBox" unique_id=1669328203]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "图标原始尺寸：16 × 16 px；[img] 标签按原尺寸绘制，不放大填充。"
+autowrap_mode = 3
+
+[node name="SoundPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/CardsRow" unique_id=287444196]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.85
+theme_override_styles/panel = SubResource("StyleBoxFlat_1wuwp")
+
+[node name="SoundBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/CardsRow/SoundPanel" unique_id=770727217]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SoundHeading" type="Label" parent="PageMargin/PageColumn/PageContent/CardsRow/SoundPanel/SoundBox" unique_id=925693087]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "声音预设 · 默认静音"
+
+[node name="SoundInfo" type="Label" parent="PageMargin/PageColumn/PageContent/CardsRow/SoundPanel/SoundBox" unique_id=149658904]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.9843137, 0.7490196, 0.14117648, 1)
+text = "当前音效：空预设（不播放）。MenuEntryStyle.sound 是 MenuSound，三个槽位 confirm_sound / cancel_sound / disabled_confirm_sound 默认均为 null（静音）。
+此演示不附带音频，也不恢复内置音效；如需提示音，请把自行准备的 WAV 赋给对应槽位。"
+autowrap_mode = 3
+
+[node name="MainRow" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent" unique_id=1129934950]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="NativeMenuPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/MainRow" unique_id=1886761628]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.18
+theme_override_styles/panel = SubResource("StyleBoxFlat_ratql")
+
+[node name="ControlsBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/MainRow/NativeMenuPanel" unique_id=933931371]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ControlsHeading" type="Label" parent="PageMargin/PageColumn/PageContent/MainRow/NativeMenuPanel/ControlsBox" unique_id=1774085053]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "真实控件 · 点击、Tab 或拖动即可编辑"
+
+[node name="NativeScroll" type="ScrollContainer" parent="PageMargin/PageColumn/PageContent/MainRow/NativeMenuPanel/ControlsBox" unique_id=278637381]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="NativeRowsHost" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/MainRow/NativeMenuPanel/ControlsBox/NativeScroll" unique_id=659223524]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="NativeValuesPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/MainRow" unique_id=507579382]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.82
+theme_override_styles/panel = SubResource("StyleBoxFlat_iwn6h")
+
+[node name="ValuesBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel" unique_id=1596631842]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ValuesHeading" type="Label" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel/ValuesBox" unique_id=104163113]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "会话真实值 · 控件 → MenuSession"
+
+[node name="NativeValuesLabel" type="Label" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel/ValuesBox" unique_id=11139802]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.9098039, 0.93333334, 0.9843137, 1)
+text = "携带火把：是
+环境音：关
+画质：均衡
+音量：60 / 100
+骰子调整：3
+行囊进度：62%
+角色名：阿岚
+旅途备注：带火把、绳索与干粮。"
+autowrap_mode = 3
+
+[node name="NativeFeedbackLabel" type="Label" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel/ValuesBox" unique_id=1823921987]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "最近变化：等待编辑控件"
+autowrap_mode = 3
+
+[node name="MouseToggleButton" type="Button" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel/ValuesBox" unique_id=589410880]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+tooltip_text = "切换后可用鼠标悬停/点击菜单条目与编辑原生控件；键盘操作不受影响。"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_fyorx")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_mekg5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cmaai")
+theme_override_styles/focus = SubResource("StyleBoxFlat_862b0")
+theme_override_colors/font_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_colors/font_focus_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_colors/font_pressed_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_colors/font_hover_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+text = "开启鼠标输入  M"
+
+[node name="MouseStatusLabel" type="Label" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel/ValuesBox" unique_id=1776812034]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.9843137, 0.7490196, 0.14117648, 1)
+text = "鼠标输入：已拦截（默认）· 键盘与已聚焦控件的按键仍可用"
+autowrap_mode = 3
+
+[node name="NativeHint" type="Label" parent="PageMargin/PageColumn/PageContent/MainRow/NativeValuesPanel/ValuesBox" unique_id=1534048850]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "操作提示：默认拦截鼠标；按 M 或点上方按钮开启后可点击、拖动原生控件。
+键盘：Tab 在原生控件间切换，← → 移动菜单焦点；聚焦滑条时用方向键调值，亦可用 Tab 到文本框直接输入。
+编辑后的值由展示器的 native_value_changed 写回会话，右侧随之刷新。"
+autowrap_mode = 3
+
+[node name="PageFooter" type="HBoxContainer" parent="PageMargin/PageColumn" unique_id=1154742463]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FooterHint" type="Label" parent="PageMargin/PageColumn/PageFooter" unique_id=1040222051]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "Esc 或右侧按钮返回总入口 · 演示不会自动跳转"
+vertical_alignment = 1
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/PageFooter" unique_id=391973677]
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="MenuPresenter" type="Node" parent="." unique_id=171372392 node_paths=PackedStringArray("view_container")]
+script = ExtResource("2_uppki")
+view_container = NodePath("../PageMargin/PageColumn/PageContent/MainRow/NativeMenuPanel/ControlsBox/NativeScroll/NativeRowsHost")
+skin = SubResource("Resource_45o1h")
+
+[node name="MenuInputRouter" type="Node" parent="." unique_id=1081460367]
+script = ExtResource("5_yfhft")
+mouse_input_enabled = false
+confirm_action = &"confirm"
+cancel_action = &"cancel"
+move_up_action = &"move_up"
+move_down_action = &"move_down"
+move_left_action = &"move_left"
+move_right_action = &"move_right"
+
+[node name="MenuController" type="Node" parent="." unique_id=873806534 node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("6_qmdt1")
+initial_page_id = &"native_demo"
+auto_setup = false
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="NativePage" type="Node" parent="MenuController" unique_id=1503052225]
+script = ExtResource("7_mg5pa")
+page_id = &"native_demo"
+initial_focus_id = &"equip"
+navigation_policy = SubResource("Resource_6xvwq")
+
+[node name="NativeEntry_equip" type="Node" parent="MenuController/NativePage" unique_id=1815989678]
+script = ExtResource("9_rh87y")
+entry_id = &"equip"
+kind = &"check_box"
+value = true
+label = "携带火把（CheckBox）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_sound" type="Node" parent="MenuController/NativePage" unique_id=284140293]
+script = ExtResource("9_rh87y")
+entry_id = &"sound"
+kind = &"check_button"
+value = false
+label = "开启环境音（CheckButton）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_quality" type="Node" parent="MenuController/NativePage" unique_id=152874512]
+script = ExtResource("9_rh87y")
+entry_id = &"quality"
+kind = &"option_button"
+value = 1
+label = "画质（OptionButton）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_volume" type="Node" parent="MenuController/NativePage" unique_id=1894780013]
+script = ExtResource("9_rh87y")
+entry_id = &"volume"
+kind = &"slider"
+value = 60.0
+label = "音量（HSlider）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_dice" type="Node" parent="MenuController/NativePage" unique_id=355744754]
+script = ExtResource("9_rh87y")
+entry_id = &"dice"
+kind = &"spin_box"
+value = 3.0
+label = "骰子调整（SpinBox）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_progress" type="Node" parent="MenuController/NativePage" unique_id=674737155]
+script = ExtResource("9_rh87y")
+entry_id = &"progress"
+kind = &"progress_bar"
+value = 62.0
+label = "行囊进度（ProgressBar）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_name" type="Node" parent="MenuController/NativePage" unique_id=426399325]
+script = ExtResource("9_rh87y")
+entry_id = &"name"
+kind = &"line_edit"
+value = "阿岚"
+label = "角色名（LineEdit）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}
+
+[node name="NativeEntry_note" type="Node" parent="MenuController/NativePage" unique_id=1694790809]
+script = ExtResource("9_rh87y")
+entry_id = &"note"
+kind = &"text_edit"
+value = "带火把、绳索与干粮。"
+label = "旅途备注（TextEdit）"
+extra = {
+&"maximum": 100.0,
+&"minimum": 0.0,
+&"options": Array[String](["精简", "均衡", "高画质"]),
+&"step": 1.0
+}

@@ -1,0 +1,187 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="6_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="7_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="PackedScene" path="res://addons/menu_box/nodes/views/menu_entry_view_default.tscn" id="5_entry_view"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="8_linear_policy"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="9_style"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="10_skin"]
+[ext_resource type="Texture2D" path="res://scenes/examples/menu_persistent_demo/diamond_focus.svg" id="11_diamond"]
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_normal"]
+bg_color = Color(0.113725, 0.109804, 0.219608, 1)
+border_color = Color(0.333333, 0.27451, 0.560784, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_focused"]
+bg_color = Color(0.145098, 0.231373, 0.376471, 1)
+border_color = Color(0.760784, 0.647059, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id="SB_violet_disabled"]
+bg_color = Color(0.0862745, 0.0862745, 0.172549, 1)
+border_color = Color(0.243137, 0.207843, 0.403922, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="Resource" id="violet_style"]
+script = ExtResource("9_style")
+minimum_size = Vector2(640, 46)
+padding_left = 17
+padding_right = 17
+padding_top = 5
+padding_bottom = 5
+content_separation = 8
+show_panel = true
+show_value = true
+focus_marker = ">"
+focus_icon = ExtResource("11_diamond")
+focus_icon_size = Vector2(28, 28)
+marker_min_width = 32.0
+name_font_size = 22
+value_font_size = 16
+marker_font_size = 20
+name_color = Color(0.898039, 0.929412, 1, 1)
+name_focused_color = Color(1, 0.964706, 0.839216, 1)
+name_disabled_color = Color(0.592157, 0.658824, 0.768627, 1)
+value_color = Color(0.662745, 0.768627, 0.933333, 1)
+value_focused_color = Color(0.813412, 0.724706, 1, 1)
+value_disabled_color = Color(0.509804, 0.6, 0.745098, 1)
+marker_color = Color(0.760784, 0.647059, 1, 1)
+marker_disabled_color = Color(0.435294, 0.505882, 0.611765, 1)
+normal_panel = SubResource("SB_violet_normal")
+focused_panel = SubResource("SB_violet_focused")
+disabled_panel = SubResource("SB_violet_disabled")
+
+[sub_resource type="Resource" id="skin_violet"]
+script = ExtResource("10_skin")
+default_style = SubResource("violet_style")
+
+[sub_resource type="StyleBoxFlat" id="SB_upgrade_panel"]
+bg_color = Color(0.0980392, 0.105882, 0.203922, 0.94)
+border_color = Color(0.454902, 0.380392, 0.721569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="Resource" id="linear_wrap"]
+script = ExtResource("8_linear_policy")
+wrap_navigation = true
+
+[node name="UpgradeFactoryRoot" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+[node name="UpgradeCenter" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 552.0
+offset_top = -274.0
+offset_right = -20.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+[node name="UpgradePanel" type="PanelContainer" parent="UpgradeCenter"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_upgrade_panel")
+[node name="UpgradeMargin" type="MarginContainer" parent="UpgradeCenter/UpgradePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 16
+[node name="UpgradeColumn" type="VBoxContainer" parent="UpgradeCenter/UpgradePanel/UpgradeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+[node name="UpgradeEyebrow" type="Label" parent="UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.760784, 0.647059, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "AUTHORED OVERLAY · 独立场景声明的强化预览"
+[node name="UpgradeTitleLabel" type="Label" parent="UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.929412, 0.952941, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "强化预览 · 装备"
+[node name="UpgradeSummaryLabel" type="Label" parent="UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 16
+text = "角色：焰刃｜槽位：装备 · 每次进入新建，返回即释放。"
+autowrap_mode = 3
+[node name="UpgradeDivider" type="ColorRect" parent="UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.258824, 0.219608, 0.403922, 1)
+[node name="UpgradeRowsHost" type="VBoxContainer" parent="UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn"]
+layout_mode = 2
+[node name="UpgradeHint" type="Label" parent="UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.568627, 0.647059, 0.780392, 1)
+theme_override_font_sizes/font_size = 15
+text = "确认/取消只弹出本层；角色页与装备栏保持可见、原亮度，无遮暗。"
+autowrap_mode = 3
+[node name="UpgradePage" type="Node" parent="."]
+script = ExtResource("6_page")
+page_id = &"upgrade_preview"
+initial_focus_id = &"upgrade_confirm"
+navigation_policy = SubResource("linear_wrap")
+reuse_session = false
+[node name="ConfirmEntry" type="Node" parent="UpgradePage"]
+script = ExtResource("7_entry")
+entry_id = &"upgrade_confirm"
+label = "确认强化"
+value_text = "POP · 返回强化结果"
+[node name="CancelEntry" type="Node" parent="UpgradePage"]
+script = ExtResource("7_entry")
+entry_id = &"upgrade_cancel"
+label = "暂不强化"
+value_text = "CANCEL · 取消并留在装备栏"
+[node name="UpgradePresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn/UpgradeRowsHost")
+entry_view_scene = ExtResource("5_entry_view")
+skin = SubResource("skin_violet")

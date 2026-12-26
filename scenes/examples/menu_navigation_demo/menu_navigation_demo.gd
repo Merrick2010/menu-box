@@ -6,7 +6,7 @@ extends MenuShowcaseBase
 ##
 ## 同一组 12 个条目在八个标签下切换真实导航策略：按键独占分页、居中滚动、二维分页、[br]
 ## 二维滚动、线性、网格、实际布局与空间导航，右侧实时显示窗口、焦点与越界按键结果。[br]
-## 所有方式都通过 [MenuNavigationPreset] 创建。二维模式直接使用随插件提供的网格预设。[br]
+## 界面、菜单条目、皮肤与策略预设全部在场景树中声明，脚本只绑定节点并驱动交互逻辑。[br]
 ##
 
 
@@ -40,16 +40,6 @@ const MODE_PAGED_GRID: StringName = &"paged_grid"
 ## 二维居中滚动模式标识。
 const MODE_SCROLLING_GRID: StringName = &"scrolling_grid"
 
-## 随插件提供的两行三列分页预设，只读取，不修改共享资源。
-const PAGED_GRID_PRESET: MenuNavigationPreset = preload(
-	"res://addons/menu_box/resources/navigations/navigation_presets/paged_grid.tres"
-)
-
-## 随插件提供的两行三列居中滚动预设，只读取，不修改共享资源。
-const SCROLLING_GRID_PRESET: MenuNavigationPreset = preload(
-	"res://addons/menu_box/resources/navigations/navigation_presets/scrolling_grid.tres"
-)
-
 ## 标签与数字键对应的策略顺序。
 const MODE_ORDER: Array[StringName] = [
 	MODE_PAGED,
@@ -62,138 +52,80 @@ const MODE_ORDER: Array[StringName] = [
 	MODE_SPATIAL,
 ]
 
-## 八个导航标签的文案。
-const TAB_TITLES: Dictionary[StringName, String] = {
-	MODE_PAGED: "1  Paged 分页",
-	MODE_SCROLLING: "2  Scrolling 滚动",
-	MODE_PAGED_GRID: "3  2D 翻页",
-	MODE_SCROLLING_GRID: "4  2D 滚动",
-	MODE_LINEAR: "5  Linear 线性",
-	MODE_GRID: "6  Grid 网格",
-	MODE_LAYOUT: "7  Layout 布局",
-	MODE_SPATIAL: "8  Spatial 空间",
-}
 
+## 按键独占分页策略预设。
+@export var paged_preset: MenuNavigationPreset = null
 
-## 菜单控制器。
-var _controller: MenuController = null
+## 居中滚动策略预设。
+@export var scrolling_preset: MenuNavigationPreset = null
 
-## 输入路由器。
-var _router: MenuInputRouter = null
+## 随插件提供的两行三列分页预设，只读取，不修改共享资源。
+@export var paged_grid_preset: MenuNavigationPreset = null
 
-## 菜单展示器。
-var _presenter: MenuPresenter = null
+## 随插件提供的两行三列居中滚动预设，只读取，不修改共享资源。
+@export var scrolling_grid_preset: MenuNavigationPreset = null
+
+## 线性导航策略预设。
+@export var linear_preset: MenuNavigationPreset = null
+
+## 网格导航策略预设。
+@export var grid_preset: MenuNavigationPreset = null
+
+## 实际布局导航策略预设。
+@export var layout_preset: MenuNavigationPreset = null
+
+## 空间导航策略预设。
+@export var spatial_preset: MenuNavigationPreset = null
+
 
 ## 当前活动会话。
 var _session: MenuSession = null
 
-## 容纳条目视图的网格容器，单列与三列之间切换。
-var _rows: GridContainer = null
-
 ## 当前策略标识。
 var _mode: StringName = MODE_PAGED
 
-## 六个标签按钮，键为策略标识。
+## 八个标签按钮，键为策略标识。
 var _tabs: Dictionary[StringName, Button] = {}
-
-## 当前策略名称标签。
-var _mode_title_label: Label = null
-
-## 当前策略规则标签。
-var _rule_label: Label = null
-
-## 窗口、页数或布局摘要标签。
-var _window_label: Label = null
-
-## 当前焦点标签。
-var _focus_label: Label = null
-
-## 最近一次方向键结果标签。
-var _result_label: Label = null
 
 ## 本次方向意图生成前的焦点标识，用于判断是否发生移动。
 var _focus_before_intent: StringName = &""
 
 
-## 构建策略标签、菜单会话与状态面板。
-func _build_page() -> void:
-	var content: VBoxContainer = _add_shell(
-		"02 / 06 · 覆盖翻页 · NAVIGATION POLICIES",
-		"导航与翻页策略",
-		"同一组 12 个条目、八种方式：数字键 1–8 或点击标签切换，方向键移动焦点。",
-	)
-	var tab_row: HBoxContainer = make_hbox(8)
-	tab_row.name = "PolicyTabs"
-	content.add_child(tab_row)
-	for mode: StringName in MODE_ORDER:
-		var tab: Button = make_button(TAB_TITLES[mode], false)
-		tab.name = "PolicyTab_%s" % str(mode)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.custom_minimum_size = Vector2(0.0, 38.0)
-		tab.add_theme_font_size_override("font_size", 16)
-		tab.tooltip_text = "点击或按数字键切换策略"
-		tab.pressed.connect(_on_tab_pressed.bind(mode))
-		tab_row.add_child(tab)
-		_tabs[mode] = tab
-	var row: HBoxContainer = make_hbox(16)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(row)
-	var left: PanelContainer = make_panel(COLOR_SURFACE, COLOR_BORDER, 16, 16)
-	left.name = "NavigationMenuPanel"
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.28
-	row.add_child(left)
-	var left_box: VBoxContainer = make_vbox(10)
-	left.add_child(left_box)
-	left_box.add_child(make_label("策略试验场 · 12 个条目", 16, COLOR_MUTED))
-	left_box.add_child(make_label("↑ ↓ ← → 移动 · 标签也可用 Tab 聚焦后按 Enter", 16, COLOR_ACCENT))
-	var scroll: ScrollContainer = make_scroll()
-	scroll.name = "NavigationScroll"
-	left_box.add_child(scroll)
-	_rows = GridContainer.new()
-	_rows.name = "NavigationRowsHost"
-	_rows.columns = 1
-	_rows.add_theme_constant_override("h_separation", 8)
-	_rows.add_theme_constant_override("v_separation", 8)
-	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_rows)
-	_presenter = MenuPresenter.new()
-	_presenter.name = "MenuPresenter"
-	_presenter.view_container = _rows
-	_presenter.skin = _make_rows_skin()
-	add_child(_presenter)
-	var page: MenuPage = MenuPage.new()
-	page.name = "NavigationPage"
-	page.page_id = PAGE_ID
-	page.initial_focus_id = _item_id(0)
-	page.navigation_policy = _make_policy(MODE_PAGED)
-	for index: int in range(ITEM_COUNT):
-		var entry: MenuEntry = MenuEntry.new()
-		entry.name = "NavigationEntry%02d" % index
-		entry.entry_id = _item_id(index)
-		entry.label = "选项 %02d" % (index + 1)
-		entry.value_text = "第 %02d 项" % (index + 1)
-		entry.position = Vector2(float(index % 3), float(floori(float(index) / 3.0)))
-		page.add_child(entry)
-	_controller = MenuController.new()
-	_controller.add_child(page)
-	_router = MenuInputRouter.new()
-	_router.name = "MenuInputRouter"
-	_router.confirm_action = &"confirm"
-	_router.cancel_action = &"cancel"
-	_router.move_up_action = &"move_up"
-	_router.move_down_action = &"move_down"
-	_router.move_left_action = &"move_left"
-	_router.move_right_action = &"move_right"
-	add_child(_router)
-	_controller.name = "MenuController"
-	_controller.presenter = _presenter
-	_controller.router = _router
-	_controller.auto_setup = false
-	_controller.initial_page_id = PAGE_ID
-	add_child(_controller)
+## 菜单控制器。
+@onready var _controller: MenuController = $MenuController
+
+## 输入路由器。
+@onready var _router: MenuInputRouter = $MenuInputRouter
+
+## 菜单展示器。
+@onready var _presenter: MenuPresenter = $MenuPresenter
+
+## 容纳条目视图的网格容器，单列与三列之间切换。
+@onready var _rows: GridContainer = %NavigationRowsHost
+
+## 八个策略标签按钮的容器。
+@onready var _tab_row: HBoxContainer = %PolicyTabs
+
+## 当前策略名称标签。
+@onready var _mode_title_label: Label = %ModeLabel
+
+## 当前策略规则标签。
+@onready var _rule_label: Label = %RuleLabel
+
+## 窗口、页数或布局摘要标签。
+@onready var _window_label: Label = %WindowLabel
+
+## 当前焦点标签。
+@onready var _focus_label: Label = %FocusLabel
+
+## 最近一次方向键结果标签。
+@onready var _result_label: Label = %ResultLabel
+
+
+## 绑定场景树中的按钮、建立菜单会话并连接其信号。
+func _ready() -> void:
+	_bind_nodes()
 	_controller.setup()
-	_build_status_panel(row)
 	_session = _controller.stack.get_active_session()
 	_controller.stack.changed.connect(_on_stack_changed)
 	_router.intent_generated.connect(_on_intent_generated)
@@ -201,75 +133,20 @@ func _build_page() -> void:
 	_apply_mode(MODE_PAGED, false)
 
 
+## 绑定场景中已声明的返回按钮与八个策略标签，并连接它们的按压信号。
+func _bind_nodes() -> void:
+	back_button = %BackToHubButton
+	page_title_label = %PageTitle
+	back_button.pressed.connect(_return_to_hub)
+	for mode: StringName in MODE_ORDER:
+		var tab: Button = _tab_row.get_node("PolicyTab_%s" % str(mode)) as Button
+		tab.pressed.connect(_on_tab_pressed.bind(mode))
+		_tabs[mode] = tab
+
+
 ## 返回指定下标的条目标识。
 func _item_id(p_index: int) -> StringName:
 	return StringName("item_%02d" % p_index)
-
-
-## 创建让条目在三列网格与单列列表中都紧凑的条目样式。
-func _make_rows_skin() -> MenuSkin:
-	var style: MenuEntryStyle = MenuEntryStyle.new()
-	style.minimum_size = Vector2(0.0, 50.0)
-	style.padding_left = 12
-	style.padding_right = 12
-	style.padding_top = 4
-	style.padding_bottom = 4
-	style.content_separation = 8
-	style.show_panel = true
-	style.show_value = true
-	style.name_font_size = 22
-	style.value_font_size = 19
-	style.marker_font_size = 22
-	style.marker_min_width = 22.0
-	style.name_color = COLOR_TEXT
-	style.name_focused_color = Color.WHITE
-	style.value_color = COLOR_MUTED
-	style.value_focused_color = COLOR_ACCENT
-	style.marker_color = COLOR_ACCENT
-	style.value_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	style.normal_panel = _make_box(COLOR_SURFACE_ALT, 10, COLOR_BORDER, 1, 0, 0)
-	style.focused_panel = _make_box(COLOR_ACCENT_DEEP, 10, COLOR_ACCENT, 2, 0, 0)
-	style.disabled_panel = _make_box(COLOR_SURFACE, 10, COLOR_BORDER, 1, 0, 0)
-	var skin: MenuSkin = MenuSkin.new()
-	skin.default_style = style
-	return skin
-
-
-## 构建右侧策略规则、窗口摘要、焦点与按键结果面板。
-func _build_status_panel(p_row: HBoxContainer) -> void:
-	var right: PanelContainer = make_panel(COLOR_SURFACE, COLOR_BORDER, 18, 16)
-	right.name = "NavigationStatusPanel"
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_stretch_ratio = 0.92
-	p_row.add_child(right)
-	var box: VBoxContainer = make_vbox(8)
-	right.add_child(box)
-	box.add_child(make_label("当前策略 · 实时反馈", 16, COLOR_MUTED))
-	_mode_title_label = make_label("", 23, COLOR_ACCENT, true)
-	_mode_title_label.name = "ModeLabel"
-	box.add_child(_mode_title_label)
-	_rule_label = make_label("", 16, COLOR_TEXT, true)
-	_rule_label.name = "RuleLabel"
-	_rule_label.add_theme_constant_override("line_spacing", 3)
-	box.add_child(_rule_label)
-	_window_label = make_label("", 18, COLOR_WARN, true)
-	_window_label.name = "WindowLabel"
-	box.add_child(_window_label)
-	_focus_label = make_label("", 19, COLOR_TEXT, true)
-	_focus_label.name = "FocusLabel"
-	box.add_child(_focus_label)
-	_result_label = make_label("按键结果：等待方向键", 17, COLOR_ACCENT, true)
-	_result_label.name = "ResultLabel"
-	box.add_child(_result_label)
-	var hint: Label = make_label(
-		"分页提示：首页首项再向上、末页末项再向下都保持原位。\n"
-		+ "滚动提示：到窗口两端后焦点不再居中。",
-		15,
-		COLOR_MUTED,
-		true,
-	)
-	hint.name = "NavigationHint"
-	box.add_child(hint)
 
 
 ## 返回策略的简短中文名称。
@@ -314,33 +191,25 @@ func _mode_rule(p_mode: StringName) -> String:
 			return "按方向锥与横向惩罚在三列网格里选择候选；体验带角度偏好的最近邻居导航。"
 
 
-## 创建指定策略的新实例。统一的预设资源负责填入常用参数，无须手选策略类。
+## 使用场景中声明的预设创建指定策略的新实例。每次调用都返回一份独立策略，可反复切换。
 func _make_policy(p_mode: StringName) -> NavigationPolicy:
-	if p_mode == MODE_PAGED_GRID:
-		return PAGED_GRID_PRESET.create_policy()
-	if p_mode == MODE_SCROLLING_GRID:
-		return SCROLLING_GRID_PRESET.create_policy()
-	var preset: MenuNavigationPreset = MenuNavigationPreset.new()
 	match p_mode:
 		MODE_PAGED:
-			preset.mode = MenuNavigationPreset.Mode.PAGED
-			preset.page_size = 4
+			return paged_preset.create_policy()
 		MODE_SCROLLING:
-			preset.mode = MenuNavigationPreset.Mode.SCROLLING
-			preset.page_size = 5
+			return scrolling_preset.create_policy()
+		MODE_PAGED_GRID:
+			return paged_grid_preset.create_policy()
+		MODE_SCROLLING_GRID:
+			return scrolling_grid_preset.create_policy()
 		MODE_LINEAR:
-			preset.mode = MenuNavigationPreset.Mode.LINEAR
-			preset.list_direction = LinearNavigationPolicy.LayoutAxis.VERTICAL
-			preset.wrap_navigation = false
+			return linear_preset.create_policy()
 		MODE_GRID:
-			preset.mode = MenuNavigationPreset.Mode.GRID
-			preset.wrap_navigation = true
+			return grid_preset.create_policy()
 		MODE_LAYOUT:
-			preset.mode = MenuNavigationPreset.Mode.AUTO
-			preset.wrap_navigation = true
+			return layout_preset.create_policy()
 		_:
-			preset.mode = MenuNavigationPreset.Mode.SPATIAL
-	return preset.create_policy()
+			return spatial_preset.create_policy()
 
 
 ## 标签点击或数字键切换策略：重置焦点、条目可见性与列数，再让展示器重新同步。

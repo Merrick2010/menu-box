@@ -121,7 +121,7 @@ presenter.refresh()</code></pre>
         <tr><td><code>option_button</code></td><td><code>OptionButton</code></td><td><code>int</code>，选中项的索引</td><td>用 <code>configure()</code> 的 <code>options</code> 填选项；旧名 <code>choice</code> 仍可用。</td></tr>
         <tr><td><code>slider</code></td><td><code>HSlider</code></td><td><code>float</code></td><td>用 <code>configure()</code> 设最小、最大、步长；横向撑满。</td></tr>
         <tr><td><code>spin_box</code></td><td><code>SpinBox</code></td><td><code>float</code></td><td>数值框，可输入，也有上下调节；旧名 <code>counter</code> 仍可用。</td></tr>
-        <tr><td><code>progress_bar</code></td><td><code>ProgressBar</code></td><td>不写回</td><td>只读显示，带百分比；不接收焦点，不会改会话。</td></tr>
+        <tr><td><code>progress_bar</code></td><td><code>ProgressBar</code></td><td><code>float</code>，可写回</td><td>带百分比；可用键盘或鼠标调值并写回会话，见下方<a href="#progress">可编辑的进度条</a>。</td></tr>
         <tr><td><code>line_edit</code></td><td><code>LineEdit</code></td><td><code>String</code></td><td>单行输入；<code>label</code> 作为占位提示，<code>value</code> 作为初始文本。</td></tr>
         <tr><td><code>text_edit</code></td><td><code>TextEdit</code></td><td><code>String</code></td><td>多行输入；<code>label</code> 作为占位提示，默认换行，最小约 420×104。</td></tr>
       </tbody>
@@ -129,6 +129,10 @@ presenter.refresh()</code></pre>
   </div>
   <p>不认识的 <code>kind</code> 会回退成复选框，不会报错。新代码请用表中正式的名字；三个旧名只是兼容。</p>
   <p>原生视图只画控件本身。复选框和开关把条目标题当作控件文字；单行、多行文本把标题当作占位提示；<strong>滑条、数值框、下拉框和进度条不会额外显示条目标题</strong>。要给这些设置项一个可见的名字，在它们上方放一个普通的 <code>Label</code>，或用富文本条目做小节标题。另外，原生视图不套用 <code>MenuEntryStyle</code> 的面板、字号、颜色、内边距这些字段，只有样式里的 <code>sound</code> 会被它拿去用；控件本身继承外层 <code>Theme</code>。</p>
+
+  <h3 id="progress">可编辑的进度条</h3>
+  <p><code>progress_bar</code> 仍然创建 <code>ProgressBar</code>，外观也仍是 Godot 的进度条和百分比；但在菜单里它被有意当作<strong>可编辑的数值设置</strong>：聚焦、可用并取得真实键盘焦点后，左右或上下方向键按 <code>step</code> 调值，<kbd>PageUp</kbd>、<kbd>PageDown</kbd> 按十倍步长调节，<kbd>Home</kbd>、<kbd>End</kbd> 到最小或最大值。开启菜单鼠标并聚焦该条目后，也可以左键点击轨道定位、按住拖动，或用滚轮按步长调值。数值会按 Godot 的范围规则夹取、吸附到步长，只在实际变化时通过 <code>native_value_changed</code> 写回会话的 <code>value</code>；禁用、未聚焦或正在编辑别的控件时不会改值。</p>
+  <p>如果只是想让玩家看一个不能动的状态条，可以继续使用 <code>progress_bar</code> 并保持条目禁用，或在普通条目里配自定义视图；内置的这个设置视图没有单独的“只读”开关。把它当作设置时，记得像滑条一样在界面上给它一个名称。默认关闭鼠标时它只能用键盘编辑；按 <kbd>Escape</kbd> 退出编辑的规则与其它原生控件相同。</p>
 
   <h3 id="configure">configure：范围和选项</h3>
   <p>签名是 <code>configure(kind, minimum = 0.0, maximum = 100.0, step = 1.0, options = PackedStringArray())</code>。它会重建内部的原生控件，所以把配置放在工厂创建视图的时候。如果条目之后改了 <code>kind</code>，视图会自动按新类型重建控件，但之前设的范围和选项也会回到默认值；需要自定义就重新 <code>configure()</code> 一次。下拉框的选中索引会被夹在有效范围内，越界不会崩。</p>
@@ -149,14 +153,14 @@ func _on_session_changed() -&gt; void:
     var current := controller.stack.get_active_session()
     $VolumeLabel.text = "%d%%" % int(current.get_entry(&amp;"volume").value)</code></pre>
   </figure>
-  <p>因为展示器已经写回值，你不需要再给滑条或复选框注册一个“确认处理器”去手动改值；那样既多余，也可能和控件自己的键盘操作打架。条目的 <code>value</code> 由控件显示，<code>metadata[&amp;"value_text"]</code> 不会自动跟着变；如果同一个值还要在普通条目上显示，自己更新 <code>value_text</code> 并 <code>upsert_entry()</code> 即可。进度条是只读的，展示器只会把会话里的 <code>value</code> 送进去，不监听回写。</p>
+  <p>因为展示器已经写回值，你不需要再给滑条、进度条或复选框注册一个“确认处理器”去手动改值；那样既多余，也可能和控件自己的键盘操作打架。条目的 <code>value</code> 由控件显示，<code>metadata[&amp;"value_text"]</code> 不会自动跟着变；如果同一个值还要在普通条目上显示，自己更新 <code>value_text</code> 并 <code>upsert_entry()</code> 即可。</p>
   <p>直接拿视图对象也能查询和接入：</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>成员</th><th>用途</th></tr></thead>
       <tbody>
         <tr><td><code>get_native_control()</code></td><td>返回内部真实的 Godot 控件（<code>SpinBox</code> 内部另有输入框，焦点实际在它里面），方便再做额外配置，例如给 <code>HSlider</code> 设刻度。尚未配置时返回 <code>null</code>。</td></tr>
-        <tr><td><code>get_native_value()</code></td><td>直接从控件读当前值：复选框和开关是 <code>bool</code>，下拉是索引，数值控件是 <code>float</code>，文本是 <code>String</code>。只读进度条因为没有焦点、用户改不了，返回的是它的显示值。</td></tr>
+        <tr><td><code>get_native_value()</code></td><td>直接从控件读当前值：复选框和开关是 <code>bool</code>，下拉是索引，滑条、数值框和进度条是 <code>float</code>，文本是 <code>String</code>。进度条返回的是当前可编辑的值，玩家调过之后会跟着变。</td></tr>
         <tr><td><code>has_native_focus()</code></td><td>真实控件此刻是否持有键盘焦点。</td></tr>
         <tr><td><code>native_value_changed(p_value)</code></td><td>值变化时发出；展示器已连接，所以单独使用这个视图（不经过展示器）时，要自己连接这个信号来保存值。</td></tr>
         <tr><td><code>native_focus_requested</code></td><td>原生控件通过键盘等非鼠标方式获得真实焦点时发出。展示器用它同步菜单焦点，平时不用管。</td></tr>
@@ -177,14 +181,15 @@ if view != null:
 
 <section >
   <h2 id="edit-focus">焦点与编辑：Escape 先还给你控件</h2>
-  <p>原生条目和普通条目最不一样的地方是：菜单焦点到达它时，视图会把<strong>真实的键盘焦点</strong>交给原生控件。这时方向键、确认键、空格、字母等先由控件自己处理——滑条被方向键改值，单行文本接收输入，文本框里还能移动光标。这些按键被控件用掉了，就不会再传到菜单输入路由器。</p>
+  <p>原生条目和普通条目最不一样的地方是：菜单焦点到达一个已启用且在场景树里的原生条目时，视图会在场景就绪后把<strong>真实的键盘焦点</strong>交给它的原生控件。这时方向键、确认键、空格、字母等先由控件自己处理——滑条和可编辑进度条被方向键改值，单行文本接收输入，文本框里还能移动光标。这些按键被控件用掉了，就不会再传到菜单输入路由器。</p>
+  <p>菜单选中某个原生条目并不等于“Tab 预选”也默认打开：内置配置默认不会自动替控件做 Tab 预选，<kbd>Tab</kbd> 只保留 Godot 控件原有的普通焦点行为。需要编辑时，先让菜单焦点到达该控件；它未聚焦或禁用时不会响应这里的调值按键。</p>
   <p>编辑完想回到菜单导航，按一次 <kbd>Escape</kbd>：原生视图会释放真实控件的焦点，并把这个按键用掉，屏幕上的条目仍然被菜单聚焦着。之后方向键、确认键重新由菜单路由器处理；如果配置的路由器取消键就是 <kbd>Escape</kbd>，再按一次才会触发菜单的取消，例如从子页返回。拖动滑条或点复选框之后，如果真实焦点还在控件上，同样可以按 <kbd>Escape</kbd> 退出编辑再走。</p>
   <p>因为按键先给了控件，原生条目上的 <code>confirm</code> 处理器通常不会被触发——勾选、调值本身就是操作，值会直接写回会话。把它们当作“直接改值”的控件；需要“按下后推页、返回数据”的按钮，还是用普通条目。</p>
 </section>
 
 <section >
   <h2 id="mouse">鼠标默认关闭，原生控件也一样</h2>
-  <p><strong>新版本里，整条菜单鼠标链路默认关闭，包括这里的原生控件。</strong>在 <code>MenuInputRouter.mouse_input_enabled</code> 保持默认的 <code>false</code> 时，悬停不会改变菜单焦点，鼠标也点不了复选框、拖不了滑条、拉不开下拉框、不能点进输入框。键盘和手柄照常工作。</p>
+  <p><strong>新版本里，整条菜单鼠标链路默认关闭，包括这里的原生控件。</strong>在 <code>MenuInputRouter.mouse_input_enabled</code> 保持默认的 <code>false</code> 时，悬停不会改变菜单焦点，鼠标也点不了复选框、拖不了滑条或进度条、滚不动进度条、拉不开下拉框、不能点进输入框。键盘和手柄照常工作。</p>
   <p>要让玩家用鼠标操作原生控件，把总开关打开：</p>
   <figure class="code">
     <figcaption>显式开启菜单鼠标</figcaption>
@@ -192,7 +197,7 @@ if view != null:
     # ... setup() ...
     controller.router.mouse_input_enabled = true</code></pre>
   </figure>
-  <p>开启后，鼠标移到已启用的原生控件上会请求把菜单焦点同步到这一条，点击、拖动、展开下拉和编辑文本都恢复；值变化仍然自动写回会话。再设回 <code>false</code>，打开的控件弹出菜单会收起，原生控件整棵子树重新忽略鼠标，已经保存的原鼠标过滤器会在下次开启时还原。路由器总开关 <code>enabled</code> 为 <code>false</code> 时，鼠标也一样不可用。</p>
+  <p>开启后，鼠标移到已启用的原生控件上会请求把菜单焦点同步到这一条，点击、拖动、展开下拉和编辑文本都恢复；进度条需要先聚焦，之后点击轨道、拖动或滚轮调值才会生效。值变化仍然自动写回会话。再设回 <code>false</code>，打开的控件弹出菜单会收起，原生控件整棵子树重新忽略鼠标，已经保存的原鼠标过滤器会在下次开启时还原。路由器总开关 <code>enabled</code> 为 <code>false</code> 时，鼠标也一样不可用。</p>
   <p>展示器会自己根据路由器和当前活动层同步原生控件的鼠标权限：被上层场景子菜单盖住的页面，即使全局开关是开的，里面的原生控件也点不了。你不需要手动去改它们的 <code>mouse_filter</code>。输入开关的完整说明见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
   <p>视图自身也有一个公开方法 <code>set_pointer_input_enabled(p_enabled: bool) -&gt; void</code>。它只负责这一件事：让真实控件及其后代允许或忽略鼠标。关闭时会保存控件原来的鼠标过滤器，必要时把已经打开的下拉弹窗收起；再次开启时恢复。键盘焦点和编辑不受它影响。把原生视图单独拿出来用时它默认是关的；通过展示器使用时，展示器会根据路由器开关和当前层自动调用，你一般不必自己碰。需要监听“鼠标进来了，菜单焦点该跟过去”时，连接 <code>native_pointer_focus_requested</code>；键盘方式拿到焦点仍然是 <code>native_focus_requested</code>。</p>
 </section>
@@ -290,7 +295,7 @@ func _apply_sound() -&gt; void:
   <p>原生控件有自己的一小段声音规则。真实控件持有焦点时，由于按键先交给控件，路由器收不到这些按键：</p>
   <ul>
     <li>按 <kbd>Escape</kbd> 退出原生编辑时，按当前条目样式播放一次 <code>cancel_sound</code>。</li>
-    <li>控件接受的确认类按键会按种类播放一次反馈：下拉框的方向键和确认动作，按钮类的确认动作，滑条、数值框用于调值的按键（上下左右、翻页、首尾）算作操作。条目可用时播 <code>confirm_sound</code>，不可用时播 <code>disabled_confirm_sound</code>。</li>
+    <li>控件接受的确认类按键会按种类播放一次反馈：下拉框的方向键和确认动作，按钮类的确认动作，滑条、数值框和可编辑进度条用于调值的按键（上下左右、翻页、首尾）算作操作。条目可用时播 <code>confirm_sound</code>，不可用时播 <code>disabled_confirm_sound</code>。</li>
     <li>只是“按键种类匹配”就响一次，不代表每次值变化都响；鼠标点击、拖动、输入文本和普通的数值变化不播提示音。</li>
     <li>按键没被原生控件处理时，会继续到菜单路由器，按上面那张结果表来。</li>
   </ul>

@@ -522,6 +522,7 @@ func get_native_value() -&gt; Variant
 func has_native_focus() -&gt; bool
 func set_pointer_input_enabled(p_enabled: bool) -&gt; void</code></pre></figure>
   <p><code>native_focus_requested</code> 与 <code>native_pointer_focus_requested</code> 是两条分开的通知：前者在真实控件通过键盘等非鼠标方式获得焦点时发出，不受鼠标开关影响；后者只在鼠标进入已启用鼠标交互的原生控件时发出，请求把菜单焦点同步到该条目。展示器已经连接这两个信号。</p>
+  <p><code>progress_bar</code> 也创建普通的 <code>ProgressBar</code>，但在这个设置视图里可以获得焦点并编辑：聚焦且可用时，方向键按 <code>step</code> 调值，<kbd>PageUp</kbd>/<kbd>PageDown</kbd> 调十倍步长，<kbd>Home</kbd>/<kbd>End</kbd> 到两端；开启鼠标且该条目已聚焦后，可点击轨道、拖动或滚轮调值。变化经 <code>native_value_changed</code> 写回会话的 <code>value</code>，禁用时不编辑。编辑规则见<a href="native.html#progress">原生控件一章</a>。</p>
   <p><code>set_pointer_input_enabled(p_enabled)</code> 允许或禁止这个视图里的原生控件响应鼠标。传 <code>false</code> 会递归保存并忽略真实控件及后代的鼠标输入，必要时收起下拉弹窗；传 <code>true</code> 恢复原过滤器。它只影响鼠标，键盘焦点、编辑和控件可用性不变。视图独立使用时默认禁止鼠标，接入展示器后由展示器按路由器开关和当前层级自动同步，通常不需要手动调用。</p>
   <p><code>kind</code> 取 <code>&amp;"check_box"</code>、<code>&amp;"check_button"</code>、<code>&amp;"option_button"</code>、<code>&amp;"slider"</code>、<code>&amp;"spin_box"</code>、<code>&amp;"progress_bar"</code>、<code>&amp;"line_edit"</code>、<code>&amp;"text_edit"</code>；旧名 <code>&amp;"toggle"</code>、<code>&amp;"choice"</code>、<code>&amp;"counter"</code> 仍可用。场景文件是 <code>nodes/views/menu_entry_view_native.tscn</code>。</p>
 </section>

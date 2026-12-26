@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="MenuSkin" format=3]
+
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="1_5lu2r"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="2_t0ih7"]
+
+[sub_resource type="Resource" id="Resource_63yp1"]
+script = ExtResource("1_5lu2r")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60jkp"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.3529412, 0.23529412, 0.043137256, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.99215686, 0.9019608, 0.5411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_32hly"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.23137255, 0.16470589, 0.043137256, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9843137, 0.7490196, 0.14117648, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Resource" id="Resource_ia87c"]
+script = ExtResource("1_5lu2r")
+minimum_size = Vector2(0, 58)
+padding_left = 16
+padding_right = 16
+padding_top = 8
+padding_bottom = 8
+show_panel = true
+show_value = true
+focus_marker = "◆ "
+marker_min_width = 24.0
+name_font_size = 21
+value_font_size = 18
+marker_font_size = 21
+name_color = Color(0.99215686, 0.9019608, 0.5411765, 1)
+name_focused_color = Color(1, 1, 1, 1)
+value_color = Color(0.99215686, 0.9019608, 0.5411765, 1)
+value_focused_color = Color(0.99215686, 0.9019608, 0.5411765, 1)
+marker_color = Color(0.99215686, 0.9019608, 0.5411765, 1)
+normal_panel = SubResource("StyleBoxFlat_32hly")
+focused_panel = SubResource("StyleBoxFlat_60jkp")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_km26r"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.06666667, 0.36862746, 0.34901962, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vvjcs"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.05882353, 0.20784314, 0.21960784, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Resource" id="Resource_t3yfy"]
+script = ExtResource("1_5lu2r")
+minimum_size = Vector2(0, 58)
+padding_left = 16
+padding_right = 16
+padding_top = 8
+padding_bottom = 8
+show_panel = true
+show_value = true
+focus_marker = "◆ "
+marker_min_width = 24.0
+name_font_size = 21
+value_font_size = 18
+marker_font_size = 21
+name_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+name_focused_color = Color(1, 1, 1, 1)
+value_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+value_focused_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+marker_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+normal_panel = SubResource("StyleBoxFlat_vvjcs")
+focused_panel = SubResource("StyleBoxFlat_km26r")
+
+[resource]
+script = ExtResource("2_t0ih7")
+default_style = SubResource("Resource_63yp1")
+kind_styles = Dictionary[StringName, ExtResource("1_5lu2r")]({
+&"choice": SubResource("Resource_t3yfy")
+})
+id_styles = Dictionary[StringName, ExtResource("1_5lu2r")]({
+&"difficulty": SubResource("Resource_ia87c")
+})

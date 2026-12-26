@@ -210,10 +210,10 @@ func _install_templates_again() -&gt; void:
 <pre><code>res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn</code></pre>
   </figure>
 
-  <p>在编辑器里打开这个场景，按 <kbd>F6</kbd>（运行当前场景）即可。总入口按主题列出六个独立演示：输入与鼠标开关、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合完整业务。它们和保留的三组旧示例分别看什么，见<a href="examples.html">示例与测试</a>。</p>
+  <p>在编辑器里打开这个场景，按 <kbd>F6</kbd>（运行当前场景）即可。总入口把七个主题做成可以单独打开的演示：输入与鼠标开关、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合完整业务，以及内嵌子场景菜单。演示的场景、页面、条目与样式大多直接声明在 <code>.tscn</code> 中，适合在编辑器里对照修改；内嵌演示还展示了 PackedScene 与已有节点树两种内嵌来源，以及不压暗父菜单的层级切换。它们和保留的三组旧示例分别看什么，见<a href="examples.html">示例与测试</a>。</p>
 
   <div class="callout warn">
-    <p><strong>示例只能先用键盘操作。</strong>新版本里 <code>MenuInputRouter.mouse_input_enabled</code> 默认是 <code>false</code>，整条鼠标链路都关着：悬停不会移动焦点，左键不会激活条目，原生菜单子控件也不响应鼠标。这不是坏了。想用鼠标时要显式把开关设为 <code>true</code>，见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
+    <p><strong>插件默认只用键盘或手柄操作。</strong>新版本里 <code>MenuInputRouter.mouse_input_enabled</code> 默认是 <code>false</code>，整条鼠标链路都关着：悬停不会移动焦点，左键不会激活条目，原生菜单子控件也不响应鼠标。这不是坏了。想用鼠标时要显式把开关设为 <code>true</code>；若某个演示脚本或场景自己开启了这个开关（例如内嵌演示为了方便点击标签），那个演示才能接收鼠标，以场景中的实际设置为准。完整规则见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
   </div>
 
   <h2 id="check">装好之后的自查</h2>

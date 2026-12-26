@@ -230,16 +230,19 @@ func test_confirm_focuses_persistent_equipment_and_pauses_party() -> void:
 	expect_eq(demo.get_status_text_for_test(), STATUS_EQUIPMENT_ACTIVE, "装备栏活动时状态摘要准确")
 	expect_eq(_get_value_text(weapon_view), "攻击 +15", "进入装备栏后显示已高亮角色的装备")
 	var dim: ColorRect = host.get_node("MenuSceneParentDimOverlay") as ColorRect
-	expect_not_null(dim, "演示中的父层暗化遮罩存在")
-	expect_true(dim.visible, "子菜单出现时启用配置的暗化")
-	expect_true(is_equal_approx(dim.color.a, 0.22), "暗化强度来自演示的配置")
+	expect_not_null(dim, "场景宿主保留内置父层遮罩节点")
+	expect_false(dim.visible, "演示关闭父层遮罩，角色与装备栏保持正常亮度")
+	expect_true(is_zero_approx(dim.color.a), "暗化透明度为零")
+	expect_true(is_zero_approx(host.parent_dim_opacity), "演示配置的父层暗化为零")
+	expect_true(equipment_root.is_visible_in_tree(), "进入强化子页前装备栏在树上可见")
+	expect_true(demo._base_layer.is_visible_in_tree(), "底层角色页始终可见且不压暗")
 	var blocker: Control = host.get_input_blocker()
 	expect_not_null(blocker, "场景式装备栏有输入拦截层")
 	expect_true(blocker.visible, "活动装备栏期间拦截器开启")
 	_unmount_scene(demo)
 
 
-## 工厂层确认与取消都只弹出自己，每层重新创建节点，返回数据刷新装备层和角色页记录。
+## 临时强化层确认与取消都只弹出自己，每次进入实例化新场景，返回数据刷新装备层和角色页记录。
 func test_factory_layers_return_results_and_rebuild_each_time() -> void:
 	var demo: MenuPersistentDemo = _mount_scene()
 	var controller: MenuController = demo.get_controller_for_test()
@@ -260,10 +263,10 @@ func test_factory_layers_return_results_and_rebuild_each_time() -> void:
 	expect_eq(first_session.state.page_id, &"upgrade_preview", "活动页为强化预览")
 	expect_eq(host.get_layer_count(&"upgrade_preview"), 1, "只有一个临时强化层")
 	var first_root: Control = host.get_layer_root(first_session)
-	expect_not_null(first_root, "工厂返回的控件根已进入宿主")
-	expect_eq(first_root.name, &"UpgradeFactoryRoot", "根节点由工厂以代码构造")
-	expect_true(first_root.scene_file_path.is_empty(), "节点树不是 PackedScene 实例")
-	expect_not_null(first_root.get_node_or_null("UpgradeCenter"), "工厂构造的子树已经存在")
+	expect_not_null(first_root, "临时强化层的控件根已进入宿主")
+	expect_eq(first_root.name, &"UpgradeFactoryRoot", "根节点沿用演示的命名约定")
+	expect_false(first_root.scene_file_path.is_empty(), "临时层根来自静态 PackedScene 实例")
+	expect_not_null(first_root.get_node_or_null("UpgradeCenter"), "静态声明的子树已经存在")
 	var first_page: MenuPage = first_root.get_node("UpgradePage") as MenuPage
 	expect_eq(first_page.page_id, first_session.state.page_id, "运行时创建的页面绑定到临时会话")
 	expect_same(first_root.get_parent(), host, "临时根由宿主托管")
@@ -296,8 +299,8 @@ func test_factory_layers_return_results_and_rebuild_each_time() -> void:
 	var second_session: MenuSession = stack.get_active_session()
 	expect_ne(second_session, first_session, "每次打开强化预览使用全新会话")
 	var second_root: Control = host.get_layer_root(second_session)
-	expect_not_null(second_root, "第二次调用工厂同样返回新根")
-	expect_ne(second_root, first_root, "每次压栈重新构造节点树")
+	expect_not_null(second_root, "第二次进入同样实例化新根")
+	expect_ne(second_root, first_root, "每次压栈重新实例化节点树")
 	var second_page: MenuPage = second_root.get_node("UpgradePage") as MenuPage
 	expect_ne(second_page, first_page, "页面也不是旧实例")
 	expect_eq(second_root.name, &"UpgradeFactoryRoot", "新根使用同样的结构约定")
@@ -308,7 +311,7 @@ func test_factory_layers_return_results_and_rebuild_each_time() -> void:
 	expect_same(stack.get_active_session(), equipment_session, "取消后回到原装备栏")
 	expect_eq(demo._upgrade_count, 1, "取消不会增加强化次数")
 	expect_eq(demo.get_result_text_for_test(), "最近返回：强化预览 → 装备栏｜取消强化 夜露披风，未修改装备", "取消消息也通过返回数据写入记录")
-	expect_true(first_root != null and second_root != null, "两个工厂根均已实际构造")
+	expect_true(first_root != null and second_root != null, "两次进入的强化层根均已实际实例化")
 	expect_eq(host.get_layer_count(&"upgrade_preview"), 0, "取消的一次性层也已释放")
 	_unmount_scene(demo)
 

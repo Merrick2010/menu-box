@@ -1,6 +1,118 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/examples/menu_input_demo/menu_input_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="2_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="PackedScene" path="res://addons/menu_box/nodes/views/menu_entry_view_default.tscn" id="5_entry_view"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="6_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="7_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="8_linear_policy"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+colors = PackedColorArray(0.086275, 0.164706, 0.266667, 1, 0.031373, 0.05098, 0.090196, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+width = 64
+height = 64
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input_panel"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toggle_normal"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.368627, 0.917647, 0.831373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.368627, 0.917647, 0.831373, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toggle_hover"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.54902, 0.960784, 0.901961, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toggle_pressed"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.176471, 0.831373, 0.74902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.964706, 0.894118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toggle_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Resource" id="Resource_linear_policy"]
+script = ExtResource("8_linear_policy")
 
 [node name="MenuInputDemo" type="Control"]
 layout_mode = 3
@@ -10,3 +122,261 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_demo")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137, 0.066667, 0.12549, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PageMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 14
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PageTitles" type="VBoxContainer" parent="PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="PageEyebrow" type="Label" parent="PageMargin/PageColumn/HeaderRow/PageTitles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "01 / 06 · 覆盖输入 · INPUT & POINTER"
+
+[node name="PageTitle" type="Label" parent="PageMargin/PageColumn/HeaderRow/PageTitles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 33
+text = "输入与鼠标开关"
+
+[node name="SceneBadge" type="Label" parent="PageMargin/PageColumn/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "F6 独立运行"
+horizontal_alignment = 2
+
+[node name="PageSubtitle" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 17
+text = "默认拦截鼠标；显式开启后，悬停与点击才参与菜单，键盘始终可用。"
+autowrap_mode = 3
+
+[node name="PageContent" type="VBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="InputRow" type="HBoxContainer" parent="PageMargin/PageColumn/PageContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="InputMenuPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/InputRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+theme_override_styles/panel = SubResource("StyleBoxFlat_input_panel")
+
+[node name="InputMenuBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/InputRow/InputMenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="InputSectionTitle" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputMenuPanel/InputMenuBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 16
+text = "演示菜单 · 4 个条目"
+
+[node name="InputKeyHint" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputMenuPanel/InputMenuBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 17
+text = "↑ ↓ 移动焦点 · Enter / 空格确认"
+
+[node name="MenuRowsHost" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/InputRow/InputMenuPanel/InputMenuBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="InputStatusPanel" type="PanelContainer" parent="PageMargin/PageColumn/PageContent/InputRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.95
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="InputStatusBox" type="VBoxContainer" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="StatusHeading" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 16
+text = "实时状态"
+
+[node name="StatusLabel" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 22
+text = "鼠标输入：已拦截（默认）\n键盘输入：始终可用"
+autowrap_mode = 3
+
+[node name="StatusDivider" type="ColorRect" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.168627, 0.25098, 0.384314, 1)
+
+[node name="FocusLabel" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 18
+text = "当前焦点：—"
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 18
+text = "最近确认：尚无"
+autowrap_mode = 3
+
+[node name="MouseToggleButton" type="Button" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.019608, 0.180392, 0.168627, 1)
+theme_override_colors/font_hover_color = Color(0.019608, 0.180392, 0.168627, 1)
+theme_override_colors/font_focus_color = Color(0.019608, 0.180392, 0.168627, 1)
+theme_override_colors/font_pressed_color = Color(0.019608, 0.180392, 0.168627, 1)
+theme_override_styles/focus = SubResource("StyleBoxFlat_toggle_focus")
+theme_override_styles/normal = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toggle_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toggle_pressed")
+text = "开启鼠标输入  M"
+
+[node name="InputHint" type="Label" parent="PageMargin/PageColumn/PageContent/InputRow/InputStatusPanel/InputStatusBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "关闭时：悬停不改变焦点，左键不触发确认，键盘不受影响。\n开启后：悬停移动高亮，左键点击行即可确认。\n按钮可直接点击；键盘焦点移到它时按 Enter 也可切换。"
+autowrap_mode = 3
+
+[node name="PageFooter" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FooterHint" type="Label" parent="PageMargin/PageColumn/PageFooter"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "Esc 或右侧按钮返回总入口 · 演示不会自动跳转"
+vertical_alignment = 1
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/PageFooter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("3_router")
+mouse_input_enabled = false
+confirm_action = &"confirm"
+cancel_action = &"cancel"
+move_up_action = &"move_up"
+move_down_action = &"move_down"
+move_left_action = &"move_left"
+move_right_action = &"move_right"
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../PageMargin/PageColumn/PageContent/InputRow/InputMenuPanel/InputMenuBox/MenuRowsHost")
+entry_view_scene = ExtResource("5_entry_view")
+
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("2_controller")
+initial_page_id = &"input_demo"
+auto_setup = false
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="InputPage" type="Node" parent="MenuController"]
+script = ExtResource("6_page")
+page_id = &"input_demo"
+initial_focus_id = &"start"
+navigation_policy = SubResource("Resource_linear_policy")
+
+[node name="Entry0" type="Node" parent="MenuController/InputPage"]
+script = ExtResource("7_entry")
+entry_id = &"start"
+label = "开始新旅程"
+value_text = "记录一次确认"
+
+[node name="Entry1" type="Node" parent="MenuController/InputPage"]
+script = ExtResource("7_entry")
+entry_id = &"continue"
+label = "继续上次旅程"
+value_text = "第三章 · 存档 2"
+
+[node name="Entry2" type="Node" parent="MenuController/InputPage"]
+script = ExtResource("7_entry")
+entry_id = &"challenge"
+label = "试炼模式（已停用）"
+value_text = "确认会被拒绝"
+is_enabled = false
+
+[node name="Entry3" type="Node" parent="MenuController/InputPage"]
+script = ExtResource("7_entry")
+entry_id = &"reset"
+label = "重置本次记录"
+value_text = "清空确认次数"

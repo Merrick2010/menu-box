@@ -1,0 +1,157 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/examples/menu_embedded_demo/scene_workshop_option.gd" id="1_root"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="2_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="4_presenter"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="5_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="6_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="7_policy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_surface"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="Resource" id="Resource_linear_policy"]
+script = ExtResource("7_policy")
+
+[node name="SceneWorkshopOption" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_root")
+
+[node name="Surface" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_surface")
+
+[node name="Body" type="VBoxContainer" parent="Surface"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Surface/Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Surface/Body/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 23
+text = "① PackedScene 子场景 · 画面工坊"
+
+[node name="SourceTag" type="Label" parent="Surface/Body/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "独立 .tscn · 自带 MenuController"
+vertical_alignment = 1
+
+[node name="Brief" type="Label" parent="Surface/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "这是由 PackedScene 实例化的独立菜单：先进入第二层「调整画面光线」，确认或取消后回到本层主菜单；选择「带回当前方案并返回外层」，把已保存值交给外层展示。"
+autowrap_mode = 3
+
+[node name="Entries" type="VBoxContainer" parent="Surface/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Status" type="Label" parent="Surface/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 15
+text = "当前方案：暖色。"
+autowrap_mode = 3
+
+[node name="Footer" type="Label" parent="Surface/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "键盘：↑↓ 选择 · Enter 确认 · Esc 在子页只退一层；回到根页后再按 Esc 才结束嵌入并交还外层焦点。"
+autowrap_mode = 3
+
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("3_router")
+mouse_input_enabled = true
+confirm_key = 4194309
+cancel_key = 4194305
+move_up_key = 4194320
+move_down_key = 4194322
+move_left_key = 4194319
+move_right_key = 4194321
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("4_presenter")
+view_container = NodePath("../Surface/Body/Entries")
+
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("2_controller")
+initial_page_id = &"scene_root"
+auto_setup = false
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="SceneRootPage" type="Node" parent="MenuController"]
+script = ExtResource("5_page")
+page_id = &"scene_root"
+initial_focus_id = &"scene_edit_light"
+navigation_policy = SubResource("Resource_linear_policy")
+
+[node name="SceneLightEdit" type="Node" parent="MenuController/SceneRootPage"]
+script = ExtResource("6_entry")
+entry_id = &"scene_edit_light"
+kind = &"choice"
+label = "调整画面光线"
+value = "暖色"
+
+[node name="SceneReturn" type="Node" parent="MenuController/SceneRootPage"]
+script = ExtResource("6_entry")
+entry_id = &"scene_return"
+kind = &"return"
+label = "带回当前方案并返回外层"
+value_text = "返回外层 · 结束本次嵌入"
+
+[node name="SceneLightPage" type="Node" parent="MenuController"]
+script = ExtResource("5_page")
+page_id = &"scene_light_page"
+initial_focus_id = &"scene_lighting"
+navigation_policy = SubResource("Resource_linear_policy")
+
+[node name="SceneLightingChoice" type="Node" parent="MenuController/SceneLightPage"]
+script = ExtResource("6_entry")
+entry_id = &"scene_lighting"
+kind = &"choice"
+label = "光线方案"
+value = "暖色"
+
+[node name="SceneApply" type="Node" parent="MenuController/SceneLightPage"]
+script = ExtResource("6_entry")
+entry_id = &"scene_apply"
+kind = &"confirm"
+label = "确认修改并回到本层主菜单"
+value_text = "保存草稿 · 之后可带回外层"
+
+[node name="SceneDiscard" type="Node" parent="MenuController/SceneLightPage"]
+script = ExtResource("6_entry")
+entry_id = &"scene_discard"
+kind = &"cancel"
+label = "取消修改"
+value_text = "丢弃草稿 · 恢复已保存方案"

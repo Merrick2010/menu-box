@@ -97,7 +97,7 @@ MenuRoot（Control，全屏）
 
 宿主在 `ParentMode.FROZEN` 下完全冻结下方场景；登记时选择 `ParentMode.INPUT_ONLY`，则只挡输入，下方动画和计时器继续运行。同一子菜单正在显示时再次 `push` 会创建另一个场景实例和会话，因此页面递归打开不需要额外控制器。每次返回后是保留状态还是销毁重建，由该子页的 `MenuPage.reuse_session` 决定。
 
-子菜单打开时是否压暗父层由宿主的 `parent_dim_opacity` 控制。它接受 `0.0` 到 `1.0` 的黑色遮罩浓度：`0.0` 无遮罩，`0.5` 为半透明暗化，`1.0` 为纯黑。它只影响显示，在 `FROZEN` 和 `INPUT_ONLY` 两种模式下都生效。
+子菜单打开时是否压暗父层由宿主的 `parent_dim_opacity` 控制。它接受 `0.0` 到 `1.0` 的黑色遮罩浓度，默认 `0.0` 即不压暗，父层保持可见；只有显式设为 `0.5` 这类值才会半透明暗化，`1.0` 为纯黑。它只影响显示，在 `FROZEN` 和 `INPUT_ONLY` 两种模式下都生效。手册里的子菜单演示保持父菜单可见且不压暗；若你想弱化背景，可由自己的界面显式设置，而不是为了显示子菜单必须遮挡。
 
 完整的登记方式、子场景脚本、返回值处理和层级行为见[独立场景的子菜单](docs/manual/submenus.html)。需要弹层之外的常驻面板时，接着读[常驻面板与递归子菜单](docs/manual/persistent.html)。
 
@@ -134,7 +134,7 @@ func _ready() -> void:
 	controller.presenter.refresh()
 ```
 
-菜单焦点会交给真实控件：按 Escape 先退出真实控件的编辑，之后的确认键和取消键才重新交给菜单。用户改变开关、选项、滑条、数值或文本后，值写回当前条目会话。原生控件同样受鼠标总开关控制，`mouse_input_enabled` 为 `false` 时只能改用键盘或手柄操作。需要自定义范围、步长或下拉选项时，可以预放原生视图或在 `entry_view_factory` 中创建并调用 `configure()`，细节见[原生控件、富文本与提示音](docs/manual/native.html)。
+菜单焦点到达已启用且在场景树里的原生条目时，视图会在就绪后把真实键盘焦点交给控件；控件已聚焦且条目可用时才响应键盘编辑，按 Escape 先退出编辑，之后的确认键和取消键才重新交给菜单。用户改变开关、选项、滑条、数值、进度或文本后，值写回当前条目会话。其中 `progress_bar` 外观仍是带百分比的 `ProgressBar`，但在菜单里被有意当作可编辑的数值设置：聚焦后方向键按步长调节，PageUp/PageDown 调十倍步长，Home/End 到两端；开启鼠标并聚焦后也可点击轨道、拖动或滚轮调值，禁用时不编辑。内置配置没有默认开启的 Tab 预选，Tab 只保留普通控件行为。原生控件同样受鼠标总开关控制，`mouse_input_enabled` 为 `false` 时只能改用键盘或手柄操作。需要自定义范围、步长或下拉选项时，可以预放原生视图或在 `entry_view_factory` 中创建并调用 `configure()`，细节见[原生控件、富文本与提示音](docs/manual/native.html)。
 
 通用条目视图仍使用 `MenuEntryViewDefault`。将它的 `display_mode` 设为 `DisplayMode.RICH_TEXT` 即可显示完整 BBCode；使用 `DisplayMode.PLAIN_TEXT` 时，只有 `[img]res://路径[/img]` 会被当作内嵌图标，其余标签按字面显示。标题与值都支持图标，省略宽高时按纹理原始尺寸显示。例如：`"恢复 [b]50%[/b] 生命 [img]res://addons/menu_box/icons/menu_box.svg[/img]"`。
 
@@ -193,7 +193,7 @@ audio.embedded_config = embedded
 
 需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 32 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
 
-不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；六个演示也可以单独打开：
+不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；七个独立演示也可以单独打开，编辑器里可直接打开它们的 `.tscn` 在场景树和检查器里改页面、条目与样式，很多演示已经不靠运行期脚本拼界面：
 
 | 演示 | 看什么 |
 | --- | --- |
@@ -203,6 +203,7 @@ audio.embedded_config = embedded
 | `res://scenes/examples/menu_skin_demo/menu_skin_demo.tscn` | 皮肤、自定义条目视图与预放视图 |
 | `res://scenes/examples/menu_nested_demo/menu_nested_demo.tscn` | 多级嵌套、暂停策略与常驻面板 |
 | `res://scenes/examples/menu_complete_demo/menu_complete_demo.tscn` | 综合的业务菜单 |
+| `res://scenes/examples/menu_embedded_demo/menu_embedded_demo.tscn` | 内嵌子场景菜单：PackedScene 与已有节点树两种来源、多层确认/取消、外层保持可见 |
 
 旧的三组示例仍在：`scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用；`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
 

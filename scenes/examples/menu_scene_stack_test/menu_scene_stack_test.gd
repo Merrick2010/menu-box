@@ -340,9 +340,11 @@ func _on_submenu_returned(
 ## 新场景层成为顶层时刷新诊断。
 func _on_layer_activated(
 	p_page_id: StringName,
-	_p_scene_root: Control,
+	p_scene_root: Control,
 	_p_session: MenuSession,
 ) -> void:
+	if p_scene_root != null and p_scene_root.has_method(&"place_at_stack_depth"):
+		p_scene_root.call(&"place_at_stack_depth", _controller.stack.get_depth())
 	_refresh_status()
 	_set_feedback("进入场景层 %s。下层保持可见或进入缓存，顶层独占输入。" % String(p_page_id))
 

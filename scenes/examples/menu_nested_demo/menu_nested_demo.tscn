@@ -1,6 +1,16 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/examples/menu_nested_demo/menu_nested_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn" id="2_stack"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.086275, 0.164706, 0.266667, 1, 0.031373, 0.05098, 0.090196, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
 
 [node name="MenuNestedDemo" type="Control"]
 layout_mode = 3
@@ -10,3 +20,94 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_demo")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137, 0.066667, 0.12549, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="NestedMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 12
+
+[node name="NestedColumn" type="VBoxContainer" parent="NestedMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NestedHeader" type="HBoxContainer" parent="NestedMargin/NestedColumn"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleBox" type="VBoxContainer" parent="NestedMargin/NestedColumn/NestedHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Eyebrow" type="Label" parent="NestedMargin/NestedColumn/NestedHeader/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 16
+text = "05 / 06 · 多级嵌套与暂停策略 · NESTED LAYERS"
+
+[node name="PageTitle" type="Label" parent="NestedMargin/NestedColumn/NestedHeader/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 29
+text = "多级嵌套与暂停策略"
+autowrap_mode = 3
+
+[node name="NestedOperationHint" type="Label" parent="NestedMargin/NestedColumn/NestedHeader/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 15
+text = "进入「设置」修改主音量或开关后确认返回；也可从「档案」→「高级选项」体验三层嵌套。 根层按 Esc 返回总入口；子层按 Esc 逐级返回。"
+autowrap_mode = 3
+
+[node name="BackToHubButton" type="Button" parent="NestedMargin/NestedColumn/NestedHeader"]
+custom_minimum_size = Vector2(190, 42)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="StackDemoHost" type="Control" parent="NestedMargin/NestedColumn"]
+clip_contents = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MenuSceneStackTest" parent="NestedMargin/NestedColumn/StackDemoHost" instance=ExtResource("2_stack")]
+
+[node name="NestedStrategyLegend" type="Label" parent="NestedMargin/NestedColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 15
+text = "暂停与可见性：子页打开时默认 FROZEN，下层会话保留状态但不再处理输入；离栈的 POPUP 页面隐藏，空闲时可按页面规则复用（「再次打开设置」）。返回值：右栏「最近返回结果」显示确认或取消携带的完整数据。"
+autowrap_mode = 3

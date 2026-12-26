@@ -1,6 +1,32 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/examples/menu_demo_hub/menu_demo_hub.gd" id="1_demo"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+colors = PackedColorArray(0.086275, 0.164706, 0.266667, 1, 0.031373, 0.05098, 0.090196, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+width = 64
+height = 64
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tips"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078431, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [node name="MenuDemoHub" type="Control"]
 layout_mode = 3
@@ -10,3 +36,284 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_demo")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137, 0.066667, 0.12549, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="HubMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 22
+
+[node name="HubRow" type="HBoxContainer" parent="HubMargin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="HubHero" type="VBoxContainer" parent="HubMargin/HubRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.82
+theme_override_constants/separation = 12
+
+[node name="HubEyebrow" type="Label" parent="HubMargin/HubRow/HubHero"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "MENU BOX · INTERACTIVE SHOWCASE"
+
+[node name="HubTitle" type="Label" parent="HubMargin/HubRow/HubHero"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 44
+text = "Menu Box\n菜单演示总入口"
+
+[node name="HubIntro" type="Label" parent="HubMargin/HubRow/HubHero"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 19
+text = "七个可独立 F6 运行的演示，均采用统一深色界面；从输入开关、导航翻页一路看到皮肤、场景栈、完整业务与内嵌子场景。"
+autowrap_mode = 3
+
+[node name="HubHeroSpacer" type="Control" parent="HubMargin/HubRow/HubHero"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HubTips" type="PanelContainer" parent="HubMargin/HubRow/HubHero"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tips")
+
+[node name="HubTipsColumn" type="VBoxContainer" parent="HubMargin/HubRow/HubHero/HubTips"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HubTipsTitle" type="Label" parent="HubMargin/HubRow/HubHero/HubTips/HubTipsColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 18
+text = "操作提示"
+
+[node name="HubTipText" type="Label" parent="HubMargin/HubRow/HubHero/HubTips/HubTipsColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 17
+text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–7：直接打开对应演示\n各演示内按 Esc 或点「返回总入口」回到这里"
+autowrap_mode = 3
+
+[node name="HubEntries" type="GridContainer" parent="HubMargin/HubRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.18
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="EntryCard1" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton1" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard1"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_bottom = NodePath("../../EntryCard3/EntryButton3")
+focus_neighbor_top = NodePath("../../EntryCard7/EntryButton7")
+focus_neighbor_right = NodePath("../../EntryCard2/EntryButton2")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "01  输入与鼠标开关"
+alignment = 0
+tooltip_text = "覆盖输入：默认拦截鼠标，显式开启后悬停与点击恢复，键盘始终可用"
+
+[node name="EntryCaption1" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖输入：默认拦截鼠标，显式开启后悬停与点击恢复，键盘始终可用"
+autowrap_mode = 3
+
+[node name="EntryCard2" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton2" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard2"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath("../../EntryCard1/EntryButton1")
+focus_neighbor_bottom = NodePath("../../EntryCard4/EntryButton4")
+focus_neighbor_top = NodePath("../../EntryCard6/EntryButton6")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "02  导航与翻页策略"
+alignment = 0
+tooltip_text = "覆盖翻页：一维与二维分页、居中滚动，以及统一中文预设驱动的线性、网格和空间导航"
+
+[node name="EntryCaption2" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖翻页：一维与二维分页、居中滚动，以及统一中文预设驱动的线性、网格和空间导航"
+autowrap_mode = 3
+
+[node name="EntryCard3" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton3" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard3"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_bottom = NodePath("../../EntryCard5/EntryButton5")
+focus_neighbor_top = NodePath("../../EntryCard1/EntryButton1")
+focus_neighbor_right = NodePath("../../EntryCard4/EntryButton4")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "03  原生控件与富文本图标"
+alignment = 0
+tooltip_text = "覆盖原生：八种真实控件、RICH_TEXT 富文本与 [img] 图标、声音资源说明"
+
+[node name="EntryCaption3" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖原生：八种真实控件、RICH_TEXT 富文本与 [img] 图标、声音资源说明"
+autowrap_mode = 3
+
+[node name="EntryCard4" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton4" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard4"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath("../../EntryCard3/EntryButton3")
+focus_neighbor_bottom = NodePath("../../EntryCard6/EntryButton6")
+focus_neighbor_top = NodePath("../../EntryCard2/EntryButton2")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "04  皮肤与自定义样式"
+alignment = 0
+tooltip_text = "覆盖皮肤：blue 与 deltarune 预设切换、零值继承、id / kind 样式查找"
+
+[node name="EntryCaption4" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard4"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖皮肤：blue 与 deltarune 预设切换、零值继承、id / kind 样式查找"
+autowrap_mode = 3
+
+[node name="EntryCard5" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton5" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard5"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_bottom = NodePath("../../EntryCard7/EntryButton7")
+focus_neighbor_top = NodePath("../../EntryCard3/EntryButton3")
+focus_neighbor_right = NodePath("../../EntryCard6/EntryButton6")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "05  多级嵌套与暂停策略"
+alignment = 0
+tooltip_text = "覆盖场景栈：真实 MenuSceneHost、冻结与仅拦输入、常驻可见、返回值与状态保留"
+
+[node name="EntryCaption5" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard5"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖场景栈：真实 MenuSceneHost、冻结与仅拦输入、常驻可见、返回值与状态保留"
+autowrap_mode = 3
+
+[node name="EntryCard6" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton6" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard6"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath("../../EntryCard5/EntryButton5")
+focus_neighbor_bottom = NodePath("../../EntryCard2/EntryButton2")
+focus_neighbor_top = NodePath("../../EntryCard4/EntryButton4")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "06  综合完整业务"
+alignment = 0
+tooltip_text = "覆盖综合：行囊整理与确认返回多层、混合条目类型、真实值与键盘操作"
+
+[node name="EntryCaption6" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard6"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖综合：行囊整理与确认返回多层、混合条目类型、真实值与键盘操作"
+autowrap_mode = 3
+
+[node name="EntryCard7" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton7" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard7"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_bottom = NodePath("../../EntryCard1/EntryButton1")
+focus_neighbor_top = NodePath("../../EntryCard5/EntryButton5")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "07  内嵌子场景菜单"
+alignment = 0
+tooltip_text = "覆盖内嵌子场景：PackedScene 与现有节点来源、内嵌多级菜单，父级保持可见不遮暗"
+
+[node name="EntryCaption7" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard7"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "覆盖内嵌子场景：PackedScene 与现有节点来源、内嵌多级菜单，父级保持可见不遮暗"
+autowrap_mode = 3

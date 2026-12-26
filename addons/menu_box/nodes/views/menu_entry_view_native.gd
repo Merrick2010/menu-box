@@ -42,6 +42,9 @@ var _pointer_filters: Dictionary[int, int] = {}
 ## 与 [member _pointer_filters] 对应的控件引用，用于安全检查和恢复原值。
 var _pointer_controls: Dictionary[int, Control] = {}
 
+## 是否正在用左键拖动可编辑进度条，用于持续接收鼠标移动事件。
+var _dragging_progress: bool = false
+
 
 ## 初始化透明条目根节点和边距容器。[br]
 ## 未配置控件种类时以复选框外壳显示。
@@ -109,8 +112,10 @@ func configure(
 			progress.step = p_step
 			progress.show_percentage = true
 			progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			progress.focus_mode = Control.FOCUS_NONE
+			progress.focus_mode = Control.FOCUS_ALL
+			progress.mouse_filter = Control.MOUSE_FILTER_STOP
 			_native_control = progress
+			progress.value_changed.connect(_on_native_value_changed)
 		&"line_edit":
 			var line: LineEdit = LineEdit.new()
 			line.select_all_on_focus = true
@@ -152,6 +157,8 @@ func set_pointer_input_enabled(p_enabled: bool) -> void:
 	elif _native_control is OptionButton:
 		var option: OptionButton = _native_control as OptionButton
 		option.get_popup().hide()
+	elif not p_enabled:
+		_dragging_progress = false
 	_apply_pointer_state()
 
 
@@ -247,6 +254,8 @@ func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
 		desired_kind = &"spin_box"
 	if desired_kind != _native_kind:
 		configure(desired_kind)
+	if not p_view_state.enabled or not p_view_state.focused:
+		_dragging_progress = false
 	_native_control.visible = p_view_state.visible
 	if _native_control is OptionButton:
 		var option: OptionButton = _native_control as OptionButton
@@ -268,6 +277,10 @@ func _render_entry_view(p_view_state: MenuEntryViewState) -> void:
 	elif _native_control is Range:
 		if _native_control is HSlider:
 			(_native_control as HSlider).editable = p_view_state.enabled
+		elif _native_control is ProgressBar:
+			(_native_control as ProgressBar).mouse_default_cursor_shape = (
+				Control.CURSOR_HSIZE if p_view_state.enabled else Control.CURSOR_ARROW
+			)
 		_set_range_value(_native_control as Range, p_view_state.value)
 	elif _native_control is LineEdit:
 		var line: LineEdit = _native_control as LineEdit
@@ -375,8 +388,11 @@ func _on_native_mouse_entered() -> void:
 
 ## 取消键退出原生编辑并把其余未处理方向键交还菜单路由器。[br]
 ## 按键被控件实际接受时播放当前样式的对应提示音，鼠标改值和值变化不发声。[br]
+## 进度条获得焦点时可用方向键按步长调值，允许鼠标输入时可点击、拖动或滚轮改值。[br]
 ## [param p_event] 是原生控件收到的 GUI 输入。
 func _on_native_gui_input(p_event: InputEvent) -> void:
+	if _native_control is ProgressBar and _is_progress_input_handled(p_event):
+		return
 	var key: InputEventKey = p_event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
@@ -390,6 +406,85 @@ func _on_native_gui_input(p_event: InputEvent) -> void:
 		return
 	if _is_native_confirm_key(key):
 		_play_native_feedback(true)
+
+
+## 处理进度条焦点状态下的键盘与鼠标调值，返回值表示是否已消费事件。[br]
+## 禁用时只释放拖动状态，不改值也不播放提示音。[br]
+## [param p_event] 是原生进度条收到的 GUI 输入。
+func _is_progress_input_handled(p_event: InputEvent) -> bool:
+	var progress: ProgressBar = _native_control as ProgressBar
+	if progress == null:
+		return false
+	var interactive: bool = _view_state != null and _view_state.enabled and _is_focused
+	if p_event is InputEventMouseButton:
+		var button: InputEventMouseButton = p_event as InputEventMouseButton
+		if not interactive or not _pointer_input_enabled:
+			return false
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			_dragging_progress = button.pressed
+			if button.pressed:
+				_set_progress_at_x(progress, button.position.x)
+			progress.accept_event()
+			return true
+		if button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_step_progress(progress, progress.step)
+			progress.accept_event()
+			return true
+		if button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_step_progress(progress, -progress.step)
+			progress.accept_event()
+			return true
+		return false
+	if p_event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = p_event as InputEventMouseMotion
+		if not _dragging_progress:
+			return false
+		if interactive and _pointer_input_enabled:
+			_set_progress_at_x(progress, motion.position.x)
+		else:
+			_dragging_progress = false
+		progress.accept_event()
+		return true
+	var key: InputEventKey = p_event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return false
+	if not interactive or not progress.has_focus():
+		return false
+	match key.keycode:
+		KEY_LEFT, KEY_DOWN:
+			_step_progress(progress, -progress.step)
+		KEY_RIGHT, KEY_UP:
+			_step_progress(progress, progress.step)
+		KEY_PAGEUP:
+			_step_progress(progress, progress.step * 10.0)
+		KEY_PAGEDOWN:
+			_step_progress(progress, -progress.step * 10.0)
+		KEY_HOME:
+			_step_progress(progress, progress.min_value - progress.value)
+		KEY_END:
+			_step_progress(progress, progress.max_value - progress.value)
+		_:
+			return false
+	progress.accept_event()
+	return true
+
+
+## 按横向轨道位置设置进度值，轨道左右边缘分别对应最小值与最大值。[br]
+## [param p_progress] 是可编辑进度条。[param p_x] 是相对控件左边缘的横坐标。
+func _set_progress_at_x(p_progress: ProgressBar, p_x: float) -> void:
+	var ratio: float = clampf(p_x / maxf(p_progress.size.x, 1.0), 0.0, 1.0)
+	var target: float = lerpf(p_progress.min_value, p_progress.max_value, ratio)
+	_step_progress(p_progress, target - p_progress.value)
+
+
+## 把进度值增减到目标附近，由 Range 自动夹取并按步长吸附。[br]
+## 仅在数值实际变化时赋值，使 value_changed 与 native_value_changed 各发出一次。[br]
+## [param p_progress] 是可编辑进度条。[param p_delta] 是相对当前值的增量。
+func _step_progress(p_progress: ProgressBar, p_delta: float) -> void:
+	var target: float = clampf(p_progress.value + p_delta, p_progress.min_value, p_progress.max_value)
+	if is_equal_approx(p_progress.value, target):
+		return
+	p_progress.value = target
 
 
 ## 判断按键是否由当前原生控件作为一次确认或数值操作接受。[br]

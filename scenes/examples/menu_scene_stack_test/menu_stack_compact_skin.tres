@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="MenuSkin" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="1_entry_style"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="2_skin"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_normal"]
+bg_color = Color(0.07, 0.105, 0.17, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.32, 0.47, 0.9)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_focused"]
+bg_color = Color(0.09, 0.19, 0.28, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.86, 0.98, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_disabled"]
+bg_color = Color(0.045, 0.065, 0.105, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.15, 0.21, 0.31, 0.72)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="Resource" id="Resource_compact_entry"]
+script = ExtResource("1_entry_style")
+minimum_size = Vector2(356, 32)
+padding_left = 9
+padding_right = 9
+padding_top = 4
+padding_bottom = 4
+content_separation = 6
+show_panel = true
+show_value = true
+focus_marker = "◆"
+marker_min_width = 15.0
+value_alignment = 2
+name_font_size = 16
+value_font_size = 13
+marker_font_size = 14
+name_color = Color(0.88, 0.92, 0.98, 1)
+name_focused_color = Color(1, 1, 1, 1)
+name_disabled_color = Color(0.5, 0.56, 0.66, 1)
+value_color = Color(0.65, 0.76, 0.89, 1)
+value_focused_color = Color(0.78, 0.94, 1, 1)
+value_disabled_color = Color(0.46, 0.53, 0.63, 1)
+marker_color = Color(0.47, 0.9, 1, 1)
+marker_disabled_color = Color(0.45, 0.52, 0.63, 1)
+normal_panel = SubResource("StyleBoxFlat_row_normal")
+focused_panel = SubResource("StyleBoxFlat_row_focused")
+disabled_panel = SubResource("StyleBoxFlat_row_disabled")
+
+[resource]
+script = ExtResource("2_skin")
+default_style = SubResource("Resource_compact_entry")

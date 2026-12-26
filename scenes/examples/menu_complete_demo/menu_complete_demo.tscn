@@ -1,6 +1,111 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/examples/menu_complete_demo/menu_complete_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="2_presenter"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="4_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="5_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="6_entry"]
+[ext_resource type="Resource" path="res://scenes/examples/menu_complete_demo/menu_complete_skin.tres" id="7_skin"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+colors = PackedColorArray(0.08627451, 0.16470589, 0.26666668, 1, 0.03137255, 0.050980393, 0.09019608, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_panel"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078431375, 0.11372549, 0.1882353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16862746, 0.2509804, 0.38431373, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_normal"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_hover"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.54901963, 0.9607843, 0.9019608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_pressed"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.9647059, 0.89411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="MenuCompleteDemo" type="Control"]
 layout_mode = 3
@@ -10,3 +115,374 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_demo")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137256, 0.06666667, 0.1254902, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture_backdrop")
+expand_mode = 1
+
+[node name="PageMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 14
+
+[node name="Column" type="VBoxContainer" parent="PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="PageMargin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Titles" type="VBoxContainer" parent="PageMargin/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="PageEyebrow" type="Label" parent="PageMargin/Column/Header/Titles"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "06 / 06 · 综合业务 · COMPLETE FLOW"
+
+[node name="PageTitle" type="Label" parent="PageMargin/Column/Header/Titles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.9098039, 0.93333334, 0.9843137, 1)
+text = "山间驿站 · 行囊整理"
+
+[node name="SceneBadge" type="Label" parent="PageMargin/Column/Header"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "F6 独立运行"
+horizontal_alignment = 2
+
+[node name="PageSubtitle" type="Label" parent="PageMargin/Column"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "整理真实行囊数值，再走完 行囊 → 核对确认 → 出发凭证 → 返回行囊 的多层流程；默认键盘操作，按 M 或右侧按钮开启鼠标后可点击。"
+autowrap_mode = 3
+
+[node name="PageContent" type="VBoxContainer" parent="PageMargin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CompleteContentRow" type="HBoxContainer" parent="PageMargin/Column/PageContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="CompleteMenuPanel" type="PanelContainer" parent="PageMargin/Column/PageContent/CompleteContentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.25
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_panel")
+
+[node name="LeftBox" type="VBoxContainer" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ListTitle" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "行囊编辑"
+
+[node name="LayerLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "第 1 层 / 共 1 层 · 行囊主页"
+
+[node name="ListHintLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "↑ ↓ 选择 · Enter / Z 确认或翻页 · Esc / X 返回"
+
+[node name="CompleteScroll" type="ScrollContainer" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CompleteRowsHost" type="VBoxContainer" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox/CompleteScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="CompleteStatusPanel" type="PanelContainer" parent="PageMargin/Column/PageContent/CompleteContentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.9
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="StatusBox" type="VBoxContainer" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="SnapshotCaption" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "本次行囊 · 真实快照"
+
+[node name="BagValuesLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.9098039, 0.93333334, 0.9843137, 1)
+autowrap_mode = 3
+
+[node name="FeedbackCaption" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "最近编辑 / 操作反馈"
+
+[node name="CompleteFeedbackLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.36862746, 0.91764706, 0.83137256, 1)
+text = "尚未编辑：用 ↑↓ 选择条目并按 Enter。按 M 或右侧按钮开启鼠标后也可直接点击。"
+autowrap_mode = 3
+
+[node name="ReturnCaption" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "最近一次返回结果"
+
+[node name="ReturnResultLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.9843137, 0.7490196, 0.14117648, 1)
+text = "尚无返回 · 可在确认页返回修改、取消，或提交后回到行囊。"
+autowrap_mode = 3
+
+[node name="MouseToggleButton" type="Button" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_colors/font_hover_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_colors/font_focus_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_colors/font_pressed_color = Color(0.019607844, 0.18039216, 0.16862746, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_primary_focus")
+text = "开启鼠标输入  M"
+tooltip_text = "切换后可用鼠标悬停/点击菜单条目；键盘操作不受影响。"
+
+[node name="MouseStatusLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+autowrap_mode = 3
+
+[node name="KeyboardHintLabel" type="Label" parent="PageMargin/Column/PageContent/CompleteContentRow/CompleteStatusPanel/StatusBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "键盘：↑↓ 选择 · Enter / Z 确认或翻页 · Esc / X 取消/返回。默认鼠标被拦截。按 M 或右侧按钮开启后才可悬停与点击。数值条目按 Enter 循环切换，toggle 条目按 Enter 翻转。确认出发会把确认页替换为凭证页，再返回第一层。"
+autowrap_mode = 3
+
+[node name="PageFooter" type="HBoxContainer" parent="PageMargin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FooterHint" type="Label" parent="PageMargin/Column/PageFooter"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6156863, 0.6901961, 0.8117647, 1)
+text = "Esc 或右侧按钮返回总入口 · 演示不会自动跳转"
+vertical_alignment = 1
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/Column/PageFooter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回总入口  Esc"
+
+[node name="MenuPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("2_presenter")
+view_container = NodePath("../PageMargin/Column/PageContent/CompleteContentRow/CompleteMenuPanel/LeftBox/CompleteScroll/CompleteRowsHost")
+skin = ExtResource("7_skin")
+
+[node name="MenuInputRouter" type="Node" parent="."]
+script = ExtResource("3_router")
+mouse_input_enabled = false
+confirm_action = &"confirm"
+cancel_action = &"cancel"
+move_up_action = &"move_up"
+move_down_action = &"move_down"
+move_left_action = &"move_left"
+move_right_action = &"move_right"
+
+[node name="MenuController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("4_controller")
+auto_setup = false
+initial_page_id = &""
+router = NodePath("../MenuInputRouter")
+presenter = NodePath("../MenuPresenter")
+
+[node name="MenuPages" type="Node" parent="MenuController"]
+
+[node name="PackPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("5_page")
+page_id = &"pack"
+initial_focus_id = &"name"
+
+[node name="NameEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"name"
+kind = &"text"
+value = "阿岚的行囊"
+label = "行囊名"
+value_text = "阿岚的行囊"
+
+[node name="TorchEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"torch"
+kind = &"toggle"
+value = true
+label = "携带火把"
+value_text = "✓ 携带"
+
+[node name="RopeEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"rope"
+kind = &"toggle"
+value = false
+label = "携带绳索"
+value_text = "— 不带"
+
+[node name="FoodEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"food"
+kind = &"number"
+value = 2
+label = "干粮份数"
+value_text = "2 份"
+
+[node name="FlaskEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"flask"
+kind = &"choice"
+value = 1
+label = "水壶容量"
+value_text = "2 L"
+
+[node name="ReviewEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"review"
+label = "核对行囊并出发…"
+value_text = "进入确认页"
+
+[node name="ResetEntry" type="Node" parent="MenuController/MenuPages/PackPage"]
+script = ExtResource("6_entry")
+entry_id = &"reset"
+label = "恢复默认行囊"
+value_text = "重置本轮"
+
+[node name="ConfirmPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("5_page")
+page_id = &"confirm"
+initial_focus_id = &"confirm_go"
+reuse_session = false
+
+[node name="ConfirmSummaryEntry" type="Node" parent="MenuController/MenuPages/ConfirmPage"]
+script = ExtResource("6_entry")
+entry_id = &"confirm_summary"
+kind = &"text"
+label = "待出发行囊"
+value_text = "尚未生成行囊摘要"
+can_focus = false
+
+[node name="ConfirmGoEntry" type="Node" parent="MenuController/MenuPages/ConfirmPage"]
+script = ExtResource("6_entry")
+entry_id = &"confirm_go"
+label = "确认出发"
+value_text = "提交并查看出发凭证"
+
+[node name="BackEditEntry" type="Node" parent="MenuController/MenuPages/ConfirmPage"]
+script = ExtResource("6_entry")
+entry_id = &"back_edit"
+label = "返回修改"
+value_text = "保留当前行囊"
+
+[node name="CancelTripEntry" type="Node" parent="MenuController/MenuPages/ConfirmPage"]
+script = ExtResource("6_entry")
+entry_id = &"cancel_trip"
+label = "取消本次整理"
+value_text = "放弃提交"
+
+[node name="ResultPage" type="Node" parent="MenuController/MenuPages"]
+script = ExtResource("5_page")
+page_id = &"result"
+initial_focus_id = &"ticket_continue"
+reuse_session = false
+
+[node name="TicketSummaryEntry" type="Node" parent="MenuController/MenuPages/ResultPage"]
+script = ExtResource("6_entry")
+entry_id = &"ticket_summary"
+kind = &"text"
+label = "出发凭证"
+value_text = "已提交的行囊"
+can_focus = false
+
+[node name="TicketContinueEntry" type="Node" parent="MenuController/MenuPages/ResultPage"]
+script = ExtResource("6_entry")
+entry_id = &"ticket_continue"
+label = "带着行囊继续旅程"
+value_text = "返回行囊页"

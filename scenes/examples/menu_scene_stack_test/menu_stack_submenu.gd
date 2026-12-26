@@ -19,9 +19,31 @@ var _received_payload: Variant = null
 ## 显示会话载荷的小标签。
 @onready var _payload_label: Label = %PayloadLabel
 
+## 由场景树声明、在多个下方槽位之间切换的卡片容器。
+@onready var _center: CenterContainer = $Center
+
 
 func _ready() -> void:
 	_page.session_created.connect(_on_session_created)
+
+
+## 按共享栈深度把本层卡片对齐到场景树中预先声明的槽位。[br]
+## 根页深度为 1，第一、二、三个子菜单层依次使用左、中、右槽位。槽位位于根页内容下方，
+## 彼此不重叠，也不绘制遮罩。超过三个子菜单层的递归继续使用最右槽位。
+func place_at_stack_depth(p_depth: int) -> void:
+	var slot: Control = get_node_or_null(
+		"StackSlots/SlotDepth%d" % clampi(p_depth, 2, 4),
+	) as Control
+	if slot == null:
+		return
+	_center.anchor_left = slot.anchor_left
+	_center.anchor_top = slot.anchor_top
+	_center.anchor_right = slot.anchor_right
+	_center.anchor_bottom = slot.anchor_bottom
+	_center.offset_left = slot.offset_left
+	_center.offset_top = slot.offset_top
+	_center.offset_right = slot.offset_right
+	_center.offset_bottom = slot.offset_bottom
 
 
 ## 新会话创建后记录载荷并更新场景内标签。[br]

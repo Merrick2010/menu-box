@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>示例、演示与测试 · MenuBox 使用手册</title>
-<meta name="description" content="示例总入口、六个独立演示与三组旧示例分别看什么；怎么用编辑器运行和无头测试。">
+<meta name="description" content="示例总入口、七个独立演示与三组旧示例分别看什么；静态场景怎样在编辑器里改；怎么运行和无头测试。">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="../assets/manual.css">
 <script>document.documentElement.classList.add("js");</script>
@@ -86,7 +86,7 @@
   <h2 id="hub">从哪里开始看</h2>
   <p>示例都在项目的 <code>res://scenes/examples/</code> 下。总入口是：</p>
   <p><code>res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn</code></p>
-  <p>它按主题列出六个独立演示：输入与鼠标、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合业务。总入口里选一项会打开对应的场景；也可以直接在编辑器的文件系统里打开某个演示场景，按 <strong>F6</strong> 单独运行它，不必绕道总入口。运行项目默认进入的就是总入口。</p>
+  <p>它按主题列出七个独立演示：输入与鼠标、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合业务，以及内嵌子场景菜单。总入口里选一项会打开对应的场景；也可以直接在编辑器的文件系统里打开某个演示场景，按 <strong>F6</strong> 单独运行它，不必绕道总入口。运行项目默认进入的就是总入口；总入口里的七张入口卡也可以用方向键加回车或空格打开，或用数字键直接选择。</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>演示</th><th>场景路径（都在 <code>res://scenes/examples/</code> 下）</th><th>适合对照</th></tr></thead>
@@ -97,9 +97,12 @@
         <tr><td>皮肤与自定义视图</td><td><code>menu_skin_demo/menu_skin_demo.tscn</code></td><td>内置皮肤、自建 <code>MenuSkin</code> / <code>MenuEntryStyle</code>，继承基类的条目视图和预放、工厂、模板视图。</td></tr>
         <tr><td>多级嵌套与暂停策略</td><td><code>menu_nested_demo/menu_nested_demo.tscn</code></td><td>独立场景子菜单、FROZEN 与 INPUT_ONLY、返回数据、递归层、常驻层等层级行为。</td></tr>
         <tr><td>综合完整业务</td><td><code>menu_complete_demo/menu_complete_demo.tscn</code></td><td>把页面、动作、值、子菜单和皮肤串成一个连贯的小菜单，看它们怎样一起工作。</td></tr>
+        <tr><td>内嵌子场景菜单</td><td><code>menu_embedded_demo/menu_embedded_demo.tscn</code></td><td>用 PackedScene 和已有节点树两种来源提供内嵌界面；内层有自己的 MenuController 和多个页面，可确认、取消并把值带回外层。内嵌时外层菜单和兄弟选项保持可见、不压暗，返回后焦点回到入口。对照手册的<a href="views.html#embedded">内嵌子场景菜单</a>与<a href="submenus.html">独立场景子菜单</a>。</td></tr>
       </tbody>
     </table>
   </div>
+  <p>这些演示大多是“静态场景 + 交互脚本”：页面、条目、皮肤、控件和布局都直接写在各自的 <code>.tscn</code> 里，可以在编辑器的场景树和检查器里查看或调整；脚本主要负责装配控制器、绑定信号、保存状态和返回页面。原生视图等由展示器在运行期按条目创建的控件仍会动态生成，这不是界面没写进场景。内嵌演示里的 <code>embedded_config</code>、<code>embedded_source</code>、<code>override_recreate_on_enter</code> 等也都在场景检查器里能看到。</p>
+  <p>关于返回时的背景：普通场景子菜单的 <code>parent_dim_opacity</code> 默认是 <code>0.0</code>，内嵌配置的 <code>dim_outer</code> 也默认是 <code>0.0</code>。手册演示让父菜单一直看得见，不靠暗化或隐藏来“进入”子菜单；只有你明确想要模态遮罩时才显式设成大于零的值。</p>
   <div class="note warm">
     <p><strong>没有音频资源。</strong>插件只提供 <code>MenuSound</code> 资源和播放规则，不附带任何音频文件。原生控件演示里的提示音需要项目自备 <code>.wav</code> 并自己装配；没装配时静音是正常现象，不是插件坏了。装配方法见<a href="native.html#sound">提示音</a>。</p>
   </div>
@@ -117,7 +120,7 @@
 
 <section >
   <h2 id="run">运行和调试</h2>
-  <p>在编辑器里打开一个示例场景，按 <strong>F6</strong> 运行当前场景。要运行项目本身，直接按 F5；主场景是上面说的总入口。如果焦点不在菜单上，先点一下游戏窗口。默认没有开启菜单鼠标，键盘操作用箭头键加回车；具体绑了哪些键，打开示例的 <code>MenuInputRouter</code> 在检查器里看，或者读场景里对应控制器的脚本。</p>
+  <p>在编辑器里打开一个示例场景，按 <strong>F6</strong> 运行当前场景。要运行项目本身，直接按 F5；主场景是上面说的总入口。如果焦点不在菜单上，先让游戏窗口获得焦点。插件的菜单鼠标默认关闭，键盘操作用方向键加回车；输入与鼠标、原生控件、综合业务等演示提供切换键来观察开关前后，内嵌演示为了直接体验内嵌界面与标签点击而显式开启了外层鼠标。具体以场景里的 <code>MenuInputRouter.mouse_input_enabled</code> 和脚本说明为准，在检查器里可以查看。</p>
   <p>看行为时有两类信息最有帮助：一是在控制器脚本里临时 <code>print()</code> 栈深度、焦点和 <code>MenuResult</code>；二是连接栈的信号。比如在任意脚本里加 <code>controller.stack.action_rejected.connect(func(id, reason): print(id, " 被拒：", reason))</code>，就能看到某个操作为什么没生效。常见原因见<a href="troubleshooting.html">排查问题</a>。</p>
 </section>
 

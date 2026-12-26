@@ -210,20 +210,96 @@ func test_spin_box_value_and_focus() -> void:
 	await _unmount_view(view)
 
 
-## 进度条展示数值但不接收焦点或提交编辑。
-func test_progress_bar_is_read_only() -> void:
+## 进度条获得焦点后用方向键、翻页键、首尾键按步长调值并写回状态。
+func test_progress_bar_keyboard_edits_value() -> void:
 	var view: MenuEntryViewNative = await _mount_view(&"progress_bar", 66.0, "进度")
 	var native: ProgressBar = view.get_native_control() as ProgressBar
 	expect_true(native != null, "进度应创建真实 ProgressBar")
 	expect_eq(view.get_native_value(), 66.0, "进度值来自状态")
-	expect_eq(native.focus_mode, Control.FOCUS_NONE, "进度条不进入焦点链")
+	expect_eq(native.focus_mode, Control.FOCUS_ALL, "进度条可以进入菜单焦点")
+	var observed: Array = []
+	view.native_value_changed.connect(
+		func(p_value: Variant) -> void: observed.append(p_value)
+	)
 	view.set_focused(true)
 	await _wait_frames(3)
-	expect_false(view.has_native_focus(), "展示控件不能持有键盘焦点")
+	expect_true(view.has_native_focus(), "进度条作为原生控件持有焦点")
+	await _press_key(KEY_RIGHT)
+	expect_eq(native.value, 67.0, "右方向键按步长加一")
+	expect_eq(observed.back(), 67.0, "键盘调值写回状态")
+	await _press_key(KEY_DOWN)
+	expect_eq(native.value, 66.0, "下方向键按步长减一")
+	await _press_key(KEY_PAGEUP)
+	expect_eq(native.value, 76.0, "上翻页按十个步长调值")
+	await _press_key(KEY_END)
+	expect_eq(native.value, 100.0, "End 直达最大值")
+	var observed_count: int = observed.size()
+	await _press_key(KEY_RIGHT)
+	expect_eq(native.value, 100.0, "最大值处不越界")
+	expect_eq(observed.size(), observed_count, "到达边界不重复发出值变化")
+	await _press_key(KEY_HOME)
+	expect_eq(native.value, 0.0, "Home 直达最小值")
+	await _press_key(KEY_PAGEDOWN)
+	expect_eq(native.value, 0.0, "最小值处不越界")
 	var state: MenuEntryState = _make_state(&"progress_bar", 80.0, "进度")
+	observed_count = observed.size()
 	view.apply_state(state)
-	expect_eq(view.get_native_value(), 80.0, "外部状态更新进度")
+	expect_eq(view.get_native_value(), 80.0, "外部状态仍可更新进度")
+	expect_eq(observed.size(), observed_count, "外部状态写回不误报用户编辑")
+	view.set_focused(false)
+	await _wait_frames(2)
+	state.is_enabled = false
+	view.apply_state(state)
+	view.set_focused(true)
+	await _wait_frames(2)
+	await _press_key(KEY_RIGHT)
+	expect_eq(native.value, 80.0, "禁用条目持有焦点也不能被键盘改值")
 	await _unmount_view(view)
+
+
+## 进度条可点击、拖动、滚轮调值，关闭指针和禁用时不改值。
+func test_progress_bar_pointer_edits_value() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var original_root_size: Vector2i = tree.root.size
+	tree.root.size = Vector2i(1280, 960)
+	var view: MenuEntryViewNative = await _mount_view(&"progress_bar", 50.0, "进度")
+	var native: ProgressBar = view.get_native_control() as ProgressBar
+	view.set_pointer_input_enabled(true)
+	expect_eq(native.mouse_filter, Control.MOUSE_FILTER_STOP, "开启指针后恢复进度条可点击过滤器")
+	view.set_focused(true)
+	await _wait_frames(3)
+	var rect: Rect2 = native.get_global_rect()
+	expect_true(rect.size.x > 20.0, "进度条拥有足够宽的可见轨道")
+	var quarter: Vector2 = Vector2(rect.position.x + rect.size.x * 0.25, rect.get_center().y)
+	await _move_pointer_to(quarter)
+	await _click_window_point(quarter)
+	expect_true(absf(native.value - 25.0) < 0.01, "左键点击四分之一轨道跳到该值")
+	var three_quarters: Vector2 = Vector2(
+		rect.position.x + rect.size.x * 0.75,
+		rect.get_center().y
+	)
+	await _drag_window_points(quarter, three_quarters)
+	expect_true(absf(native.value - 75.0) < 0.01, "按住左键拖动进度条跟随指针")
+	var wheel: InputEventMouseButton = InputEventMouseButton.new()
+	wheel.position = three_quarters
+	wheel.global_position = three_quarters
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	(Engine.get_main_loop() as SceneTree).root.push_input(wheel)
+	await _wait_frames(2)
+	expect_eq(native.value, 76.0, "滚轮按步长调值")
+	var state: MenuEntryState = _make_state(&"progress_bar", 50.0, "进度")
+	state.is_enabled = false
+	view.apply_state(state)
+	await _click_window_point(quarter)
+	expect_eq(native.value, 50.0, "禁用条目不响应鼠标")
+	state.is_enabled = true
+	view.apply_state(state)
+	view.set_pointer_input_enabled(false)
+	await _click_window_point(quarter)
+	expect_eq(native.value, 50.0, "菜单关闭鼠标输入后不响应点击")
+	await _unmount_view(view)
+	tree.root.size = original_root_size
 
 
 ## 单行输入同步文本，取消键交还焦点并播放取消音。
@@ -576,6 +652,35 @@ func _click_window_point(p_window_point: Vector2) -> void:
 	tree.root.push_input(down)
 	await _wait_frames(2)
 	var up: InputEventMouseButton = down.duplicate() as InputEventMouseButton
+	up.pressed = false
+	up.button_mask = 0
+	tree.root.push_input(up)
+	await _wait_frames(2)
+
+
+## 在根窗口按住左键从起点拖到终点，检验进度条持续跟随指针。
+func _drag_window_points(p_from: Vector2, p_to: Vector2) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var down: InputEventMouseButton = InputEventMouseButton.new()
+	down.position = p_from
+	down.global_position = p_from
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.button_mask = MOUSE_BUTTON_MASK_LEFT
+	tree.root.push_input(down)
+	await _wait_frames(2)
+	for index: int in range(1, 5):
+		var point: Vector2 = p_from.lerp(p_to, float(index) / 4.0)
+		var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+		motion.position = point
+		motion.global_position = point
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.relative = (p_to - p_from) / 4.0
+		tree.root.push_input(motion)
+		await _wait_frames(1)
+	var up: InputEventMouseButton = down.duplicate() as InputEventMouseButton
+	up.position = p_to
+	up.global_position = p_to
 	up.pressed = false
 	up.button_mask = 0
 	tree.root.push_input(up)
