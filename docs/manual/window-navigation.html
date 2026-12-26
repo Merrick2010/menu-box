@@ -84,7 +84,7 @@
 
 <section >
   <h2 id="preset">先选预设：不用先记住策略类</h2>
-  <p>大多数菜单只要在 <code>MenuPage</code> 的检查器里设置 <code>navigation_preset</code>。它接受一个 <code>MenuNavigationPreset</code> 资源：你选择“怎么走”，再填几个常用数字，插件会在创建会话时生成对应的策略。随插件提供的预设放在 <code>res://addons/menu_box/resources/navigation_presets/</code>，在检查器的资源菜单里按名称选择即可。</p>
+  <p>大多数菜单只要在 <code>MenuPage</code> 的检查器里设置 <code>navigation_preset</code>。它接受一个 <code>MenuNavigationPreset</code> 资源：你选择“怎么走”，再填几个常用数字，插件会在创建会话时生成对应的策略。随插件提供的预设放在 <code>res://addons/menu_box/resources/navigations/navigation_presets/</code>，在检查器的资源菜单里按名称选择即可。</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>想要的体验</th><th>直接选这个预设</th><th>还要调什么</th></tr></thead>
@@ -109,14 +109,14 @@
 (page.get_node("Down") as MenuEntry).position = Vector2(0, 1)
 (page.get_node("Left") as MenuEntry).position = Vector2(-1, 0)
 page.navigation_preset = preload(
-    "res://addons/menu_box/resources/navigation_presets/free_space.tres"
+    "res://addons/menu_box/resources/navigations/navigation_presets/free_space.tres"
 )</code></pre>
   </figure>
   <figure class="code">
     <figcaption>给页面指定随插件提供的预设</figcaption>
 <pre><code># 也可以在检查器的 MenuPage → Navigation Preset 里直接选。
 var preset: MenuNavigationPreset = preload(
-    "res://addons/menu_box/resources/navigation_presets/scrolling_grid.tres"
+    "res://addons/menu_box/resources/navigations/navigation_presets/scrolling_grid.tres"
 )
 controller.get_page(&amp;"skills").navigation_preset = preset</code></pre>
   </figure>

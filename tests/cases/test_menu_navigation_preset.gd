@@ -100,7 +100,7 @@ func test_common_options_map_to_policy_without_sharing_state() -> void:
 
 ## 随附预设可以直接加载，且每种模式都带有开箱可用的示例值。
 func test_shipped_presets_load_with_expected_modes_and_values() -> void:
-	var base_path: String = "res://addons/menu_box/resources/navigation_presets/"
+	var base_path: String = "res://addons/menu_box/resources/navigations/navigation_presets/"
 	var expected_modes: Dictionary[String, MenuNavigationPreset.Mode] = {
 		"auto_layout": MenuNavigationPreset.Mode.AUTO,
 		"vertical_list": MenuNavigationPreset.Mode.LINEAR,

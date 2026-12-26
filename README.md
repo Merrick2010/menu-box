@@ -160,7 +160,7 @@ func _ready() -> void:
 
 ## 其他功能
 
-- **导航预设（推荐）**：在 `MenuPage.navigation_preset` 选择 `MenuNavigationPreset`。随插件提供的中文命名预设（`addons/menu_box/resources/navigation_presets/`）覆盖自动布局、横/竖列表、网格、自由空间、一维/二维分页、一维/二维居中滚动。日常使用只需选预设、按需改每屏数量或二维行列数，不必先记住策略类；详见[先选预设](docs/manual/window-navigation.html#preset)。
+- **导航预设（推荐）**：在 `MenuPage.navigation_preset` 选择 `MenuNavigationPreset`。随插件提供的中文命名预设（`addons/menu_box/resources/navigations/navigation_presets/`）覆盖自动布局、横/竖列表、网格、自由空间、一维/二维分页、一维/二维居中滚动。日常使用只需选预设、按需改每屏数量或二维行列数，不必先记住策略类；详见[先选预设](docs/manual/window-navigation.html#preset)。
 - **二维分页与摄像机滚动**：预设或 `WindowNavigationPolicy` 的 `viewport_rows`、`viewport_columns` 同时大于 0 就启用二维显示区。Paged 越过显示区边界进入相邻区块并保持相对位置，区域外不回绕；Scrolling 的奇偶行列中点分别取居中、左中/上中，焦点越过中点后逐行或逐列滚动，到首尾解除固定。两种窗口都按完整原始网格响应方向键，溢出部分不显示。直接写策略类时，`LayoutNavigationPolicy` 按实际布局响应方向键；`LinearNavigationPolicy` 用于单行/单列，`GridNavigationPolicy` 按逻辑坐标排网格，`SpatialNavigationPolicy` 用于自由布局。高级自定义可从「自定义导航策略」模板开始。
 - **自定义条目视图**：可以继承 `MenuEntryView` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。

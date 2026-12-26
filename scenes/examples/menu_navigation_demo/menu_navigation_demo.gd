@@ -42,12 +42,12 @@ const MODE_SCROLLING_GRID: StringName = &"scrolling_grid"
 
 ## 随插件提供的两行三列分页预设，只读取，不修改共享资源。
 const PAGED_GRID_PRESET: MenuNavigationPreset = preload(
-	"res://addons/menu_box/resources/navigation_presets/paged_grid.tres"
+	"res://addons/menu_box/resources/navigations/navigation_presets/paged_grid.tres"
 )
 
 ## 随插件提供的两行三列居中滚动预设，只读取，不修改共享资源。
 const SCROLLING_GRID_PRESET: MenuNavigationPreset = preload(
-	"res://addons/menu_box/resources/navigation_presets/scrolling_grid.tres"
+	"res://addons/menu_box/resources/navigations/navigation_presets/scrolling_grid.tres"
 )
 
 ## 标签与数字键对应的策略顺序。

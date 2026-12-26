@@ -594,7 +594,7 @@ extends Resource
 <section >
   <h2 id="navigation">导航策略</h2>
   <h3 id="api-policy">NavigationPolicy <span class="api-kind">Resource</span></h3>
-  <figure class="code"><figcaption>addons/menu_box/resources/navigation_policies/navigation_policy.gd</figcaption>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigations/navigation_policies/navigation_policy.gd</figcaption>
 <pre><code>class_name NavigationPolicy
 extends Resource
 
@@ -610,7 +610,7 @@ func is_valid_move(state: MenuState, from_entry: MenuEntryState, direction: Vect
   <p>没有新增导出字段。按展示器实际摆放的视图矩形导航：横排左右、纵排上下，网格按实际行列，支持 <code>wrap_navigation</code> 回绕与 <code>can_focus_disabled</code>。页面 <code>navigation_policy</code> 为空时就是它在工作；条目还没有 <code>view_rect</code> 时退回条目顺序的纵向导航。</p>
 
   <h3 id="api-linear">LinearNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
-  <figure class="code"><figcaption>addons/menu_box/resources/linear_navigation_policies/linear_navigation_policy.gd</figcaption>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd</figcaption>
 <pre><code>class_name LinearNavigationPolicy
 extends NavigationPolicy
 
@@ -620,7 +620,7 @@ enum LayoutAxis { HORIZONTAL, VERTICAL }
 @export var wrap_navigation: bool = true</code></pre></figure>
 
   <h3 id="api-grid">GridNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
-  <figure class="code"><figcaption>addons/menu_box/resources/grid_navigation_policies/grid_navigation_policy.gd</figcaption>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigations/grid_navigation_policies/grid_navigation_policy.gd</figcaption>
 <pre><code>class_name GridNavigationPolicy
 extends NavigationPolicy
 
@@ -629,7 +629,7 @@ extends NavigationPolicy
   <p>条目未展示（没有有效 <code>view_rect</code>）时用逻辑 <code>position</code>：横向只在 <code>y</code> 差不超过 <code>alignment_tolerance</code> 的行里找，纵向只在 <code>x</code> 差不超过容差的列里找。带位置的网格菜单需要给每个条目填 <code>position</code>。</p>
 
   <h3 id="api-spatial">SpatialNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
-  <figure class="code"><figcaption>addons/menu_box/resources/spatial_navigation_policies/spatial_navigation_policy.gd</figcaption>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigations/spatial_navigation_policies/spatial_navigation_policy.gd</figcaption>
 <pre><code>class_name SpatialNavigationPolicy
 extends NavigationPolicy
 
@@ -638,8 +638,8 @@ extends NavigationPolicy
   <p>始终使用逻辑 <code>position</code>，只考虑方向点积为正的候选，评分是前进距离加横向偏差乘 <code>cross_penalty</code>，取最小；没有候选时不动，不回绕。</p>
 
   <h3 id="api-preset">MenuNavigationPreset <span class="api-kind">Resource</span></h3>
-  <p>可赋给 <code>MenuPage.navigation_preset</code> 的预设资源，源码是 <code>addons/menu_box/resources/navigation_presets/menu_navigation_preset.gd</code>，不在窗口策略目录里。<code>create_policy()</code> 每次返回独立策略；页面同时有非空预设和策略时使用预设，页面字段只在新会话创建时读取。</p>
-  <figure class="code"><figcaption>addons/menu_box/resources/navigation_presets/menu_navigation_preset.gd</figcaption>
+  <p>可赋给 <code>MenuPage.navigation_preset</code> 的预设资源，源码是 <code>addons/menu_box/resources/navigations/navigation_presets/menu_navigation_preset.gd</code>，不在窗口策略目录里。<code>create_policy()</code> 每次返回独立策略；页面同时有非空预设和策略时使用预设，页面字段只在新会话创建时读取。</p>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigations/navigation_presets/menu_navigation_preset.gd</figcaption>
 <pre><code>class_name MenuNavigationPreset
 extends Resource
 
@@ -670,7 +670,7 @@ func create_policy() -&gt; NavigationPolicy</code></pre></figure>
     </table>
   </div>
   <p><code>list_direction</code> 只用于 <code>LINEAR</code>；<code>wrap_navigation</code> 只用于 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>。二维只在 <code>viewport_rows</code> 与 <code>viewport_columns</code> 同时大于 0 时启用；任一不大于 0 时，生成的策略把两者归零并按 <code>page_size</code> 的一维窗口运行。启用二维后 <code>page_size</code> 不决定可见数量。</p>
-  <p>九份随附预设都在 <code>addons/menu_box/resources/navigation_presets/</code>。下表列出资源文件实际保存的关键字段，其余取上面的默认值：</p>
+  <p>九份随附预设都在 <code>addons/menu_box/resources/navigations/navigation_presets/</code>。下表列出资源文件实际保存的关键字段，其余取上面的默认值：</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>预设资源</th><th>实际配置</th><th>得到的导航</th></tr></thead>
@@ -689,7 +689,7 @@ func create_policy() -&gt; NavigationPolicy</code></pre></figure>
   </div>
 
   <h3 id="api-window">WindowNavigationPolicy 及其子类</h3>
-  <figure class="code"><figcaption>addons/menu_box/resources/window_navigation_policies/</figcaption>
+  <figure class="code"><figcaption>addons/menu_box/resources/navigations/window_navigation_policies/</figcaption>
 <pre><code>class_name WindowNavigationPolicy
 extends NavigationPolicy
 
@@ -806,9 +806,9 @@ static func create_from_factory(page_id: StringName, factory: Callable,
         <tr><td><code>refcounted/core/menu_context.gd</code></td><td><code>MenuContext</code></td></tr>
         <tr><td><code>refcounted/core/menu_intent.gd</code>、<code>menu_result.gd</code></td><td><code>MenuIntent</code>、<code>MenuResult</code></td></tr>
         <tr><td><code>refcounted/views/menu_entry_view_state.gd</code></td><td>传给视图的快照 <code>MenuEntryViewState</code></td></tr>
-        <tr><td><code>resources/navigation_policies/navigation_policy.gd</code></td><td>导航策略基类</td></tr>
-        <tr><td><code>resources/layout_navigation_policies/</code>、<code>linear_navigation_policies/</code>、<code>grid_navigation_policies/</code>、<code>spatial_navigation_policies/</code></td><td>四种方向策略</td></tr>
-        <tr><td><code>resources/window_navigation_policies/window_navigation_policy.gd</code></td><td>分页/滚动窗口策略基类，同目录还有 <code>paged_navigation_policy.gd</code>、<code>scrolling_navigation_policy.gd</code></td></tr>
+        <tr><td><code>resources/navigations/navigation_policies/navigation_policy.gd</code></td><td>导航策略基类</td></tr>
+        <tr><td><code>resources/navigations/layout_navigation_policies/</code>、<code>linear_navigation_policies/</code>、<code>grid_navigation_policies/</code>、<code>spatial_navigation_policies/</code></td><td>四种方向策略</td></tr>
+        <tr><td><code>resources/navigations/window_navigation_policies/window_navigation_policy.gd</code></td><td>分页/滚动窗口策略基类，同目录还有 <code>paged_navigation_policy.gd</code>、<code>scrolling_navigation_policy.gd</code></td></tr>
         <tr><td><code>resources/menu_entry_styles/menu_entry_style.gd</code></td><td><code>MenuEntryStyle</code></td></tr>
         <tr><td><code>resources/menu_skins/menu_skin.gd</code>、<code>blue.tres</code>、<code>deltarune.tres</code></td><td>皮肤类型与两个内置皮肤</td></tr>
         <tr><td><code>resources/menu_sounds/menu_sound.gd</code></td><td><code>MenuSound</code> 类型，自带目录里没有音频文件</td></tr>
