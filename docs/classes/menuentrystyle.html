@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="menupage.html"><span>MenuPage</span></a></li>
 <li><a href="menuentry.html"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="menustate.html"><span>MenuState</span></a></li>
 <li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
 <li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -114,7 +116,7 @@
 <p>条目视图的外观参数资源。</p>
 <p>内置与自定义视图均可使用这些参数。未匹配到皮肤时，内置通用视图保留中性灰后备外观，字段零值不额外限制或绘制。尺寸、间距、字体、颜色、各状态样式与反馈音均可通过资源配置。</p>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">32 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">33 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-minimum_size"><code>minimum_size</code></a>
 <a href="#property-padding_left"><code>padding_left</code></a>
@@ -148,6 +150,7 @@
 <a href="#property-focused_panel"><code>focused_panel</code></a>
 <a href="#property-disabled_panel"><code>disabled_panel</code></a>
 <a href="#property-sound"><code>sound</code></a>
+<a href="#property-disabled_modulate"><code>disabled_modulate</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-minimum_size">
   <h3 id="property-minimum_size"><code>minimum_size</code><span class="api-kind">属性 minimum_size · 导出</span></h3>
@@ -355,6 +358,13 @@
 <pre><code>@export var sound: MenuSound = null</code></pre></figure>
 <p>条目操作提示音。<br>
 设为 null 时不播放声音，可分配自建的 <a href="menusound.html">MenuSound</a> 资源。</p>
+</section>
+<section class="class-member" aria-labelledby="property-disabled_modulate">
+  <h3 id="property-disabled_modulate"><code>disabled_modulate</code><span class="api-kind">属性 disabled_modulate · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var disabled_modulate: Color = Color.WHITE</code></pre></figure>
+<p>条目禁用时叠加到子场景控件上的乘法颜色。<br>
+默认纯白表示不变色。可设为低饱和度的灰色并降低透明度，得到通用的禁用外观。</p>
 </section>
 </section>
 <nav class="pager" aria-label="类翻页">

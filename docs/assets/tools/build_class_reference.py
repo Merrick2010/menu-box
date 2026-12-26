@@ -27,7 +27,7 @@ GROUPS = [
     ("components", "节点组件", [
         "MenuController", "MenuPage", "MenuEntry", "MenuInputRouter",
         "MenuSceneHost", "MenuPresenter", "MenuEntryView", "MenuEntryViewDefault",
-        "MenuEntryViewNative",
+        "MenuEntryViewNative", "MenuEntryViewEmbedded",
     ]),
     ("data", "数据与流程", [
         "MenuContext", "MenuState", "MenuEntryState", "MenuEntryViewState",
@@ -35,6 +35,7 @@ GROUPS = [
     ]),
     ("appearance", "外观与声音资源", [
         "MenuEntryStyle", "MenuSkin", "MenuSound", "MenuSceneRegistration",
+        "MenuEmbeddedConfig",
     ]),
     ("navigation", "导航策略与预设", [
         "NavigationPolicy", "GridNavigationPolicy", "LayoutNavigationPolicy",
@@ -414,7 +415,7 @@ def sidebar(classes: list[ClassInfo], prefix: str, current: str) -> str:
     html_parts.append(f'<li><a href="{link("api.html")}"{current_attr}><span class="nav-num">17</span><span>API 速查</span></a></li>')
     current_attr = ' aria-current="page"' if current == "classes" or current.startswith("class:") else ""
     html_parts.append(f'<li><a href="{link("classes.html")}"{current_attr}><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>')
-    html_parts.append('<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>')
+    html_parts.append('<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>')
     for info in classes:
         active = ' aria-current="page"' if current == "class:" + info.name else ""
         target = ("" if prefix == "../" and current.startswith("class:") else prefix + "classes/") + info.slug + ".html"
@@ -603,7 +604,7 @@ def render_overview(ordered: list[ClassInfo], classes: dict[str, ClassInfo]) -> 
     prefix = "../"
     parts: list[str] = []
     parts.append(header_html(prefix).format(
-        title="类参考总览", description="MenuBox 全部 30 个公开类的 Godot 风格参考，按职责分组，含属性、方法、信号与枚举的源码说明。",
+        title="类参考总览", description="MenuBox 全部 32 个公开类的 Godot 风格参考，按职责分组，含属性、方法、信号与枚举的源码说明。",
         page="classes"))
     parts.append('<div class="layout">')
     parts.append(sidebar(ordered, prefix, "classes"))
@@ -611,7 +612,7 @@ def render_overview(ordered: list[ClassInfo], classes: dict[str, ClassInfo]) -> 
     parts.append('''<header class="page-header">
 <p class="eyebrow">参考 · Godot 风格类参考</p>
 <h1>类参考总览</h1>
-<p class="lead">这 30 个公开类按职责分组。刚开始用，优先读「节点组件」里的入口类；只想知道某个参数或返回值，搜索类名或成员名即可。每个类都有继承关系、用途、属性、方法、信号和枚举，说明与源码里的 <code>##</code> 注释保持一致。</p>
+<p class="lead">这 32 个公开类按职责分组。刚开始用，优先读「节点组件」里的入口类；只想知道某个参数或返回值，搜索类名或成员名即可。每个类都有继承关系、用途、属性、方法、信号和枚举，说明与源码里的 <code>##</code> 注释保持一致。</p>
 </header>
 <aside class="callout"><p><strong>怎么读：</strong>属性是可在检查器、资源或运行时设置的字段；方法是要调用的函数；信号是发生事件时发出的通知；枚举是可选的命名常量。标签「导出」表示 Godot 检查器会显示该属性。带下划线的内部实现不在公开参考中，基类留给子类覆写的 <code>_render_entry_view()</code> 是例外。</p></aside>
 <h2 id="guide">先看哪几个类</h2>
@@ -679,8 +680,8 @@ def patch_manual_navigation() -> None:
 def main() -> int:
     global classes_list
     classes_list = load_classes()
-    if len(classes_list) != 30:
-        raise ValueError(f"类参考应覆盖 30 个公开类，实际为 {len(classes_list)}")
+    if len(classes_list) != 32:
+        raise ValueError(f"类参考应覆盖 32 个公开类，实际为 {len(classes_list)}")
     classes = {item.name: item for item in classes_list}
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # 清理已经不再属于公开类的旧生成页，避免死链。

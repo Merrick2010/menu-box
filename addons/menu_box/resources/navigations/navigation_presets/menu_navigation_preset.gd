@@ -56,7 +56,7 @@ enum Mode {
 ## 到达列表或网格边缘后是否从另一端继续寻找。[br]
 ## 用于 [constant Mode.AUTO]、[constant Mode.LINEAR] 和 [constant Mode.GRID]。[br]
 ## 关闭后到边缘不再移动。PAGED、SCROLLING 使用自身的贴边规则，SPATIAL 不使用本项。
-@export var wrap_navigation: bool = true
+@export var wrap_navigation: bool = false
 
 ## 是否允许将禁用但可见、可聚焦的控件作为移动目标。[br]
 ## 禁用控件获得焦点后仍不能确认。本项对所有模式生效，默认关闭。

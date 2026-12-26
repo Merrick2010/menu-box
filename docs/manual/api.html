@@ -89,7 +89,7 @@
     <li><code>@export</code> 表示检查器里可设、也可在代码里赋值；<code>signal</code> 用 <code>.connect()</code> 连接。</li>
     <li>信号中的 <code>reason</code> 类型是 <code>MenuResult.RejectionReason</code>；页面 id 和条目 id 都是 <code>StringName</code>。</li>
     <li>带默认值的参数可以省略。<code>Variant = null</code> 表示接受任意类型，缺省为空。</li>
-    <li>想按类查看继承链、成员说明、枚举和常量，请从<a href="classes.html">类参考总览</a>进入 Godot 风格逐类手册：30 个公开类各占一页，路径为 <code>docs/classes/&lt;小写类名&gt;.html</code>，例如 <a href="../classes/menupage.html">MenuPage</a>、<a href="../classes/menunavigationpreset.html">MenuNavigationPreset</a>。下面这页只做分组速查。</li>
+    <li>想按类查看继承链、成员说明、枚举和常量，请从<a href="classes.html">类参考总览</a>进入 Godot 风格逐类手册：32 个公开类各占一页，路径为 <code>docs/classes/&lt;小写类名&gt;.html</code>，例如 <a href="../classes/menupage.html">MenuPage</a>、<a href="../classes/menunavigationpreset.html">MenuNavigationPreset</a>。下面这页只做分组速查。</li>
   </ul>
 </section>
 
@@ -607,7 +607,7 @@ func is_valid_move(state: MenuState, from_entry: MenuEntryState, direction: Vect
   <p>自定义策略时重写 <code>find_candidate()</code>，返回目标条目或 <code>null</code>；在开头用 <code>is_valid_move()</code> 做通用检查，用 <code>can_focus_entry()</code> 判断候选是否可选。新建资源可用编辑器脚本模板“自定义导航策略”。</p>
 
   <h3 id="api-layout">LayoutNavigationPolicy <span class="api-kind">GridNavigationPolicy</span></h3>
-  <p>没有新增导出字段。按展示器实际摆放的视图矩形导航：横排左右、纵排上下，网格按实际行列，支持 <code>wrap_navigation</code> 回绕与 <code>can_focus_disabled</code>。页面 <code>navigation_policy</code> 为空时就是它在工作；条目还没有 <code>view_rect</code> 时退回条目顺序的纵向导航。</p>
+  <p>没有新增导出字段。按展示器实际摆放的视图矩形导航：横排左右、纵排上下，网格按实际行列，支持 <code>wrap_navigation</code> 回绕与 <code>can_focus_disabled</code>。<code>wrap_navigation</code> 默认为 <code>false</code>，到边界即停；只有显式设为 <code>true</code> 才回绕。页面 <code>navigation_policy</code> 为空时就是它在工作；条目还没有 <code>view_rect</code> 时退回条目顺序的纵向导航。</p>
 
   <h3 id="api-linear">LinearNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
   <figure class="code"><figcaption>addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd</figcaption>
@@ -617,14 +617,14 @@ extends NavigationPolicy
 enum LayoutAxis { HORIZONTAL, VERTICAL }
 
 @export var layout_axis: LayoutAxis = LayoutAxis.VERTICAL
-@export var wrap_navigation: bool = true</code></pre></figure>
+@export var wrap_navigation: bool = false</code></pre></figure>
 
   <h3 id="api-grid">GridNavigationPolicy <span class="api-kind">NavigationPolicy</span></h3>
   <figure class="code"><figcaption>addons/menu_box/resources/navigations/grid_navigation_policies/grid_navigation_policy.gd</figcaption>
 <pre><code>class_name GridNavigationPolicy
 extends NavigationPolicy
 
-@export var wrap_navigation: bool = true
+@export var wrap_navigation: bool = false
 @export var alignment_tolerance: float = 1.0</code></pre></figure>
   <p>条目未展示（没有有效 <code>view_rect</code>）时用逻辑 <code>position</code>：横向只在 <code>y</code> 差不超过 <code>alignment_tolerance</code> 的行里找，纵向只在 <code>x</code> 差不超过容差的列里找。带位置的网格菜单需要给每个条目填 <code>position</code>。</p>
 
@@ -652,7 +652,7 @@ enum Mode { AUTO, LINEAR, GRID, SPATIAL, PAGED, SCROLLING }
 @export var list_direction: LinearNavigationPolicy.LayoutAxis = (
     LinearNavigationPolicy.LayoutAxis.VERTICAL
 )
-@export var wrap_navigation: bool = true
+@export var wrap_navigation: bool = false
 @export var can_focus_disabled: bool = false
 func create_policy() -&gt; NavigationPolicy</code></pre></figure>
   <p><code>Mode</code> 按声明顺序从 <code>0</code> 编号，脚本里建议写枚举名：</p>
@@ -669,16 +669,16 @@ func create_policy() -&gt; NavigationPolicy</code></pre></figure>
       </tbody>
     </table>
   </div>
-  <p><code>list_direction</code> 只用于 <code>LINEAR</code>；<code>wrap_navigation</code> 只用于 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>。二维只在 <code>viewport_rows</code> 与 <code>viewport_columns</code> 同时大于 0 时启用；任一不大于 0 时，生成的策略把两者归零并按 <code>page_size</code> 的一维窗口运行。启用二维后 <code>page_size</code> 不决定可见数量。</p>
+  <p><code>list_direction</code> 只用于 <code>LINEAR</code>；<code>wrap_navigation</code> 只用于 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>，默认 <code>false</code>，需要回绕时显式设为 <code>true</code>。二维只在 <code>viewport_rows</code> 与 <code>viewport_columns</code> 同时大于 0 时启用；任一不大于 0 时，生成的策略把两者归零并按 <code>page_size</code> 的一维窗口运行。启用二维后 <code>page_size</code> 不决定可见数量。</p>
   <p>九份随附预设都在 <code>addons/menu_box/resources/navigations/navigation_presets/</code>。下表列出资源文件实际保存的关键字段，其余取上面的默认值：</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>预设资源</th><th>实际配置</th><th>得到的导航</th></tr></thead>
       <tbody>
-        <tr><td><code>auto_layout.tres</code></td><td><code>mode = 0</code>（AUTO），<code>wrap_navigation = true</code></td><td>Layout，跟随实际布局；已开启回绕。</td></tr>
-        <tr><td><code>vertical_list.tres</code></td><td><code>mode = 1</code>（LINEAR），<code>list_direction = 1</code>（VERTICAL），<code>wrap_navigation = true</code></td><td>Linear，上下移动并回绕。</td></tr>
-        <tr><td><code>horizontal_list.tres</code></td><td><code>mode = 1</code>（LINEAR），<code>list_direction = 0</code>（HORIZONTAL），<code>wrap_navigation = true</code></td><td>Linear，左右移动并回绕。</td></tr>
-        <tr><td><code>wrapping_grid.tres</code></td><td><code>mode = 2</code>（GRID），<code>wrap_navigation = true</code></td><td>Grid，网格内回绕；已显示时仍以真实矩形为准，需先排好布局或填坐标。</td></tr>
+        <tr><td><code>auto_layout.tres</code></td><td><code>mode = 0</code>（AUTO），<code>wrap_navigation = false</code></td><td>Layout，跟随实际布局；默认不回绕。</td></tr>
+        <tr><td><code>vertical_list.tres</code></td><td><code>mode = 1</code>（LINEAR），<code>list_direction = 1</code>（VERTICAL），<code>wrap_navigation = false</code></td><td>Linear，上下移动，到两端停住。</td></tr>
+        <tr><td><code>horizontal_list.tres</code></td><td><code>mode = 1</code>（LINEAR），<code>list_direction = 0</code>（HORIZONTAL），<code>wrap_navigation = false</code></td><td>Linear，左右移动，到两端停住。</td></tr>
+        <tr><td><code>wrapping_grid.tres</code></td><td><code>mode = 2</code>（GRID），<code>wrap_navigation = true</code></td><td>Grid，网格内回绕；九份预设中只有它开启回绕。已显示时仍以真实矩形为准，需先排好布局或填坐标。</td></tr>
         <tr><td><code>free_space.tres</code></td><td><code>mode = 3</code>（SPATIAL）</td><td>Spatial，按逻辑 <code>position</code> 的锥形评分寻路；不提供坐标，也不使用回绕。</td></tr>
         <tr><td><code>paged_list.tres</code></td><td><code>mode = 4</code>（PAGED），<code>page_size = 5</code></td><td>一维 Paged，每页 5 条。</td></tr>
         <tr><td><code>paged_grid.tres</code></td><td><code>mode = 4</code>（PAGED），<code>viewport_rows = 2</code>，<code>viewport_columns = 3</code></td><td>二维 Paged，显示区两行三列，按区块切换；忽略 <code>page_size</code>。</td></tr>

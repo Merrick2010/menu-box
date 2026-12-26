@@ -58,6 +58,11 @@ signal session_created(session: MenuSession, payload: Variant)
 ## 要丢弃旧引用需调用 [method invalidate]。
 @export var reuse_session: bool = true
 
+## 本页所有内嵌菜单共用的默认配置。[br]
+## 条目的 [member MenuEntry.embedded_config] 中未指定的字段会继承这里的值，
+## 仍为空的字段再继承项目全局配置。每次收集条目时写入状态快照。
+@export var embedded_config: MenuEmbeddedConfig = null
+
 
 ## 启用复用时使用的缓存会话。[br]
 ## 仅在 [member reuse_session] 为 [code]true[/code] 且成功新建时写入。命中缓存不改变它，[br]
@@ -95,13 +100,16 @@ func create_session(_p_context: MenuContext, p_payload: Variant = null) -> MenuS
 	_collect_entries(self, entries, seen)
 	if not _is_collection_valid:
 		return null
+	for entry: MenuEntryState in entries:
+		if embedded_config != null and not entry.metadata.has(&"embedded_page_config"):
+			entry.metadata[&"embedded_page_config"] = embedded_config
 	var state: MenuState = MenuState.new(page_id, entries)
 	if state.entries.size() != entries.size() or state.page_id != page_id:
 		push_error("MenuPage '%s' 的条目声明无效。" % name)
 		return null
-	if not initial_focus_id.is_empty():
-		state.set_focus(initial_focus_id)
-	var session: MenuSession = MenuSession.new(state, _resolve_navigation_policy())
+	var policy: NavigationPolicy = _resolve_navigation_policy()
+	_apply_initial_focus(state, policy)
+	var session: MenuSession = MenuSession.new(state, policy)
 	if reuse_session:
 		_session = session
 	session_created.emit(session, p_payload)
@@ -126,9 +134,26 @@ func create_preview_session() -> MenuSession:
 	var state: MenuState = MenuState.new(preview_id, entries)
 	if state.entries.size() != entries.size():
 		return null
+	for entry: MenuEntryState in entries:
+		if embedded_config != null and not entry.metadata.has(&"embedded_page_config"):
+			entry.metadata[&"embedded_page_config"] = embedded_config
+	var policy: NavigationPolicy = _resolve_navigation_policy()
+	_apply_initial_focus(state, policy)
+	return MenuSession.new(state, policy)
+
+
+## 按生效策略应用显式初始焦点，或从首个可聚焦条目开始选择。[br]
+## [param p_state] 是刚创建的会话状态，尚未绑定到 [MenuSession]。[br]
+## [param p_policy] 是生效策略，可为 null，其 [member NavigationPolicy.can_focus_disabled]
+## 为 true 时，初始位置也允许落在可聚焦的禁用条目上。显式初始焦点无效时保留自动选择。[br]
+## 只修改 [param p_state] 的焦点标识，不发出通知。
+func _apply_initial_focus(p_state: MenuState, p_policy: NavigationPolicy) -> void:
+	var allow_disabled: bool = p_policy != null and p_policy.can_focus_disabled
 	if not initial_focus_id.is_empty():
-		state.set_focus(initial_focus_id)
-	return MenuSession.new(state, _resolve_navigation_policy())
+		p_state.set_focus(initial_focus_id, allow_disabled)
+	elif allow_disabled:
+		p_state.set_focus(&"")
+		p_state.ensure_valid_focus(-1, true)
 
 
 ## 读取页面声明，选出生效的导航策略。[br]

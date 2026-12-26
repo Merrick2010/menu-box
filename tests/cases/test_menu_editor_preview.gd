@@ -91,7 +91,7 @@ func _collect_menu_scripts(p_directory: String, p_paths: Array[String]) -> void:
 func test_all_menu_classes_are_tool_enabled() -> void:
 	var paths: Array[String] = []
 	_collect_menu_scripts("res://addons/menu_box", paths)
-	expect_eq(paths.size(), 33, "插件目录包含入口、全部菜单脚本与两份模板源码")
+	expect_eq(paths.size(), 35, "插件目录包含入口、全部菜单脚本与两份模板源码")
 	for path: String in paths:
 		var script: Script = load(path) as Script
 		expect_not_null(script, "菜单脚本可以加载：%s" % path)

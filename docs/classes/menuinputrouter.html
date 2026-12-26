@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="menupage.html"><span>MenuPage</span></a></li>
 <li><a href="menuentry.html"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="menustate.html"><span>MenuState</span></a></li>
 <li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
 <li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -294,10 +296,12 @@
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">
-<h2 id="methods">方法 <span class="class-count">4 项</span></h2>
+<h2 id="methods">方法 <span class="class-count">6 项</span></h2>
 <nav class="member-index" aria-label="本页方法快速跳转">
 <a href="#method-route_event"><code>route_event</code></a>
 <a href="#method-route_intent"><code>route_intent</code></a>
+<a href="#method-add_intent_interceptor"><code>add_intent_interceptor</code></a>
+<a href="#method-remove_intent_interceptor"><code>remove_intent_interceptor</code></a>
 <a href="#method-focus_entry"><code>focus_entry</code></a>
 <a href="#method-activate_entry"><code>activate_entry</code></a>
 </nav>
@@ -323,6 +327,23 @@
 先发出 <a href="menuinputrouter.html#signal-intent_generated"><code>intent_generated</code></a>，再在 <a href="menuinputrouter.html#property-stack"><code>stack</code></a> 非 null 时同步调用
 <a href="../classes/menustack.html#method-dispatch"><code>dispatch()</code></a>，再把最终结果交给 <a href="menuinputrouter.html#signal-intent_processed"><code>intent_processed</code></a>。<br>
 返回 <code>true</code> 表示路由器已接受本次入口。栈为空、返回 NONE 或被业务拒绝时仍为 true。</p>
+</section>
+<section class="class-member" aria-labelledby="method-add_intent_interceptor">
+  <h3 id="method-add_intent_interceptor"><code>add_intent_interceptor</code><span class="api-kind">方法 add_intent_interceptor</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func add_intent_interceptor(p_interceptor: Callable) -&gt; void:</code></pre></figure>
+<p>注册优先于菜单栈的意图拦截器。<br>
+用于内嵌菜单在暂停外层时接管方向、确认与取消操作。回调返回 true 时消费本次意图。<br>
+<code>p_interceptor</code> 接收 MenuIntent 并返回 bool 的有效回调。<br>
+无效回调或已经注册的回调不重复加入，也不改变顺序。</p>
+</section>
+<section class="class-member" aria-labelledby="method-remove_intent_interceptor">
+  <h3 id="method-remove_intent_interceptor"><code>remove_intent_interceptor</code><span class="api-kind">方法 remove_intent_interceptor</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func remove_intent_interceptor(p_interceptor: Callable) -&gt; void:</code></pre></figure>
+<p>移除由 <a href="menuinputrouter.html#method-add_intent_interceptor"><code>add_intent_interceptor()</code></a> 注册的回调。<br>
+<code>p_interceptor</code> 要移除的回调。<br>
+回调存在时移除，否则不修改列表。</p>
 </section>
 <section class="class-member" aria-labelledby="method-focus_entry">
   <h3 id="method-focus_entry"><code>focus_entry</code><span class="api-kind">方法 focus_entry</span></h3>

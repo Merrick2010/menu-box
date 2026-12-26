@@ -123,15 +123,15 @@ controller.get_page(&amp;"root").navigation_policy = policy</code></pre>
     <li>横向排布的菜单，左右键找相邻项；纵向排布的，上下键找相邻项。<code>GridContainer</code> 按实际行列移动，最后一行不满时也能正确走到同列或同行，不会按条目编号斜着跳。</li>
     <li>移动的交叉轴上有重叠，就算同一行或同一列：横向移动时比较纵向中心是否落在对方范围内，纵向移动比较横向中心。宽高不同的控件也能对齐，不是只认等尺寸按钮。</li>
     <li>默认跳过禁用、隐藏和不可聚焦的条目，继续沿这个方向找。</li>
-    <li><code>wrap_navigation</code> 默认 <code>true</code>：前方没有候选时，从同一行或同一列的另一端接着找，扫描时照样跳过不可用条目。一圈都没有别的可选条目就停在原地，不会绕回自己。设为 <code>false</code> 到边即停。</li>
+    <li><code>wrap_navigation</code> 默认 <code>false</code>：到边界就停，不再从另一端绕回。需要回绕时显式设为 <code>true</code>：前方没有候选就继续从同一行或同一列的另一端找，扫描时照样跳过不可用条目；一圈都没有别的可选条目就停在原地，不会绕回自己。</li>
   </ul>
 
-  <p>比如一个普通的 <code>VBoxContainer</code> 里放四个条目，默认策略下：下键从第一项走到第二项，在最后一项再按下键会回到第一项。这通常不会让人困惑，但如果你希望列表底部“顶住”，就显式建一个 Layout 策略把回绕关掉：</p>
+  <p>比如一个普通的 <code>VBoxContainer</code> 里放四个条目，默认策略下：下键从第一项依次走到第四项，在最后一项再按下键会停在原地，不会跳回第一项。如果你确实希望列表首尾相接，显式建一个 Layout 策略把回绕打开：</p>
 
   <figure class="code-block">
-    <figcaption>默认布局，但不回绕</figcaption>
+    <figcaption>布局策略默认不回绕，需要时显式开启</figcaption>
 <pre><code>var layout := LayoutNavigationPolicy.new()
-layout.wrap_navigation = false
+layout.wrap_navigation = true
 controller.get_page(&amp;"root").navigation_policy = layout</code></pre>
   </figure>
 
@@ -144,11 +144,11 @@ controller.get_page(&amp;"root").navigation_policy = layout</code></pre>
   <ul class="plain">
     <li><code>layout_axis = LayoutAxis.VERTICAL</code>（默认）：只响应上、下。向上索引减，向下索引加。</li>
     <li><code>layout_axis = LayoutAxis.HORIZONTAL</code>：只响应左、右。向左索引减，向右索引加。</li>
-    <li><code>wrap_navigation</code> 默认 <code>true</code>，走到两端绕到另一端；<code>false</code> 到边界停。</li>
+    <li><code>wrap_navigation</code> 默认 <code>false</code>，走到两端就停；设为 <code>true</code> 才绕到另一端。</li>
   </ul>
 
   <figure class="code-block">
-    <figcaption>一排页签式的水平菜单</figcaption>
+    <figcaption>一排页签式的水平菜单，并显式开启回绕</figcaption>
 <pre><code>var horizontal := LinearNavigationPolicy.new()
 horizontal.layout_axis = LinearNavigationPolicy.LayoutAxis.HORIZONTAL
 horizontal.wrap_navigation = true
@@ -175,7 +175,7 @@ controller.get_page(&amp;"tabs").navigation_policy = horizontal</code></pre>
     </table>
   </div>
 
-  <p>在还没显示、条目还没有有效 <code>view_rect</code> 时，策略按坐标找：水平移动只看 y 差不超过 <code>alignment_tolerance</code>（默认 1.0）的条目，竖直移动只看 x 差不超过容差的条目；优先取按键方向上正向距离最近的可聚焦条目。默认回绕：该方向没有正向候选时，在同一行或同一列里取反向最远的位置绕回；<code>wrap_navigation = false</code> 就不绕。回绕同样跳过不可用条目，一圈只有自己可选时停在原地。与源坐标完全等距并不意味着“不选”：同一格里的条目前向位移为零，会被跳过；但位于前方的两个不同条目若有相同的前向距离，它们都是候选，策略只在严格更近时替换已选候选，所以保留页面声明顺序靠前的那一个。回绕候选同样同分保序。</p>
+  <p>在还没显示、条目还没有有效 <code>view_rect</code> 时，策略按坐标找：水平移动只看 y 差不超过 <code>alignment_tolerance</code>（默认 1.0）的条目，竖直移动只看 x 差不超过容差的条目；优先取按键方向上正向距离最近的可聚焦条目。默认不回绕：该方向没有正向候选就停在原地；只有显式设置 <code>wrap_navigation = true</code>，才会在同一行或同一列里取反向最远的位置绕回。回绕同样跳过不可用条目，一圈只有自己可选时停在原地。与源坐标完全等距并不意味着“不选”：同一格里的条目前向位移为零，会被跳过；但位于前方的两个不同条目若有相同的前向距离，它们都是候选，策略只在严格更近时替换已选候选，所以保留页面声明顺序靠前的那一个。回绕候选同样同分保序。</p>
 
   <p>例如同一行右侧的条目 <code>a</code> 和 <code>b</code> 前向距离相同，而 <code>a</code> 在页面里先声明，向右就选 <code>a</code>；没有正向候选时的回绕并列也取声明靠前者。界面显示以后换成比较实际矩形中心距离，但同距仍取声明序首项，不会改成“后声明的优先”或随机挑一个。</p>
 
@@ -184,7 +184,7 @@ controller.get_page(&amp;"tabs").navigation_policy = horizontal</code></pre>
   </div>
 
   <figure class="code-block">
-    <figcaption>设置坐标，并关闭网格回绕</figcaption>
+    <figcaption>设置坐标，并显式关闭网格回绕</figcaption>
 <pre><code>var slots := [
 	Vector2(0, 0), Vector2(1, 0), Vector2(2, 0),
 	Vector2(0, 1), Vector2(1, 1),
@@ -298,7 +298,7 @@ controller.get_page(&amp;"tabs").navigation_policy = wrap</code></pre>
       </thead>
       <tbody>
         <tr><td>方向键完全不移动，或只响应一个轴</td><td>Linear 只认 <code>layout_axis</code> 对应的两个方向；横排菜单要设 <code>HORIZONTAL</code>。确认路由器的方向键/动作已绑定，见<a href="input.html#router">输入章</a>。</td></tr>
-        <tr><td>走到列表尽头不绕回</td><td>Layout、Linear、Grid 的 <code>wrap_navigation</code> 被设成了 <code>false</code>；Spatial 和自定义策略本来就不保证回绕。</td></tr>
+        <tr><td>走到列表尽头不绕回</td><td>这是默认行为：Layout、Linear、Grid 的 <code>wrap_navigation</code> 初始为 <code>false</code>，到边界即停。想回绕请显式设为 <code>true</code>，并检查策略没有在之后被换回；Spatial 和自定义策略本来就不保证回绕。</td></tr>
         <tr><td>Grid 设了坐标但走错</td><td>界面已显示时优先用实际矩形，检查控件布局是否和坐标一致；坐标路径下检查 <code>alignment_tolerance</code>。同一格或前向位移为零的格子不参与；不同条目前向距离相同时取页面声明靠前者，回绕同分也保序。</td></tr>
         <tr><td>禁用的条目还能被选中</td><td>策略开了 <code>can_focus_disabled = true</code>。它只允许焦点停在禁用项上，确认仍会被<code>ENTRY_DISABLED</code>拒绝；想完全跳过就把条目的 <code>can_focus</code> 设为 <code>false</code> 或隐藏它。</td></tr>
         <tr><td>刚建好会话时焦点修复的位置和显示后不同</td><td>Layout 在尚无视图矩形时按条目顺序纵向退避，属预期；显示后按真实布局。</td></tr>

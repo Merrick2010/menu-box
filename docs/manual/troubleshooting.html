@@ -153,7 +153,7 @@
 <section >
   <h2 id="navigation">导航与翻页的困惑</h2>
   <ul>
-    <li><strong>禁用条目挡住了方向键。</strong>布局策略会沿方向跳过禁用、隐藏、不可聚焦的条目继续找。想回绕，把 <code>wrap_navigation</code> 设为 <code>true</code>（默认就是）；<code>false</code> 时到边界就停。</li>
+    <li><strong>禁用条目挡住了方向键。</strong>布局策略会沿方向跳过禁用、隐藏、不可聚焦的条目继续找。导航默认不回绕：<code>wrap_navigation</code> 初始为 <code>false</code>，所有预设中也只有 <code>wrapping_grid.tres</code> 开启；到边界就停是预期行为。确实想首尾相接时，再把对应策略或自己的预设显式设为 <code>true</code>。</li>
     <li><strong>禁用条目还能被焦点选中吗？</strong>默认不会参与导航。设置 <code>can_focus_disabled = true</code> 后，方向导航可以停在禁用条目上，确认时给出 <code>ENTRY_DISABLED</code> 并播放禁用提示音；想彻底跳过，把它的 <code>can_focus</code> 或 <code>is_visible</code> 设为 <code>false</code>。直接指向禁用条目的聚焦请求仍会被拒绝。</li>
     <li><strong>Linear 横着排，左右键却不动。</strong>Linear 默认轴是 <code>VERTICAL</code>，只响应上下。横排菜单要设成 <code>LayoutAxis.HORIZONTAL</code>。</li>
     <li><strong>显式 Grid 找不到邻居，或等距时选了另一项。</strong>条目未被展示时按逻辑 <code>position</code> 找，没有给 <code>position</code> 就都是 (0,0)，同格没有前向位移，走不动；已经展示且写了有效 <code>view_rect</code> 的优先按实际矩形的中心距离找。前方有两个不同条目与源距离相同，两个都是候选，取页面声明靠前的那个；回绕方向同距也取声明靠前者，别把声明顺序当作随意。</li>

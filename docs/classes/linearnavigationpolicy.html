@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="menupage.html"><span>MenuPage</span></a></li>
 <li><a href="menuentry.html"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="menustate.html"><span>MenuState</span></a></li>
 <li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
 <li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -148,7 +150,7 @@
 <section class="class-member" aria-labelledby="property-wrap_navigation">
   <h3 id="property-wrap_navigation"><code>wrap_navigation</code><span class="api-kind">属性 wrap_navigation · 导出</span></h3>
   <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
-<pre><code>@export var wrap_navigation: bool = true</code></pre></figure>
+<pre><code>@export var wrap_navigation: bool = false</code></pre></figure>
 <p>到达首尾后是否环回继续查找。<br>
 开启时用 <code>posmod</code> 将越界索引折回另一端，仍跳过起点自身。
 关闭时在首个越界索引处停止，前方没有候选即返回 null。</p>

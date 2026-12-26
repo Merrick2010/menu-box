@@ -27,7 +27,7 @@ enum LayoutAxis {
 ## 到达首尾后是否环回继续查找。[br]
 ## 开启时用 [code]posmod[/code] 将越界索引折回另一端，仍跳过起点自身。
 ## 关闭时在首个越界索引处停止，前方没有候选即返回 null。
-@export var wrap_navigation: bool = true
+@export var wrap_navigation: bool = false
 
 
 ## 沿 [param p_direction] 按列表索引顺序返回首个可聚焦条目。[br]

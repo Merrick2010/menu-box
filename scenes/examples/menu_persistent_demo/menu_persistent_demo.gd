@@ -234,6 +234,7 @@ func _build_base_layer() -> void:
 	_party_page.page_id = PAGE_PARTY
 	_party_page.initial_focus_id = HERO_ORDER[0]
 	_party_page.navigation_policy = LinearNavigationPolicy.new()
+	(_party_page.navigation_policy as LinearNavigationPolicy).wrap_navigation = true
 	_party_page.reuse_session = true
 	for index: int in range(HERO_ORDER.size()):
 		var hero_id: StringName = HERO_ORDER[index]
@@ -325,6 +326,7 @@ func _build_equipment_panel() -> void:
 	_equipment_page.page_id = PAGE_EQUIPMENT
 	_equipment_page.initial_focus_id = &"weapon"
 	_equipment_page.navigation_policy = LinearNavigationPolicy.new()
+	(_equipment_page.navigation_policy as LinearNavigationPolicy).wrap_navigation = true
 	_equipment_page.reuse_session = true
 	for row: Dictionary in HERO_EQUIPMENT[HERO_ORDER[0]]:
 		var entry: MenuEntry = MenuEntry.new()
@@ -652,6 +654,7 @@ func _build_upgrade_panel() -> Control:
 	page.page_id = PAGE_UPGRADE
 	page.initial_focus_id = &"upgrade_confirm"
 	page.navigation_policy = LinearNavigationPolicy.new()
+	(page.navigation_policy as LinearNavigationPolicy).wrap_navigation = true
 	page.reuse_session = false
 	var confirm_entry: MenuEntry = MenuEntry.new()
 	confirm_entry.entry_id = &"upgrade_confirm"

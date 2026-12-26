@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>类参考总览 · MenuBox 使用手册</title>
-<meta name="description" content="MenuBox 全部 30 个公开类的 Godot 风格参考，按职责分组，含属性、方法、信号与枚举的源码说明。">
+<meta name="description" content="MenuBox 全部 32 个公开类的 Godot 风格参考，按职责分组，含属性、方法、信号与枚举的源码说明。">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="../assets/manual.css">
 <script>document.documentElement.classList.add("js");</script>
@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="../classes/menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="../classes/menupage.html"><span>MenuPage</span></a></li>
 <li><a href="../classes/menuentry.html"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="../classes/menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="../classes/menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="../classes/menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="../classes/menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="../classes/menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="../classes/menustate.html"><span>MenuState</span></a></li>
 <li><a href="../classes/menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="../classes/menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="../classes/menusound.html"><span>MenuSound</span></a></li>
 <li><a href="../classes/menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="../classes/menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="../classes/navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="../classes/gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="../classes/layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -110,7 +112,7 @@
 <header class="page-header">
 <p class="eyebrow">参考 · Godot 风格类参考</p>
 <h1>类参考总览</h1>
-<p class="lead">这 30 个公开类按职责分组。刚开始用，优先读「节点组件」里的入口类；只想知道某个参数或返回值，搜索类名或成员名即可。每个类都有继承关系、用途、属性、方法、信号和枚举，说明与源码里的 <code>##</code> 注释保持一致。</p>
+<p class="lead">这 32 个公开类按职责分组。刚开始用，优先读「节点组件」里的入口类；只想知道某个参数或返回值，搜索类名或成员名即可。每个类都有继承关系、用途、属性、方法、信号和枚举，说明与源码里的 <code>##</code> 注释保持一致。</p>
 </header>
 <aside class="callout"><p><strong>怎么读：</strong>属性是可在检查器、资源或运行时设置的字段；方法是要调用的函数；信号是发生事件时发出的通知；枚举是可选的命名常量。标签「导出」表示 Godot 检查器会显示该属性。带下划线的内部实现不在公开参考中，基类留给子类覆写的 <code>_render_entry_view()</code> 是例外。</p></aside>
 <h2 id="guide">先看哪几个类</h2>
@@ -124,50 +126,52 @@
 </tbody></table></div>
 <p class="class-conventions"><strong>约定：</strong>信号与方法里的 <code>p_</code> 前缀只是 GDScript 参数命名习惯，不改变调用方式；资源属性的 <code>null</code> 通常表示「不覆盖，继续回退」。返回值写 <code>-> void</code> 的方法不返回值；写 <code>bool</code> 的修改方法通常返回是否真的改变了状态。默认值以各属性声明为准，资源预设会显式覆盖默认值。</p>
 <section class="class-catalog" aria-labelledby="components">
-<h2 id="components">节点组件 <span class="class-count">9 个类</span></h2>
+<h2 id="components">节点组件 <span class="class-count">10 个类</span></h2>
 <div class="class-cards">
 <article class="class-card"><p class="class-card-number">01</p><h3><a href="../classes/menucontroller.html">MenuController</a></h3><p>菜单装配与运行时入口。</p><p class="class-card-meta"><span>继承 Node</span><span>9 个属性</span><span>4 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">02</p><h3><a href="../classes/menupage.html">MenuPage</a></h3><p>场景中的菜单页面声明与会话工厂。</p><p class="class-card-meta"><span>继承 Node</span><span>5 个属性</span><span>4 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">03</p><h3><a href="../classes/menuentry.html">MenuEntry</a></h3><p>场景中的菜单条目声明节点。</p><p class="class-card-meta"><span>继承 Node</span><span>11 个属性</span><span>1 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">04</p><h3><a href="../classes/menuinputrouter.html">MenuInputRouter</a></h3><p>菜单输入路由器。</p><p class="class-card-meta"><span>继承 Node</span><span>15 个属性</span><span>4 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">02</p><h3><a href="../classes/menupage.html">MenuPage</a></h3><p>场景中的菜单页面声明与会话工厂。</p><p class="class-card-meta"><span>继承 Node</span><span>6 个属性</span><span>4 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">03</p><h3><a href="../classes/menuentry.html">MenuEntry</a></h3><p>场景中的菜单条目声明节点。</p><p class="class-card-meta"><span>继承 Node</span><span>13 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">04</p><h3><a href="../classes/menuinputrouter.html">MenuInputRouter</a></h3><p>菜单输入路由器。</p><p class="class-card-meta"><span>继承 Node</span><span>15 个属性</span><span>6 个方法</span></p></article>
 <article class="class-card"><p class="class-card-number">05</p><h3><a href="../classes/menuscenehost.html">MenuSceneHost</a></h3><p>场景式子菜单宿主。</p><p class="class-card-meta"><span>继承 Control</span><span>4 个属性</span><span>11 个方法</span></p></article>
 <article class="class-card"><p class="class-card-number">06</p><h3><a href="../classes/menupresenter.html">MenuPresenter</a></h3><p>菜单展示器。</p><p class="class-card-meta"><span>继承 Node</span><span>6 个属性</span><span>10 个方法</span></p></article>
 <article class="class-card"><p class="class-card-number">07</p><h3><a href="../classes/menuentryview.html">MenuEntryView</a></h3><p>自定义菜单条目视图基类。</p><p class="class-card-meta"><span>继承 PanelContainer</span><span>5 个属性</span><span>16 个方法</span></p></article>
 <article class="class-card"><p class="class-card-number">08</p><h3><a href="../classes/menuentryviewdefault.html">MenuEntryViewDefault</a></h3><p>内置的通用条目视图。</p><p class="class-card-meta"><span>继承 MenuEntryView</span><span>1 个属性</span><span>1 个方法</span></p></article>
 <article class="class-card"><p class="class-card-number">09</p><h3><a href="../classes/menuentryviewnative.html">MenuEntryViewNative</a></h3><p>承载原生输入控件的菜单条目视图。</p><p class="class-card-meta"><span>继承 MenuEntryView</span><span>0 个属性</span><span>5 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">10</p><h3><a href="../classes/menuentryviewembedded.html">MenuEntryViewEmbedded</a></h3><p>在菜单条目中承载真实 Control 子场景的通用视图。</p><p class="class-card-meta"><span>继承 MenuEntryView</span><span>0 个属性</span><span>4 个方法</span></p></article>
 </div></section>
 <section class="class-catalog" aria-labelledby="data">
 <h2 id="data">数据与流程 <span class="class-count">8 个类</span></h2>
 <div class="class-cards">
-<article class="class-card"><p class="class-card-number">10</p><h3><a href="../classes/menucontext.html">MenuContext</a></h3><p>菜单运行时的依赖与扩展注册中心。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>0 个属性</span><span>15 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">11</p><h3><a href="../classes/menustate.html">MenuState</a></h3><p>单个菜单页面的纯数据状态。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>3 个属性</span><span>10 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">12</p><h3><a href="../classes/menuentrystate.html">MenuEntryState</a></h3><p>菜单条目的运行时状态。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>10 个属性</span><span>0 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">13</p><h3><a href="../classes/menuentryviewstate.html">MenuEntryViewState</a></h3><p>条目视图的只读显示快照。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>12 个属性</span><span>0 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">14</p><h3><a href="../classes/menuintent.html">MenuIntent</a></h3><p>菜单意图的值对象。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>3 个属性</span><span>5 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">15</p><h3><a href="../classes/menuresult.html">MenuResult</a></h3><p>菜单会话处理意图后的结果。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>7 个属性</span><span>8 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">16</p><h3><a href="../classes/menusession.html">MenuSession</a></h3><p>单个菜单页面的会话控制器。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>2 个属性</span><span>13 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">17</p><h3><a href="../classes/menustack.html">MenuStack</a></h3><p>共享菜单会话栈。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>1 个属性</span><span>11 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">11</p><h3><a href="../classes/menucontext.html">MenuContext</a></h3><p>菜单运行时的依赖与扩展注册中心。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>0 个属性</span><span>15 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">12</p><h3><a href="../classes/menustate.html">MenuState</a></h3><p>单个菜单页面的纯数据状态。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>3 个属性</span><span>10 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">13</p><h3><a href="../classes/menuentrystate.html">MenuEntryState</a></h3><p>菜单条目的运行时状态。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>10 个属性</span><span>0 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">14</p><h3><a href="../classes/menuentryviewstate.html">MenuEntryViewState</a></h3><p>条目视图的只读显示快照。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>12 个属性</span><span>0 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">15</p><h3><a href="../classes/menuintent.html">MenuIntent</a></h3><p>菜单意图的值对象。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>3 个属性</span><span>5 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">16</p><h3><a href="../classes/menuresult.html">MenuResult</a></h3><p>菜单会话处理意图后的结果。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>7 个属性</span><span>8 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">17</p><h3><a href="../classes/menusession.html">MenuSession</a></h3><p>单个菜单页面的会话控制器。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>2 个属性</span><span>13 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">18</p><h3><a href="../classes/menustack.html">MenuStack</a></h3><p>共享菜单会话栈。</p><p class="class-card-meta"><span>继承 RefCounted</span><span>1 个属性</span><span>11 个方法</span></p></article>
 </div></section>
 <section class="class-catalog" aria-labelledby="appearance">
-<h2 id="appearance">外观与声音资源 <span class="class-count">4 个类</span></h2>
+<h2 id="appearance">外观与声音资源 <span class="class-count">5 个类</span></h2>
 <div class="class-cards">
-<article class="class-card"><p class="class-card-number">18</p><h3><a href="../classes/menuentrystyle.html">MenuEntryStyle</a></h3><p>条目视图的外观参数资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>32 个属性</span><span>0 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">19</p><h3><a href="../classes/menuskin.html">MenuSkin</a></h3><p>菜单外观配置资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>3 个属性</span><span>1 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">20</p><h3><a href="../classes/menusound.html">MenuSound</a></h3><p>菜单操作提示音资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>3 个属性</span><span>0 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">21</p><h3><a href="../classes/menusceneregistration.html">MenuSceneRegistration</a></h3><p>场景式子菜单的登记资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>6 个属性</span><span>3 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">19</p><h3><a href="../classes/menuentrystyle.html">MenuEntryStyle</a></h3><p>条目视图的外观参数资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>33 个属性</span><span>0 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">20</p><h3><a href="../classes/menuskin.html">MenuSkin</a></h3><p>菜单外观配置资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>3 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">21</p><h3><a href="../classes/menusound.html">MenuSound</a></h3><p>菜单操作提示音资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>3 个属性</span><span>0 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">22</p><h3><a href="../classes/menusceneregistration.html">MenuSceneRegistration</a></h3><p>场景式子菜单的登记资源。</p><p class="class-card-meta"><span>继承 Resource</span><span>6 个属性</span><span>3 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">23</p><h3><a href="../classes/menuembeddedconfig.html">MenuEmbeddedConfig</a></h3><p>内嵌菜单的外观与交互配置。</p><p class="class-card-meta"><span>继承 Resource</span><span>19 个属性</span><span>4 个方法</span></p></article>
 </div></section>
 <section class="class-catalog" aria-labelledby="navigation">
 <h2 id="navigation">导航策略与预设 <span class="class-count">9 个类</span></h2>
 <div class="class-cards">
-<article class="class-card"><p class="class-card-number">22</p><h3><a href="../classes/navigationpolicy.html">NavigationPolicy</a></h3><p>菜单导航策略基类。</p><p class="class-card-meta"><span>继承 Resource</span><span>1 个属性</span><span>4 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">23</p><h3><a href="../classes/gridnavigationpolicy.html">GridNavigationPolicy</a></h3><p>网格菜单导航策略。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>2 个属性</span><span>1 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">24</p><h3><a href="../classes/layoutnavigationpolicy.html">LayoutNavigationPolicy</a></h3><p>自动布局菜单导航策略。</p><p class="class-card-meta"><span>继承 GridNavigationPolicy</span><span>0 个属性</span><span>1 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">25</p><h3><a href="../classes/linearnavigationpolicy.html">LinearNavigationPolicy</a></h3><p>线性菜单导航策略。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>2 个属性</span><span>1 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">26</p><h3><a href="../classes/spatialnavigationpolicy.html">SpatialNavigationPolicy</a></h3><p>自由空间导航策略。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>2 个属性</span><span>1 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">27</p><h3><a href="../classes/windownavigationpolicy.html">WindowNavigationPolicy</a></h3><p>基于可见窗口的菜单导航策略基类。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>3 个属性</span><span>10 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">28</p><h3><a href="../classes/pagednavigationpolicy.html">PagedNavigationPolicy</a></h3><p>按键翻页的菜单导航策略。</p><p class="class-card-meta"><span>继承 WindowNavigationPolicy</span><span>0 个属性</span><span>6 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">29</p><h3><a href="../classes/scrollingnavigationpolicy.html">ScrollingNavigationPolicy</a></h3><p>焦点居中并连续滚动的菜单导航策略。</p><p class="class-card-meta"><span>继承 WindowNavigationPolicy</span><span>0 个属性</span><span>4 个方法</span></p></article>
-<article class="class-card"><p class="class-card-number">30</p><h3><a href="../classes/menunavigationpreset.html">MenuNavigationPreset</a></h3><p>可直接赋给 MenuPage 的菜单导航预设。</p><p class="class-card-meta"><span>继承 Resource</span><span>7 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">24</p><h3><a href="../classes/navigationpolicy.html">NavigationPolicy</a></h3><p>菜单导航策略基类。</p><p class="class-card-meta"><span>继承 Resource</span><span>1 个属性</span><span>4 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">25</p><h3><a href="../classes/gridnavigationpolicy.html">GridNavigationPolicy</a></h3><p>网格菜单导航策略。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>2 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">26</p><h3><a href="../classes/layoutnavigationpolicy.html">LayoutNavigationPolicy</a></h3><p>自动布局菜单导航策略。</p><p class="class-card-meta"><span>继承 GridNavigationPolicy</span><span>0 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">27</p><h3><a href="../classes/linearnavigationpolicy.html">LinearNavigationPolicy</a></h3><p>线性菜单导航策略。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>2 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">28</p><h3><a href="../classes/spatialnavigationpolicy.html">SpatialNavigationPolicy</a></h3><p>自由空间导航策略。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>2 个属性</span><span>1 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">29</p><h3><a href="../classes/windownavigationpolicy.html">WindowNavigationPolicy</a></h3><p>基于可见窗口的菜单导航策略基类。</p><p class="class-card-meta"><span>继承 NavigationPolicy</span><span>3 个属性</span><span>10 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">30</p><h3><a href="../classes/pagednavigationpolicy.html">PagedNavigationPolicy</a></h3><p>按键翻页的菜单导航策略。</p><p class="class-card-meta"><span>继承 WindowNavigationPolicy</span><span>0 个属性</span><span>6 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">31</p><h3><a href="../classes/scrollingnavigationpolicy.html">ScrollingNavigationPolicy</a></h3><p>焦点居中并连续滚动的菜单导航策略。</p><p class="class-card-meta"><span>继承 WindowNavigationPolicy</span><span>0 个属性</span><span>4 个方法</span></p></article>
+<article class="class-card"><p class="class-card-number">32</p><h3><a href="../classes/menunavigationpreset.html">MenuNavigationPreset</a></h3><p>可直接赋给 MenuPage 的菜单导航预设。</p><p class="class-card-meta"><span>继承 Resource</span><span>7 个属性</span><span>1 个方法</span></p></article>
 </div></section>
 <nav class="pager" aria-label="章节翻页"><a class="prev" href="../manual/api.html"><span class="dir-label">上一页</span><span class="title">API 速查</span></a></nav>
 </article>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>自定义条目视图 · MenuBox 使用手册</title>
-<meta name="description" content="MenuPresenter 怎样选视图；预放视图、entry_view_scene、工厂与全局模板；继承 MenuEntryView 或写鸭子视图，以及皮肤配合。">
+<meta name="description" content="MenuPresenter 怎样选视图；预放视图、entry_view_scene、工厂与全局模板；继承 MenuEntryView 或写鸭子视图；以及用 MenuEmbeddedConfig 把只含 Control 或自带 MenuController 的子场景内嵌成菜单条目。">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="../assets/manual.css">
 <script>document.documentElement.classList.add("js");</script>
@@ -79,29 +79,31 @@
 <header class="page-header">
   <p class="eyebrow">外观与视图 · 第 10 章</p>
   <h1>自定义条目视图</h1>
-  <p class="lead">皮肤能把通用条目改成你喜欢的样子；再往前一步，条目这一行本身画什么、怎么排，可以完全交给你自己的场景。展示器只负责挑视图、把条目状态送进去、告诉你何时聚焦何时禁用。</p>
+  <p class="lead">皮肤能把通用条目改成你喜欢的样子；再往前一步，条目这一行本身画什么、怎么排，可以完全交给你自己的场景。展示器只负责挑视图、把条目状态送进去、告诉你何时聚焦何时禁用。如果你已经有一个可交互的 <code>Control</code> 场景——比如音量滑块、设置小面板，甚至另一套小菜单——还可以直接把它<a href="#embedded">内嵌到一条选项里</a>，交给内置的 <code>MenuEntryViewEmbedded</code> 展示。</p>
 </header>
 
 <section >
   <h2 id="select">展示器怎样挑一个视图</h2>
-  <p>每次给一个条目生成视图，<code>MenuPresenter</code> 按固定顺序尝试下面五个来源，先成功的就用：</p>
+  <p>每次给一个条目生成视图，<code>MenuPresenter</code> 按固定顺序尝试下面六个来源，先成功的就用：</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>顺序</th><th>来源</th><th>范围</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>容器里已经放好的预放视图，<code>id</code> 和条目一致</td><td>单个条目，优先级最高</td></tr>
         <tr><td>2</td><td>条目的 <code>view_scene</code></td><td>单个条目</td></tr>
-        <tr><td>3</td><td><code>presenter.entry_view_factory</code> 返回的控件</td><td>按传入的条目决定，可用于按 <code>kind</code> 分流</td></tr>
-        <tr><td>4</td><td><code>presenter.entry_view_scene</code></td><td>整个展示器</td></tr>
-        <tr><td>5</td><td>内置的 <code>MenuEntryViewDefault</code></td><td>兜底</td></tr>
+        <tr><td>3</td><td>自动选择的内嵌视图 <code>MenuEntryViewEmbedded</code>：条目有有效的 <code>embedded_source</code>，或项目／页面／条目的内嵌配置提供了有效的 <code>scene</code></td><td>单个条目，通常由共享配置批量指定</td></tr>
+        <tr><td>4</td><td><code>presenter.entry_view_factory</code> 返回的控件</td><td>按传入的条目决定，可用于按 <code>kind</code> 分流</td></tr>
+        <tr><td>5</td><td><code>presenter.entry_view_scene</code></td><td>整个展示器</td></tr>
+        <tr><td>6</td><td>内置的 <code>MenuEntryViewDefault</code></td><td>兜底</td></tr>
       </tbody>
     </table>
   </div>
   <ul>
     <li><code>MenuEntry.view_scene</code> 在页面场景的检查器里给一条条目指定一个 <code>PackedScene</code>。会话创建时它会复制进条目的 <code>MenuEntryState.view_scene</code>。</li>
     <li><code>presenter.entry_view_scene</code> 是整页统一的模板。如果某条条目有自己的模板，就用条目自己的。</li>
-    <li>第 2、4 步的模板根节点必须是 <code>Control</code>；根不是 <code>Control</code> 时会释放实例、<code>push_warning</code>，然后继续往下一级回退。</li>
-    <li>工厂在第 3 步：返回 <code>Control</code> 就用它；返回空或别的类型会继续看第 4 步。工厂每次都会被要求给出一个新实例。</li>
+    <li>第 2、3、5 步的模板根节点必须是 <code>Control</code>；根不是 <code>Control</code> 时会释放实例、<code>push_warning</code>，然后继续往下一级回退。内嵌配置只改外观、没有有效场景或来源时，不会占用第 3 步，仍是普通条目。</li>
+    <li>工厂在第 4 步：返回 <code>Control</code> 就用它；返回空或别的类型会继续看第 5 步。工厂每次都会被要求给出一个新实例。</li>
+    <li>内嵌是自动选择的：只要条目配置了内嵌内容，就不需要再写 <code>entry_view_factory</code>。它排在第 3 步，所以会赢过工厂和 <code>presenter.entry_view_scene</code>，但赢不过预放视图和条目自己的 <code>view_scene</code>。详见<a href="#embedded">内嵌子场景菜单</a>。</li>
   </ul>
   <p>运行时改了条目的 <code>view_scene</code> 再 <code>upsert_entry()</code>，如果 <code>kind</code> 没变，展示器会复用原来的视图，不会因为换了模板就重建。换了模板要调 <code>presenter.refresh()</code>。反之，<code>kind</code> 变了会重建该条目的视图。</p>
 </section>
@@ -301,6 +303,180 @@ func set_focused(focused: bool) -&gt; void:
     <li>可选 <code>get_view_kind()</code> 声明自己只服务某种 <code>kind</code>：返回空 <code>&amp;""</code> 表示任意类型，返回具体值则只有条目类型相同才会采用。</li>
   </ul>
   <p>被采用的预放节点不会被销毁：<code>unbind()</code> 或条目移走后，它仍留在容器里，只是被隐藏。它原有的焦点、可见性、样式和状态都会跟着会话更新；容器里没采用的节点会被隐藏。运行中新增或替换了预放节点，调一次 <code>presenter.refresh()</code> 重新识别；节点被移出容器后再放回来也一样。</p>
+</section>
+
+<section >
+  <h2 id="embedded">内嵌子场景菜单：让一条选项直接显示自己的界面</h2>
+  <p>前面的视图都是把“一条选项”画成卡片或控件。如果你已经有一个可交互的 <code>Control</code> 场景——比如带滑块和按钮的音量面板、角色小卡片、设置表单，甚至另一套带 <code>MenuController</code> 的完整小菜单——可以把整个场景当成某条选项的内容嵌进来。外层条目仍然只是外层菜单的一条选项，里面却直接显示并运行这块真实界面。插件为此内置了视图 <code>MenuEntryViewEmbedded</code>，配置好场景后由展示器自动选用，一般不用自己写视图脚本。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>做法</th><th>界面在哪里</th><th>返回时发生什么</th></tr></thead>
+      <tbody>
+        <tr><td>自定义条目视图</td><td>你在条目这一行里画出的内容，适合卡片、开关、原生输入控件</td><td>不是另一套菜单；交互由控件信号或条目处理器完成</td></tr>
+        <tr><td>独立场景的子菜单</td><td>切换到另一个场景，它是单独的一“页”</td><td>弹掉子菜单页面，回到外层页面</td></tr>
+        <tr><td><strong>内嵌子场景菜单</strong></td><td>直接放在当前外层条目的位置，完整保留自己的控件和布局</td><td>只结束嵌入并发信号；外层页面和栈不动，不会自动再弹一层</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>独立场景的整页切换见<a href="submenus.html">独立场景的子菜单</a>。不确定选哪种时，记住：要让外层菜单的其他选项继续留在画面上，只是选中一条时在它里面显示一个能操作的小界面，就用内嵌。</p>
+
+  <h3 id="embedded-config">三层配置：项目资源 → 页面 → 条目</h3>
+  <p><code>MenuEmbeddedConfig</code> 是一个 <code>Resource</code>，描述内嵌哪个场景以及它的外观、焦点和交互规则。同一份配置可以在三个层次生效，从通用到具体依次是：</p>
+  <ol>
+    <li><strong>项目资源（全局默认）</strong>：在项目设置 <code>menu_box/embedded/default_config</code> 填入一个 <code>.tres</code> 的 <code>res://</code> 路径。没设置、路径无效或资源类型不对时，使用插件内置的空配置，不会内嵌任何东西。注意：如果在这一层填了 <code>scene</code>，所有没有用更具体层换掉它的条目都会内嵌该场景；只想统一外观时，建议只把外观字段放在这里。</li>
+    <li><strong>页面</strong>：给 <code>MenuPage.embedded_config</code> 指定配置。这个页面里的条目都会继承，除非条目自己覆盖。</li>
+    <li><strong>条目</strong>：给 <code>MenuEntry.embedded_config</code> 指定配置。它最具体，优先级最高。只给一条选项加内嵌菜单时，通常只填这里就够了。</li>
+  </ol>
+  <p>在检查器里选中对应节点，给上述属性新建或载入一个 <code>MenuEmbeddedConfig</code> 资源，再设置它的字段即可。另有一个独立的条目属性 <code>MenuEntry.embedded_source</code>：它可以接收一个场景里已有的 <code>Control</code> 节点，每次进入时复制它的独立副本，原件仍留在原处。它不是第四层配置，但优先级高于三层里的任何 <code>scene</code>，适合“不想额外拆场景文件”的小界面。光有外观覆盖、没有任何有效的 <code>scene</code> 或 <code>embedded_source</code> 时，条目不会变成内嵌视图。</p>
+  <p>运行时创建配置，要写在 <code>controller.setup()</code> 之前，条目会话才会带上它：</p>
+  <figure class="code">
+    <figcaption>用一个配置只让 Audio 条目变成内嵌菜单</figcaption>
+<pre><code>var config := MenuEmbeddedConfig.new()
+config.scene = preload("res://ui/audio_menu.tscn")
+config.dim_outer = 0.35
+
+# 必须先给条目赋值，再调用外层 controller.setup()。
+var audio_entry := $Controller/Pages/RootPage/Audio as MenuEntry
+audio_entry.embedded_config = config</code></pre>
+  </figure>
+
+  <h3 id="embedded-fields">配置字段与逐字段继承规则</h3>
+  <p>不是整份资源“谁具体就全用谁”，而是<strong>每个字段分别向上找</strong>。带 <code>override_</code> 开关的字段最要注意：只有某一层把 <code>override_xxx</code> 勾成 <code>true</code>，这一层的 <code>xxx</code> 值才参与继承；否则跳过这一层，继续向上找。上面的层都没显式覆盖时，才用内置默认。这样页面只想改一项时，不会意外把条目的其他设置清掉。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>字段</th><th>内置默认</th><th>含义与继承方式</th></tr></thead>
+      <tbody>
+        <tr><td><code>scene</code></td><td><code>null</code></td><td>要内嵌的 <code>PackedScene</code>，根节点必须是 <code>Control</code>（<code>PanelContainer</code>、<code>VBoxContainer</code> 等都可以）。取项目、页面、条目三层中<strong>最具体的非空值</strong>。</td></tr>
+        <tr><td><code>focus_target_path</code></td><td>空路径</td><td>外层焦点在这个条目上时，要叠加高亮的控件；相对内嵌场景根节点。取最具体的非空路径，留空表示不指定。</td></tr>
+        <tr><td><code>override_highlight_whole_option</code> → <code>highlight_whole_option</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td>没找到 <code>focus_target_path</code> 时是否高亮整个外层选项。找到目标时总是高亮该目标；找不到且此项为 <code>false</code> 时不画外层高亮。注意这里的 <code>override_</code> 仅表示“是否采用本层值”，不是关闭功能。</td></tr>
+        <tr><td><code>override_use_skin_highlight</code> → <code>use_skin_highlight</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td>需要外层整条高亮时，是否优先采用匹配到的皮肤条目样式里的 <code>focused_panel</code>。皮肤没有提供时继续用下一项。</td></tr>
+        <tr><td><code>focus_style</code></td><td><code>null</code></td><td>自定义高亮 <code>StyleBox</code>，取最具体的非空值。皮肤高亮关闭或不可用时采用它；它也为空时画内置的半透明金色描边。</td></tr>
+        <tr><td><code>override_pause_outer</code> → <code>pause_outer</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td><strong>默认暂停外层并把方向、确认等操作交给内层。</strong>显式设为 <code>false</code> 才不接管外层按键：内层虽已显示，外层仍会响应方向与确认，焦点移走就折叠。详见下文。</td></tr>
+        <tr><td><code>dim_outer</code></td><td><code>-1</code> 表示继承；最终 <code>0.0</code></td><td>进入内层交互时，外层同级选项的变暗浓度，范围 <code>0.0</code>～<code>1.0</code>。取最具体的不小于 <code>0</code> 的值；<code>-1</code> 表示这一层不指定、向上找。没有层指定则完全不变暗。</td></tr>
+        <tr><td><code>override_recreate_on_enter</code> → <code>recreate_on_enter</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td><strong>默认每次进入都重新创建内层实例</strong>，不保留内层状态。显式设为 <code>false</code> 时，离开只是折叠并停用交互，下次进入复用同一实例和状态。</td></tr>
+        <tr><td><code>override_disabled_appearance</code> → <code>disabled_appearance</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td>外层条目被禁用时，是否给内嵌内容应用禁用乘法颜色。默认会应用，配合下面的禁用颜色使用。</td></tr>
+        <tr><td><code>override_disabled_modulate</code> → <code>disabled_modulate</code></td><td>开关 <code>false</code>；颜色 <code>Color.WHITE</code></td><td>禁用时叠乘的颜色，alpha 越小越透明。取最具体一个开启覆盖的层的 <code>disabled_modulate</code>；没有层覆盖时，有匹配的 <code>MenuEntryStyle</code> 就用其 <code>disabled_modulate</code>，否则为白色（白色相乘外观不变）。</td></tr>
+        <tr><td><code>override_disabled_paths</code> → <code>disabled_selected_only</code>、<code>disabled_paths</code></td><td>开关 <code>false</code>；值 <code>false</code>、空数组</td><td>默认禁用外观作用于全部内嵌内容。某层开启 <code>override_disabled_paths</code> 后，<code>disabled_selected_only = true</code> 可改为只给 <code>disabled_paths</code> 列出的控件染色；路径相对内嵌场景根，数组整体采用最具体的那层。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <p><strong>为什么只把 <code>pause_outer</code> 改成 <code>false</code> 没反应？</strong>因为它被同层的 <code>override_pause_outer</code> 挡着。正确写法是两者同一个配置里同时设置：<code>override_pause_outer = true</code>、<code>pause_outer = false</code>。同理，要关闭每次重建，应设 <code>override_recreate_on_enter = true</code>、<code>recreate_on_enter = false</code>。</p>
+  </div>
+
+  <h3 id="embedded-behavior">交互与外观：聚焦、返回、暂停、变暗、重建、禁用</h3>
+  <ul>
+    <li><strong>焦点一进入就激活，不需要先按确认。</strong>当外层焦点停在该条目上、条目可见且未禁用时，展示器就创建并显示内嵌内容。内层若有自己的 <code>MenuController</code>，外层路由器的键盘意图会转交给它，方向键只在里面移动；外层页面不会切换。反过来，内层返回只影响内嵌区域。</li>
+    <li><strong>外层页面保持不变，返回时发 <code>embedded_returned</code>。</strong>内层还有上级页面时，确认或取消只在它的栈里弹一页。内层已经到自己的根页时，显式返回（例如确认“返回”条目得到 <code>POP</code>，或按取消得到 <code>CANCEL_REQUESTED</code>）会让视图折叠，并发出一次 <code>embedded_returned(entry_id, return_value, cancelled)</code>。取消返回时 <code>cancelled</code> 为 <code>true</code>，普通返回为 <code>false</code>；外层页面和栈深度都不变，焦点仍留在承载它的外层条目上。这个信号在<strong>内嵌视图</strong>上，不在控制器或路由器上；如果随后要退出外层页面，由你的逻辑显式决定，插件不会自动再弹外层。</li>
+    <li><strong><code>pause_outer</code> 决定外层是否交出操作。</strong>默认 <code>true</code>：内层接管期间，外层方向、确认、取消意图都被拦截并转发给内层，不会同时移动外层焦点。显式覆盖为 <code>false</code> 时不安装拦截器：内层仍然显示，但外层照常处理按键，方向键一移动就会因失焦而折叠内嵌内容。它适合“内层只是一块展示或只靠鼠标操作，不接管键盘”的情况。</li>
+    <li><strong><code>dim_outer</code> 只压暗外层旁边的选项。</strong>例如 <code>0.35</code> 会让同级的外层条目视图 alpha 乘上 <code>0.65</code>，承载内嵌内容的这一条本身不暗；折叠或移开焦点后恢复。它只在进入内层交互期间生效，默认 <code>0.0</code> 不变暗。没有内层 <code>MenuController</code> 的静态控件不会进入这个激活状态，因此不要靠 <code>dim_outer</code> 给静态界面做变暗。</li>
+    <li><strong><code>recreate_on_enter</code> 决定内层状态是否保留。</strong>默认 <code>true</code>：每次失焦、隐藏、禁用或返回折叠后丢弃旧实例，下次进入重新实例化，滑块、输入框、内层页面等都回到初始状态。显式覆盖为 <code>false</code> 时，折叠后保留实例及其状态（前提是外层视图本身没被重建），再次聚焦继续使用它。</li>
+    <li><strong>禁用条目会停用内层并应用禁用外观。</strong>外层条目 <code>is_enabled = false</code> 时，内嵌内容退出交互，内层路由器被禁用，按键不再转发；<code>disabled_appearance</code> 默认 <code>true</code>，会把内嵌根节点的 <code>modulate</code> 乘上 <code>disabled_modulate</code>。由于默认禁用颜色是白色，实际是否看得出变化取决于样式或你的覆盖：在配置里设 <code>override_disabled_modulate = true</code>、<code>disabled_modulate = Color(1.0, 1.0, 1.0, 0.4)</code> 就能看到变淡效果。默认影响全部子控件；若要只影响部分控件，设 <code>override_disabled_paths = true</code>、<code>disabled_selected_only = true</code>，并在 <code>disabled_paths</code> 中填写相对内嵌根的节点路径。重新启用并聚焦后恢复交互；使用默认重建时重新创建启用状态的新实例，关闭重建时恢复保留的同一实例。</li>
+  </ul>
+
+  <h3 id="embedded-static">没有 MenuController 的静态界面</h3>
+  <p>只是想把一个现成的控件面板放到选项里，不需要内层菜单逻辑时，场景根用普通 <code>Control</code>，里面放 <code>HSlider</code>、<code>Button</code>、<code>CheckBox</code> 等控件即可：</p>
+  <figure class="code-block">
+    <figcaption>audio_panel.tscn：一个没有内层菜单控制器的界面</figcaption>
+<pre><code>AudioPanel (PanelContainer)        ── 根是普通 Control 即可，不必挂 MenuController
+└── VolumeRow (HBoxContainer)
+    ├── Label                        ── 文字：音量
+    └── VolumeSlider (HSlider)</code></pre>
+  </figure>
+  <p>把这个场景设进 <code>MenuEmbeddedConfig.scene</code>（或把已有节点赋给 <code>embedded_source</code>），再按前面的三层规则挂到条目上就能显示。注意：没有内层 <code>MenuController</code> 时，内层没有独立菜单栈，外层键盘意图<strong>不会</strong>被转发或吞掉，方向键仍在操作外层；按钮、滑块等按 Godot 普通控件自己的输入规则响应（例如通过鼠标或你为它们写的键盘处理）。想要能用方向键、确认和取消操作的内层“真菜单”，请用下一种做法。</p>
+
+  <h3 id="embedded-example">带独立 MenuController 的最小示例</h3>
+  <p>下面做一个外层只有「音频」一条选项的菜单，选中它时内嵌一个带自己页面和返回按钮的小菜单。先摆两个场景的节点树。</p>
+  <figure class="code-block">
+    <figcaption>main_embedded.tscn：外层菜单</figcaption>
+<pre><code>Main (Control)                         ── 挂上 main.gd
+├── Entries (VBoxContainer)
+├── Router (MenuInputRouter)
+├── Presenter (MenuPresenter)          ── view_container = ../Entries
+└── Controller (MenuController)        ── initial_page_id = root；auto_setup 关闭
+    │                                     presenter = ../Presenter；router = ../Router
+    └── Pages (Node)
+        └── RootPage (MenuPage)        ── page_id = root
+            └── Audio (MenuEntry)      ── entry_id = audio，label = 音频</code></pre>
+  </figure>
+  <p>内层小菜单保存在 <code>res://ui/audio_menu.tscn</code>。它完全按普通菜单来搭：根是 <code>Control</code>，有自己的 <code>MenuController</code>、<code>MenuPage</code>、<code>MenuPresenter</code> 和 <code>MenuInputRouter</code>。根的任何后代里，视图会找第一个 <code>MenuController</code> 作为内层控制器。</p>
+  <figure class="code-block">
+    <figcaption>ui/audio_menu.tscn：内嵌场景，根 Control 挂 audio_menu.gd</figcaption>
+<pre><code>AudioMenu (Control)                      ── 挂上 audio_menu.gd
+├── Entries (VBoxContainer)
+├── InnerRouter (MenuInputRouter)
+├── InnerPresenter (MenuPresenter)      ── view_container = ../Entries
+└── InnerController (MenuController)    ── initial_page_id = audio；auto_setup 保持开启
+    │                                      presenter = ../InnerPresenter；router = ../InnerRouter
+    └── AudioPage (MenuPage)            ── page_id = audio
+        ├── Volume (MenuEntry)          ── entry_id = volume，label = 音量
+        └── Back (MenuEntry)            ── entry_id = back，label = 返回</code></pre>
+  </figure>
+  <p>内层根节点挂的 <code>audio_menu.gd</code> 给内层路由器填上动作名，并给「返回」注册处理器。控制器保持默认的 <code>auto_setup = true</code>，所以在根脚本的 <code>_ready()</code> 执行时，它的 <code>context</code>、<code>router</code> 已经可用：</p>
+  <figure class="code">
+    <figcaption>ui/audio_menu.gd：内层菜单自己的脚本</figcaption>
+<pre><code>extends Control
+
+@onready var controller: MenuController = $InnerController
+
+
+func _ready() -&gt; void:
+    # 内层路由器同样没有默认键位，要明确把动作名填上。
+    var router: MenuInputRouter = controller.router
+    router.confirm_action = &amp;"ui_accept"
+    router.cancel_action = &amp;"ui_cancel"
+    router.move_up_action = &amp;"ui_up"
+    router.move_down_action = &amp;"ui_down"
+    controller.context.register_page_action(&amp;"audio", &amp;"back", _on_back)
+    # Volume 的处理器、真实滑块信号等，按普通菜单和控件的方式接在这里。
+
+
+func _on_back(_context: MenuContext, _entry: MenuEntryState) -&gt; MenuResult:
+    return MenuResult.pop()</code></pre>
+  </figure>
+  <p>最后是外层脚本：先给 <code>Audio</code> 挂一个指向该场景的配置，再初始化外层控制器，最后从展示器取到内嵌视图并连接返回信号。</p>
+  <figure class="code">
+    <figcaption>main.gd：外层配置、连接 embedded_returned</figcaption>
+<pre><code>extends Control
+
+const AUDIO_MENU: PackedScene = preload("res://ui/audio_menu.tscn")
+
+@onready var controller: MenuController = $Controller
+@onready var presenter: MenuPresenter = $Presenter
+@onready var router: MenuInputRouter = $Router
+
+
+func _ready() -&gt; void:
+    # ① 只给 Audio 这一条挂配置；必须在 setup() 之前赋值。
+    var audio_config := MenuEmbeddedConfig.new()
+    audio_config.scene = AUDIO_MENU
+    audio_config.dim_outer = 0.35
+    var audio_entry := $Controller/Pages/RootPage/Audio as MenuEntry
+    audio_entry.embedded_config = audio_config
+
+    # ② 外层路由器没有默认键位，按入门页的方式显式映射。
+    router.confirm_action = &amp;"ui_accept"
+    router.cancel_action = &amp;"ui_cancel"
+    router.move_up_action = &amp;"ui_up"
+    router.move_down_action = &amp;"ui_down"
+    router.mouse_input_enabled = true  # 需要鼠标时打开；默认为 false。
+    if not controller.setup():
+        return
+
+    # ③ embedded_returned 属于内嵌视图。外层 setup() 之后取到 Audio 的视图再连接。
+    var view := presenter.get_view(&amp;"audio") as MenuEntryViewEmbedded
+    if view != null:
+        view.embedded_returned.connect(_on_audio_returned)
+
+
+func _on_audio_returned(entry_id: StringName, return_value: Variant, cancelled: bool) -&gt; void:
+    print(entry_id, " 内层已返回；取消=", cancelled, "，返回值=", return_value)</code></pre>
+  </figure>
+  <p>运行后焦点就在「音频」上，因为它是唯一可聚焦的外层条目：内层菜单已经显示并可操作，不需要先按一次确认。在「返回」上按确认，内层 <code>_on_back()</code> 返回 <code>MenuResult.pop()</code>，内层根页正常返回，<code>embedded_returned</code> 的 <code>cancelled</code> 为 <code>false</code>；在内层根页按取消，信号同样发出，但 <code>cancelled</code> 为 <code>true</code>。两种情况都只是结束嵌入，外层根页仍在，焦点仍在「音频」上；示例的回调只打印结果，所以外层不会自己退出。再按确认/取消或移动焦点，会按配置重新进入或折叠。</p>
+
+  <h3 id="embedded-mouse">鼠标别忘了打开</h3>
+  <p>菜单的鼠标链路默认是关的：外层路由器 <code>router.mouse_input_enabled</code> 初始为 <code>false</code>，键盘、手柄不受影响。想让鼠标能悬停、点击外层条目，也操作内层那种带 <code>MenuController</code> 的菜单，要在外层路由器上设置 <code>router.mouse_input_enabled = true</code>（示例已经这样写）。内嵌视图激活时会把外层路由器的这个开关同步给内层路由器，所以<strong>只改内层路由器、外层仍为 <code>false</code> 是没用的</strong>，应改外层。若是没有内层路由器的静态控件界面，按钮、滑块等遵循 Godot 自己的输入规则：除了菜单的鼠标开关，还要保证控件及其祖先的 <code>mouse_filter</code> 没有被设成忽略指针。鼠标链路的完整规则见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
+  <p>更详细的成员、默认值和源码注释见类参考：<a href="../classes/menuembeddedconfig.html">MenuEmbeddedConfig</a>、<a href="../classes/menuentryviewembedded.html">MenuEntryViewEmbedded</a>；条目、页面和样式的新字段见 <a href="../classes/menuentry.html">MenuEntry</a>、<a href="../classes/menupage.html">MenuPage</a>、<a href="../classes/menuentrystyle.html">MenuEntryStyle</a>。</p>
 </section>
 
 <section >

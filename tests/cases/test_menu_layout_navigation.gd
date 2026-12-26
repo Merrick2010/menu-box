@@ -167,11 +167,11 @@ func _expect_focus(p_fixture: Dictionary[StringName, Variant], p_expected: Strin
 	expect_eq(_focus_id(p_fixture), p_expected, "当前焦点应为 %s" % p_expected)
 
 
-## 默认策略启用回绕且忽略无效方向、空输入与外来起点。
+## 默认策略禁止回绕且忽略无效方向、空输入与外来起点。
 func test_layout_policy_defaults_and_invalid_moves() -> void:
 	var policy: LayoutNavigationPolicy = LayoutNavigationPolicy.new()
 	expect_true(policy is GridNavigationPolicy, "自动布局策略继承网格回绕和切换规则")
-	expect_true(policy.wrap_navigation, "自动布局默认开启越界回绕")
+	expect_false(policy.wrap_navigation, "自动布局默认禁止越界回绕")
 	expect_false(policy.can_focus_disabled, "自动布局默认不聚焦禁用条目")
 	var state: MenuState = _make_grid_state()
 	var first: MenuEntryState = state.find_entry(&"a")
@@ -339,6 +339,7 @@ func test_layout_follows_hbox_and_skips_disabled_controls() -> void:
 		[&"disabled"],
 	)
 	var session: MenuSession = fixture[&"session"] as MenuSession
+	(session.policy as LayoutNavigationPolicy).wrap_navigation = true
 	await _settle_layout()
 	var first_rect: Rect2 = session.state.find_entry(&"first").view_rect
 	var last_rect: Rect2 = session.state.find_entry(&"last").view_rect
@@ -372,6 +373,9 @@ func test_layout_follows_vbox_and_honors_optional_wrap() -> void:
 		[&"top", &"middle", &"bottom"],
 	)
 	var session: MenuSession = fixture[&"session"] as MenuSession
+	var layout_policy: LayoutNavigationPolicy = session.policy as LayoutNavigationPolicy
+	expect_false(layout_policy.wrap_navigation, "纵向布局默认禁止回绕")
+	layout_policy.wrap_navigation = true
 	await _settle_layout()
 	var top_rect: Rect2 = session.state.find_entry(&"top").view_rect
 	var bottom_rect: Rect2 = session.state.find_entry(&"bottom").view_rect
@@ -390,7 +394,6 @@ func test_layout_follows_vbox_and_honors_optional_wrap() -> void:
 	_expect_focus(fixture, &"top")
 	_press_key(fixture, KEY_UP)
 	_expect_focus(fixture, &"bottom")
-	var layout_policy: LayoutNavigationPolicy = session.policy as LayoutNavigationPolicy
 	layout_policy.wrap_navigation = false
 	_press_key(fixture, KEY_UP)
 	_expect_focus(fixture, &"middle")
@@ -416,6 +419,7 @@ func test_layout_follows_grid_rows_columns_and_uneven_tail() -> void:
 		[&"a", &"b", &"c", &"d", &"e", &"f", &"g"],
 	)
 	var session: MenuSession = fixture[&"session"] as MenuSession
+	(session.policy as LayoutNavigationPolicy).wrap_navigation = true
 	await _settle_layout()
 	var rect_a: Rect2 = session.state.find_entry(&"a").view_rect
 	var rect_b: Rect2 = session.state.find_entry(&"b").view_rect

@@ -6,4 +6,3 @@
 script = ExtResource("1_preset")
 resource_name = "自动布局"
 mode = 0
-wrap_navigation = true

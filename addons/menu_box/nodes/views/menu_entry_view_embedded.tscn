@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_entry_view_embedded.gd" id="1_view"]
+
+[node name="MenuEntryViewEmbedded" type="PanelContainer"]
+script = ExtResource("1_view")

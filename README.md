@@ -158,9 +158,29 @@ func _ready() -> void:
 
 需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(p_view_state)` 里，再赋给 `MenuEntry.view_scene`。编辑器的「自定义条目视图」模板可以生成起步脚本。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[自定义条目视图](docs/manual/views.html)和[皮肤与条目样式](docs/manual/skins.html)。
 
+## 内嵌子场景菜单
+
+想让一条菜单选项直接显示一块真实、可交互的 Godot `Control` 场景——例如带滑块和按钮的音量面板，或者一套自带 `MenuController` 的小菜单——给这条选项配置 `MenuEmbeddedConfig` 即可。展示器会自动选用内置的 `MenuEntryViewEmbedded` 来承载它，不需要另写视图脚本；内嵌界面显示在外层选项的位置，外层其他选项仍然留在屏幕上。
+
+```gdscript
+var embedded := MenuEmbeddedConfig.new()
+embedded.scene = preload("res://ui/audio_menu.tscn")
+embedded.dim_outer = 0.35
+# 必须在 controller.setup() 之前赋值；这里只改 Audio 这一条，其他条目仍是普通视图。
+var audio := $Controller/Pages/RootPage/Audio as MenuEntry
+audio.embedded_config = embedded
+```
+
+配置从通用到具体分为三层：项目设置 `menu_box/embedded/default_config` 指向的全局资源、`MenuPage.embedded_config` 指定的页面配置、以及 `MenuEntry.embedded_config` 指定的条目配置。每个字段分别向上继承最近一层真正给出的值；带 `override_` 开关的字段要先在该层把开关设为 `true`，这一层的值才会生效，否则继续向上查找。另可按条目赋 `MenuEntry.embedded_source`：它把已有 `Control` 节点按次复制成内嵌实例，优先于三层配置中的 `scene`，但不是额外的配置层。只统一外观时，不要把具体场景塞进全局层，否则没有被更具体层换掉的条目都会内嵌它。
+
+外层焦点一进入该条目就会激活内嵌界面。场景若带自己的 `MenuController`，方向键、确认和取消会交给内层，内层在根页返回（`POP` 或取消）时只折叠嵌入并发出视图的 `embedded_returned(entry_id, return_value, cancelled)` 信号——外层页面和页面栈不动，也**不会自动再弹外层**；需要退出外层时由你的业务逻辑显式处理。内层根页正常返回时 `cancelled` 为 `false`，取消请求时为 `true`。如果场景根只是普通 `Control`、没有内层控制器，它是不接管键盘的静态控件面板，按钮和滑块按 Godot 自己的输入规则响应。`pause_outer` 默认 `true`（是否由内层接管外层按键）；`recreate_on_enter` 默认 `true`（每次进入重建实例）；`dim_outer` 默认 `0.0`（激活时压暗外层同级选项的程度）；禁用外层条目时默认应用禁用外观，可用 `disabled_modulate` 调整禁用颜色，用 `disabled_appearance = false` 关闭。关闭重建或暂停、改禁用颜色时，分别设置同层的 `override_recreate_on_enter`、`override_pause_outer`、`override_disabled_modulate` 等开关。
+
+**鼠标默认是关的。** 需要鼠标时，在外层路由器设置 `router.mouse_input_enabled = true`；内层带控制器时激活会把外层这个开关同步给内层，只改内层而外层保持 `false` 不会生效。静态控件还要保证控件和祖先未被设为忽略鼠标事件。字段含义、继承表、带 `MenuController` 和不带控制器的完整节点树与脚本，见手册的[内嵌子场景菜单](docs/manual/views.html#embedded)；内层如何监听自身意图并返回，见[独立场景的子菜单](docs/manual/submenus.html)及 [`embedded_returned`](docs/classes/menuentryviewembedded.html#signal-embedded_returned)。
+
 ## 其他功能
 
 - **导航预设（推荐）**：在 `MenuPage.navigation_preset` 选择 `MenuNavigationPreset`。随插件提供的中文命名预设（`addons/menu_box/resources/navigations/navigation_presets/`）覆盖自动布局、横/竖列表、网格、自由空间、一维/二维分页、一维/二维居中滚动。日常使用只需选预设、按需改每屏数量或二维行列数，不必先记住策略类；详见[先选预设](docs/manual/window-navigation.html#preset)。
+- **导航回绕默认关闭**：`wrap_navigation` 默认为 `false`，到边界就停；九份随附预设中只有 `wrapping_grid.tres` 将 `wrap_navigation` 设为 `true`。需要回绕的其他布局请显式在自己的策略或预设中开启；Paged、Scrolling 到总区域末尾本来就不回绕，Spatial 也不使用该字段。
 - **二维分页与摄像机滚动**：预设或 `WindowNavigationPolicy` 的 `viewport_rows`、`viewport_columns` 同时大于 0 就启用二维显示区。Paged 越过显示区边界进入相邻区块并保持相对位置，区域外不回绕；Scrolling 的奇偶行列中点分别取居中、左中/上中，焦点越过中点后逐行或逐列滚动，到首尾解除固定。两种窗口都按完整原始网格响应方向键，溢出部分不显示。直接写策略类时，`LayoutNavigationPolicy` 按实际布局响应方向键；`LinearNavigationPolicy` 用于单行/单列，`GridNavigationPolicy` 按逻辑坐标排网格，`SpatialNavigationPolicy` 用于自由布局。高级自定义可从「自定义导航策略」模板开始。
 - **自定义条目视图**：可以继承 `MenuEntryView` 快速做自己的卡片、图标、开关或徽章，读 `MenuEntryViewState` 即可绘制。只继承普通 `Control` 的旧写法仍然支持，只要实现 `apply_state(entry)`，需要焦点外观时再实现 `set_focused(focused)`。
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
@@ -171,7 +191,7 @@ func _ready() -> void:
 
 完整手册是 [docs/index.html](docs/index.html)：一份离线多页网站，直接双击首页就能在浏览器里读，不需要构建或联网。手册含 18 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障、API 速查和逐类参考；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
 
-需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 30 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
+需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 32 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
 
 不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；六个演示也可以单独打开：
 

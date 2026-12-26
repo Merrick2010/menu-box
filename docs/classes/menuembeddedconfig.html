@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuEmbeddedConfig · MenuBox 使用手册</title>
+<meta name="description" content="MenuEmbeddedConfig 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuembeddedconfig">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html" aria-current="page"><span>MenuEmbeddedConfig</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>外观与声音资源</span><span aria-hidden="true">/</span><span>MenuEmbeddedConfig</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 外观与声音资源</p><h1>MenuEmbeddedConfig <span class="api-kind">Resource</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuembeddedconfig.html">MenuEmbeddedConfig</a> → <code>Resource</code> → <code>RefCounted</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/resources/menu_embedded/menu_embedded_config.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>内嵌菜单的外观与交互配置。</p>
+<p>可同时挂在条目、页面和项目默认资源上。条目覆盖页面，页面覆盖项目默认值。<br>
+只有显式开启的覆盖项才参与继承，未开启的布尔字段不会意外关闭上层设置。</p>
+<section class="class-group" aria-labelledby="constants">
+<h2 id="constants">常量 <span class="class-count">2 项</span></h2>
+<nav class="member-index" aria-label="本页常量快速跳转">
+<a href="#constant-project_setting"><code>PROJECT_SETTING</code></a>
+<a href="#constant-default_resource"><code>DEFAULT_RESOURCE</code></a>
+</nav>
+<section class="class-member" aria-labelledby="constant-project_setting">
+  <h3 id="constant-project_setting"><code>PROJECT_SETTING</code><span class="api-kind">常量 PROJECT_SETTING</span></h3>
+  <figure class="code-block class-signature"><figcaption>常量声明</figcaption>
+<pre><code>const PROJECT_SETTING: String = &quot;menu_box/embedded/default_config&quot;</code></pre></figure>
+<p>项目设置中保存全局默认配置路径的键。</p>
+</section>
+<section class="class-member" aria-labelledby="constant-default_resource">
+  <h3 id="constant-default_resource"><code>DEFAULT_RESOURCE</code><span class="api-kind">常量 DEFAULT_RESOURCE</span></h3>
+  <figure class="code-block class-signature"><figcaption>常量声明</figcaption>
+<pre><code>const DEFAULT_RESOURCE: String = ( &quot;res://addons/menu_box/resources/menu_embedded/&quot; + &quot;default_embedded.tres&quot;</code></pre></figure>
+<p>未设置项目项时使用的内置默认资源。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">19 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-scene"><code>scene</code></a>
+<a href="#property-focus_target_path"><code>focus_target_path</code></a>
+<a href="#property-override_highlight_whole_option"><code>override_highlight_whole_option</code></a>
+<a href="#property-highlight_whole_option"><code>highlight_whole_option</code></a>
+<a href="#property-override_use_skin_highlight"><code>override_use_skin_highlight</code></a>
+<a href="#property-use_skin_highlight"><code>use_skin_highlight</code></a>
+<a href="#property-focus_style"><code>focus_style</code></a>
+<a href="#property-override_pause_outer"><code>override_pause_outer</code></a>
+<a href="#property-pause_outer"><code>pause_outer</code></a>
+<a href="#property-dim_outer"><code>dim_outer</code></a>
+<a href="#property-override_recreate_on_enter"><code>override_recreate_on_enter</code></a>
+<a href="#property-recreate_on_enter"><code>recreate_on_enter</code></a>
+<a href="#property-override_disabled_appearance"><code>override_disabled_appearance</code></a>
+<a href="#property-disabled_appearance"><code>disabled_appearance</code></a>
+<a href="#property-override_disabled_modulate"><code>override_disabled_modulate</code></a>
+<a href="#property-disabled_modulate"><code>disabled_modulate</code></a>
+<a href="#property-override_disabled_paths"><code>override_disabled_paths</code></a>
+<a href="#property-disabled_selected_only"><code>disabled_selected_only</code></a>
+<a href="#property-disabled_paths"><code>disabled_paths</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-scene">
+  <h3 id="property-scene"><code>scene</code><span class="api-kind">属性 scene · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var scene: PackedScene = null</code></pre></figure>
+<p>要实例化的内嵌场景，根节点应为 Control。<br>
+通常在其中放置独立的 MenuController 管理内层菜单。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_target_path">
+  <h3 id="property-focus_target_path"><code>focus_target_path</code><span class="api-kind">属性 focus_target_path · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_target_path: NodePath = NodePath(&quot;&quot;)</code></pre></figure>
+<p>获得外层的焦点时，在内层哪段控件上叠加高亮。<br>
+相对内嵌场景根节点。留空或找不到时按整条目规则处理。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_highlight_whole_option">
+  <h3 id="property-override_highlight_whole_option"><code>override_highlight_whole_option</code><span class="api-kind">属性 override_highlight_whole_option · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_highlight_whole_option: bool = false</code></pre></figure>
+<p>是否允许高亮整个外层选项作为目标找不到时的回退。</p>
+</section>
+<section class="class-member" aria-labelledby="property-highlight_whole_option">
+  <h3 id="property-highlight_whole_option"><code>highlight_whole_option</code><span class="api-kind">属性 highlight_whole_option · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var highlight_whole_option: bool = true</code></pre></figure>
+<p>找不到指定目标时是否高亮整个外层选项。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_use_skin_highlight">
+  <h3 id="property-override_use_skin_highlight"><code>override_use_skin_highlight</code><span class="api-kind">属性 override_use_skin_highlight · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_use_skin_highlight: bool = false</code></pre></figure>
+<p>是否采用当前 MenuSkin 的 focused_panel 作为外层高亮。</p>
+</section>
+<section class="class-member" aria-labelledby="property-use_skin_highlight">
+  <h3 id="property-use_skin_highlight"><code>use_skin_highlight</code><span class="api-kind">属性 use_skin_highlight · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var use_skin_highlight: bool = true</code></pre></figure>
+<p>为 true 且皮肤提供聚焦面板时优先使用皮肤的样式。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_style">
+  <h3 id="property-focus_style"><code>focus_style</code><span class="api-kind">属性 focus_style · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_style: StyleBox = null</code></pre></figure>
+<p>自定义的外层高亮样式。<br>
+皮肤高亮关闭或不可用时使用。仍为空时绘制通用半透明金色描边。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_pause_outer">
+  <h3 id="property-override_pause_outer"><code>override_pause_outer</code><span class="api-kind">属性 override_pause_outer · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_pause_outer: bool = false</code></pre></figure>
+<p>是否在外层菜单处理该条目时暂停外层并转发操作给内层。</p>
+</section>
+<section class="class-member" aria-labelledby="property-pause_outer">
+  <h3 id="property-pause_outer"><code>pause_outer</code><span class="api-kind">属性 pause_outer · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var pause_outer: bool = true</code></pre></figure>
+<p>是否暂停外层菜单。关闭后确认只打开内层，不拦截方向等操作。</p>
+</section>
+<section class="class-member" aria-labelledby="property-dim_outer">
+  <h3 id="property-dim_outer"><code>dim_outer</code><span class="api-kind">属性 dim_outer · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export_range(-1.0, 1.0, 0.01, &quot;suffix:%&quot;) var dim_outer: float = -1.0</code></pre></figure>
+<p>打开内嵌菜单时叠加在外层上的变暗浓度。<br>
+负值表示继承上层，最终默认是 0.0，即完全不改变外层亮度。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_recreate_on_enter">
+  <h3 id="property-override_recreate_on_enter"><code>override_recreate_on_enter</code><span class="api-kind">属性 override_recreate_on_enter · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_recreate_on_enter: bool = false</code></pre></figure>
+<p>每次进入时是否丢弃旧实例并重新创建内嵌内容。</p>
+</section>
+<section class="class-member" aria-labelledby="property-recreate_on_enter">
+  <h3 id="property-recreate_on_enter"><code>recreate_on_enter</code><span class="api-kind">属性 recreate_on_enter · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var recreate_on_enter: bool = true</code></pre></figure>
+<p>为 true 时每次打开都从场景或来源节点重新创建，内层状态不跨次保留。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_disabled_appearance">
+  <h3 id="property-override_disabled_appearance"><code>override_disabled_appearance</code><span class="api-kind">属性 override_disabled_appearance · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_disabled_appearance: bool = false</code></pre></figure>
+<p>禁用条目是否改变内嵌内容的外观。</p>
+</section>
+<section class="class-member" aria-labelledby="property-disabled_appearance">
+  <h3 id="property-disabled_appearance"><code>disabled_appearance</code><span class="api-kind">属性 disabled_appearance · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var disabled_appearance: bool = true</code></pre></figure>
+<p>是否在内嵌控件上叠加禁用颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_disabled_modulate">
+  <h3 id="property-override_disabled_modulate"><code>override_disabled_modulate</code><span class="api-kind">属性 override_disabled_modulate · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_disabled_modulate: bool = false</code></pre></figure>
+<p>禁用时叠加的颜色，默认继承皮肤样式或全局设置。</p>
+</section>
+<section class="class-member" aria-labelledby="property-disabled_modulate">
+  <h3 id="property-disabled_modulate"><code>disabled_modulate</code><span class="api-kind">属性 disabled_modulate · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var disabled_modulate: Color = Color.WHITE</code></pre></figure>
+<p>禁用时叠加的乘法颜色。alpha 越小越透明。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_disabled_paths">
+  <h3 id="property-override_disabled_paths"><code>override_disabled_paths</code><span class="api-kind">属性 override_disabled_paths · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_disabled_paths: bool = false</code></pre></figure>
+<p>是否只给指定路径的控件加禁用颜色。</p>
+</section>
+<section class="class-member" aria-labelledby="property-disabled_selected_only">
+  <h3 id="property-disabled_selected_only"><code>disabled_selected_only</code><span class="api-kind">属性 disabled_selected_only · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var disabled_selected_only: bool = false</code></pre></figure>
+<p>只对 <a href="menuembeddedconfig.html#property-disabled_paths"><code>disabled_paths</code></a> 的控件应用禁用外观。<br>
+默认 false，对全部内嵌内容应用，包括嵌套的按钮和标签。</p>
+</section>
+<section class="class-member" aria-labelledby="property-disabled_paths">
+  <h3 id="property-disabled_paths"><code>disabled_paths</code><span class="api-kind">属性 disabled_paths · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var disabled_paths: Array[NodePath] = []</code></pre></figure>
+<p>需要单独应用禁用外观的节点路径，相对内嵌场景根节点。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">4 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-get_project_config"><code>get_project_config</code></a>
+<a href="#method-resolve_property"><code>resolve_property</code></a>
+<a href="#method-is_toggle_enabled"><code>is_toggle_enabled</code></a>
+<a href="#method-resolve_entry_scene"><code>resolve_entry_scene</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-get_project_config">
+  <h3 id="method-get_project_config"><code>get_project_config</code><span class="api-kind">方法 get_project_config</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func get_project_config() -&gt; MenuEmbeddedConfig:</code></pre></figure>
+<p>读取当前项目采用的全局默认配置。<br>
+项目设置为空、路径无效或资源类型不符时回退到内置资源。<br>
+返回配置资源或 null。无副作用。</p>
+</section>
+<section class="class-member" aria-labelledby="method-resolve_property">
+  <h3 id="method-resolve_property"><code>resolve_property</code><span class="api-kind">方法 resolve_property</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func resolve_property( p_layers: Array[MenuEmbeddedConfig], p_property: StringName, p_fallback: Variant,</code></pre></figure>
+<p>返回条目有效场景、页面和全局三层中最后指定的非空对象。<br>
+<code>p_layers</code> 按从最通用到最具体的顺序传入。<br>
+null 项被跳过。<br>
+<code>p_property</code> 是这些资源上的属性名。没有匹配时返回 <code>p_fallback</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-is_toggle_enabled">
+  <h3 id="method-is_toggle_enabled"><code>is_toggle_enabled</code><span class="api-kind">方法 is_toggle_enabled</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func is_toggle_enabled( p_layers: Array[MenuEmbeddedConfig], p_override_property: StringName, p_value_property: StringName, p_fallback: bool,</code></pre></figure>
+<p>从三层配置解析一个布尔覆盖字段。<br>
+<code>p_override_property</code> 为 true 的那层采用对应的 <code>p_value_property</code>。<br>
+否则继续向上，都没有显式覆盖时返回 <code>p_fallback</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-resolve_entry_scene">
+  <h3 id="method-resolve_entry_scene"><code>resolve_entry_scene</code><span class="api-kind">方法 resolve_entry_scene</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func resolve_entry_scene(p_entry: MenuEntryState) -&gt; PackedScene:</code></pre></figure>
+<p>按项目、页面、条目三层合并后的有效场景判断内嵌内容是否可用。<br>
+<code>p_entry</code> 是要检查的条目状态。<br>
+读取其内嵌元数据但不修改它。<br>
+返回最具体一层指定的场景，没有任何场景或路径类型不符时返回 null。<br>
+仅配置变暗、高亮等外观覆盖并不会凭空创建内嵌内容，此时仍采用普通条目视图。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menusceneregistration.html"><span class="dir-label">上一个类</span><span class="title">MenuSceneRegistration</span></a>
+<a class="next" href="navigationpolicy.html"><span class="dir-label">下一个类</span><span class="title">NavigationPolicy</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

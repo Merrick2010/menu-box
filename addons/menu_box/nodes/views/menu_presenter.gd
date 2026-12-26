@@ -8,7 +8,7 @@ extends Node
 ## 菜单展示器。
 ##
 ## 把活动会话的条目状态同步为 Control 视图，并处理焦点、可见性、鼠标交互与拒绝反馈。[br]
-## 按约定优先级选择预放视图、自定义场景、工厂或通用视图，并按 [member skin] 匹配外观。[br]
+## 按约定优先级选择预放视图、自定义场景、内嵌视图、工厂或通用视图，并按 [member skin] 匹配外观。[br]
 ## 只负责呈现，不修改菜单业务状态，也不处理标题、音频或过场动画。[br]
 ## 另提供不连接菜单栈、不修改菜单状态的编辑器预览通道。
 ##
@@ -21,6 +21,12 @@ extends Node
 ## [param reason] 是 [MenuResult.RejectionReason] 中的拒绝原因。
 ## 正常但无变化的结果不触发本信号，展示器自身不播放任何反馈。
 signal feedback_requested(entry_id: StringName, reason: MenuResult.RejectionReason)
+
+
+## 配置了内嵌内容的条目自动采用的视图场景。
+const EMBEDDED_VIEW_SCENE: PackedScene = preload(
+	"res://addons/menu_box/nodes/views/menu_entry_view_embedded.tscn"
+)
 
 
 ## 承载条目视图的容器控件。[br]
@@ -338,7 +344,7 @@ func refresh() -> void:
 ## 只替换预览会话并刷新视图。同 id 同 kind 复用，不重新扫描预放视图。[br]
 ## 否则先清理旧预览。当前 view_container 为 null 时直接返回。有效时激活预览，
 ## 记录容器、扫描直接子节点并保存预放视图原可见性，再同步。[br]
-## 新视图优先级为兼容的预放视图、条目自己的 view_scene、有效的工厂 Control、
+## 新视图优先级为兼容的预放视图、条目自己的 view_scene、自动内嵌视图、有效的工厂 Control、
 ## 全局视图场景、通用 [MenuEntryViewDefault]。
 ## 新建实例不设 owner。无返回值，不修改 p_session、栈或路由器的绑定。
 func preview_session(p_session: MenuSession) -> void:
@@ -612,6 +618,7 @@ func _sync_views() -> void:
 		elif not _window_initialization_pending:
 			_window_initialization_pending = true
 			call_deferred("_finish_window_initialization")
+	_refresh_embedded_dimensions(_views)
 	call_deferred("_capture_view_layout")
 
 
@@ -781,11 +788,12 @@ func _attach_view(p_view: Control) -> void:
 	if view_container == null:
 		return
 	var parent: Node = p_view.get_parent()
-	if parent == view_container:
-		return
-	if parent != null:
-		parent.remove_child(p_view)
-	view_container.add_child(p_view)
+	if parent != view_container:
+		if parent != null:
+			parent.remove_child(p_view)
+		view_container.add_child(p_view)
+	if p_view.has_method("bind_router"):
+		p_view.call("bind_router", router)
 
 
 ## 为 [param p_entry] 选择或新建一个视图，不负责挂载、连信号或应用状态。[br]
@@ -796,10 +804,11 @@ func _attach_view(p_view: Control) -> void:
 ## view_container，且声明 kind 为空或等于 entry.kind。满足则标记采用并返回原实例。[br]
 ## 2. 条目的 [member MenuEntryState.view_scene] 非 null：实例化，根为 Control 则返回。
 ## 根为其它 Node 时释放该实例、push_warning 后继续回退。[br]
-## 3. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
-## 4. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
+## 3. 条目有嵌入式来源或有效场景配置：实例化自动内嵌视图。[br]
+## 4. [member entry_view_factory] 有效且返回 Control：返回其结果。其它返回值静默回退。[br]
+## 5. [member entry_view_scene] 非 null：实例化，根为 Control 则返回。根为其它 Node
 ## 时释放该实例、push_warning 后回退。实例化为 null 时也回退。[br]
-## 5. 新建并返回。[br]
+## 6. 新建并返回。[br]
 ## 不设置 owner、父节点或 visible，不隐藏不采用的候选。无信号或状态副作用。
 func _create_view(
 	p_entry: MenuEntryState,
@@ -823,6 +832,12 @@ func _create_view(
 		if entry_instance != null:
 			entry_instance.free()
 		push_warning("MenuEntry.view_scene 的根节点不是 Control，已回退下一级视图。")
+	var embedded_source: Variant = p_entry.metadata.get(&"embedded_source")
+	var has_source: bool = embedded_source is Control and is_instance_valid(embedded_source)
+	if has_source or MenuEmbeddedConfig.resolve_entry_scene(p_entry) != null:
+		var embedded_view: Control = EMBEDDED_VIEW_SCENE.instantiate() as Control
+		if embedded_view != null:
+			return embedded_view
 	if entry_view_factory.is_valid():
 		var created: Variant = entry_view_factory.call(p_entry)
 		if created is Control:
@@ -1150,6 +1165,15 @@ func _sync_preview_views() -> void:
 		elif not _preview_window_initialization_pending:
 			_preview_window_initialization_pending = true
 			call_deferred("_finish_preview_window_initialization")
+	_refresh_embedded_dimensions(_preview_views)
+
+
+## 在全部外层条目更新完样式后，让正在交互的内嵌视图重新应用变暗。[br]
+## [param p_views] 是当前通道的条目标识到视图的映射。只调用支持该规则的视图。
+func _refresh_embedded_dimensions(p_views: Dictionary[StringName, Control]) -> void:
+	for view: Control in p_views.values():
+		if view != null and is_instance_valid(view) and view.has_method("_apply_outer_dimension"):
+			view.call("_apply_outer_dimension")
 
 
 ## 在预览的全部可见视图完成布局后保存几何并裁出首屏。[br]

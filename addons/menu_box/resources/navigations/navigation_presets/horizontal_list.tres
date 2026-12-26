@@ -7,4 +7,3 @@ script = ExtResource("1_preset")
 resource_name = "横向列表"
 mode = 1
 list_direction = 0
-wrap_navigation = true

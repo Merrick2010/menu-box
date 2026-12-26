@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="menupage.html"><span>MenuPage</span></a></li>
 <li><a href="menuentry.html" aria-current="page"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="menustate.html"><span>MenuState</span></a></li>
 <li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
 <li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -115,7 +117,7 @@
 <p>保存检查器中可编辑的初始字段，由所属 <a href="menupage.html">MenuPage</a> 递归收集并转换为 <a href="menuentrystate.html">MenuEntryState</a>。<br>
 节点只是会话模板，运行时的焦点、可用性和 metadata 变化由 <a href="menusession.html">MenuSession</a> 保存。</p>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">11 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">13 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-entry_id"><code>entry_id</code></a>
 <a href="#property-kind"><code>kind</code></a>
@@ -128,6 +130,8 @@
 <a href="#property-can_focus"><code>can_focus</code></a>
 <a href="#property-position"><code>position</code></a>
 <a href="#property-extra"><code>extra</code></a>
+<a href="#property-embedded_config"><code>embedded_config</code></a>
+<a href="#property-embedded_source"><code>embedded_source</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-entry_id">
   <h3 id="property-entry_id"><code>entry_id</code><span class="api-kind">属性 entry_id · 导出</span></h3>
@@ -227,6 +231,22 @@
 值为 null 的项也跳过。<br>
 非空值在 <a href="menuentry.html#property-label"><code>label</code></a> 与 <a href="menuentry.html#property-value_text"><code>value_text</code></a> 之后写入，同名键会覆盖这两个字段的键。<br>
 字典内容不会整体存入状态，值按 Variant 引用传递，不深拷贝。</p>
+</section>
+<section class="class-member" aria-labelledby="property-embedded_config">
+  <h3 id="property-embedded_config"><code>embedded_config</code><span class="api-kind">属性 embedded_config · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var embedded_config: MenuEmbeddedConfig = null</code></pre></figure>
+<p>可选的内嵌菜单配置。<br>
+非 null 时由 <a href="menuentryviewembedded.html">MenuEntryViewEmbedded</a> 读取场景、焦点高亮与暂停规则。
+字段为空时依次继承 <a href="../classes/menupage.html#property-embedded_config"><code>embedded_config</code></a> 和项目全局内嵌配置。</p>
+</section>
+<section class="class-member" aria-labelledby="property-embedded_source">
+  <h3 id="property-embedded_source"><code>embedded_source</code><span class="api-kind">属性 embedded_source · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var embedded_source: Control = null</code></pre></figure>
+<p>可直接作为内嵌内容借用的已有节点。<br>
+非 null 时优先于 <a href="menuentry.html#property-embedded_config"><code>embedded_config</code></a> 中的场景，每次进入菜单时从该节点复制一份，
+原节点归调用方所有，不被菜单修改。仅适合可安全复制的 Control 子树。</p>
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">

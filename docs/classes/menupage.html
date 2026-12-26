@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="menupage.html" aria-current="page"><span>MenuPage</span></a></li>
 <li><a href="menuentry.html"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="menustate.html"><span>MenuState</span></a></li>
 <li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
 <li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -130,13 +132,14 @@
 </section>
 </section>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">5 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">6 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-page_id"><code>page_id</code></a>
 <a href="#property-initial_focus_id"><code>initial_focus_id</code></a>
 <a href="#property-navigation_policy"><code>navigation_policy</code></a>
 <a href="#property-navigation_preset"><code>navigation_preset</code></a>
 <a href="#property-reuse_session"><code>reuse_session</code></a>
+<a href="#property-embedded_config"><code>embedded_config</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-page_id">
   <h3 id="property-page_id"><code>page_id</code><span class="api-kind">属性 page_id · 导出</span></h3>
@@ -191,6 +194,14 @@
 不再读取子节点或发出 <a href="menupage.html#signal-session_created"><code>session_created</code></a>，并忽略新载荷。<br>
 为 <code>false</code> 时每次新建会话且不更新 <code>_session</code>。切换本属性本身不清除旧缓存，<br>
 要丢弃旧引用需调用 <a href="menupage.html#method-invalidate"><code>invalidate()</code></a>。</p>
+</section>
+<section class="class-member" aria-labelledby="property-embedded_config">
+  <h3 id="property-embedded_config"><code>embedded_config</code><span class="api-kind">属性 embedded_config · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var embedded_config: MenuEmbeddedConfig = null</code></pre></figure>
+<p>本页所有内嵌菜单共用的默认配置。<br>
+条目的 <a href="../classes/menuentry.html#property-embedded_config"><code>embedded_config</code></a> 中未指定的字段会继承这里的值，
+仍为空的字段再继承项目全局配置。每次收集条目时写入状态快照。</p>
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">

@@ -78,6 +78,16 @@ extends Node
 ## 字典内容不会整体存入状态，值按 Variant 引用传递，不深拷贝。
 @export var extra: Dictionary[Variant, Variant] = {}
 
+## 可选的内嵌菜单配置。[br]
+## 非 null 时由 [MenuEntryViewEmbedded] 读取场景、焦点高亮与暂停规则。
+## 字段为空时依次继承 [member MenuPage.embedded_config] 和项目全局内嵌配置。
+@export var embedded_config: MenuEmbeddedConfig = null
+
+## 可直接作为内嵌内容借用的已有节点。[br]
+## 非 null 时优先于 [member embedded_config] 中的场景，每次进入菜单时从该节点复制一份，
+## 原节点归调用方所有，不被菜单修改。仅适合可安全复制的 Control 子树。
+@export var embedded_source: Control = null
+
 
 ## 把当前节点声明转换为独立的运行时条目状态。[br]
 ## 每次调用都新建 [MenuEntryState]，复制标识、类型、值、启用、可见、聚焦与位置，[br]
@@ -99,4 +109,8 @@ func to_state() -> MenuEntryState:
 		var metadata_key: StringName = StringName(str(key))
 		if not metadata_key.is_empty() and extra[key] != null:
 			state.metadata[metadata_key] = extra[key]
+	if embedded_config != null:
+		state.metadata[&"embedded_config"] = embedded_config
+	if embedded_source != null:
+		state.metadata[&"embedded_source"] = embedded_source
 	return state

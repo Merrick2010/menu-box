@@ -72,7 +72,7 @@
 <ul>
 <li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
 <li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
-<li class="class-side-list"><details><summary>全部 30 个类</summary><ul>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
 <li><a href="menucontroller.html"><span>MenuController</span></a></li>
 <li><a href="menupage.html"><span>MenuPage</span></a></li>
 <li><a href="menuentry.html"><span>MenuEntry</span></a></li>
@@ -82,6 +82,7 @@
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
 <li><a href="menustate.html"><span>MenuState</span></a></li>
 <li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
@@ -94,6 +95,7 @@
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
 <li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
 <li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
 <li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
 <li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
@@ -113,7 +115,7 @@
 <h2 id="summary">概述</h2>
 <p>菜单展示器。</p>
 <p>把活动会话的条目状态同步为 Control 视图，并处理焦点、可见性、鼠标交互与拒绝反馈。<br>
-按约定优先级选择预放视图、自定义场景、工厂或通用视图，并按 <a href="menupresenter.html#property-skin"><code>skin</code></a> 匹配外观。<br>
+按约定优先级选择预放视图、自定义场景、内嵌视图、工厂或通用视图，并按 <a href="menupresenter.html#property-skin"><code>skin</code></a> 匹配外观。<br>
 只负责呈现，不修改菜单业务状态，也不处理标题、音频或过场动画。<br>
 另提供不连接菜单栈、不修改菜单状态的编辑器预览通道。</p>
 <section class="class-group" aria-labelledby="signals">
@@ -131,6 +133,18 @@
 无焦点或栈级错误时也可能为空标识或页面 id。<br>
 <code>reason</code> 是 <a href="../classes/menuresult.html#enum-rejectionreason"><code>MenuResult.RejectionReason</code></a> 中的拒绝原因。
 正常但无变化的结果不触发本信号，展示器自身不播放任何反馈。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="constants">
+<h2 id="constants">常量 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页常量快速跳转">
+<a href="#constant-embedded_view_scene"><code>EMBEDDED_VIEW_SCENE</code></a>
+</nav>
+<section class="class-member" aria-labelledby="constant-embedded_view_scene">
+  <h3 id="constant-embedded_view_scene"><code>EMBEDDED_VIEW_SCENE</code><span class="api-kind">常量 EMBEDDED_VIEW_SCENE</span></h3>
+  <figure class="code-block class-signature"><figcaption>常量声明</figcaption>
+<pre><code>const EMBEDDED_VIEW_SCENE: PackedScene = preload( &quot;res://addons/menu_box/nodes/views/menu_entry_view_embedded.tscn&quot;</code></pre></figure>
+<p>配置了内嵌内容的条目自动采用的视图场景。</p>
 </section>
 </section>
 <section class="class-group" aria-labelledby="properties">
@@ -304,7 +318,7 @@ bind 系列写入本字段，unbind 清空。展示器只引用，不拥有其�
 只替换预览会话并刷新视图。同 id 同 kind 复用，不重新扫描预放视图。<br>
 否则先清理旧预览。当前 view_container 为 null 时直接返回。有效时激活预览，
 记录容器、扫描直接子节点并保存预放视图原可见性，再同步。<br>
-新视图优先级为兼容的预放视图、条目自己的 view_scene、有效的工厂 Control、
+新视图优先级为兼容的预放视图、条目自己的 view_scene、自动内嵌视图、有效的工厂 Control、
 全局视图场景、通用 <a href="menuentryviewdefault.html">MenuEntryViewDefault</a>。
 新建实例不设 owner。无返回值，不修改 p_session、栈或路由器的绑定。</p>
 </section>

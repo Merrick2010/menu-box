@@ -59,6 +59,7 @@ func test_move_wraps_and_skips_disabled_entries() -> void:
 	disabled.is_enabled = false
 	var entries: Array[MenuEntryState] = [_make_entry(&"a"), disabled, _make_entry(&"c")]
 	var session: MenuSession = MenuSession.new(_make_state(entries))
+	session.policy.wrap_navigation = true
 	var log: Dictionary[String, Variant] = _record(session)
 	var result: MenuResult = session.handle_intent(MenuIntent.move(Vector2i.DOWN))
 	expect_eq(result.entry_id, &"c", "向下跳过禁用的 b 到 c")

@@ -121,3 +121,7 @@ extends Resource
 ## 条目操作提示音。[br]
 ## 设为 null 时不播放声音，可分配自建的 [MenuSound] 资源。
 @export var sound: MenuSound = null
+
+## 条目禁用时叠加到子场景控件上的乘法颜色。[br]
+## 默认纯白表示不变色。可设为低饱和度的灰色并降低透明度，得到通用的禁用外观。
+@export var disabled_modulate: Color = Color.WHITE

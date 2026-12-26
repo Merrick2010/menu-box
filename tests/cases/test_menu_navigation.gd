@@ -63,6 +63,7 @@ func test_linear_vertical_wrap() -> void:
 	var entries: Array[MenuEntryState] = [_make_entry(&"a"), _make_entry(&"b"), _make_entry(&"c")]
 	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
+	policy.wrap_navigation = true
 	expect_same(
 		policy.find_candidate(state, entries[2], Vector2i.DOWN),
 		entries[0],
@@ -106,6 +107,7 @@ func test_linear_skips_unavailable_entries() -> void:
 	var entries: Array[MenuEntryState] = [a, disabled, hidden, unfocusable, e]
 	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
+	policy.wrap_navigation = true
 	expect_same(
 		policy.find_candidate(state, a, Vector2i.DOWN),
 		e,
@@ -133,6 +135,7 @@ func test_linear_wrap_skips_disabled_and_self() -> void:
 	var entries: Array[MenuEntryState] = [a, b, c]
 	var state: MenuState = _make_state(entries)
 	var policy: LinearNavigationPolicy = LinearNavigationPolicy.new()
+	policy.wrap_navigation = true
 	expect_same(
 		policy.find_candidate(state, a, Vector2i.DOWN),
 		c,
@@ -192,6 +195,7 @@ func test_grid_wrap_within_row_and_column() -> void:
 	var entries: Array[MenuEntryState] = _make_grid_entries()
 	var state: MenuState = _make_state(entries)
 	var policy: GridNavigationPolicy = GridNavigationPolicy.new()
+	policy.wrap_navigation = true
 	var a: MenuEntryState = state.find_entry(&"a")
 	var c: MenuEntryState = state.find_entry(&"c")
 	var f: MenuEntryState = state.find_entry(&"f")

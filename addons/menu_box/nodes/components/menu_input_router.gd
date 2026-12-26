@@ -134,6 +134,10 @@ signal enabled_toggled(p_enabled: bool)
 ## 会将其设为控制器的栈，替换引用立即影响后续派发。
 var stack: MenuStack = null
 
+## 在内层菜单接管输入时，暂存外层意图拦截回调的有序列表。[br]
+## 每个回调接收 MenuIntent 并返回 bool，true 表示已消费，不再派发给外层栈。
+var _intent_interceptors: Array[Callable] = []
+
 
 ## 处理到达本节点的未处理输入事件，将可识别动作转成菜单意图。[br]
 ## 编辑器提示下直接忽略。运行时交给 [method route_event]，未生成意图时返回且不标记事件。[br]
@@ -193,10 +197,46 @@ func route_intent(p_intent: MenuIntent) -> bool:
 			previous_entry = previous_session.get_focused_entry()
 	intent_generated.emit(p_intent)
 	var result: MenuResult = MenuResult.none()
-	if stack != null:
+	if _is_intent_intercepted(p_intent):
+		result = MenuResult.none()
+	elif stack != null:
 		result = stack.dispatch(p_intent)
 	intent_processed.emit(p_intent, result, previous_session, previous_entry)
 	return true
+
+
+## 注册优先于菜单栈的意图拦截器。[br]
+## 用于内嵌菜单在暂停外层时接管方向、确认与取消操作。回调返回 true 时消费本次意图。[br]
+## [param p_interceptor] 接收 MenuIntent 并返回 bool 的有效回调。[br]
+## 无效回调或已经注册的回调不重复加入，也不改变顺序。
+func add_intent_interceptor(p_interceptor: Callable) -> void:
+	if not p_interceptor.is_valid() or _intent_interceptors.has(p_interceptor):
+		return
+	_intent_interceptors.append(p_interceptor)
+
+
+## 移除由 [method add_intent_interceptor] 注册的回调。[br]
+## [param p_interceptor] 要移除的回调。[br]
+## 回调存在时移除，否则不修改列表。
+func remove_intent_interceptor(p_interceptor: Callable) -> void:
+	var index: int = _intent_interceptors.find(p_interceptor)
+	if index < 0:
+		return
+	_intent_interceptors.remove_at(index)
+
+
+## 按后注册先执行的顺序询问拦截器，返回是否已有回调消费本次意图。[br]
+## [param p_intent] 已通过总开关且已经发出生成通知的意图。[br]
+## 回调须返回 bool。不是 bool 的返回值视为未消费。
+func _is_intent_intercepted(p_intent: MenuIntent) -> bool:
+	for index: int in range(_intent_interceptors.size() - 1, -1, -1):
+		var interceptor: Callable = _intent_interceptors[index]
+		if not interceptor.is_valid():
+			continue
+		var consumed: Variant = interceptor.call(p_intent)
+		if consumed is bool and bool(consumed):
+			return true
+	return false
 
 
 ## 把指针悬停目标转换为聚焦指定条目的意图。[br]

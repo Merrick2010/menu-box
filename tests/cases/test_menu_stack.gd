@@ -503,6 +503,7 @@ func test_session_signals_are_forwarded_only_while_session_is_active() -> void:
 	var stack: MenuStack = MenuStack.new(context)
 	expect_true(stack.push_page(&"main"), "压入主页面")
 	var main_session: MenuSession = stack.get_active_session()
+	main_session.policy.wrap_navigation = true
 	var log: Dictionary[String, Variant] = _record(stack)
 	var result: MenuResult = stack.dispatch(MenuIntent.move(Vector2i.DOWN))
 	expect_eq(result.kind, MenuResult.Kind.FOCUS_MOVED, "活动主页面移动到 b")

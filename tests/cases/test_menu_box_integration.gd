@@ -162,12 +162,12 @@ func test_scene_mounts_with_complete_configuration() -> void:
 	var help_linear: LinearNavigationPolicy = help_page.navigation_policy as LinearNavigationPolicy
 	expect_not_null(help_linear, "帮助页装载横向线性策略子资源")
 	expect_eq(help_linear.layout_axis, LinearNavigationPolicy.LayoutAxis.HORIZONTAL, "帮助页策略轴为横向")
-	expect_true(help_linear.wrap_navigation, "帮助页横向线性策略开启回绕")
+	expect_true(help_linear.wrap_navigation, "帮助页横向线性策略显式开启回绕")
 	expect_eq(playground_page.initial_focus_id, &"cell_a", "综合页初焦为 cell_a")
 	expect_false(playground_page.reuse_session, "综合页每次创建新会话")
 	var grid_policy: GridNavigationPolicy = playground_page.navigation_policy as GridNavigationPolicy
 	expect_not_null(grid_policy, "综合页装载网格策略子资源")
-	expect_true(grid_policy.wrap_navigation, "网格策略开启回绕")
+	expect_true(grid_policy.wrap_navigation, "综合页网格策略显式开启回绕")
 	expect_eq(grid_policy.alignment_tolerance, 1.0, "网格策略保留对齐容差")
 	expect_false(grid_policy.can_focus_disabled, "网格策略默认跳过禁用条目")
 	expect_eq(controller.initial_page_id, &"root", "控制器显式指定初始根页")
@@ -182,7 +182,7 @@ func test_scene_mounts_with_complete_configuration() -> void:
 	var default_layout: LayoutNavigationPolicy = root_session.policy as LayoutNavigationPolicy
 	expect_not_null(default_layout, "默认策略是自动布局策略")
 	if default_layout != null:
-		expect_true(default_layout.wrap_navigation, "默认自动布局策略回绕")
+		expect_false(default_layout.wrap_navigation, "默认自动布局策略禁止回绕")
 	expect_eq(_get_focus_id(scene), &"open_settings", "根页初始焦点为首个可聚焦条目")
 	expect_eq(
 		root_session.state.get_entry_ids(),
@@ -346,6 +346,7 @@ func test_settings_confirm_updates_values_in_place_and_reuses_session() -> void:
 func test_root_navigation_wrap_skip_unavailable_and_rejection_feedback() -> void:
 	var scene: Control = _mount_scene()
 	var session: MenuSession = _get_controller(scene).stack.get_active_session()
+	(session.policy as LayoutNavigationPolicy).wrap_navigation = true
 	var presenter: MenuPresenter = _get_presenter(scene)
 	var root_page: MenuPage = _get_controller(scene).get_page(&"root")
 	expect_true(_is_press_routed(scene, &"move_up"), "根页首项向上生成意图")
@@ -412,6 +413,7 @@ func test_help_horizontal_navigation_tips_and_global_back_fallback() -> void:
 	var help_session: MenuSession = stack.get_active_session()
 	var help_linear: LinearNavigationPolicy = help_session.policy as LinearNavigationPolicy
 	expect_true(help_linear != null, "帮助会话持有横向线性策略")
+	help_linear.wrap_navigation = true
 	expect_eq(help_linear.layout_axis, LinearNavigationPolicy.LayoutAxis.HORIZONTAL, "帮助会话策略为横向")
 	var tips_view: MenuEntryViewDefault = presenter.get_view(&"tips") as MenuEntryViewDefault
 	var back_view: MenuEntryViewDefault = presenter.get_view(&"back") as MenuEntryViewDefault
@@ -491,6 +493,7 @@ func test_playground_grid_navigation_wraps_rows_and_columns() -> void:
 	var active_session: MenuSession = _get_controller(scene).stack.get_active_session()
 	var grid_policy: GridNavigationPolicy = active_session.policy as GridNavigationPolicy
 	expect_not_null(grid_policy, "综合会话持有网格策略")
+	grid_policy.wrap_navigation = true
 	var view_a: MenuEntryViewDefault = presenter.get_view(&"cell_a") as MenuEntryViewDefault
 	var view_b: MenuEntryViewDefault = presenter.get_view(&"cell_b") as MenuEntryViewDefault
 	var view_c: MenuEntryViewDefault = presenter.get_view(&"cell_c") as MenuEntryViewDefault

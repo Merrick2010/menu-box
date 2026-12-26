@@ -89,9 +89,9 @@
     <table>
       <thead><tr><th>想要的体验</th><th>直接选这个预设</th><th>还要调什么</th></tr></thead>
       <tbody>
-        <tr><td>跟随 <code>HBox</code>、<code>VBox</code> 或自定义布局，不另写规则</td><td><code>auto_layout.tres</code></td><td>默认已开启回绕（<code>wrap_navigation = true</code>）；需要到边停住时把它关掉</td></tr>
-        <tr><td>一条竖排或横排列表</td><td><code>vertical_list.tres</code> / <code>horizontal_list.tres</code></td><td>选择“方向”或“是否回绕”</td></tr>
-        <tr><td>已经排好的规则网格，在边缘从另一端回绕</td><td><code>wrapping_grid.tres</code></td><td>已开启回绕；先让容器或坐标把网格排好，预设本身不负责摆放控件</td></tr>
+        <tr><td>跟随 <code>HBox</code>、<code>VBox</code> 或自定义布局，不另写规则</td><td><code>auto_layout.tres</code></td><td>默认不回绕（<code>wrap_navigation = false</code>），到边界即停；确实需要回绕时在自定义预设中显式打开</td></tr>
+        <tr><td>一条竖排或横排列表</td><td><code>vertical_list.tres</code> / <code>horizontal_list.tres</code></td><td>默认不回绕；选择“方向”，需要时再开启回绕</td></tr>
+        <tr><td>已经排好的规则网格，在边缘从另一端回绕</td><td><code>wrapping_grid.tres</code></td><td>九份预设中唯一开启回绕（<code>wrap_navigation = true</code>）的一份；先让容器或坐标把网格排好，预设本身不负责摆放控件</td></tr>
         <tr><td>按钮位置不规则，按屏幕方向寻找最近的</td><td><code>free_space.tres</code></td><td><strong>必须</strong>先给每个条目填逻辑坐标 <code>MenuEntry.position</code>；预设只负责按坐标寻路</td></tr>
         <tr><td>一屏几条，到末尾整页翻过去</td><td><code>paged_list.tres</code>（每页 5 条）</td><td>一维时改“每页数量”</td></tr>
         <tr><td>二维表格，按区块整块翻页</td><td><code>paged_grid.tres</code>（两行三列）</td><td>改“显示区行数”和“显示区列数”</td></tr>
@@ -100,7 +100,7 @@
       </tbody>
     </table>
   </div>
-  <p><strong>两个最容易漏的前提：</strong><code>auto_layout.tres</code> 已经开启回绕，不需要再“打开”；<code>free_space.tres</code> 不会替你生成坐标，它创建的是始终读取逻辑 <code>position</code> 的 <code>SpatialNavigationPolicy</code>。自由空间要像下面这样在创建会话前摆好位置，数值是逻辑单位，不必等于像素：</p>
+  <p><strong>两个最容易漏的前提：</strong>导航默认不回绕，不要指望 <code>auto_layout.tres</code>、竖排或横排列表在末端自动绕回；只有 <code>wrapping_grid.tres</code> 这份预设开启了回绕，其他预设需要回绕时请自行创建 <code>MenuNavigationPreset</code> 并把 <code>wrap_navigation</code> 设为 <code>true</code>。<code>free_space.tres</code> 则不会替你生成坐标，它创建的是始终读取逻辑 <code>position</code> 的 <code>SpatialNavigationPolicy</code>。自由空间要像下面这样在创建会话前摆好位置，数值是逻辑单位，不必等于像素：</p>
   <figure class="code">
     <figcaption>自由空间先填坐标：例如把四项排成十字</figcaption>
 <pre><code>var page := controller.get_page(&amp;"field")
@@ -121,7 +121,7 @@ var preset: MenuNavigationPreset = preload(
 controller.get_page(&amp;"skills").navigation_preset = preset</code></pre>
   </figure>
   <p>想自己组合选项时，在代码里创建 <code>MenuNavigationPreset.new()</code>，把 <code>mode</code> 设为 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>、<code>SPATIAL</code>、<code>PAGED</code> 或 <code>SCROLLING</code>，再调 <code>page_size</code>、<code>list_direction</code>、<code>wrap_navigation</code>、<code>can_focus_disabled</code> 等选项。<code>viewport_rows</code> 与 <code>viewport_columns</code> 要同时填大于 0 的值才启用二维显示区；只有其中一个大于 0 时按一维处理。二维模式下窗口大小由行列数决定，忽略 <code>page_size</code>。预设只是创建策略的方便入口，不会改变条目、值或场景。</p>
-  <p>选项不是每种模式都使用：<code>list_direction</code> 只用于 <code>LINEAR</code>，<code>wrap_navigation</code> 只用于 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>。所以预设默认写了回绕，不代表 Paged、Scrolling 到总末尾会绕回，Spatial 也不使用回绕。六种模式的数值及九份预设的实际配置见 API 的 <a href="api.html#api-preset">MenuNavigationPreset 速查</a>。</p>
+  <p>选项不是每种模式都使用：<code>list_direction</code> 只用于 <code>LINEAR</code>，<code>wrap_navigation</code> 只用于 <code>AUTO</code>、<code>LINEAR</code>、<code>GRID</code>，其默认值为 <code>false</code>。所以即使给预设打开回绕，Paged、Scrolling 到总末尾也不会绕回，Spatial 也不使用回绕。六种模式的数值及九份预设的实际配置见 API 的 <a href="api.html#api-preset">MenuNavigationPreset 速查</a>。</p>
   <aside class="note" role="note">
     <p><strong>什么时候生效？</strong><code>navigation_preset</code> 与非空的 <code>navigation_policy</code> 同时存在时优先使用预设。它和直接赋给页面的策略一样，只在新会话（包括编辑器预览）创建时读取；每次创建都会得到独立策略。已经打开的会话要换法，请直接改 <code>session.policy</code> 或新建预设生成的策略，再调 <code>presenter.refresh()</code>。缓存的会话改页面属性不会跟着换，先 <code>page.invalidate()</code> 再打开最稳妥。</p>
   </aside>
