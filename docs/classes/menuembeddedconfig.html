@@ -116,6 +116,23 @@
 <p>内嵌菜单的外观与交互配置。</p>
 <p>可同时挂在条目、页面和项目默认资源上。条目覆盖页面，页面覆盖项目默认值。<br>
 只有显式开启的覆盖项才参与继承，未开启的布尔字段不会意外关闭上层设置。</p>
+<section class="class-group" aria-labelledby="enums">
+<h2 id="enums">枚举 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页枚举快速跳转">
+<a href="#enum-activationmode"><code>ActivationMode</code></a>
+</nav>
+<section class="class-member" aria-labelledby="enum-activationmode">
+  <h3 id="enum-activationmode"><code>ActivationMode</code><span class="api-kind">枚举 ActivationMode</span></h3>
+  <figure class="code-block class-signature"><figcaption>枚举声明</figcaption>
+<pre><code>enum ActivationMode {
+    ON_CONFIRM,  # 0   外层焦点落在条目上只高亮槽位，确认后才进入内层。
+    ON_FOCUS,  # 1   外层焦点落入条目就立即进入内层，适合始终展开的编辑区域。
+}</code></pre></figure>
+<p>外层条目何时进入内层菜单。</p>
+</section>
+<div class="table-wrap class-enum-values"><table><thead><tr><th>成员</th><th>值</th><th>说明</th></tr></thead><tbody><tr id="constant-activationmode-on_confirm"><td><code>ON_CONFIRM</code></td><td><code>0</code></td><td>外层焦点落在条目上只高亮槽位，确认后才进入内层。</td></tr>
+<tr id="constant-activationmode-on_focus"><td><code>ON_FOCUS</code></td><td><code>1</code></td><td>外层焦点落入条目就立即进入内层，适合始终展开的编辑区域。</td></tr></tbody></table></div>
+</section>
 <section class="class-group" aria-labelledby="constants">
 <h2 id="constants">常量 <span class="class-count">2 项</span></h2>
 <nav class="member-index" aria-label="本页常量快速跳转">
@@ -136,7 +153,7 @@
 </section>
 </section>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">19 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">23 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-scene"><code>scene</code></a>
 <a href="#property-focus_target_path"><code>focus_target_path</code></a>
@@ -145,6 +162,10 @@
 <a href="#property-override_use_skin_highlight"><code>override_use_skin_highlight</code></a>
 <a href="#property-use_skin_highlight"><code>use_skin_highlight</code></a>
 <a href="#property-focus_style"><code>focus_style</code></a>
+<a href="#property-active_outer_style"><code>active_outer_style</code></a>
+<a href="#property-inner_focus_style"><code>inner_focus_style</code></a>
+<a href="#property-override_activation_mode"><code>override_activation_mode</code></a>
+<a href="#property-activation_mode"><code>activation_mode</code></a>
 <a href="#property-override_pause_outer"><code>override_pause_outer</code></a>
 <a href="#property-pause_outer"><code>pause_outer</code></a>
 <a href="#property-dim_outer"><code>dim_outer</code></a>
@@ -202,6 +223,39 @@
 <pre><code>@export var focus_style: StyleBox = null</code></pre></figure>
 <p>自定义的外层高亮样式。<br>
 皮肤高亮关闭或不可用时使用。仍为空时绘制通用半透明金色描边。</p>
+</section>
+<section class="class-member" aria-labelledby="property-active_outer_style">
+  <h3 id="property-active_outer_style"><code>active_outer_style</code><span class="api-kind">属性 active_outer_style · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var active_outer_style: StyleBox = null</code></pre></figure>
+<p>内层接管输入时保留在外层槽位上的弱高亮样式。<br>
+内层交互期间自动采用分层高亮：外层低对比标记当前槽位，内层强调实际获得
+焦点的控件。仅在外层条目聚焦且内层交互期间生效。<br>
+按条目、页面、项目默认值的顺序取最具体的非空样式。全部为空时使用内置的
+通用弱高亮，不改变未进入内层时的 <a href="menuembeddedconfig.html#property-focus_style"><code>focus_style</code></a> 或皮肤整项高亮。</p>
+</section>
+<section class="class-member" aria-labelledby="property-inner_focus_style">
+  <h3 id="property-inner_focus_style"><code>inner_focus_style</code><span class="api-kind">属性 inner_focus_style · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var inner_focus_style: StyleBox = null</code></pre></figure>
+<p>内层接管输入时强调当前内层焦点控件的样式。<br>
+自动跟随内层菜单的真实焦点，不依赖固定节点路径或内层控件自绘。
+保留空值时使用当前皮肤的高亮面板，皮肤也没有时使用通用金色描边。
+自定义固定目标 <a href="menuembeddedconfig.html#property-focus_target_path"><code>focus_target_path</code></a> 适用于不做焦点跟随的静态强调。</p>
+</section>
+<section class="class-member" aria-labelledby="property-override_activation_mode">
+  <h3 id="property-override_activation_mode"><code>override_activation_mode</code><span class="api-kind">属性 override_activation_mode · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var override_activation_mode: bool = false</code></pre></figure>
+<p>是否在进入内层的方式上采用本层设置。</p>
+</section>
+<section class="class-member" aria-labelledby="property-activation_mode">
+  <h3 id="property-activation_mode"><code>activation_mode</code><span class="api-kind">属性 activation_mode · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var activation_mode: ActivationMode = ActivationMode.ON_CONFIRM</code></pre></figure>
+<p>进入内层的方式。<br>
+默认确认后进入：外层可先浏览同级槽位，按确认或点击当前条目才创建并接管内层。<br>
+开启覆盖并改为 <a href="menuembeddedconfig.html#constant-activationmode-on_focus"><code>ActivationMode.ON_FOCUS</code></a> 可恢复随外层焦点自动展开的行为。</p>
 </section>
 <section class="class-member" aria-labelledby="property-override_pause_outer">
   <h3 id="property-override_pause_outer"><code>override_pause_outer</code><span class="api-kind">属性 override_pause_outer · 导出</span></h3>
@@ -279,11 +333,12 @@
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">
-<h2 id="methods">方法 <span class="class-count">4 项</span></h2>
+<h2 id="methods">方法 <span class="class-count">5 项</span></h2>
 <nav class="member-index" aria-label="本页方法快速跳转">
 <a href="#method-get_project_config"><code>get_project_config</code></a>
 <a href="#method-resolve_property"><code>resolve_property</code></a>
 <a href="#method-is_toggle_enabled"><code>is_toggle_enabled</code></a>
+<a href="#method-resolve_activation_mode"><code>resolve_activation_mode</code></a>
 <a href="#method-resolve_entry_scene"><code>resolve_entry_scene</code></a>
 </nav>
 <section class="class-member" aria-labelledby="method-get_project_config">
@@ -310,6 +365,16 @@ null 项被跳过。<br>
 <p>从三层配置解析一个布尔覆盖字段。<br>
 <code>p_override_property</code> 为 true 的那层采用对应的 <code>p_value_property</code>。<br>
 否则继续向上，都没有显式覆盖时返回 <code>p_fallback</code>。</p>
+</section>
+<section class="class-member" aria-labelledby="method-resolve_activation_mode">
+  <h3 id="method-resolve_activation_mode"><code>resolve_activation_mode</code><span class="api-kind">方法 resolve_activation_mode</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>static func resolve_activation_mode( p_layers: Array[MenuEmbeddedConfig], p_fallback: ActivationMode = ActivationMode.ON_CONFIRM,</code></pre></figure>
+<p>按从通用到具体的配置层解析进入内层的方式。<br>
+只采信开启 <a href="menuembeddedconfig.html#property-override_activation_mode"><code>override_activation_mode</code></a> 的最具体层。全部未覆盖时，<br>
+返回 <code>p_fallback</code>，默认是确认后进入。<br>
+<code>p_layers</code> 的顺序与 <a href="menuembeddedconfig.html#method-is_toggle_enabled"><code>is_toggle_enabled()</code></a> 相同。<br>
+<code>p_fallback</code> 用作没有任何覆盖时的默认方式。</p>
 </section>
 <section class="class-member" aria-labelledby="method-resolve_entry_scene">
   <h3 id="method-resolve_entry_scene"><code>resolve_entry_scene</code><span class="api-kind">方法 resolve_entry_scene</span></h3>

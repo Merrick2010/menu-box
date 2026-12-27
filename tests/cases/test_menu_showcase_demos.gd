@@ -2,7 +2,7 @@ extends MenuTestCase
 
 
 ##
-## 七个演示与总入口的回归测试。
+## 八个演示与总入口的回归测试。
 ##
 ## 每个场景都真实实例化并挂到根上，随后检查入口信号、鼠标开关、分页与滚动窗口、
 ## 原生控件写回、皮肤切换、内嵌场景栈以及综合业务的多层返回结果。
@@ -12,7 +12,7 @@ extends MenuTestCase
 ## 总入口场景路径。
 const HUB_SCENE_PATH: String = "res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn"
 
-## 七个独立演示的场景路径，顺序与总入口按钮一致。
+## 八个独立演示的场景路径，顺序与总入口按钮一致。
 const SHOWCASE_PATHS: Array[String] = [
 	"res://scenes/examples/menu_input_demo/menu_input_demo.tscn",
 	"res://scenes/examples/menu_navigation_demo/menu_navigation_demo.tscn",
@@ -21,6 +21,7 @@ const SHOWCASE_PATHS: Array[String] = [
 	"res://scenes/examples/menu_nested_demo/menu_nested_demo.tscn",
 	"res://scenes/examples/menu_complete_demo/menu_complete_demo.tscn",
 	"res://scenes/examples/menu_embedded_demo/menu_embedded_demo.tscn",
+	"res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.tscn",
 ]
 
 
@@ -54,8 +55,8 @@ func _find_label(p_scene: Control, p_name: String) -> Label:
 	return p_scene.find_child(p_name, true, false) as Label
 
 
-## 总入口必须展示七个可鼠标点击、可获焦的入口，并绑定到七个可加载场景。
-func test_hub_lists_seven_working_entry_buttons() -> void:
+## 总入口必须展示八个可鼠标点击、可获焦的入口，并绑定到八个可加载场景。
+func test_hub_lists_eight_working_entry_buttons() -> void:
 	var hub: Control = await _mount_scene(HUB_SCENE_PATH)
 	expect_not_null(hub, "总入口场景应能实例化并挂载。")
 	if hub == null:
@@ -63,8 +64,8 @@ func test_hub_lists_seven_working_entry_buttons() -> void:
 	var title: Label = _find_label(hub, "HubTitle")
 	expect_not_null(title, "总入口应显示标题。")
 	if title != null:
-		expect_true(title.text.contains("菜单演示总入口"), "总入口标题应说明这是七个演示的入口。")
-	var expected_keywords: Array[String] = ["输入", "导航", "原生", "皮肤", "嵌套", "综合", "内嵌"]
+		expect_true(title.text.contains("菜单演示总入口"), "总入口标题应说明这是八个演示的入口。")
+	var expected_keywords: Array[String] = ["输入", "导航", "原生", "皮肤", "嵌套", "综合", "内嵌", "存档"]
 	for index: int in range(SHOWCASE_PATHS.size()):
 		var button: Button = hub.find_child("EntryButton%d" % (index + 1), true, false) as Button
 		expect_not_null(button, "第 %d 个总入口按钮应存在。" % (index + 1))

@@ -173,7 +173,9 @@ audio.embedded_config = embedded
 
 配置从通用到具体分为三层：项目设置 `menu_box/embedded/default_config` 指向的全局资源、`MenuPage.embedded_config` 指定的页面配置、以及 `MenuEntry.embedded_config` 指定的条目配置。每个字段分别向上继承最近一层真正给出的值；带 `override_` 开关的字段要先在该层把开关设为 `true`，这一层的值才会生效，否则继续向上查找。另可按条目赋 `MenuEntry.embedded_source`：它把已有 `Control` 节点按次复制成内嵌实例，优先于三层配置中的 `scene`，但不是额外的配置层。只统一外观时，不要把具体场景塞进全局层，否则没有被更具体层换掉的条目都会内嵌它。
 
-外层焦点一进入该条目就会激活内嵌界面。场景若带自己的 `MenuController`，方向键、确认和取消会交给内层，内层在根页返回（`POP` 或取消）时只折叠嵌入并发出视图的 `embedded_returned(entry_id, return_value, cancelled)` 信号——外层页面和页面栈不动，也**不会自动再弹外层**；需要退出外层时由你的业务逻辑显式处理。内层根页正常返回时 `cancelled` 为 `false`，取消请求时为 `true`。如果场景根只是普通 `Control`、没有内层控制器，它是不接管键盘的静态控件面板，按钮和滑块按 Godot 自己的输入规则响应。`pause_outer` 默认 `true`（是否由内层接管外层按键）；`recreate_on_enter` 默认 `true`（每次进入重建实例）；`dim_outer` 默认 `0.0`（激活时压暗外层同级选项的程度）；禁用外层条目时默认应用禁用外观，可用 `disabled_modulate` 调整禁用颜色，用 `disabled_appearance = false` 关闭。关闭重建或暂停、改禁用颜色时，分别设置同层的 `override_recreate_on_enter`、`override_pause_outer`、`override_disabled_modulate` 等开关。
+外层浏览时，焦点落到槽位只表示“正在考虑这一项”，不会创建内层控件，方向键仍可切换同一页的其他槽位。按确认键（默认 Enter），或用鼠标点击当前条目，才开始这次内嵌交互。`activation_mode` 默认为 `ActivationMode.ON_CONFIRM`；想要以前“焦点一到就展开编辑器”的行为，请在相应配置层设置 `override_activation_mode = true` 和 `activation_mode = ActivationMode.ON_FOCUS`，仍可逐层覆盖。场景若带自己的 `MenuController`，进入后方向键、确认和取消交给内层，移动不会穿透去改外层槽位。内层在根页返回（`POP` 或取消）时收起嵌入并发出视图的 `embedded_returned(entry_id, return_value, cancelled)` 信号——外层页面和页面栈不动，焦点留在原槽位，也**不会自动再弹外层**；需要退出外层时由你的业务逻辑显式处理。内层根页正常返回时 `cancelled` 为 `false`，取消请求时为 `true`。如果场景根只是普通 `Control`、没有内层控制器，它不进入键盘接管；方向键仍归外层。
+
+内层活动时，默认外观会自动分层：父槽位仍保留低对比的通用弱描边，清楚标记“当前属于哪个槽位”，真正的焦点强调移到内层当前控件上（使用当前皮肤的高亮面板，皮肤没有时回退到通用强调）。`active_outer_style` 与 `inner_focus_style` 可分别传入 `StyleBox` 定制这两层，显式样式优先；默认的 `ON_CONFIRM` 不需要先设置任何样式就有效。若改用兼容的 `ON_FOCUS`，两个样式都留空时仍是旧的整项高亮，显式填写任意一个才会启用分层。返回外层待机后恢复普通条目高亮。`pause_outer` 默认 `true`（是否由内层接管外层按键）；`recreate_on_enter` 默认 `true`（每次进入重建实例）；`dim_outer` 每层默认 `-1`，表示继承上一层，所有层都留继承时最终为 `0.0`（完全不压暗）；显式设为 `0.0`～`1.0` 才按该浓度在激活时压暗外层同级选项。禁用外层条目时默认应用禁用外观；没有显式覆盖时禁用颜色取自匹配的条目样式，没有样式才回退到白色，可用同层的 `override_disabled_modulate = true` 加 `disabled_modulate` 自定义，用 `disabled_appearance = false` 关闭。关闭重建或暂停时，分别设置同层的 `override_recreate_on_enter`、`override_pause_outer` 等开关。
 
 **鼠标默认是关的。** 需要鼠标时，在外层路由器设置 `router.mouse_input_enabled = true`；内层带控制器时激活会把外层这个开关同步给内层，只改内层而外层保持 `false` 不会生效。静态控件还要保证控件和祖先未被设为忽略鼠标事件。字段含义、继承表、带 `MenuController` 和不带控制器的完整节点树与脚本，见手册的[内嵌子场景菜单](docs/manual/views.html#embedded)；内层如何监听自身意图并返回，见[独立场景的子菜单](docs/manual/submenus.html)及 [`embedded_returned`](docs/classes/menuentryviewembedded.html#signal-embedded_returned)。
 
@@ -193,7 +195,7 @@ audio.embedded_config = embedded
 
 需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 32 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
 
-不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；七个独立演示也可以单独打开，编辑器里可直接打开它们的 `.tscn` 在场景树和检查器里改页面、条目与样式，很多演示已经不靠运行期脚本拼界面：
+不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；八个独立演示也可以单独打开，编辑器里可直接打开它们的 `.tscn` 在场景树和检查器里改页面、条目与样式，界面全部由静态节点声明，脚本只负责绑定与更新：
 
 | 演示 | 看什么 |
 | --- | --- |
@@ -204,6 +206,7 @@ audio.embedded_config = embedded
 | `res://scenes/examples/menu_nested_demo/menu_nested_demo.tscn` | 多级嵌套、暂停策略与常驻面板 |
 | `res://scenes/examples/menu_complete_demo/menu_complete_demo.tscn` | 综合的业务菜单 |
 | `res://scenes/examples/menu_embedded_demo/menu_embedded_demo.tscn` | 内嵌子场景菜单：PackedScene 与已有节点树两种来源、多层确认/取消、外层保持可见 |
+| `res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.tscn` | 存档槽位：先选择槽位，确认后进入内层决策并分层高亮，父槽位暂停但保持可见 |
 
 旧的三组示例仍在：`scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用；`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
 

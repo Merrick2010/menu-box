@@ -59,12 +59,16 @@ script = ExtResource("10_policy")
 script = ExtResource("2_config")
 scene = ExtResource("3_scene")
 dim_outer = 0.0
+override_activation_mode = true
+activation_mode = 1
 override_recreate_on_enter = true
 recreate_on_enter = true
 
 [sub_resource type="Resource" id="Resource_source_config"]
 script = ExtResource("2_config")
 dim_outer = 0.0
+override_activation_mode = true
+activation_mode = 1
 override_recreate_on_enter = true
 recreate_on_enter = true
 

@@ -98,7 +98,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 19
-text = "七个可独立 F6 运行的演示，均采用统一深色界面；从输入开关、导航翻页一路看到皮肤、场景栈、完整业务与内嵌子场景。"
+text = "八个可独立 F6 运行的演示，均采用统一深色界面；从输入开关、导航翻页一路看到皮肤、场景栈、完整业务、内嵌子场景与存档槽位。"
 autowrap_mode = 3
 
 [node name="HubHeroSpacer" type="Control" parent="HubMargin/HubRow/HubHero"]
@@ -126,7 +126,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–7：直接打开对应演示\n各演示内按 Esc 或点「返回总入口」回到这里"
+text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–8：直接打开对应演示\n08 存档槽位：先选槽位，确认后进入内层，内层 Esc 只收起内层\n各演示内按 Esc 或点「返回总入口」回到这里"
 autowrap_mode = 3
 
 [node name="HubEntries" type="GridContainer" parent="HubMargin/HubRow"]
@@ -174,7 +174,7 @@ layout_mode = 2
 focus_mode = 2
 focus_neighbor_left = NodePath("../../EntryCard1/EntryButton1")
 focus_neighbor_bottom = NodePath("../../EntryCard4/EntryButton4")
-focus_neighbor_top = NodePath("../../EntryCard6/EntryButton6")
+focus_neighbor_top = NodePath("../../EntryCard8/EntryButton8")
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "02  导航与翻页策略"
@@ -277,8 +277,9 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 focus_mode = 2
 focus_neighbor_left = NodePath("../../EntryCard5/EntryButton5")
-focus_neighbor_bottom = NodePath("../../EntryCard2/EntryButton2")
+focus_neighbor_bottom = NodePath("../../EntryCard8/EntryButton8")
 focus_neighbor_top = NodePath("../../EntryCard4/EntryButton4")
+focus_neighbor_right = NodePath("../../EntryCard8/EntryButton8")
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "06  综合完整业务"
@@ -304,6 +305,7 @@ layout_mode = 2
 focus_mode = 2
 focus_neighbor_bottom = NodePath("../../EntryCard1/EntryButton1")
 focus_neighbor_top = NodePath("../../EntryCard5/EntryButton5")
+focus_neighbor_right = NodePath("../../EntryCard8/EntryButton8")
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "07  内嵌子场景菜单"
@@ -316,4 +318,30 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 15
 text = "覆盖内嵌子场景：PackedScene 与现有节点来源、内嵌多级菜单，父级保持可见不遮暗"
+autowrap_mode = 3
+
+[node name="EntryCard8" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton8" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard8"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath("../../EntryCard7/EntryButton7")
+focus_neighbor_top = NodePath("../../EntryCard6/EntryButton6")
+focus_neighbor_bottom = NodePath("../../EntryCard2/EntryButton2")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "08  存档槽位与分层高亮"
+alignment = 0
+tooltip_text = "存档槽位 · 先选槽位，确认后进入内层：ON_CONFIRM 待机只高亮外层，进入后父槽位弱高亮、内层焦点独立强高亮，不遮暗外层"
+
+[node name="EntryCaption8" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard8"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "存档槽位 · 先选槽位，确认后进入内层：三个通用槽位共用决策场景与分层样式，真实展示确认、取消与 Esc 的返回结果"
 autowrap_mode = 3

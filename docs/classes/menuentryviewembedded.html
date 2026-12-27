@@ -114,7 +114,8 @@
 <aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
 <h2 id="summary">概述</h2>
 <p>在菜单条目中承载真实 Control 子场景的通用视图。</p>
-<p>条目确认时把外层路由的键盘意图转发给内层 MenuController，外层栈暂停处理。<br>
+<p>默认确认后进入：外层先浏览同级条目，确认或点击当前条目后才创建内层菜单。<br>
+进入后把外层路由的意图转发给内层 MenuController，外层栈暂停处理。<br>
 内层根页面显式返回后恢复外层焦点，不自动弹出外层页面。<br>
 场景来自 PackedScene 或既有节点，外观由条目、页面、项目三层配置决定。</p>
 <section class="class-group" aria-labelledby="signals">

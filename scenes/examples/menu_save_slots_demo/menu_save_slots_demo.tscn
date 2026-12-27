@@ -1,0 +1,324 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.gd" id="1_root_script"]
+[ext_resource type="PackedScene" path="res://scenes/examples/menu_save_slots_demo/save_slot_card.tscn" id="2_card"]
+[ext_resource type="Resource" path="res://scenes/examples/menu_save_slots_demo/save_slot_embedded.tres" id="3_config"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="4_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="5_presenter"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="6_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="7_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="8_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="9_policy"]
+
+[sub_resource type="Gradient" id="Gradient_backdrop"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.086275, 0.164706, 0.266667, 1, 0.031373, 0.05098, 0.090196, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_backdrop")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_idle"]
+content_margin_left = 22.0
+content_margin_top = 11.0
+content_margin_right = 22.0
+content_margin_bottom = 11.0
+bg_color = Color(0.0784314, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="Theme" id="Theme_slots"]
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_slot_idle")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result_panel"]
+content_margin_left = 22.0
+content_margin_top = 20.0
+content_margin_right = 22.0
+content_margin_bottom = 20.0
+bg_color = Color(0.0784314, 0.113725, 0.188235, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.168627, 0.25098, 0.384314, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="Resource" id="Resource_vertical_policy"]
+script = ExtResource("9_policy")
+layout_axis = 1
+wrap_navigation = false
+
+[node name="MenuSaveSlotsDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_root_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043137, 0.066667, 0.12549, 1)
+
+[node name="BackdropGlow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PageMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 14
+
+[node name="PageColumn" type="VBoxContainer" parent="PageMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Titles" type="VBoxContainer" parent="PageMargin/PageColumn/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Eyebrow" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "08 / 08 · 存档槽位与分层高亮 · SAVE SLOTS"
+
+[node name="PageTitle" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 31
+text = "存档槽位：先选槽位，确认后进入内层"
+
+[node name="Intro" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "待机只高亮外层槽位；按 Enter 或左键点击当前槽位才进入内层。三个槽位共用同一份决策场景与分层样式配置。"
+autowrap_mode = 3
+
+[node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/Header"]
+custom_minimum_size = Vector2(196, 46)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "返回八种演示的总入口（外层待机时也可按 Esc）"
+text = "返回总入口 · Esc"
+
+[node name="BodyRow" type="HBoxContainer" parent="PageMargin/PageColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="SlotsColumn" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.55
+theme_override_constants/separation = 10
+
+[node name="SlotsBar" type="HBoxContainer" parent="PageMargin/PageColumn/BodyRow/SlotsColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SlotsCaption" type="Label" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/SlotsBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.721569, 0.776471, 0.87451, 1)
+theme_override_font_sizes/font_size = 15
+text = "外层 · 三个静态槽位（待机只高亮，不展开）"
+
+[node name="SlotsBarSpacer" type="Control" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/SlotsBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SlotsKeyHint" type="Label" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/SlotsBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "↑ ↓ 切换槽位 · Enter / 左键点击进入"
+
+[node name="OuterViewContainer" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow/SlotsColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme = SubResource("Theme_slots")
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SlotOne" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/OuterViewContainer" instance=ExtResource("2_card")]
+layout_mode = 2
+entry_id = &"slot_1"
+
+[node name="SlotTwo" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/OuterViewContainer" instance=ExtResource("2_card")]
+layout_mode = 2
+entry_id = &"slot_2"
+
+[node name="SlotThree" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/OuterViewContainer" instance=ExtResource("2_card")]
+layout_mode = 2
+entry_id = &"slot_3"
+
+[node name="ResultPanel" type="PanelContainer" parent="PageMargin/PageColumn/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_result_panel")
+
+[node name="ResultColumn" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow/ResultPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResultEyebrow" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "最近一次返回结果 · LAST RESULT"
+
+[node name="ResultHeadline" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+text = "尚未进入内层"
+autowrap_mode = 3
+
+[node name="ResultDetail" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+custom_minimum_size = Vector2(0, 108)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.890196, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "当前外层焦点在槽位 01 · 星港旅人。待机只高亮外层槽位，三个槽位都还没有创建内层内容。"
+autowrap_mode = 3
+
+[node name="ResultSpacer" type="Control" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="LegendTitle" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 16
+text = "高亮分层 · 全部由配置里的 StyleBox 决定"
+
+[node name="LegendIdle" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
+theme_override_font_sizes/font_size = 14
+text = "● 青色亮边 · 外层待机焦点（focus_style）"
+autowrap_mode = 3
+
+[node name="LegendParent" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.458824, 0.717647, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "● 淡青细边 · 内层活动时的父槽位，保持弱高亮（active_outer_style）"
+autowrap_mode = 3
+
+[node name="LegendInner" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 14
+text = "● 琥珀粗边 · 内层当前焦点，独立的强高亮（inner_focus_style）"
+autowrap_mode = 3
+
+[node name="LegendRule" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "dim_outer = 0 · 不淡出、不遮暗任何外层槽位（包括父槽位）"
+autowrap_mode = 3
+
+[node name="FocusStatusLabel" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 15
+text = "外层焦点：槽位 01 · 星港旅人 · 待机 · Enter 或左键点击进入内层"
+autowrap_mode = 3
+
+[node name="FooterHint" type="Label" parent="PageMargin/PageColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "键盘：↑ ↓ 切换外层槽位 → Enter 进入内层 → ← → 选择「继续冒险 / 返回槽位」→ Enter 确认；Esc 只收起内层并保留槽位焦点，外层待机时再按 Esc 返回总入口。　鼠标：悬停聚焦外层槽位，左键点击当前槽位进入内层，再左键点击内层选项确认。"
+autowrap_mode = 3
+
+[node name="OuterRouter" type="Node" parent="."]
+script = ExtResource("4_router")
+mouse_input_enabled = true
+confirm_key = 4194309
+cancel_key = 4194305
+move_up_key = 4194320
+move_down_key = 4194322
+move_left_key = 4194319
+move_right_key = 4194321
+
+[node name="OuterPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("5_presenter")
+view_container = NodePath("../PageMargin/PageColumn/BodyRow/SlotsColumn/OuterViewContainer")
+
+[node name="OuterController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("6_controller")
+initial_page_id = &"save_slots"
+auto_setup = false
+router = NodePath("../OuterRouter")
+presenter = NodePath("../OuterPresenter")
+
+[node name="SlotsPage" type="Node" parent="OuterController"]
+script = ExtResource("7_page")
+page_id = &"save_slots"
+initial_focus_id = &"slot_1"
+navigation_policy = SubResource("Resource_vertical_policy")
+
+[node name="SlotOne" type="Node" parent="OuterController/SlotsPage"]
+script = ExtResource("8_entry")
+entry_id = &"slot_1"
+label = "槽位 01 · 星港旅人"
+value_text = "第 14 章 · 星港码头 · 游玩 12 小时 40 分"
+embedded_config = ExtResource("3_config")
+
+[node name="SlotTwo" type="Node" parent="OuterController/SlotsPage"]
+script = ExtResource("8_entry")
+entry_id = &"slot_2"
+label = "槽位 02 · 潮汐灯塔"
+value_text = "第 06 章 · 灯塔顶层 · 游玩 05 小时 12 分"
+embedded_config = ExtResource("3_config")
+
+[node name="SlotThree" type="Node" parent="OuterController/SlotsPage"]
+script = ExtResource("8_entry")
+entry_id = &"slot_3"
+label = "槽位 03 · 未启程的旅人"
+value_text = "空存档 · 从序章开始新的冒险"
+embedded_config = ExtResource("3_config")
+
+[connection signal="pressed" from="PageMargin/PageColumn/Header/BackToHubButton" to="." method="_return_to_hub"]

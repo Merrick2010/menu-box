@@ -7,7 +7,8 @@ extends MenuEntryView
 ##
 ## 在菜单条目中承载真实 Control 子场景的通用视图。
 ##
-## 条目确认时把外层路由的键盘意图转发给内层 MenuController，外层栈暂停处理。[br]
+## 默认确认后进入：外层先浏览同级条目，确认或点击当前条目后才创建内层菜单。[br]
+## 进入后把外层路由的意图转发给内层 MenuController，外层栈暂停处理。[br]
 ## 内层根页面显式返回后恢复外层焦点，不自动弹出外层页面。[br]
 ## 场景来自 PackedScene 或既有节点，外观由条目、页面、项目三层配置决定。
 ##
@@ -47,6 +48,12 @@ var _effective_target: NodePath = NodePath("")
 ## 最具体层提供的自定义外层高亮样式。
 var _effective_focus_style: StyleBox = null
 
+## 内层接管期间保留在外层槽位上的弱高亮样式。
+var _effective_active_outer_style: StyleBox = null
+
+## 自动强调内层焦点控件的样式，非空时启用动态焦点跟随。
+var _effective_inner_focus_style: StyleBox = null
+
 ## 合并后的规则，写入简单值便于运行时查询。
 var _rule_highlight_whole: bool = true
 
@@ -55,6 +62,11 @@ var _rule_use_skin: bool = true
 
 ## 是否暂停外层菜单并接管意图。
 var _rule_pause_outer: bool = true
+
+## 合并后的进入方式。确认后进入时才注册待机拦截器，聚焦进入时随焦点展开。
+var _rule_activation_mode: MenuEmbeddedConfig.ActivationMode = (
+	MenuEmbeddedConfig.ActivationMode.ON_CONFIRM
+)
 
 ## 每次重新进入是否重建内嵌实例。
 var _rule_recreate: bool = true
@@ -82,6 +94,15 @@ var _uses_outer_panel: bool = false
 
 ## 指定目标上的高亮层，归本视图所有并随目标释放。
 var _focus_overlay: Panel = null
+
+## 当前内层焦点控件上的动态高亮层，归本视图所有并随目标释放。
+var _inner_focus_overlay: Panel = null
+
+## 动态高亮层当前跟随的控件。
+var _inner_overlay_target: Control = null
+
+## 是否已经排队等待下一次延迟刷新内层高亮。
+var _inner_refresh_queued: bool = false
 
 ## 指定目标原始面板样式，用于移除临时高亮。
 var _overlay_target: Control = null
@@ -117,18 +138,13 @@ func _init() -> void:
 ## [param p_router] 可以为 null，表示没有可转发的输入来源。
 func bind_router(p_router: MenuInputRouter) -> void:
 	if _outer_router == p_router:
-		if _is_embedded_active and not _is_interceptor_added \
-				and _rule_pause_outer and _outer_router != null:
-			_outer_router.add_intent_interceptor(_is_outer_intent_intercepted)
-			_is_interceptor_added = true
+		_sync_outer_interceptor_registration()
 		return
 	if _is_interceptor_added and _outer_router != null:
 		_outer_router.remove_intent_interceptor(_is_outer_intent_intercepted)
 	_is_interceptor_added = false
 	_outer_router = p_router
-	if _is_embedded_active and _outer_router != null and _rule_pause_outer:
-		_outer_router.add_intent_interceptor(_is_outer_intent_intercepted)
-		_is_interceptor_added = true
+	_sync_outer_interceptor_registration()
 
 
 ## 返回当前内嵌内容根节点，尚未创建或已释放时为 null。[br]
@@ -190,10 +206,11 @@ func _render_entry_view(p_state: MenuEntryViewState) -> void:
 	if Engine.is_editor_hint():
 		_refresh_visuals()
 		return
-	var should_activate: bool = _is_focused and p_state.visible and _is_enabled
-	if should_activate and not _is_embedded_active:
+	var can_interact: bool = _is_focused and p_state.visible and _is_enabled
+	if can_interact and not _is_embedded_active \
+			and _rule_activation_mode == MenuEmbeddedConfig.ActivationMode.ON_FOCUS:
 		_activate_embedded()
-	elif not should_activate and _is_embedded_active:
+	elif not can_interact and _is_embedded_active:
 		_fold_embedded()
 	_refresh_visuals()
 
@@ -208,6 +225,14 @@ func _apply_config(p_state: MenuEntryViewState) -> void:
 	_effective_target = _resolve_path(layers)
 	var style_value: Variant = _resolve_non_null(layers, &"focus_style")
 	_effective_focus_style = style_value as StyleBox if style_value is StyleBox else null
+	var active_outer_value: Variant = _resolve_non_null(layers, &"active_outer_style")
+	_effective_active_outer_style = (
+		active_outer_value as StyleBox if active_outer_value is StyleBox else null
+	)
+	var inner_focus_value: Variant = _resolve_non_null(layers, &"inner_focus_style")
+	_effective_inner_focus_style = (
+		inner_focus_value as StyleBox if inner_focus_value is StyleBox else null
+	)
 	var scene_value: Variant = _resolve_non_null(layers, &"scene")
 	_effective_scene = scene_value as PackedScene if scene_value is PackedScene else null
 	_rule_highlight_whole = MenuEmbeddedConfig.is_toggle_enabled(
@@ -216,6 +241,7 @@ func _apply_config(p_state: MenuEntryViewState) -> void:
 		layers, &"override_use_skin_highlight", &"use_skin_highlight", true)
 	_rule_pause_outer = MenuEmbeddedConfig.is_toggle_enabled(
 		layers, &"override_pause_outer", &"pause_outer", true)
+	_rule_activation_mode = MenuEmbeddedConfig.resolve_activation_mode(layers)
 	_rule_recreate = MenuEmbeddedConfig.is_toggle_enabled(
 		layers, &"override_recreate_on_enter", &"recreate_on_enter", true)
 	_rule_disabled_enabled = MenuEmbeddedConfig.is_toggle_enabled(
@@ -256,10 +282,7 @@ func _activate_embedded() -> void:
 		_inner_router.set_process_unhandled_input(false)
 		if _outer_router != null:
 			_inner_router.mouse_input_enabled = _outer_router.mouse_input_enabled
-	if _is_embedded_active and _rule_pause_outer and _outer_router != null \
-			and not _is_interceptor_added:
-		_outer_router.add_intent_interceptor(_is_outer_intent_intercepted)
-		_is_interceptor_added = true
+	_sync_outer_interceptor_registration()
 	_apply_outer_dimension()
 
 
@@ -267,7 +290,7 @@ func _activate_embedded() -> void:
 func _fold_embedded() -> void:
 	_is_embedded_active = false
 	_restore_outer_dimension()
-	_detach_interceptor()
+	_sync_outer_interceptor_registration()
 	_suppress_pointer_subtree(_embedded_root)
 	if _rule_recreate:
 		_dispose_instance()
@@ -276,8 +299,10 @@ func _fold_embedded() -> void:
 ## 释放当前内嵌实例与内部引用。
 func _dispose_instance() -> void:
 	_detach_interceptor()
+	_disconnect_inner_signals()
 	_restore_outer_dimension()
 	_clear_focus_overlay()
+	_clear_inner_focus_overlay()
 	_restore_modulates()
 	_embedded_root = null
 	_inner_controller = null
@@ -324,6 +349,51 @@ func _create_instance() -> void:
 		_inner_router = _inner_controller.router
 		if _inner_router != null:
 			_inner_router.intent_processed.connect(_on_inner_intent_processed)
+		var inner_stack: MenuStack = _inner_controller.stack
+		if inner_stack != null:
+			inner_stack.focus_changed.connect(_on_inner_focus_changed)
+			inner_stack.active_session_changed.connect(_on_inner_session_changed)
+
+
+## 解除对内层栈信号的监听，保留内容实例与展示器自己的连接。
+func _disconnect_inner_signals() -> void:
+	if _inner_controller == null or not is_instance_valid(_inner_controller):
+		return
+	var inner_stack: MenuStack = _inner_controller.stack
+	if inner_stack == null:
+		return
+	if inner_stack.focus_changed.is_connected(_on_inner_focus_changed):
+		inner_stack.focus_changed.disconnect(_on_inner_focus_changed)
+	if inner_stack.active_session_changed.is_connected(_on_inner_session_changed):
+		inner_stack.active_session_changed.disconnect(_on_inner_session_changed)
+
+
+## 内层焦点变化后延迟重绘强调层，确保新的内层视图已经同步。
+func _on_inner_focus_changed(_p_previous: StringName, _p_current: StringName) -> void:
+	_queue_inner_focus_refresh()
+
+
+## 内层压栈或弹栈后同样刷新，使强调层跟随新页面的初始焦点。
+func _on_inner_session_changed(_p_previous: MenuSession, _p_current: MenuSession) -> void:
+	_queue_inner_focus_refresh()
+
+
+## 合并同帧多次焦点变化，只安排一次延迟刷新。
+func _queue_inner_focus_refresh() -> void:
+	if not _is_embedded_active:
+		return
+	if _inner_refresh_queued:
+		return
+	_inner_refresh_queued = true
+	_flush_inner_focus_refresh.call_deferred()
+
+
+## 在当前内层焦点已经落到受管视图后更新强调层。
+func _flush_inner_focus_refresh() -> void:
+	_inner_refresh_queued = false
+	if not is_inside_tree() or not _is_embedded_active:
+		return
+	_refresh_visuals()
 
 
 ## 在创建的内容树中寻找第一个 MenuController。
@@ -344,16 +414,58 @@ func _detach_interceptor() -> void:
 	_is_interceptor_added = false
 
 
+## 根据焦点、启用状态和进入方式维护外层拦截器。[br]
+## 确认后进入时即使仍在待机也要监听当前条目的确认或点击。[br]
+## 仅聚焦进入时只有已经接管才注册，关闭暂停后不再接管后续方向键。
+func _sync_outer_interceptor_registration() -> void:
+	if _outer_router == null or _view_state == null or not _view_state.visible \
+			or not _is_focused or not _is_enabled:
+		_detach_interceptor()
+		return
+	var should_intercept: bool = false
+	if _is_embedded_active:
+		should_intercept = _rule_pause_outer and _inner_router != null \
+				and is_instance_valid(_inner_router)
+	else:
+		should_intercept = (
+			_rule_activation_mode == MenuEmbeddedConfig.ActivationMode.ON_CONFIRM
+		)
+	if should_intercept and not _is_interceptor_added:
+		_outer_router.add_intent_interceptor(_is_outer_intent_intercepted)
+		_is_interceptor_added = true
+	elif not should_intercept and _is_interceptor_added:
+		_detach_interceptor()
+
+
 ## 外层路由器的拦截回调。内层接管期间消费全部意图并同步转发，[br]
-## 避免同一按键同时改变内层与外层焦点。没有内层路由器时不消费，由外层照常处理。
+## 避免同一按键同时改变内层与外层焦点。待机时只接管进入当前条目的确认与点击。[br]
+## 没有内层路由器时不消费，由外层照常处理。
 func _is_outer_intent_intercepted(p_intent: MenuIntent) -> bool:
-	if not _is_embedded_active or not _is_enabled or not is_instance_valid(self):
+	if not is_instance_valid(self) or not _is_enabled or not _is_focused \
+			or _view_state == null or not _view_state.visible or p_intent == null:
 		return false
-	if _inner_router == null or not is_instance_valid(_inner_router):
+	if _is_embedded_active:
+		if not _rule_pause_outer:
+			return false
+		if _inner_router == null or not is_instance_valid(_inner_router):
+			return false
+		if _outer_router != null:
+			_inner_router.mouse_input_enabled = _outer_router.mouse_input_enabled
+		_inner_router.route_intent(p_intent)
+		return true
+	if _rule_activation_mode != MenuEmbeddedConfig.ActivationMode.ON_CONFIRM:
 		return false
-	if _outer_router != null:
-		_inner_router.mouse_input_enabled = _outer_router.mouse_input_enabled
-	_inner_router.route_intent(p_intent)
+	var is_confirm: bool = p_intent.kind == MenuIntent.Kind.CONFIRM
+	var is_self_click: bool = p_intent.kind == MenuIntent.Kind.ACTIVATE \
+			and p_intent.entry_id == entry_id
+	if not is_confirm and not is_self_click:
+		return false
+	_activate_embedded()
+	if not _is_embedded_active:
+		_refresh_visuals()
+		_sync_outer_interceptor_registration()
+		return false
+	_refresh_visuals()
 	return true
 
 
@@ -440,6 +552,7 @@ func _apply_base_modulates(p_node: Node) -> void:
 ## 刷新面板、指定目标高亮、禁用外观与内层可用性。
 func _refresh_visuals() -> void:
 	_clear_focus_overlay()
+	_clear_inner_focus_overlay()
 	if _embedded_root != null and is_instance_valid(_embedded_root):
 		_restore_modulates()
 		if _rule_disabled_enabled and not _is_enabled:
@@ -451,6 +564,9 @@ func _refresh_visuals() -> void:
 			_inner_router.enabled = _is_embedded_active and _is_enabled \
 					and _view_state != null and _view_state.enabled
 	_apply_outer_dimension()
+	_refresh_inner_focus_overlay()
+	if not Engine.is_editor_hint():
+		_sync_outer_interceptor_registration()
 
 
 ## 按当前浓度变暗同级的外层条目视图，不改动内嵌内容自身。[br]
@@ -484,6 +600,13 @@ func _restore_outer_dimension() -> void:
 func _refresh_outer_panel() -> void:
 	_uses_outer_panel = false
 	if _is_focused and _is_enabled:
+		if _is_layered_highlight_active():
+			var outer_style: StyleBox = _effective_active_outer_style
+			if outer_style == null:
+				outer_style = _make_fallback_outer_style()
+			add_theme_stylebox_override("panel", outer_style)
+			_uses_outer_panel = true
+			return
 		var target: Control = _find_target(_effective_target)
 		if target != null and not _rule_highlight_whole:
 			_install_focus_overlay(target)
@@ -504,6 +627,100 @@ func _refresh_outer_panel() -> void:
 	remove_theme_stylebox_override("panel")
 
 
+## 当前是否应把外层弱高亮与内层动态强调分开绘制。
+func _is_layered_highlight_active() -> bool:
+	return _is_embedded_active and (
+		_rule_activation_mode == MenuEmbeddedConfig.ActivationMode.ON_CONFIRM
+		or _effective_active_outer_style != null
+		or _effective_inner_focus_style != null
+	)
+
+
+## 在真实内层焦点控件上叠加动态强调层，不占用该控件的输入焦点。
+func _refresh_inner_focus_overlay() -> void:
+	_clear_inner_focus_overlay()
+	if not _is_focused or not _is_enabled or not _is_layered_highlight_active() \
+			or _inner_router == null:
+		return
+	var target: Control = _find_inner_focus_target()
+	if target == null:
+		return
+	var selected_style: StyleBox = _effective_inner_focus_style
+	if selected_style == null:
+		selected_style = _choose_focus_style()
+	_inner_focus_overlay = Panel.new()
+	_inner_focus_overlay.name = "MenuEmbeddedInnerFocusOverlay"
+	_inner_focus_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inner_focus_overlay.focus_mode = Control.FOCUS_NONE
+	_inner_focus_overlay.add_theme_stylebox_override("panel", selected_style)
+	target.add_child(_inner_focus_overlay)
+	# Container 会重新布局普通子控件，独立画布坐标才能覆盖完整内容区与内边距。
+	_inner_focus_overlay.top_level = true
+	_inner_overlay_target = target
+	_sync_inner_focus_overlay_geometry()
+	target.item_rect_changed.connect(_on_inner_overlay_target_geometry_changed)
+
+
+## 跟随目标控件在容器排版或父级移动后的实际矩形，[br]
+## 首次激活时控件尚未完成布局，独立画布层必须逐帧校正而不是只依赖尺寸变化。
+func _process(_p_delta: float) -> void:
+	if _inner_focus_overlay != null and is_instance_valid(_inner_focus_overlay):
+		_sync_inner_focus_overlay_geometry()
+
+
+## 让动态强调层覆盖当前目标控件的完整矩形，包括样式占用的内边距。
+func _sync_inner_focus_overlay_geometry() -> void:
+	if _inner_focus_overlay == null or not is_instance_valid(_inner_focus_overlay):
+		return
+	if _inner_overlay_target == null or not is_instance_valid(_inner_overlay_target):
+		return
+	_inner_focus_overlay.global_position = _inner_overlay_target.global_position
+	_inner_focus_overlay.size = _inner_overlay_target.size
+
+
+## 内层控件因容器排列改变位置或尺寸时同步强调层边界。
+func _on_inner_overlay_target_geometry_changed() -> void:
+	_sync_inner_focus_overlay_geometry()
+
+
+## 返回内层当前焦点对应的受管视图，仅接受当前嵌入根之内的控件。
+func _find_inner_focus_target() -> Control:
+	if _embedded_root == null or not is_instance_valid(_embedded_root) \
+			or _inner_controller == null or not is_instance_valid(_inner_controller):
+		return null
+	var inner_stack: MenuStack = _inner_controller.stack
+	if inner_stack == null:
+		return null
+	var active_session: MenuSession = inner_stack.get_active_session()
+	if active_session == null or active_session.state == null:
+		return null
+	var inner_presenter: MenuPresenter = _inner_controller.presenter
+	if inner_presenter == null:
+		return null
+	var view: Control = inner_presenter.get_view(active_session.state.focus_id)
+	if view == null or not is_instance_valid(view) or not _embedded_root.is_ancestor_of(view):
+		return null
+	return view
+
+
+## 移除内层焦点上的动态强调层，保留内层控件自身的样式与焦点。
+func _clear_inner_focus_overlay() -> void:
+	if _inner_overlay_target != null and is_instance_valid(_inner_overlay_target):
+		if _inner_overlay_target.item_rect_changed.is_connected(
+			_on_inner_overlay_target_geometry_changed
+		):
+			_inner_overlay_target.item_rect_changed.disconnect(
+				_on_inner_overlay_target_geometry_changed
+			)
+	if _inner_focus_overlay != null and is_instance_valid(_inner_focus_overlay):
+		var parent: Node = _inner_focus_overlay.get_parent()
+		if parent != null:
+			parent.remove_child(_inner_focus_overlay)
+		_inner_focus_overlay.queue_free()
+	_inner_focus_overlay = null
+	_inner_overlay_target = null
+
+
 ## 依次选择皮肤高亮、配置高亮和内置描边。
 func _choose_focus_style() -> StyleBox:
 	if _rule_use_skin and _skin_style != null and _skin_style.focused_panel != null:
@@ -514,6 +731,18 @@ func _choose_focus_style() -> StyleBox:
 	fallback.bg_color = Color(0.91, 0.74, 0.38, 0.13)
 	fallback.border_color = Color(0.95, 0.79, 0.44, 0.95)
 	fallback.set_border_width_all(2)
+	fallback.set_corner_radius_all(8)
+	return fallback
+
+
+## 为内层活动期间的外层槽位绘制比内层强调层更弱的通用底衬。[br]
+## 明暗与透明度刻意低于 [method _choose_focus_style]，让视觉焦点落在内层。[br]
+## 返回不共享的可复用结果，调用方负责按主题替换，不修改皮肤或配置资源。
+func _make_fallback_outer_style() -> StyleBox:
+	var fallback: StyleBoxFlat = StyleBoxFlat.new()
+	fallback.bg_color = Color(0.91, 0.74, 0.38, 0.055)
+	fallback.border_color = Color(0.95, 0.79, 0.44, 0.42)
+	fallback.set_border_width_all(1)
 	fallback.set_corner_radius_all(8)
 	return fallback
 
@@ -576,6 +805,7 @@ func _exit_tree() -> void:
 		return
 	_restore_outer_dimension()
 	_detach_interceptor()
+	_disconnect_inner_signals()
 	if _inner_router != null and is_instance_valid(_inner_router):
 		if _inner_router.intent_processed.is_connected(_on_inner_intent_processed):
 			_inner_router.intent_processed.disconnect(_on_inner_intent_processed)

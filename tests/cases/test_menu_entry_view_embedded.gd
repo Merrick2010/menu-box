@@ -37,6 +37,14 @@ func _make_inner_root(
 	controller.add_child(inner_router)
 	controller.router = inner_router
 	controller.initial_page_id = &"inner_root"
+	var container: VBoxContainer = VBoxContainer.new()
+	container.name = "InnerViewContainer"
+	var presenter: MenuPresenter = MenuPresenter.new()
+	presenter.name = "InnerPresenter"
+	presenter.view_container = container
+	presenter.add_child(container)
+	controller.add_child(presenter)
+	controller.presenter = presenter
 	var page: MenuPage = MenuPage.new()
 	page.name = "InnerPage"
 	page.page_id = &"inner_root"
@@ -76,6 +84,16 @@ func _make_inner_scene(
 	expect_eq(packed.pack(root), OK, "内层夹具应能打包成 PackedScene")
 	root.free()
 	return packed
+
+
+## 为旧版聚焦即展开的回归夹具显式开启 ON_FOCUS，[br]
+## 避免默认确认后进入的新规则混淆原有输入转发、外观与返回边界断言。
+func _focus_activated_config(p_scene: PackedScene) -> MenuEmbeddedConfig:
+	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	config.scene = p_scene
+	config.override_activation_mode = true
+	config.activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS
+	return config
 
 
 ## 创建带一个内嵌条目和一个普通条目的真实外层菜单夹具。
@@ -201,11 +219,119 @@ func _root_return_action(_p_context: MenuContext, _p_entry: MenuEntryState) -> M
 	return MenuResult.pop({&"saved": true})
 
 
+## 默认必须先确认当前槽位才进入内层，待机聚焦不创建实例也不劫持外层导航。
+func test_embedded_confirmation_is_required_by_default() -> void:
+	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"])
+	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	config.scene = packed
+	expect_eq(
+		config.activation_mode, MenuEmbeddedConfig.ActivationMode.ON_CONFIRM,
+		"新的内嵌配置默认选择确认后进入"
+	)
+	expect_false(config.override_activation_mode, "默认值不冒充显式覆盖上层配置")
+	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
+	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
+	expect_true(view.is_focused(), "外层初始焦点位于存档槽位")
+	expect_eq(router._intent_interceptors.size(), 1, "待机时为当前槽位监听确认键")
+	expect_false(view.is_embedded_active(), "只聚焦槽位不表示已经进入该子场景")
+	expect_null(view.get_inner_controller(), "确认之前不创建内层控制器")
+	_press(fixture, KEY_DOWN)
+	expect_eq(_outer_focus(fixture), &"other", "待机时方向键仍可切换外层槽位")
+	expect_false(view.is_embedded_active(), "离开槽位不触发进入")
+	_press(fixture, KEY_UP)
+	expect_eq(_outer_focus(fixture), &"embedded", "方向键可重新聚焦该槽位")
+	expect_null(view.get_inner_controller(), "重新聚焦仍须等待确认")
+	_press(fixture, KEY_ENTER)
+	expect_eq(_outer_focus(fixture), &"embedded", "进入键由待机槽位消费，不提交外层")
+	expect_true(view.is_embedded_active(), "确认后才激活内层输入")
+	var first_controller: MenuController = view.get_inner_controller()
+	expect_not_null(first_controller, "确认后创建内层控制器")
+	expect_eq(_inner_session(view).state.focus_id, &"inner_a", "进入后焦点落到内层首项")
+	await _settle()
+	var default_outer_style: StyleBox = view.get_theme_stylebox("panel")
+	var first_view: Control = first_controller.presenter.get_view(&"inner_a") as Control
+	expect_not_null(first_view, "进入后应生成内层首个菜单项的真实视图")
+	var first_overlay: Panel = first_view.get_node_or_null(
+		"MenuEmbeddedInnerFocusOverlay"
+	) as Panel
+	expect_not_null(first_overlay, "无需自定义样式也会在内层焦点上绘制强调层")
+	if first_overlay != null:
+		expect_ne(
+			first_overlay.get_theme_stylebox("panel"), default_outer_style,
+			"内置内层强调样式应区别于外层弱高亮"
+		)
+	_press(fixture, KEY_DOWN)
+	expect_eq(_inner_session(view).state.focus_id, &"inner_b", "方向键只移动内层焦点")
+	expect_eq(_outer_focus(fixture), &"embedded", "父槽位焦点在子场景操作期间保持固定")
+	await _settle()
+	expect_null(first_view.get_node_or_null("MenuEmbeddedInnerFocusOverlay"), "旧内层焦点强调层已移除")
+	_press(fixture, KEY_UP)
+	expect_eq(_inner_session(view).state.focus_id, &"inner_a", "内层可继续向上移动焦点")
+	_press(fixture, KEY_ESCAPE)
+	await _settle()
+	expect_false(view.is_embedded_active(), "内层根页取消后回到待机槽位")
+	expect_null(view.get_inner_controller(), "默认每次进入会释放旧内层实例")
+	expect_false(is_instance_valid(first_controller), "旧内层控制器确实已释放")
+	expect_eq(_outer_focus(fixture), &"embedded", "返回后保留承载槽位的外层焦点")
+	expect_ne(view.get_theme_stylebox("panel"), default_outer_style, "返回后不再保留内层活动期的弱槽位样式")
+	_press(fixture, KEY_ENTER)
+	expect_true(view.is_embedded_active(), "返回后再次确认可重新进入")
+	expect_ne(view.get_inner_controller(), first_controller, "重新进入使用新控制器实例")
+	expect_eq(_inner_session(view).state.focus_id, &"inner_a", "新实例回到自己的初始焦点")
+	_free(fixture)
+
+
+## 默认模式下激活意图只让已聚焦的内嵌槽位进入，不误触发外层业务提交。
+func test_embedded_confirmed_mouse_and_activation_layer_priority() -> void:
+	var packed: PackedScene = _make_inner_scene([&"inner_a"])
+	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	config.scene = packed
+	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
+	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
+	expect_true(router.route_intent(MenuIntent.activate(&"embedded")), "点击当前槽位的意图应被接受")
+	expect_true(view.is_embedded_active(), "点击已聚焦槽位立即进入内层")
+	expect_eq(_outer_focus(fixture), &"embedded", "点击不改变已聚焦父槽位")
+	_press(fixture, KEY_ESCAPE)
+	await _settle()
+	expect_false(view.is_embedded_active(), "取消返回后恢复父槽位待机")
+	expect_true(
+		ResourceLoader.exists("res://addons/menu_box/resources/menu_embedded/default_embedded.tres"),
+		"默认内嵌资源应可加载"
+	)
+	_free(fixture)
+	var project: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	project.override_activation_mode = true
+	project.activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS
+	var page: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	var entry: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	var layers: Array[MenuEmbeddedConfig] = [project, page, entry]
+	expect_eq(
+		MenuEmbeddedConfig.resolve_activation_mode(layers),
+		MenuEmbeddedConfig.ActivationMode.ON_FOCUS,
+		"下层显式选择的聚焦即进入会继承给未覆盖的上层"
+	)
+	page.override_activation_mode = true
+	page.activation_mode = MenuEmbeddedConfig.ActivationMode.ON_CONFIRM
+	expect_eq(
+		MenuEmbeddedConfig.resolve_activation_mode(layers),
+		MenuEmbeddedConfig.ActivationMode.ON_CONFIRM,
+		"页面显式选择覆盖项目级进入方式"
+	)
+	entry.override_activation_mode = true
+	entry.activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS
+	expect_eq(
+		MenuEmbeddedConfig.resolve_activation_mode(layers),
+		MenuEmbeddedConfig.ActivationMode.ON_FOCUS,
+		"最具体条目级进入方式优先"
+	)
+
+
 ## 只配置内嵌场景就自动采用专用视图，并且方向键只移动内层焦点。
 func test_embedded_view_automatic_selection_and_keyboard_forwarding() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b", &"inner_c"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	expect_not_null(view, "设置条目内嵌配置后应自动采用 MenuEntryViewEmbedded")
@@ -231,8 +357,7 @@ func test_embedded_view_automatic_selection_and_keyboard_forwarding() -> void:
 ## 内层根页面取消只折叠内嵌内容，外层仍保有自己的栈和焦点。
 func test_embedded_top_level_cancel_folds_and_restores_outer_focus() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var first_inner: MenuController = view.get_inner_controller()
@@ -274,8 +399,7 @@ func test_embedded_inner_pop_keeps_embedding_until_root_returns() -> void:
 	var packed: PackedScene = _make_inner_scene(
 		[&"inner_a", &"inner_b", &"open_child"] , true
 	)
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var inner: MenuController = view.get_inner_controller()
@@ -320,8 +444,7 @@ func test_embedded_inner_pop_keeps_embedding_until_root_returns() -> void:
 ## 内层根正常 POP 可携带返回数据结束嵌入，且不额外弹出外层页面。
 func test_embedded_root_normal_return_emits_value_once() -> void:
 	var packed: PackedScene = _make_inner_scene([&"finish"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var inner: MenuController = view.get_inner_controller()
@@ -350,8 +473,7 @@ func test_embedded_root_normal_return_emits_value_once() -> void:
 ## pause_outer 关闭时不拦截外层方向键，但外层仍可访问内层控制器。
 func test_embedded_pause_outer_disabled_does_not_lock_outer_navigation() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	config.override_pause_outer = true
 	config.pause_outer = false
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
@@ -369,8 +491,7 @@ func test_embedded_pause_outer_disabled_does_not_lock_outer_navigation() -> void
 ## 禁用条目不得创建或接管内层键盘，允许聚焦禁用条目时仍可继续移动外层。
 func test_embedded_disabled_entry_never_activates_or_consumes_input() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({
 		&"entry_config": config, &"enabled": false, &"can_focus_disabled": true,
 	})
@@ -391,8 +512,7 @@ func test_embedded_dim_inherits_and_changes_with_nested_return() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a"] )
 	var page_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
 	page_config.dim_outer = 0.3
-	var entry_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	entry_config.scene = packed
+	var entry_config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	entry_config.dim_outer = 0.6
 	var fixture: Dictionary = await _mount_outer({
 		&"page_config": page_config, &"entry_config": entry_config,
@@ -417,8 +537,7 @@ func test_embedded_dim_falls_back_to_page_and_defaults_to_transparent_effect() -
 	var packed: PackedScene = _make_inner_scene([&"inner_a"] )
 	var page_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
 	page_config.dim_outer = 0.3
-	var entry_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	entry_config.scene = packed
+	var entry_config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({
 		&"page_config": page_config, &"entry_config": entry_config,
 	})
@@ -427,8 +546,7 @@ func test_embedded_dim_falls_back_to_page_and_defaults_to_transparent_effect() -
 	var sibling: Control = (fixture[&"presenter"] as MenuPresenter).get_view(&"other") as Control
 	expect_true(is_equal_approx(sibling.modulate.a, 0.7), "页面 0.3 应用于外层兄弟")
 	_free(fixture)
-	var default_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	default_config.scene = packed
+	var default_config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	fixture = await _mount_outer({&"entry_config": default_config})
 	view = _embedded_view(fixture)
 	expect_true(is_zero_approx(view._effective_dim_outer), "默认变暗浓度为 0")
@@ -479,6 +597,8 @@ func test_embedded_target_overlay_and_source_instance_copy() -> void:
 	# 目标放在根上，路径相对于复制的根，不随来源节点一起进入场景树。
 	source.add_child(target)
 	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	config.override_activation_mode = true
+	config.activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS
 	config.focus_target_path = NodePath("TargetButton")
 	var custom_style: StyleBoxFlat = StyleBoxFlat.new()
 	custom_style.bg_color = Color(0.2, 0.4, 0.8, 0.2)
@@ -512,8 +632,7 @@ func test_embedded_target_overlay_and_source_instance_copy() -> void:
 ## 自定义视图工厂不受自动内嵌视图选择影响，仍可主动创建内嵌视图。
 func test_embedded_explicit_entry_view_scene_keeps_priority() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	config.recreate_on_enter = false
 	config.override_recreate_on_enter = true
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
@@ -538,8 +657,7 @@ func test_embedded_scene_without_controller_does_not_capture_outer_input() -> vo
 	var packed: PackedScene = PackedScene.new()
 	expect_eq(packed.pack(source), OK, "无控制器的内嵌界面应能打包")
 	source.free()
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	expect_not_null(view.get_embedded_root(), "无控制器的场景仍应实例化为内嵌内容")
@@ -559,8 +677,7 @@ func test_embedded_scene_without_controller_does_not_capture_outer_input() -> vo
 ## 禁用外观在运行中生效，保留的内层实例恢复可用时清除变色并结束暂停。
 func test_embedded_runtime_disable_restores_visuals_and_retained_router() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"] )
-	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
-	config.scene = packed
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	config.override_recreate_on_enter = true
 	config.recreate_on_enter = false
 	config.override_disabled_appearance = true
@@ -593,4 +710,116 @@ func test_embedded_runtime_disable_restores_visuals_and_retained_router() -> voi
 	expect_false(inner_router.enabled, "退出后保留的内层路由器停止接收输入")
 	_press(fixture, KEY_DOWN)
 	expect_eq(_outer_focus(fixture), &"other", "退出后外层方向键不应被保留实例占用")
+	_free(fixture)
+
+
+## 分层高亮把外层槽位与内层真实焦点分开绘制，焦点移动只转移内层强调层。
+func test_embedded_layered_highlight_follows_inner_focus_and_restores_outer() -> void:
+	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"])
+	var outer_style: StyleBoxFlat = StyleBoxFlat.new()
+	outer_style.bg_color = Color(0.15, 0.25, 0.45, 0.35)
+	outer_style.border_color = Color(0.35, 0.55, 0.85, 0.8)
+	outer_style.set_border_width_all(1)
+	var inner_style: StyleBoxFlat = StyleBoxFlat.new()
+	inner_style.bg_color = Color(0.95, 0.95, 0.98, 0.12)
+	inner_style.border_color = Color.WHITE
+	inner_style.set_border_width_all(3)
+	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
+	config.active_outer_style = outer_style
+	config.inner_focus_style = inner_style
+	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
+	var inner_controller: MenuController = view.get_inner_controller()
+	expect_not_null(inner_controller, "分层高亮不改动内层菜单的自动装配")
+	if inner_controller == null:
+		_free(fixture)
+		return
+	var presenter: MenuPresenter = inner_controller.presenter
+	var first_view: Control = presenter.get_view(&"inner_a") as Control
+	var second_view: Control = presenter.get_view(&"inner_b") as Control
+	expect_not_null(first_view, "内层焦点条目应有可叠加强调层的真实视图")
+	expect_not_null(second_view, "内层第二个条目应有独立真实视图")
+	if first_view == null or second_view == null:
+		_free(fixture)
+		return
+	expect_true(view.has_theme_stylebox_override("panel"), "内层激活时外层槽位保留弱选中面板")
+	expect_same(
+		view.get_theme_stylebox("panel"), outer_style,
+		"外层槽位使用 active_outer_style 而不是整槽的 focus_style"
+	)
+	var first_overlay: Panel = first_view.get_node_or_null(
+		"MenuEmbeddedInnerFocusOverlay"
+	) as Panel
+	expect_not_null(first_overlay, "内层当前焦点控件自动获得独立强调层")
+	if first_overlay != null:
+		expect_same(first_overlay.get_theme_stylebox("panel"), inner_style, "内层强调层采用 inner_focus_style")
+		expect_eq(first_overlay.mouse_filter, Control.MOUSE_FILTER_IGNORE, "强调层不得挡住内层控件鼠标事件")
+		expect_eq(first_overlay.focus_mode, Control.FOCUS_NONE, "强调层不得参与键盘焦点竞争")
+		expect_eq(first_overlay.size, first_view.size, "强调层覆盖真实焦点视图的完整矩形")
+		expect_eq(first_overlay.global_position, first_view.global_position, "强调层位置贴合真实焦点视图")
+		# 模拟首次排版前取得的旧坐标，后续控件仅随父容器移动而没有触发尺寸变化。
+		first_overlay.global_position = first_view.global_position - Vector2(80.0, 120.0)
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		expect_eq(
+			first_overlay.global_position, first_view.global_position,
+			"强调层每帧跟随目标，首次排版或父级移动后不会滞留旧坐标"
+		)
+		expect_eq(first_overlay.size, first_view.size, "逐帧跟随不改变强调层的目标尺寸")
+	expect_null(second_view.get_node_or_null("MenuEmbeddedInnerFocusOverlay"), "非当前焦点没有动态强调层")
+	_press(fixture, KEY_DOWN)
+	await _settle()
+	expect_eq(_inner_session(view).state.focus_id, &"inner_b", "真实外层方向键把内层焦点移到下一项")
+	expect_eq(_outer_focus(fixture), &"embedded", "内层接管方向键期间外层焦点不移动")
+	expect_null(
+		first_view.get_node_or_null("MenuEmbeddedInnerFocusOverlay"),
+		"内层焦点离开后旧强调层被清除"
+	)
+	var second_overlay: Panel = second_view.get_node_or_null(
+		"MenuEmbeddedInnerFocusOverlay"
+	) as Panel
+	expect_not_null(second_overlay, "强调层随内层真实焦点转移到第二个控件")
+	if second_overlay != null:
+		expect_same(second_overlay.get_theme_stylebox("panel"), inner_style, "转移后的强调层保持配置样式")
+	expect_same(view.get_theme_stylebox("panel"), outer_style, "内层移动时外层槽位继续保持弱高亮")
+	_press(fixture, KEY_DOWN)
+	await _settle()
+	expect_eq(_inner_session(view).state.focus_id, &"inner_b", "内层末项再向下时不越出到外层菜单")
+	expect_eq(_outer_focus(fixture), &"embedded", "内层末项边界仍保持槽位选择")
+	_press(fixture, KEY_ESCAPE)
+	await _settle()
+	expect_false(view.is_embedded_active(), "内层根页取消后结束分层交互")
+	expect_false(is_instance_valid(second_view), "收起内嵌菜单时释放被重建的内层视图及其强调层")
+	expect_ne(
+		view.get_theme_stylebox("panel"), outer_style,
+		"折叠回外层后恢复普通条目的高亮，不再保留内层交互期的弱选中面板"
+	)
+	expect_eq(_outer_focus(fixture), &"embedded", "返回时保留外层承载选项的焦点")
+	_free(fixture)
+
+
+## 动态高亮样式按条目、页面、项目默认值继承最近的非空对象。
+func test_embedded_highlight_styles_inherit_nearest_non_null_layer() -> void:
+	var packed: PackedScene = _make_inner_scene([&"inner_a"])
+	var page_outer: StyleBoxFlat = StyleBoxFlat.new()
+	var page_inner: StyleBoxFlat = StyleBoxFlat.new()
+	var entry_outer: StyleBoxFlat = StyleBoxFlat.new()
+	var page_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
+	page_config.active_outer_style = page_outer
+	page_config.inner_focus_style = page_inner
+	var entry_config: MenuEmbeddedConfig = _focus_activated_config(packed)
+	var fixture: Dictionary = await _mount_outer({
+		&"page_config": page_config, &"entry_config": entry_config,
+	})
+	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
+	expect_same(view._effective_active_outer_style, page_outer, "条目留空时继承页面的外层弱高亮")
+	expect_same(view._effective_inner_focus_style, page_inner, "条目留空时继承页面的内层强调样式")
+	_free(fixture)
+	entry_config.active_outer_style = entry_outer
+	fixture = await _mount_outer({
+		&"page_config": page_config, &"entry_config": entry_config,
+	})
+	view = _embedded_view(fixture)
+	expect_same(view._effective_active_outer_style, entry_outer, "条目提供的非空样式覆盖页面")
+	expect_same(view._effective_inner_focus_style, page_inner, "条目未提供的内层样式仍单独继承页面")
+	expect_true(is_equal_approx(view._effective_dim_outer, 0.0), "新增分层高亮不改变默认外层变暗浓度")
 	_free(fixture)

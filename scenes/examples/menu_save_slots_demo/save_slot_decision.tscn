@@ -1,0 +1,132 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/examples/menu_save_slots_demo/save_slot_decision.gd" id="1_root"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="2_router"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="3_presenter"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="4_controller"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_page.gd" id="5_page"]
+[ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_entry.gd" id="6_entry"]
+[ext_resource type="Script" path="res://addons/menu_box/resources/navigations/linear_navigation_policies/linear_navigation_policy.gd" id="7_policy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_surface"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.054902, 0.0862745, 0.141176, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.368627, 0.917647, 0.831373, 0.22)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Resource" id="Resource_horizontal_policy"]
+script = ExtResource("7_policy")
+layout_axis = 0
+wrap_navigation = false
+
+[node name="SaveSlotDecision" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_root")
+
+[node name="Surface" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 36.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_surface")
+
+[node name="Body" type="VBoxContainer" parent="Surface"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="DecisionTitle" type="Label" parent="Surface/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
+theme_override_font_sizes/font_size = 20
+text = "要继续这段冒险吗？"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DecisionHint" type="Label" parent="Surface/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 14
+text = "←  → 切换决策 · Enter 确认 · Esc 收起内层"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DecisionEntries" type="HBoxContainer" parent="Surface/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="DecisionStatus" type="Label" parent="Surface/Body"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 14
+text = "待决定 · Esc 只会收起内层，不会继续。"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="InnerRouter" type="Node" parent="."]
+script = ExtResource("2_router")
+mouse_input_enabled = true
+confirm_key = 4194309
+cancel_key = 4194305
+move_up_key = 4194320
+move_down_key = 4194322
+move_left_key = 4194319
+move_right_key = 4194321
+
+[node name="InnerPresenter" type="Node" parent="." node_paths=PackedStringArray("view_container")]
+script = ExtResource("3_presenter")
+view_container = NodePath("../Surface/Body/DecisionEntries")
+
+[node name="InnerController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
+script = ExtResource("4_controller")
+initial_page_id = &"slot_decision"
+auto_setup = false
+router = NodePath("../InnerRouter")
+presenter = NodePath("../InnerPresenter")
+
+[node name="DecisionPage" type="Node" parent="InnerController"]
+script = ExtResource("5_page")
+page_id = &"slot_decision"
+initial_focus_id = &"continue_adventure"
+navigation_policy = SubResource("Resource_horizontal_policy")
+
+[node name="ContinueAdventure" type="Node" parent="InnerController/DecisionPage"]
+script = ExtResource("6_entry")
+entry_id = &"continue_adventure"
+kind = &"confirm"
+label = "继续冒险"
+value_text = "读取存档"
+
+[node name="BackToSlots" type="Node" parent="InnerController/DecisionPage"]
+script = ExtResource("6_entry")
+entry_id = &"back_to_slots"
+kind = &"cancel"
+label = "返回槽位"
+value_text = "保留进度"

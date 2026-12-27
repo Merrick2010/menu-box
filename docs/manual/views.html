@@ -307,7 +307,7 @@ func set_focused(focused: bool) -&gt; void:
 
 <section >
   <h2 id="embedded">内嵌子场景菜单：让一条选项直接显示自己的界面</h2>
-  <p>前面的视图都是把“一条选项”画成卡片或控件。如果你已经有一个可交互的 <code>Control</code> 场景——比如带滑块和按钮的音量面板、角色小卡片、设置表单，甚至另一套带 <code>MenuController</code> 的完整小菜单——可以把整个场景当成某条选项的内容嵌进来。外层条目仍然只是外层菜单的一条选项，里面却直接显示并运行这块真实界面。插件为此内置了视图 <code>MenuEntryViewEmbedded</code>，配置好场景后由展示器自动选用，一般不用自己写视图脚本。</p>
+  <p>前面的视图都是把“一条选项”画成卡片或控件。如果你已经有一个可交互的 <code>Control</code> 场景——比如带滑块和按钮的音量面板、角色小卡片、设置表单，甚至另一套带 <code>MenuController</code> 的完整小菜单——可以把整个场景当成某条选项的内容嵌进来。外层条目仍然只是外层菜单的一条选项，里面却直接显示并运行这块真实界面。插件为此内置了视图 <code>MenuEntryViewEmbedded</code>，只要配置了有效的内嵌场景或来源，展示器就会自动选用这个视图，一般不用自己写视图脚本。这里的“自动选用”只是挑视图；默认进入方式仍是先高亮外层槽位，按确认或用鼠标点击后才进入内嵌内容。</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>做法</th><th>界面在哪里</th><th>返回时发生什么</th></tr></thead>
@@ -318,7 +318,7 @@ func set_focused(focused: bool) -&gt; void:
       </tbody>
     </table>
   </div>
-  <p>独立场景的整页切换见<a href="submenus.html">独立场景的子菜单</a>。不确定选哪种时，记住：要让外层菜单的其他选项继续留在画面上，只是选中一条时在它里面显示一个能操作的小界面，就用内嵌。</p>
+  <p>独立场景的整页切换见<a href="submenus.html">独立场景的子菜单</a>。不确定选哪种时，记住：要让外层菜单的其他选项继续留在画面上，选中一条并确认（或用鼠标点击）后，在它里面操作一个小界面，就用内嵌。</p>
 
   <h3 id="embedded-config">三层配置：项目资源 → 页面 → 条目</h3>
   <p><code>MenuEmbeddedConfig</code> 是一个 <code>Resource</code>，描述内嵌哪个场景以及它的外观、焦点和交互规则。同一份配置可以在三个层次生效，从通用到具体依次是：</p>
@@ -328,12 +328,17 @@ func set_focused(focused: bool) -&gt; void:
     <li><strong>条目</strong>：给 <code>MenuEntry.embedded_config</code> 指定配置。它最具体，优先级最高。只给一条选项加内嵌菜单时，通常只填这里就够了。</li>
   </ol>
   <p>在检查器里选中对应节点，给上述属性新建或载入一个 <code>MenuEmbeddedConfig</code> 资源，再设置它的字段即可。另有一个独立的条目属性 <code>MenuEntry.embedded_source</code>：它可以接收一个场景里已有的 <code>Control</code> 节点，每次进入时复制它的独立副本，原件仍留在原处。它不是第四层配置，但优先级高于三层里的任何 <code>scene</code>，适合“不想额外拆场景文件”的小界面。光有外观覆盖、没有任何有效的 <code>scene</code> 或 <code>embedded_source</code> 时，条目不会变成内嵌视图。</p>
-  <p>运行时创建配置，要写在 <code>controller.setup()</code> 之前，条目会话才会带上它：</p>
+  <p>运行时创建配置，要写在 <code>controller.setup()</code> 之前，条目会话才会带上它。下面的配置保持内置默认的 <code>ON_CONFIRM</code>：焦点先停在「Audio」这个外层槽位，按确认或点击后才进入内层；<code>dim_outer</code> 每层默认是 <code>-1</code>，表示这一层不指定、向上继承，最终默认值为 <code>0.0</code>（不变暗）。下面显式设成 <code>0.35</code>，让外层旁边的选项稍微变暗：</p>
   <figure class="code">
     <figcaption>用一个配置只让 Audio 条目变成内嵌菜单</figcaption>
 <pre><code>var config := MenuEmbeddedConfig.new()
 config.scene = preload("res://ui/audio_menu.tscn")
 config.dim_outer = 0.35
+
+# 默认 ON_CONFIRM：先高亮外层 Audio 槽位，按确认或点击后才进入内层。
+# 想恢复“焦点一落上就展开”的旧行为，必须在同一层显式开启覆盖：
+# config.override_activation_mode = true
+# config.activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS
 
 # 必须先给条目赋值，再调用外层 controller.setup()。
 var audio_entry := $Controller/Pages/RootPage/Audio as MenuEntry
@@ -351,7 +356,10 @@ audio_entry.embedded_config = config</code></pre>
         <tr><td><code>override_highlight_whole_option</code> → <code>highlight_whole_option</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td>没找到 <code>focus_target_path</code> 时是否高亮整个外层选项。找到目标时总是高亮该目标；找不到且此项为 <code>false</code> 时不画外层高亮。注意这里的 <code>override_</code> 仅表示“是否采用本层值”，不是关闭功能。</td></tr>
         <tr><td><code>override_use_skin_highlight</code> → <code>use_skin_highlight</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td>需要外层整条高亮时，是否优先采用匹配到的皮肤条目样式里的 <code>focused_panel</code>。皮肤没有提供时继续用下一项。</td></tr>
         <tr><td><code>focus_style</code></td><td><code>null</code></td><td>自定义高亮 <code>StyleBox</code>，取最具体的非空值。皮肤高亮关闭或不可用时采用它；它也为空时画内置的半透明金色描边。</td></tr>
-        <tr><td><code>override_pause_outer</code> → <code>pause_outer</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td><strong>默认暂停外层并把方向、确认等操作交给内层。</strong>显式设为 <code>false</code> 才不接管外层按键：内层虽已显示，外层仍会响应方向与确认，焦点移走就折叠。详见下文。</td></tr>
+        <tr><td><code>override_activation_mode</code> → <code>activation_mode</code></td><td>开关 <code>false</code>；值 <code>ON_CONFIRM</code></td><td><strong>外层何时进入内层。</strong><code>ON_CONFIRM</code>（默认）：先只高亮槽位，按确认或点击当前条目才进入；<code>ON_FOCUS</code>：焦点一落入条目就进入（兼容旧交互）。只有某层把 <code>override_activation_mode</code> 设为 <code>true</code>，这一层的 <code>activation_mode</code> 才参与继承；没有任何层开启覆盖时为 <code>ON_CONFIRM</code>。详见下面的说明。</td></tr>
+        <tr><td><code>active_outer_style</code></td><td><code>null</code></td><td>已进入内层交互时，外层承载条目的<strong>弱高亮</strong> <code>StyleBox</code>。按项目、页面、条目的顺序取最具体的非空值，没有额外的 <code>override_</code> 开关；全部为空时用内置的弱金色底衬。只在进入后替代普通外层焦点样式，返回、失焦或禁用后恢复原来的 <code>focus_style</code>／皮肤高亮。默认 <code>ON_CONFIRM</code> 下它的内置回退会自动生效，不必先设置它。</td></tr>
+        <tr><td><code>inner_focus_style</code></td><td><code>null</code></td><td>已进入内层交互时，叠在内层<strong>真实获得焦点的控件</strong>上的强调 <code>StyleBox</code>。同样取最具体的非空值，无额外覆盖开关；全部为空时用当前皮肤的高亮面板，皮肤没有时用 <code>focus_style</code>／内置金色描边。它自动跟随内层 <code>MenuController</code> 的焦点，内层方向键移动时强调层一起移动；不会抢走内层控件的输入焦点。</td></tr>
+        <tr><td><code>override_pause_outer</code> → <code>pause_outer</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td><strong>进入后默认暂停外层并把方向、确认等后续操作交给内层。</strong>显式覆盖为 <code>false</code> 只取消进入后的接管：内层已进入时外层仍响应方向与确认，焦点移走就折叠；它不阻止确认或点击把内层打开。默认 <code>ON_CONFIRM</code> 待机时，视图会留意当前条目的确认／点击来触发进入，但方向键照常移动外层焦点。详见下文。</td></tr>
         <tr><td><code>dim_outer</code></td><td><code>-1</code> 表示继承；最终 <code>0.0</code></td><td>进入内层交互时，外层同级选项的变暗浓度，范围 <code>0.0</code>～<code>1.0</code>。取最具体的不小于 <code>0</code> 的值；<code>-1</code> 表示这一层不指定、向上找。没有层指定则完全不变暗。</td></tr>
         <tr><td><code>override_recreate_on_enter</code> → <code>recreate_on_enter</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td><strong>默认每次进入都重新创建内层实例</strong>，不保留内层状态。显式设为 <code>false</code> 时，离开只是折叠并停用交互，下次进入复用同一实例和状态。</td></tr>
         <tr><td><code>override_disabled_appearance</code> → <code>disabled_appearance</code></td><td>开关 <code>false</code>；值 <code>true</code></td><td>外层条目被禁用时，是否给内嵌内容应用禁用乘法颜色。默认会应用，配合下面的禁用颜色使用。</td></tr>
@@ -362,16 +370,20 @@ audio_entry.embedded_config = config</code></pre>
   </div>
   <div class="callout">
     <p><strong>为什么只把 <code>pause_outer</code> 改成 <code>false</code> 没反应？</strong>因为它被同层的 <code>override_pause_outer</code> 挡着。正确写法是两者同一个配置里同时设置：<code>override_pause_outer = true</code>、<code>pause_outer = false</code>。同理，要关闭每次重建，应设 <code>override_recreate_on_enter = true</code>、<code>recreate_on_enter = false</code>。</p>
+    <p><strong>为什么设了 <code>activation_mode = ON_FOCUS</code> 还是没自动展开？</strong>因为同层的 <code>override_activation_mode</code> 默认是 <code>false</code>，这个值不会参与继承。要在某一层改为聚焦即进入，必须在<strong>同一个配置</strong>里同时写 <code>override_activation_mode = true</code>、<code>activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS</code>。如果上层已经开启 <code>ON_FOCUS</code>，更具体的条目想改回先确认，也同样开启覆盖并把值设为 <code>ON_CONFIRM</code>。在场景文件或检查器里可直接设置枚举值；样式字段 <code>active_outer_style</code>、<code>inner_focus_style</code> 则不需要额外的覆盖开关，填写非空值就参与逐字段继承。</p>
   </div>
 
-  <h3 id="embedded-behavior">交互与外观：聚焦、返回、暂停、变暗、重建、禁用</h3>
+  <h3 id="embedded-behavior">交互与外观：确认进入、返回、暂停、分层高亮、变暗、重建、禁用</h3>
   <ul>
-    <li><strong>焦点一进入就激活，不需要先按确认。</strong>当外层焦点停在该条目上、条目可见且未禁用时，展示器就创建并显示内嵌内容。内层若有自己的 <code>MenuController</code>，外层路由器的键盘意图会转交给它，方向键只在里面移动；外层页面不会切换。反过来，内层返回只影响内嵌区域。</li>
+    <li><strong>默认先高亮外层槽位，确认或点击后才进入内层。</strong><code>activation_mode</code> 默认是 <code>ON_CONFIRM</code>。外层焦点停在该条目上、条目可见且未禁用时，它仍只是普通的外层选项：只显示外层焦点高亮，尚未进入内嵌交互，也还不接管输入（首次进入时内层通常在确认后才创建）。此时方向键可以照常在外层同级选项间移动。对当前条目按<strong>确认</strong>（<code>CONFIRM</code>），或在鼠标已开启时<strong>点击当前条目</strong>（<code>ACTIVATE</code>），才会创建并进入内层；进入后内层若有自己的 <code>MenuController</code>，外层路由器的键盘意图才转交给它，方向键只在内层移动，外层页面不会切换。</li>
+    <li><strong>要沿用“焦点一落入就展开”，请显式选 <code>ON_FOCUS</code>。</strong>它属于兼容旧行为的模式，适合始终展开的编辑区域；必须在同一层同时设 <code>override_activation_mode = true</code> 和 <code>activation_mode = MenuEmbeddedConfig.ActivationMode.ON_FOCUS</code>，只改 <code>activation_mode</code> 不会生效。它跳过外层槽位的确认步骤：当外层焦点（悬停或键盘）落入该条目且条目可见、可用时，就直接创建并进入内层。想对某些条目恢复默认，在更具体的层显式覆盖为 <code>ON_CONFIRM</code> 即可。</li>
+    <li><strong>默认确认进入后，外层弱高亮与内层真实焦点分开显示。</strong>只要内层处于激活状态，<code>ON_CONFIRM</code> 无论是否填写两个样式，都会自动采用分层高亮：外层当前槽位改用 <code>active_outer_style</code>；没有填写时画内置的弱金色底衬，不再使用平时整条的 <code>focus_style</code> 或皮肤高亮。内层真实焦点所在的受管视图上叠加 <code>inner_focus_style</code>；没有填写时采用当前皮肤的高亮面板，皮肤没有时用 <code>focus_style</code> 或内置金色描边。方向键在内层移动时，内层强调层跟着真实焦点走，外层槽位保持不变；两层强调都不会抢走输入焦点或拦截鼠标。两个样式各自按项目、页面、条目顺序取最具体的非空值，因此可以只在页面配置外层弱高亮，或只在某一条目覆盖内层强调。</li>
+    <li><strong><code>ON_FOCUS</code> 不带新样式时仍保持原来的整项高亮。</strong>选择 <code>ON_FOCUS</code> 且没有设置 <code>active_outer_style</code>、<code>inner_focus_style</code> 时，外层沿用原来的 <code>focus_style</code>／皮肤整项高亮，不会突然分两层。若在 <code>ON_FOCUS</code> 下显式填写其中任意一个样式，也会启用分层高亮：填了的那层采用你的样式，没填的那层按上一条的内置回退处理。内层强调只跟随带 <code>MenuController</code> 的内层菜单真实焦点视图，没有控制器的静态控件不会获得动态内层强调；固定目标高亮仍用 <code>focus_target_path</code> 与普通 <code>focus_style</code>。分层高亮只在内层激活期间生效，返回、失焦、隐藏或禁用后外层恢复普通焦点外观。</li>
     <li><strong>外层页面保持不变，返回时发 <code>embedded_returned</code>。</strong>内层还有上级页面时，确认或取消只在它的栈里弹一页。内层已经到自己的根页时，显式返回（例如确认“返回”条目得到 <code>POP</code>，或按取消得到 <code>CANCEL_REQUESTED</code>）会让视图折叠，并发出一次 <code>embedded_returned(entry_id, return_value, cancelled)</code>。取消返回时 <code>cancelled</code> 为 <code>true</code>，普通返回为 <code>false</code>；外层页面和栈深度都不变，焦点仍留在承载它的外层条目上。这个信号在<strong>内嵌视图</strong>上，不在控制器或路由器上；如果随后要退出外层页面，由你的逻辑显式决定，插件不会自动再弹外层。</li>
-    <li><strong><code>pause_outer</code> 决定外层是否交出操作。</strong>默认 <code>true</code>：内层接管期间，外层方向、确认、取消意图都被拦截并转发给内层，不会同时移动外层焦点。显式覆盖为 <code>false</code> 时不安装拦截器：内层仍然显示，但外层照常处理按键，方向键一移动就会因失焦而折叠内嵌内容。它适合“内层只是一块展示或只靠鼠标操作，不接管键盘”的情况。</li>
-    <li><strong><code>dim_outer</code> 只压暗外层旁边的选项。</strong>例如 <code>0.35</code> 会让同级的外层条目视图 alpha 乘上 <code>0.65</code>，承载内嵌内容的这一条本身不暗；折叠或移开焦点后恢复。它只在进入内层交互期间生效，默认 <code>0.0</code> 不变暗。没有内层 <code>MenuController</code> 的静态控件不会进入这个激活状态，因此不要靠 <code>dim_outer</code> 给静态界面做变暗。</li>
-    <li><strong><code>recreate_on_enter</code> 决定内层状态是否保留。</strong>默认 <code>true</code>：每次失焦、隐藏、禁用或返回折叠后丢弃旧实例，下次进入重新实例化，滑块、输入框、内层页面等都回到初始状态。显式覆盖为 <code>false</code> 时，折叠后保留实例及其状态（前提是外层视图本身没被重建），再次聚焦继续使用它。</li>
-    <li><strong>禁用条目会停用内层并应用禁用外观。</strong>外层条目 <code>is_enabled = false</code> 时，内嵌内容退出交互，内层路由器被禁用，按键不再转发；<code>disabled_appearance</code> 默认 <code>true</code>，会把内嵌根节点的 <code>modulate</code> 乘上 <code>disabled_modulate</code>。由于默认禁用颜色是白色，实际是否看得出变化取决于样式或你的覆盖：在配置里设 <code>override_disabled_modulate = true</code>、<code>disabled_modulate = Color(1.0, 1.0, 1.0, 0.4)</code> 就能看到变淡效果。默认影响全部子控件；若要只影响部分控件，设 <code>override_disabled_paths = true</code>、<code>disabled_selected_only = true</code>，并在 <code>disabled_paths</code> 中填写相对内嵌根的节点路径。重新启用并聚焦后恢复交互；使用默认重建时重新创建启用状态的新实例，关闭重建时恢复保留的同一实例。</li>
+    <li><strong><code>pause_outer</code> 决定进入后外层是否交出操作。</strong>默认 <code>true</code>：内层接管期间，外层方向、确认、取消意图都会被拦截并转发给内层，不会同时移动外层焦点。显式覆盖为 <code>false</code> 时不安装进入后的接管拦截：内层仍会显示，但后续按键由外层照常处理，方向键一移动就会因失焦而折叠内嵌内容。它适合“内层只是一块展示或只靠鼠标操作，不接管键盘”的情况。它不决定进入方式；默认 <code>ON_CONFIRM</code> 待机时要先确认或点击当前条目才进入，这一步的监听不属于暂停外层。</li>
+    <li><strong><code>dim_outer</code> 只压暗外层旁边的选项。</strong>每层默认是 <code>-1</code>，表示继承上一层；所有层都留继承时最终为 <code>0.0</code>，完全不变暗。显式设为 <code>0.35</code> 会让同级的外层条目视图 alpha 乘上 <code>0.65</code>，承载内嵌内容的这一条本身不暗；折叠或移开焦点后恢复。它只在内层已进入并处于激活状态时生效，显式设为 <code>0.0</code> 可关闭继承下来的变暗。没有内层 <code>MenuController</code> 的静态控件不会进入这个激活状态，因此不要靠 <code>dim_outer</code> 给静态界面做变暗。</li>
+    <li><strong><code>recreate_on_enter</code> 决定内层状态是否保留。</strong>默认 <code>true</code>：每次失焦、隐藏、禁用或返回折叠后丢弃旧实例，下次进入重新实例化，滑块、输入框、内层页面等都回到初始状态。显式覆盖为 <code>false</code> 时，折叠后保留实例及其状态（前提是外层视图本身没被重建）；再次进入时继续使用它。默认 <code>ON_CONFIRM</code> 下，“再次进入”仍要再按确认或点击；<code>ON_FOCUS</code> 则是重新获得焦点就进入。</li>
+    <li><strong>禁用条目会阻止进入、停用内层并应用禁用外观。</strong>外层条目 <code>is_enabled = false</code> 时，默认 <code>ON_CONFIRM</code> 下不能确认或点击进入；如果内层已激活，则会退出交互、内层路由器被禁用，按键不再转发。<code>disabled_appearance</code> 默认 <code>true</code>，会把内嵌根节点的 <code>modulate</code> 乘上禁用颜色。没有显式覆盖时，这个颜色取自匹配的 <code>MenuEntryStyle.disabled_modulate</code>，没有样式才回退到白色；由于白色相乘外观不变，若皮肤没有提供禁用色，可以用配置显式覆盖：设 <code>override_disabled_modulate = true</code>、<code>disabled_modulate = Color(1.0, 1.0, 1.0, 0.4)</code> 就能看到变淡效果。默认影响全部子控件；若要只影响部分控件，设 <code>override_disabled_paths = true</code>、<code>disabled_selected_only = true</code>，并在 <code>disabled_paths</code> 中填写相对内嵌根的节点路径。重新启用后，要按当前进入方式再次进入（默认 <code>ON_CONFIRM</code> 需确认或点击，<code>ON_FOCUS</code> 重新聚焦就进入）；使用默认重建时重新创建启用状态的新实例，关闭重建时恢复保留的同一实例。</li>
   </ul>
 
   <h3 id="embedded-static">没有 MenuController 的静态界面</h3>
@@ -383,10 +395,10 @@ audio_entry.embedded_config = config</code></pre>
     ├── Label                        ── 文字：音量
     └── VolumeSlider (HSlider)</code></pre>
   </figure>
-  <p>把这个场景设进 <code>MenuEmbeddedConfig.scene</code>（或把已有节点赋给 <code>embedded_source</code>），再按前面的三层规则挂到条目上就能显示。注意：没有内层 <code>MenuController</code> 时，内层没有独立菜单栈，外层键盘意图<strong>不会</strong>被转发或吞掉，方向键仍在操作外层；按钮、滑块等按 Godot 普通控件自己的输入规则响应（例如通过鼠标或你为它们写的键盘处理）。想要能用方向键、确认和取消操作的内层“真菜单”，请用下一种做法。</p>
+  <p>把这个场景设进 <code>MenuEmbeddedConfig.scene</code>（或把已有节点赋给 <code>embedded_source</code>），再按前面的三层规则挂到条目上。默认 <code>ON_CONFIRM</code> 下，外层焦点先停在条目上时只高亮槽位，按确认或用鼠标点击后才创建并显示这块静态控件面板；若该层显式覆盖为 <code>ON_FOCUS</code>，焦点一落上就创建显示。注意：没有内层 <code>MenuController</code> 时，内层没有独立菜单栈，也不会进入受管的激活状态；外层键盘意图<strong>不会</strong>被转发或吞掉，方向键仍在操作外层；按钮、滑块等按 Godot 普通控件自己的输入规则响应（例如通过鼠标或你为它们写的键盘处理），不会获得跟随内层焦点的 <code>inner_focus_style</code> 动态强调。想要能用方向键、确认和取消操作、并有真实内层焦点高亮的“真菜单”，请用下一种做法。</p>
 
   <h3 id="embedded-example">带独立 MenuController 的最小示例</h3>
-  <p>下面做一个外层只有「音频」一条选项的菜单，选中它时内嵌一个带自己页面和返回按钮的小菜单。先摆两个场景的节点树。</p>
+  <p>下面做一个外层只有「音频」一条选项的菜单：默认先高亮这个槽位，按确认或用鼠标点击后才进入一个带自己页面和返回按钮的小菜单。先摆两个场景的节点树。</p>
   <figure class="code-block">
     <figcaption>main_embedded.tscn：外层菜单</figcaption>
 <pre><code>Main (Control)                         ── 挂上 main.gd
@@ -451,6 +463,7 @@ func _ready() -&gt; void:
     var audio_config := MenuEmbeddedConfig.new()
     audio_config.scene = AUDIO_MENU
     audio_config.dim_outer = 0.35
+    # 保持默认 ON_CONFIRM：焦点先停在 Audio 槽位，按确认或点击才进入内层。
     var audio_entry := $Controller/Pages/RootPage/Audio as MenuEntry
     audio_entry.embedded_config = audio_config
 
@@ -472,10 +485,18 @@ func _ready() -&gt; void:
 func _on_audio_returned(entry_id: StringName, return_value: Variant, cancelled: bool) -&gt; void:
     print(entry_id, " 内层已返回；取消=", cancelled, "，返回值=", return_value)</code></pre>
   </figure>
-  <p>运行后焦点就在「音频」上，因为它是唯一可聚焦的外层条目：内层菜单已经显示并可操作，不需要先按一次确认。在「返回」上按确认，内层 <code>_on_back()</code> 返回 <code>MenuResult.pop()</code>，内层根页正常返回，<code>embedded_returned</code> 的 <code>cancelled</code> 为 <code>false</code>；在内层根页按取消，信号同样发出，但 <code>cancelled</code> 为 <code>true</code>。两种情况都只是结束嵌入，外层根页仍在，焦点仍在「音频」上；示例的回调只打印结果，所以外层不会自己退出。再按确认/取消或移动焦点，会按配置重新进入或折叠。</p>
+  <p>运行后外层焦点就在「音频」上，因为它是唯一可聚焦的外层条目。默认 <code>ON_CONFIRM</code> 下，起初只看到「音频」槽位按普通外层焦点高亮，内层尚未进入；按一次确认（<code>ui_accept</code>）或用鼠标点击「音频」，内层才显示并接管操作，焦点落在它自己的「音量」条目上。进入后「音频」槽位改用弱高亮，内层实际焦点由 <code>inner_focus_style</code> 对应的强调层标出。在内层「返回」上按确认，内层 <code>_on_back()</code> 返回 <code>MenuResult.pop()</code>，内层根页正常返回，<code>embedded_returned</code> 的 <code>cancelled</code> 为 <code>false</code>；在内层根页按取消，信号同样发出，但 <code>cancelled</code> 为 <code>true</code>。两种情况都只是结束嵌入，外层根页仍在，焦点仍在「音频」上，并恢复原来的普通焦点高亮；示例的回调只打印结果，所以外层不会自己退出。之后按方向键可以离开这个槽位；再按确认或点击「音频」会重新进入（默认 <code>recreate_on_enter = true</code>，内层实例重新创建）。</p>
 
+  <h3 id="embedded-save-slots">存档槽位示例：先待机浏览，确认后进入</h3>
+  <p>想看默认 <code>ON_CONFIRM</code> 与分层高亮怎样配合，可以直接运行 <code>res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.tscn</code>。它的外层是一组存档槽位：待机时只移动普通外层焦点，不会进入或激活某个槽位的内层。三个外层条目共用同一个 <code>save_slot_embedded.tres</code>，其中保持默认的 <code>ON_CONFIRM</code>、<code>pause_outer = true</code> 与 <code>dim_outer = 0.0</code>，并显式设置了外层待机、父槽位弱高亮和内层焦点强调三种样式。</p>
+  <ul>
+    <li><strong>进入前：</strong>方向键可以在存档槽位间移动，外层槽位只显示普通焦点高亮。对当前槽位按确认，或用已开启的鼠标点击它，才进入该槽位的内层，在内层选择“继续冒险”或“返回槽位”。示例保持默认 <code>ON_CONFIRM</code>，没有改成 <code>ON_FOCUS</code>；它的外层与内层路由器都显式开启了 <code>mouse_input_enabled</code>。</li>
+    <li><strong>进入后：</strong>外层槽位改用 <code>active_outer_style</code> 做较弱的陪衬高亮；内层真正获得焦点的控件由 <code>inner_focus_style</code> 强调。外层默认 <code>pause_outer = true</code>，所以外层暂停，方向键只在内层移动，不会再把焦点切换到其它存档槽位。</li>
+    <li><strong>返回后：</strong>内层选“继续冒险”时，处理器返回带载荷的 <code>MenuResult.pop(...)</code>，<code>embedded_returned</code> 的 <code>cancelled</code> 为 <code>false</code>；选“返回槽位”时返回 <code>MenuResult.cancel_requested(...)</code>，<code>cancelled</code> 为 <code>true</code>。在内层按 Esc 也会以取消结果收起，但不带选择载荷。这几种情况都会结束嵌入、发出 <code>embedded_returned</code> 并折叠内层：外层槽位恢复普通焦点外观与槽位导航，外层根页保持不动，再次按确认或点击当前槽位即可重新进入。</li>
+  </ul>
+  <p>示例特意把两种样式分开配置：外层用低对比的 <code>active_outer_style</code> 表示“这个槽位仍在使用中”，内层用更醒目的 <code>inner_focus_style</code> 标出当前真正能操作的控件。其实在默认 <code>ON_CONFIRM</code> 下即使不写这两个样式，也会自动采用内置弱外框和皮肤／普通焦点的高亮；显式填写只是让示例的层次更容易看清。若使用 <code>ON_FOCUS</code> 兼容模式且两个样式都不填，仍是旧的整项高亮；在 <code>ON_FOCUS</code> 下显式填写任意一个样式也会启用分层。字段和回退规则见上面的配置表及 <a href="../classes/menuembeddedconfig.html">MenuEmbeddedConfig</a>。</p>
   <h3 id="embedded-mouse">鼠标别忘了打开</h3>
-  <p>菜单的鼠标链路默认是关的：外层路由器 <code>router.mouse_input_enabled</code> 初始为 <code>false</code>，键盘、手柄不受影响。想让鼠标能悬停、点击外层条目，也操作内层那种带 <code>MenuController</code> 的菜单，要在外层路由器上设置 <code>router.mouse_input_enabled = true</code>（示例已经这样写）。内嵌视图激活时会把外层路由器的这个开关同步给内层路由器，所以<strong>只改内层路由器、外层仍为 <code>false</code> 是没用的</strong>，应改外层。若是没有内层路由器的静态控件界面，按钮、滑块等遵循 Godot 自己的输入规则：除了菜单的鼠标开关，还要保证控件及其祖先的 <code>mouse_filter</code> 没有被设成忽略指针。鼠标链路的完整规则见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
+  <p>菜单的鼠标链路默认是关的：外层路由器 <code>router.mouse_input_enabled</code> 初始为 <code>false</code>，键盘、手柄不受影响。想让鼠标能悬停、点击外层条目，也操作内层那种带 <code>MenuController</code> 的菜单，要在外层路由器上设置 <code>router.mouse_input_enabled = true</code>（示例已经这样写）。鼠标开启后，默认 <code>ON_CONFIRM</code> 也要用左键点击进入内层；仅把指针移到外层槽位上不会自动展开。内嵌视图激活时会把外层路由器的这个开关同步给内层路由器，所以<strong>只改内层路由器、外层仍为 <code>false</code> 是没用的</strong>，应改外层。若是没有内层路由器的静态控件界面，按钮、滑块等遵循 Godot 自己的输入规则：除了菜单的鼠标开关，还要保证控件及其祖先的 <code>mouse_filter</code> 没有被设成忽略指针。鼠标链路的完整规则见<a href="input.html#mouse">输入、焦点与鼠标</a>。</p>
   <p>更详细的成员、默认值和源码注释见类参考：<a href="../classes/menuembeddedconfig.html">MenuEmbeddedConfig</a>、<a href="../classes/menuentryviewembedded.html">MenuEntryViewEmbedded</a>；条目、页面和样式的新字段见 <a href="../classes/menuentry.html">MenuEntry</a>、<a href="../classes/menupage.html">MenuPage</a>、<a href="../classes/menuentrystyle.html">MenuEntryStyle</a>。</p>
 </section>
 

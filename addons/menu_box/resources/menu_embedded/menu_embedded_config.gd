@@ -12,6 +12,13 @@ extends Resource
 ##
 
 
+## 外层条目何时进入内层菜单。
+enum ActivationMode {
+	ON_CONFIRM, ## 外层焦点落在条目上只高亮槽位，确认后才进入内层。
+	ON_FOCUS, ## 外层焦点落入条目就立即进入内层，适合始终展开的编辑区域。
+}
+
+
 ## 项目设置中保存全局默认配置路径的键。
 const PROJECT_SETTING: String = "menu_box/embedded/default_config"
 
@@ -45,6 +52,27 @@ const DEFAULT_RESOURCE: String = (
 ## 自定义的外层高亮样式。[br]
 ## 皮肤高亮关闭或不可用时使用。仍为空时绘制通用半透明金色描边。
 @export var focus_style: StyleBox = null
+
+## 内层接管输入时保留在外层槽位上的弱高亮样式。[br]
+## 内层交互期间自动采用分层高亮：外层低对比标记当前槽位，内层强调实际获得
+## 焦点的控件。仅在外层条目聚焦且内层交互期间生效。[br]
+## 按条目、页面、项目默认值的顺序取最具体的非空样式。全部为空时使用内置的
+## 通用弱高亮，不改变未进入内层时的 [member focus_style] 或皮肤整项高亮。
+@export var active_outer_style: StyleBox = null
+
+## 内层接管输入时强调当前内层焦点控件的样式。[br]
+## 自动跟随内层菜单的真实焦点，不依赖固定节点路径或内层控件自绘。
+## 保留空值时使用当前皮肤的高亮面板，皮肤也没有时使用通用金色描边。
+## 自定义固定目标 [member focus_target_path] 适用于不做焦点跟随的静态强调。
+@export var inner_focus_style: StyleBox = null
+
+## 是否在进入内层的方式上采用本层设置。
+@export var override_activation_mode: bool = false
+
+## 进入内层的方式。[br]
+## 默认确认后进入：外层可先浏览同级槽位，按确认或点击当前条目才创建并接管内层。[br]
+## 开启覆盖并改为 [constant ActivationMode.ON_FOCUS] 可恢复随外层焦点自动展开的行为。
+@export var activation_mode: ActivationMode = ActivationMode.ON_CONFIRM
 
 ## 是否在外层菜单处理该条目时暂停外层并转发操作给内层。
 @export var override_pause_outer: bool = false
@@ -133,6 +161,22 @@ static func is_toggle_enabled(
 		if config == null or not bool(config.get(p_override_property)):
 			continue
 		return bool(config.get(p_value_property))
+	return p_fallback
+
+
+## 按从通用到具体的配置层解析进入内层的方式。[br]
+## 只采信开启 [member override_activation_mode] 的最具体层。全部未覆盖时，[br]
+## 返回 [param p_fallback]，默认是确认后进入。[br]
+## [param p_layers] 的顺序与 [method is_toggle_enabled] 相同。[br]
+## [param p_fallback] 用作没有任何覆盖时的默认方式。
+static func resolve_activation_mode(
+	p_layers: Array[MenuEmbeddedConfig],
+	p_fallback: ActivationMode = ActivationMode.ON_CONFIRM,
+) -> ActivationMode:
+	for index: int in range(p_layers.size() - 1, -1, -1):
+		var config: MenuEmbeddedConfig = p_layers[index]
+		if config != null and config.override_activation_mode:
+			return config.activation_mode
 	return p_fallback
 
 
