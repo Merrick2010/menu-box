@@ -189,6 +189,41 @@
 </section>
 
 <section >
+  <h2 id="faq">常见问题（FAQ）</h2>
+  <p>下面按“我看到的现象”列出使用插件时最常见的困惑。API 的精确默认值和参数顺序以<a href="classes.html">逐类参考</a>为准。</p>
+
+  <h3 id="faq-runtime-data">为什么改了场景里的文字，运行时没有变化？</h3>
+  <p>场景里的 <code>MenuEntry</code> 是声明模板，创建会话时会复制为独立的 <code>MenuEntryState</code>。运行时改标题应写当前会话条目的 <code>metadata[&amp;"label"]</code> 或 <code>metadata[&amp;"value_text"]</code>，再通过会话刷新或 <code>set_entry_value()</code> 写入值；只改节点或模板不会反向改已建会话。需要每次从声明重新开始时，用 <code>MenuPage.reuse_session = false</code> 或丢弃缓存。</p>
+
+  <h3 id="faq-confirm">为什么按 Enter 没有反应？</h3>
+  <p>先看焦点是否真的落在可聚焦且可用的条目上，再看对应页面和条目 id 的动作处理器是否注册并返回了有效的 <code>MenuResult</code>。返回 <code>none()</code> 只表示处理但留在本页，不会自动打开子页；可用 / 禁用的拒绝原因见下文和<a href="actions.html">动作与返回结果</a>。默认没有鼠标输入，是设计行为，不是焦点丢失：需要时显式打开路由器的 <code>mouse_input_enabled</code>。</p>
+
+  <h3 id="faq-style-not-refresh">为什么样式已经赋给皮肤，选项还是旧样子？</h3>
+  <p>皮肤变更后调用 <code>presenter.refresh()</code>；确认样式命中——先匹配专门的条目 id，再按 kind，最后才回退到默认样式。通用视图和继承 <code>MenuEntryView</code> 的视图会自动接收样式；只继承普通 <code>Control</code> 的旧式视图要自己实现或读取外观。只改样式不会改变条目行为或运行时的值。</p>
+
+  <h3 id="faq-marker-position">焦点标记为什么仍在最左边，怎样放到头像旁？</h3>
+  <p><code>focus_marker</code> 默认参与左侧行内布局。要让标记出现在条目内任意一点，给命中的 <code>MenuEntryStyle.focus_marker_rect</code> 设一个宽高大于零的像素矩形，坐标相对视图左上角；固定矩形会从行内列移到指定区域。也可以在 <code>MenuPlacementLayout</code> 的对应摆放项设置自己的标记矩形覆盖皮肤值。矩形超出视图会被裁剪；不要用负尺寸表示任意坐标。详见<a href="skins.html#focus-marker-position">标记定位</a>。</p>
+
+  <h3 id="faq-marker-custom">自定义图标／动画没有显示，或者场景被重复创建？</h3>
+  <p>来源优先级是文字、贴图、单个已有节点、PackedScene、已有子树根，后者覆盖前者。单节点和已有子树要通过视图的 <code>focus_marker_node_path</code> 指向相对路径；若路径是个叶子节点而同一样式还设置了 <code>focus_marker_scene</code>，会按规则选择场景而不是叶子，因此看不到你预期的图标。PackedScene 首次聚焦才延迟实例化，失焦只隐藏、不释放也不重置；如需动画自行调用 <code>play()</code>。若父视图裁剪掉标记，检查固定矩形和条目边界。</p>
+
+  <h3 id="faq-marker-distance">已经设了最大距离，为什么标记没有贴在标题上？</h3>
+  <p><code>marker_max_distance_left</code> 和 <code>marker_max_distance_right</code> 是两个独立的最大间距，超过才推近，不会主动增加间距；<code>0</code> 或负数表示不限制。左右由标记位于标题的哪一侧决定，标记仍在原来那一侧，不会跨过标题；原始间距由位置或 <code>content_separation</code> 决定。若设置的是固定 <code>focus_marker_rect</code>，先确认标记是在标题左侧还是右侧，再设置对应方向。</p>
+
+  <h3 id="faq-smaller">把条目设得比文字还小后文字或 Button 被截掉，是尺寸设置失败了吗？</h3>
+  <p>不是。外框的尺寸下限与内容自然尺寸分开：显式尺寸可以小于 <code>get_natural_size()</code>，外层控件不会再被长文本或大 Button 撑回，超出内容由视图边界裁剪。被裁掉的文字不会自动省略或缩字，原始 Button 也不会被改小。请把外框调回至少自然尺寸、缩短内容，或显式调整子控件自身的宽度与字号；自动布局默认仍建议用自然尺寸。</p>
+
+  <h3 id="faq-inspector-groups">检查器里的属性标题是干什么的？为什么找不到某个字段？</h3>
+  <p>节点与资源脚本的导出属性按用途放在英文 Title Case 分组里，例如 <code>Focus Marker</code>、<code>Surfaces</code>、<code>Focus Rules</code>；这只是检查器的可折叠分区，不改变默认值、序列化名称或脚本访问方式。不同层的同名概念要分别设置：<code>MenuEntryStyle</code> 描述外观，<code>MenuEntry</code> 声明条目，<code>MenuEntryViewDefault</code> 是显示节点，策略或预设控制导航。用检查器筛选框搜属性名比逐组寻找更快。</p>
+
+  <h3 id="faq-skin-size">改了 minimum_size 或 control_min_size，为什么没有生效？</h3>
+  <p>确认样式匹配且尺寸由外层真正设定：自动布局读取自然尺寸和摆放项，外框显式 <code>size</code> 或 <code>configure_item()</code> 的尺寸才决定实际显示区域。样式设零表示不额外设下限；隐藏、父级裁剪、容器分配以及普通控件适配器的局部／全局尺寸覆盖也会影响结果。需要固定像素外框和几何导航时使用 <code>MenuPlacementLayout</code> 的命名项并调用 <code>refresh_placement()</code>。</p>
+
+  <h3 id="faq-context">同一条目在别的页面为什么走了不同处理，或者返回后状态变了？</h3>
+  <p>处理器按页面 id 和条目 id 注册，相同的条目 id 在不同页面可以对应不同动作。页面默认 <code>reuse_session = true</code> 会保留状态；需要每次新建会话时显式关闭。压入、弹出、替换和取消还可能由栈或场景宿主改变当前层，用 <code>stack.top_session</code> 或返回信号参数判断当前上下文，不要假设全局只有一份页面数据。</p>
+</section>
+
+<section >
   <h2 id="reasons">拒绝原因对照表</h2>
   <p>拒绝原因来自 <code>MenuResult.RejectionReason</code>。<code>stack.action_rejected(entry_id, reason)</code> 会带着它发出，<code>presenter.feedback_requested(entry_id, reason)</code> 也会。打印它，比盯着画面猜快得多。</p>
   <div class="table-wrap">

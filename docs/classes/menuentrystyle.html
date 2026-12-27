@@ -120,7 +120,7 @@
 <p>条目视图的外观参数资源。</p>
 <p>内置与自定义视图均可使用这些参数。未匹配到皮肤时，内置通用视图保留中性灰后备外观，字段零值不额外限制或绘制。尺寸、间距、字体、颜色、各状态样式与反馈音均可通过资源配置。</p>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">37 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">40 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-minimum_size"><code>minimum_size</code></a>
 <a href="#property-override_control_size_limits"><code>override_control_size_limits</code></a>
@@ -136,6 +136,9 @@
 <a href="#property-show_value"><code>show_value</code></a>
 <a href="#property-focus_marker"><code>focus_marker</code></a>
 <a href="#property-focus_icon"><code>focus_icon</code></a>
+<a href="#property-focus_marker_scene"><code>focus_marker_scene</code></a>
+<a href="#property-marker_max_distance_left"><code>marker_max_distance_left</code></a>
+<a href="#property-marker_max_distance_right"><code>marker_max_distance_right</code></a>
 <a href="#property-focus_icon_size"><code>focus_icon_size</code></a>
 <a href="#property-marker_min_width"><code>marker_min_width</code></a>
 <a href="#property-name_alignment"><code>name_alignment</code></a>
@@ -192,7 +195,7 @@
   <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
 <pre><code>@export var focus_marker_rect: Rect2 = Rect2()</code></pre></figure>
 <p>固定的焦点标记矩形，左上角相对控件左上角。<br>
-宽高都大于零时，文字或 <a href="menuentrystyle.html#property-focus_icon"><code>focus_icon</code></a> 只在该矩形内居中显示，超出部分裁剪。<br>
+宽高都大于零时，文字、<a href="menuentrystyle.html#property-focus_icon"><code>focus_icon</code></a> 或自定义标记只在该矩形内居中显示，超出部分裁剪。<br>
 <br>
 零尺寸保留原有行内标记布局。字体使用 <a href="menuentrystyle.html#property-marker_font"><code>marker_font</code></a> 与 <a href="menuentrystyle.html#property-marker_font_size"><code>marker_font_size</code></a>。</p>
 </section>
@@ -255,6 +258,28 @@
 可传入单张图片或 <code>AtlasTexture</code>。<br>
 设置后忽略 <a href="menuentrystyle.html#property-focus_marker"><code>focus_marker</code></a> 的文字，
 未聚焦时仍保留占位，避免标题跳动。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_marker_scene">
+  <h3 id="property-focus_marker_scene"><code>focus_marker_scene</code><span class="api-kind">属性 focus_marker_scene · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_marker_scene: PackedScene = null</code></pre></figure>
+<p>聚焦时使用的自定义标记场景。<br>
+优先级从低到高为文字、贴图、单个节点、场景与已有子树。场景在条目首次选中时创建，之后复用。<br>
+视图销毁时随视图释放。失焦只隐藏，不重置位置或动画。场景根可以是普通节点、控制节点或容器。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_max_distance_left">
+  <h3 id="property-marker_max_distance_left"><code>marker_max_distance_left</code><span class="api-kind">属性 marker_max_distance_left · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_max_distance_left: float = 0.0</code></pre></figure>
+<p>标记位于标题左侧时，与标题可见范围之间允许的最大距离（像素）。<br>
+<code>0</code> 表示不限制。超限时只向右推近，不改变标记与标题的原始相对位置。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_max_distance_right">
+  <h3 id="property-marker_max_distance_right"><code>marker_max_distance_right</code><span class="api-kind">属性 marker_max_distance_right · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_max_distance_right: float = 0.0</code></pre></figure>
+<p>标记位于标题右侧时，与标题可见范围之间允许的最大距离（像素）。<br>
+<code>0</code> 表示不限制。超限时只向左推近，不改变标记与标题的原始相对位置。</p>
 </section>
 <section class="class-member" aria-labelledby="property-focus_icon_size">
   <h3 id="property-focus_icon_size"><code>focus_icon_size</code><span class="api-kind">属性 focus_icon_size · 导出</span></h3>

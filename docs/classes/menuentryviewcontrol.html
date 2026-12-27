@@ -122,8 +122,20 @@
 由适配器绘制菜单面板和焦点标记，并把悬停、左键、禁用与焦点外观交给菜单运行时。<br>
 原始控件不需要菜单脚本。<br>
 复杂交互控件仍可使用自定义 <a href="menuentryview.html">MenuEntryView</a> 接管。</p>
+<section class="class-group" aria-labelledby="constants">
+<h2 id="constants">常量 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页常量快速跳转">
+<a href="#constant-menuentrymarkergeometry"><code>MenuEntryMarkerGeometry</code></a>
+</nav>
+<section class="class-member" aria-labelledby="constant-menuentrymarkergeometry">
+  <h3 id="constant-menuentrymarkergeometry"><code>MenuEntryMarkerGeometry</code><span class="api-kind">常量 MenuEntryMarkerGeometry</span></h3>
+  <figure class="code-block class-signature"><figcaption>常量声明</figcaption>
+<pre><code>const MenuEntryMarkerGeometry = preload( &quot;res://addons/menu_box/resources/menu_entry_styles/menu_entry_marker_geometry.gd&quot;</code></pre></figure>
+<p>自定义标记的只读几何测量与距离钳制。</p>
+</section>
+</section>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">7 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">8 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-entry_id"><code>entry_id</code></a>
 <a href="#property-content_path"><code>content_path</code></a>
@@ -132,6 +144,7 @@
 <a href="#property-content_padding"><code>content_padding</code></a>
 <a href="#property-marker_gap"><code>marker_gap</code></a>
 <a href="#property-default_minimum_size"><code>default_minimum_size</code></a>
+<a href="#property-focus_marker_node_path"><code>focus_marker_node_path</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-entry_id">
   <h3 id="property-entry_id"><code>entry_id</code><span class="api-kind">属性 entry_id · 导出</span></h3>
@@ -177,6 +190,14 @@
   <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
 <pre><code>@export var default_minimum_size: Vector2 = Vector2(180.0, 64.0)</code></pre></figure>
 <p>没有皮肤最小尺寸时的包装控件自然宽高。</p>
+</section>
+<section class="class-member" aria-labelledby="property-focus_marker_node_path">
+  <h3 id="property-focus_marker_node_path"><code>focus_marker_node_path</code><span class="api-kind">属性 focus_marker_node_path · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_marker_node_path: NodePath = ^&quot;&quot;:</code></pre></figure>
+<p>指向视图中已有标记节点的路径，相对本视图解析。<br>
+支持单个 <code>Sprite2D</code>、<code>AnimatedSprite2D</code>、<code>Control</code> 或子树根。优先级与内置通用视图相同。<br>
+只有该条目聚焦时显示，失焦只隐藏，不销毁、不恢复原始位置。更换路径时恢复原节点状态。</p>
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">

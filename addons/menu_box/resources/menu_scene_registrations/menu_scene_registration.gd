@@ -26,6 +26,7 @@ enum DisplayMode {
 }
 
 
+@export_group("Registration")
 ## 通过菜单上下文打开子菜单时使用的页面标识。
 ## 接入或运行时登记时要求非空且不与其他页面冲突，
 ## 并且必须等于首次实例化节点内唯一 [MenuPage] 的 [member MenuPage.page_id]。
@@ -36,6 +37,7 @@ enum DisplayMode {
 ## 场景只在没有空闲层可复用时实例化，结构在打开时校验。
 @export var scene: PackedScene = null
 
+@export_group("Layering")
 ## 子菜单被打开时，下方父场景层的处理方式。
 ## 仅当本页会话是共享栈顶且由宿主承载时生效，并统一作用于基础层及所有更低的
 ## 普通活动场景层。常驻层未获焦点时始终冻结，不受本字段影响。

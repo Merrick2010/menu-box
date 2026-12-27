@@ -12,6 +12,7 @@ extends PanelContainer
 ##
 
 
+@export_group("Entry")
 ## 场景中预先设置的条目标识，也由 [method apply_state] 更新。[br]
 ## 展示器扫描预放视图时读取 [method get_entry_id]，预览标题为空时用它作回退。
 @export var entry_id: StringName = &"":
@@ -19,6 +20,7 @@ extends PanelContainer
 		entry_id = p_value
 		_refresh_standalone_preview()
 
+@export_group("Editor Preview")
 ## 编辑器独立预览的标题。[br]
 ## 为空时依次使用 [member entry_id] 和“菜单条目”。
 @export var preview_label: String = "":

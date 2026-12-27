@@ -41,6 +41,7 @@ signal mouse_input_toggled(p_enabled: bool)
 signal enabled_toggled(p_enabled: bool)
 
 
+@export_group("Input Router")
 ## 路由总开关，默认启用。[br]
 ## 为 [code]false[/code] 时 [method route_event]、[method route_intent]、[method focus_entry] 与
 ## [method activate_entry] 都直接返回 [code]false[/code]，不发出意图信号，也不向菜单栈派发。[br]

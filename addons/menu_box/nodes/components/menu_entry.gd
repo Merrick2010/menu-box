@@ -12,6 +12,7 @@ extends Node
 ##
 
 
+@export_group("Entry Definition")
 ## 条目的稳定标识，在所属页面内必须非空且唯一。[br]
 ## [method to_state] 将其复制到 [member MenuEntryState.id]。[method MenuPage.create_session]
 ## 收集为空或重复的标识时推送错误，并使本次会话创建返回 null。
@@ -78,6 +79,7 @@ extends Node
 ## 字典内容不会整体存入状态，值按 Variant 引用传递，不深拷贝。
 @export var extra: Dictionary[Variant, Variant] = {}
 
+@export_group("Embedded Scene")
 ## 可选的内嵌菜单配置。[br]
 ## 非 null 时由 [MenuEntryViewEmbedded] 读取场景、焦点高亮与暂停规则。
 ## 字段为空时依次继承 [member MenuPage.embedded_config] 和项目全局内嵌配置。

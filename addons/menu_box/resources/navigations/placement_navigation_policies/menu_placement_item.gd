@@ -13,6 +13,7 @@ extends Resource
 ##
 
 
+@export_group("Placement")
 ## 要摆放的条目标识，必须与页面中的 [member MenuEntryState.id] 相同。
 @export var entry_id: StringName = &""
 
@@ -29,6 +30,7 @@ extends Resource
 ## 网格模式未设置的轴取 [member MenuPlacementLayout.cell_size]。
 @export var size: Vector2 = Vector2.ZERO
 
+@export_group("Size Limits")
 ## 为 true 时本项使用自己的最小、最大尺寸，不再读取皮肤的限制。
 @export var override_size_limits: bool = false
 
@@ -38,6 +40,7 @@ extends Resource
 ## 本项的最大尺寸，为零的分量表示没有上限。
 @export var maximum_size: Vector2 = Vector2.ZERO
 
+@export_group("Focus Marker")
 ## 为 true 时本项使用自己的固定焦点标记矩形，覆盖皮肤设置。
 @export var override_focus_marker: bool = false
 

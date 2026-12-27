@@ -14,6 +14,7 @@ extends Resource
 ##
 
 
+@export_group("Focus Rules")
 ## 是否允许把焦点移到已禁用的条目上。[br]
 ## 为 [code]true[/code] 时，[method can_focus_entry] 只放宽启用状态。
 ## 条目仍须可见且 [member MenuEntryState.can_focus] 为真。[br]

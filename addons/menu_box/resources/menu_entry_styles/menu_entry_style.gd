@@ -11,6 +11,7 @@ extends Resource
 ##
 
 
+@export_group("Size Limits")
 ## 条目视图的最小尺寸，两个分量均为零时不额外限制。
 @export var minimum_size: Vector2 = Vector2.ZERO
 
@@ -26,8 +27,9 @@ extends Resource
 ## 本样式希望的控件最大宽高，零分量表示该轴没有上限。
 @export var control_max_size: Vector2 = Vector2.ZERO
 
+@export_group("Layout")
 ## 固定的焦点标记矩形，左上角相对控件左上角。[br]
-## 宽高都大于零时，文字或 [member focus_icon] 只在该矩形内居中显示，超出部分裁剪。[br]
+## 宽高都大于零时，文字、[member focus_icon] 或自定义标记只在该矩形内居中显示，超出部分裁剪。[br]
 ## [br]
 ## 零尺寸保留原有行内标记布局。字体使用 [member marker_font] 与 [member marker_font_size]。
 @export var focus_marker_rect: Rect2 = Rect2()
@@ -55,6 +57,7 @@ extends Resource
 ## 为 [code]false[/code] 时即使条目带有值文本也保留标题布局，不显示值标签。
 @export var show_value: bool = false
 
+@export_group("Focus Marker")
 ## 聚焦时显示的左侧标记。[br]
 ## 设为空字符串时不创建标记占位，标题从内容区左侧开始。
 @export var focus_marker: String = ""
@@ -65,6 +68,19 @@ extends Resource
 ## 未聚焦时仍保留占位，避免标题跳动。
 @export var focus_icon: Texture2D = null
 
+## 聚焦时使用的自定义标记场景。[br]
+## 优先级从低到高为文字、贴图、单个节点、场景与已有子树。场景在条目首次选中时创建，之后复用。[br]
+## 视图销毁时随视图释放。失焦只隐藏，不重置位置或动画。场景根可以是普通节点、控制节点或容器。
+@export var focus_marker_scene: PackedScene = null
+
+## 标记位于标题左侧时，与标题可见范围之间允许的最大距离（像素）。[br]
+## [code]0[/code] 表示不限制。超限时只向右推近，不改变标记与标题的原始相对位置。
+@export var marker_max_distance_left: float = 0.0
+
+## 标记位于标题右侧时，与标题可见范围之间允许的最大距离（像素）。[br]
+## [code]0[/code] 表示不限制。超限时只向左推近，不改变标记与标题的原始相对位置。
+@export var marker_max_distance_right: float = 0.0
+
 ## 聚焦图标在条目中的显示尺寸。[br]
 ## 图标保持比例居中显示，不改变纹理资源本身。
 @export var focus_icon_size: Vector2 = Vector2.ZERO
@@ -73,12 +89,14 @@ extends Resource
 ## 未聚焦时用空白占位，避免焦点变化引起标题横向跳动。
 @export var marker_min_width: float = 0.0
 
+@export_group("Text Alignment")
 ## 标题的水平对齐方式。
 @export var name_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
 
 ## 值文本的水平对齐方式。
 @export var value_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
 
+@export_group("Fonts")
 ## 标题字体。[br]
 ## 设为 null 时移除字体覆盖，并使用标签继承的主题字体。
 @export var name_font: Font = null
@@ -100,6 +118,7 @@ extends Resource
 ## 焦点标记字号。为 [code]0[/code] 时移除字号覆盖，继承外层主题字号。
 @export var marker_font_size: int = 0
 
+@export_group("Colors")
 ## 普通可用条目的标题颜色。
 @export var name_color: Color = Color.BLACK
 
@@ -124,6 +143,7 @@ extends Resource
 ## 禁用条目的焦点标记颜色。
 @export var marker_disabled_color: Color = Color.BLACK
 
+@export_group("Surfaces")
 ## 普通可用条目使用的面板样式。[br]
 ## 设为 null 时沿用视图内置的普通可用面板。
 @export var normal_panel: StyleBox = null
@@ -136,10 +156,12 @@ extends Resource
 ## 设为 null 时沿用视图内置的禁用面板。
 @export var disabled_panel: StyleBox = null
 
+@export_group("Feedback")
 ## 条目操作提示音。[br]
 ## 设为 null 时不播放声音，可分配自建的 [MenuSound] 资源。
 @export var sound: MenuSound = null
 
+@export_group("Disabled Appearance")
 ## 条目禁用时叠加到子场景控件上的乘法颜色。[br]
 ## 默认纯白表示不变色。可设为低饱和度的灰色并降低透明度，得到通用的禁用外观。
 @export var disabled_modulate: Color = Color.WHITE

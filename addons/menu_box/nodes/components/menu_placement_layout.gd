@@ -22,6 +22,7 @@ enum PlacementMode {
 }
 
 
+@export_group("Placement")
 ## 当前坐标模式，切换后立即重新摆放全部已登记项。
 @export var placement_mode: PlacementMode = PlacementMode.FREE_PIXELS:
 	set(p_value):
@@ -36,6 +37,7 @@ enum PlacementMode {
 		content_padding = Vector2(maxf(p_value.x, 0.0), maxf(p_value.y, 0.0))
 		_notify_layout_changed()
 
+@export_group("Grid")
 ## 网格模式的格宽高。[br]
 ## 非正分量在计算时按 0 处理。
 @export var cell_size: Vector2 = Vector2(220.0, 64.0):
@@ -49,6 +51,7 @@ enum PlacementMode {
 		cell_gap = p_value
 		_notify_layout_changed()
 
+@export_group("Items")
 ## 全部具名摆放项。[br]
 ## 相同标识重复时只有第一项生效。[br]
 ## 可以附加子资源，也可以在运行时用 [method configure_item] 创建或修改。

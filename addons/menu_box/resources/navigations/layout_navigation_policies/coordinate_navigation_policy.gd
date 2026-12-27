@@ -15,6 +15,7 @@ extends NavigationPolicy
 ##
 
 
+@export_group("Candidate Scoring")
 ## 候选允许的最大横向距离与前向距离之比。[br]
 ## 要求 [code]cross <= primary * max(cone_slope, 0.0)[/code]。1 允许正前方左右各
 ## 45 度。[br]

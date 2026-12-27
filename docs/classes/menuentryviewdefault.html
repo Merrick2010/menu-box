@@ -137,10 +137,23 @@
 <div class="table-wrap class-enum-values"><table><thead><tr><th>成员</th><th>值</th><th>说明</th></tr></thead><tbody><tr id="constant-displaymode-plain_text"><td><code>PLAIN_TEXT</code></td><td><code>0</code></td><td>按普通文本显示，仅识别成对的 <code>[img]路径[/img]</code> 图标标记。</td></tr>
 <tr id="constant-displaymode-rich_text"><td><code>RICH_TEXT</code></td><td><code>1</code></td><td>按 Godot BBCode 解析完整富文本，内嵌图片保持其原始尺寸。</td></tr></tbody></table></div>
 </section>
+<section class="class-group" aria-labelledby="constants">
+<h2 id="constants">常量 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页常量快速跳转">
+<a href="#constant-menuentrymarkergeometry"><code>MenuEntryMarkerGeometry</code></a>
+</nav>
+<section class="class-member" aria-labelledby="constant-menuentrymarkergeometry">
+  <h3 id="constant-menuentrymarkergeometry"><code>MenuEntryMarkerGeometry</code><span class="api-kind">常量 MenuEntryMarkerGeometry</span></h3>
+  <figure class="code-block class-signature"><figcaption>常量声明</figcaption>
+<pre><code>const MenuEntryMarkerGeometry = preload( &quot;res://addons/menu_box/resources/menu_entry_styles/menu_entry_marker_geometry.gd&quot;</code></pre></figure>
+<p>自定义标记的只读几何测量与距离钳制。</p>
+</section>
+</section>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">1 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">2 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-display_mode"><code>display_mode</code></a>
+<a href="#property-focus_marker_node_path"><code>focus_marker_node_path</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-display_mode">
   <h3 id="property-display_mode"><code>display_mode</code><span class="api-kind">属性 display_mode · 导出</span></h3>
@@ -152,10 +165,20 @@
 两种模式都支持 <code>[img]res://图标路径[/img]</code>，
 省略宽高时按纹理原始尺寸显示。修改后立即重绘当前快照。</p>
 </section>
+<section class="class-member" aria-labelledby="property-focus_marker_node_path">
+  <h3 id="property-focus_marker_node_path"><code>focus_marker_node_path</code><span class="api-kind">属性 focus_marker_node_path · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var focus_marker_node_path: NodePath = ^&quot;&quot;:</code></pre></figure>
+<p>指向视图中已有标记节点的路径，相对本视图解析。<br>
+叶子节点可以是 <code>Sprite2D</code>、<code>AnimatedSprite2D</code> 或 <code>Control</code>，优先于皮肤贴图和文字。<br>
+带子节点的子树根优先于皮肤的 <a href="../classes/menuentrystyle.html#property-focus_marker_scene"><code>focus_marker_scene</code></a>。<br>
+只有该条目聚焦时显示，失焦只隐藏，不销毁、不恢复原始位置。更换路径时恢复原节点状态。</p>
+</section>
 </section>
 <section class="class-group" aria-labelledby="methods">
-<h2 id="methods">方法 <span class="class-count">6 项</span></h2>
+<h2 id="methods">方法 <span class="class-count">7 项</span></h2>
 <nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-get_natural_size"><code>get_natural_size</code></a>
 <a href="#method-apply_skin_style"><code>apply_skin_style</code></a>
 <a href="#method-apply_control_size_limits"><code>apply_control_size_limits</code></a>
 <a href="#method-get_control_size_minimum"><code>get_control_size_minimum</code></a>
@@ -163,6 +186,13 @@
 <a href="#method-apply_focus_marker_override"><code>apply_focus_marker_override</code></a>
 <a href="#method-clear_focus_marker_override"><code>clear_focus_marker_override</code></a>
 </nav>
+<section class="class-member" aria-labelledby="method-get_natural_size">
+  <h3 id="method-get_natural_size"><code>get_natural_size</code><span class="api-kind">方法 get_natural_size</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_natural_size() -&gt; Vector2:</code></pre></figure>
+<p>返回不计尺寸上限约束时的内容自然尺寸，供自由摆放布局自动决定宽高。<br>
+实际控件可被强制缩小到自然尺寸以下。本方法只读，不改变当前大小。</p>
+</section>
 <section class="class-member" aria-labelledby="method-apply_skin_style">
   <h3 id="method-apply_skin_style"><code>apply_skin_style</code><span class="api-kind">方法 apply_skin_style</span></h3>
   <figure class="code-block class-signature"><figcaption>方法声明</figcaption>

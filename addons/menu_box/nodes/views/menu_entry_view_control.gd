@@ -14,12 +14,20 @@ extends Control
 ##
 
 
+## 自定义标记的只读几何测量与距离钳制。
+const MenuEntryMarkerGeometry = preload(
+	"res://addons/menu_box/resources/menu_entry_styles/menu_entry_marker_geometry.gd"
+)
+
+
+@export_group("Entry")
 ## 菜单条目与预放视图标识。[br]
 ## 作为预放子节点时必须与页面条目的 id 相同。
 @export var entry_id: StringName = &"":
 	set(p_value):
 		entry_id = p_value
 
+@export_group("Content")
 ## 原始控件相对本节点的路径。[br]
 ## 留空时取第一个非内部子控件。
 @export var content_path: NodePath = ^""
@@ -28,6 +36,7 @@ extends Control
 ## 关闭后仅保留菜单输入。
 @export var forward_native_pressed: bool = true
 
+@export_group("Presentation")
 ## 是否自动绘制皮肤选择的焦点标记。
 @export var show_focus_marker: bool = true
 
@@ -39,6 +48,18 @@ extends Control
 
 ## 没有皮肤最小尺寸时的包装控件自然宽高。
 @export var default_minimum_size: Vector2 = Vector2(180.0, 64.0)
+
+@export_group("Focus Marker")
+## 指向视图中已有标记节点的路径，相对本视图解析。[br]
+## 支持单个 [Sprite2D]、[AnimatedSprite2D]、[Control] 或子树根。优先级与内置通用视图相同。[br]
+## 只有该条目聚焦时显示，失焦只隐藏，不销毁、不恢复原始位置。更换路径时恢复原节点状态。
+@export var focus_marker_node_path: NodePath = ^"":
+	set(p_value):
+		if focus_marker_node_path == p_value:
+			return
+		focus_marker_node_path = p_value
+		if is_node_ready():
+			_refresh_style()
 
 
 ## 实际被包装的原始控件。
@@ -97,6 +118,30 @@ var _connections: Array[Dictionary] = []
 
 ## 原始控件进入适配前的自身 modulate。
 var _authored_modulate: Color = Color.WHITE
+
+## 按布局创建的场景标记宿主，未用到自定义标记时不创建。
+var _marker_overlay: Node2D = null
+
+## 当前皮肤场景创建的唯一运行时实例。
+var _marker_scene_instance: Node = null
+
+## 产生当前实例的场景资源，用来在样式更换时释放旧实例。
+var _marker_scene_source: PackedScene = null
+
+## 当前场景根相对本视图的视觉边界，用来预留位置。
+var _marker_scene_bounds: Rect2 = Rect2()
+
+## 当前接管的既有标记节点。
+var _existing_marker: CanvasItem = null
+
+## 接管前标记的可见性，释放时恢复。
+var _existing_marker_visible: bool = true
+
+## 接管前标记的本机位置，释放时恢复。
+var _existing_marker_position: Vector2 = Vector2.ZERO
+
+## 是否已经排队等待下一帧测量实际布局。
+var _marker_layout_queued: bool = false
 
 
 ## 初始化自绘面板、提示音播放器和内容布局监听。
@@ -360,15 +405,20 @@ func _refresh_style() -> void:
 			if _skin_style != null:
 				disabled_tint = _skin_style.disabled_modulate
 			_content.modulate *= disabled_tint
+	_sync_marker_sources()
 	_update_custom_minimum_size()
+	_layout_content()
+	_schedule_marker_layout()
 	queue_redraw()
 
 
-## 计算当前基础最小尺寸并夹取到已解析上下限，零上限不限制。
+## 计算允许强制占用的最小尺寸并夹取到已解析上下限，零上限不限制。[br]
+## 自然尺寸不在此处兜底。较小控件由 [member clip_contents] 裁切内容，
+## 自动摆放仍通过 [method get_natural_size] 取得完整内容尺寸。
 func _update_custom_minimum_size() -> void:
-	var floor_size: Vector2 = get_natural_size()
 	var minimum_limit: Vector2 = get_control_size_minimum()
 	var maximum_limit: Vector2 = get_control_size_maximum()
+	var floor_size: Vector2 = minimum_limit
 	floor_size.x = maxf(floor_size.x, minimum_limit.x)
 	floor_size.y = maxf(floor_size.y, minimum_limit.y)
 	if maximum_limit.x > 0.0:
@@ -423,9 +473,12 @@ func _marker_reserved_width() -> float:
 		return 0.0
 	if not show_focus_marker:
 		return 0.0
+	var width: float = 24.0
 	if _skin_style != null:
-		return maxf(_skin_style.marker_min_width, 0.0) + marker_gap
-	return 24.0 + marker_gap
+		width = maxf(_skin_style.marker_min_width, 0.0)
+	if _marker_source_kind() == &"scene" and is_instance_valid(_marker_scene_instance):
+		width = maxf(width, _marker_scene_bounds.size.x)
+	return width + marker_gap
 
 
 ## 返回原始控件自身自然最小尺寸，不创建子节点。
@@ -462,17 +515,240 @@ func _on_resized() -> void:
 	queue_redraw()
 
 
+## 返回当前自定义标记的来源。[br]
+## 自建场景与已有子树根可以覆盖内置文字或贴图。同级则按固定优先级选择。
+func _marker_source_kind() -> StringName:
+	var existing: CanvasItem = _resolve_existing_marker()
+	if existing != null:
+		if existing.get_child_count() > 0:
+			return &"subtree"
+	if _skin_style != null and _skin_style.focus_marker_scene != null:
+		return &"scene"
+	if existing != null:
+		return &"node"
+	if _skin_style != null and _skin_style.focus_icon != null:
+		return &"texture"
+	if not _marker_text().is_empty():
+		return &"text"
+	return &"none"
+
+
+## 解析相对本视图的标记节点，并拒绝自身与祖先。
+func _resolve_existing_marker() -> CanvasItem:
+	if focus_marker_node_path.is_empty():
+		return null
+	var candidate: Node = get_node_or_null(focus_marker_node_path)
+	if candidate == null or candidate == self or not (candidate is CanvasItem):
+		return null
+	var cursor: Node = self
+	while cursor != null:
+		if cursor == candidate:
+			return null
+		cursor = cursor.get_parent()
+	return candidate as CanvasItem
+
+
+## 按条目聚焦状态创建、复用或销毁场景标记，并同步已有节点。
+func _sync_marker_sources() -> void:
+	var kind: StringName = _marker_source_kind()
+	_sync_existing_marker(kind)
+	_sync_marker_scene(kind)
+
+
+## 接管已有标记的显示与位置。失焦只隐藏，更换资源时恢复作者状态。
+func _sync_existing_marker(p_kind: StringName) -> void:
+	var active: bool = p_kind == &"node" or p_kind == &"subtree"
+	var candidate: CanvasItem = _resolve_existing_marker() if active else null
+	if candidate != _existing_marker:
+		_restore_existing_marker()
+	if candidate == null:
+		return
+	if _existing_marker == null:
+		_existing_marker = candidate
+		_existing_marker_visible = candidate.visible
+		_existing_marker_position = candidate.position
+	_existing_marker.visible = _is_focused
+	if _is_focused:
+		_existing_marker.position = _existing_marker_position
+
+
+## 把接管过的已有标记还原到未聚焦前状态。
+func _restore_existing_marker() -> void:
+	if is_instance_valid(_existing_marker):
+		_existing_marker.visible = _existing_marker_visible
+		_existing_marker.position = _existing_marker_position
+	_existing_marker = null
+
+
+## 依来源懒创建场景实例。同一场景在初次聚焦时只创建一次，隐藏后复用。
+func _sync_marker_scene(p_kind: StringName) -> void:
+	var target_scene: PackedScene = null
+	if p_kind == &"scene" and _skin_style != null:
+		target_scene = _skin_style.focus_marker_scene
+	if target_scene != _marker_scene_source:
+		_dispose_marker_scene()
+		_marker_scene_source = target_scene
+	if target_scene == null:
+		return
+	if _marker_scene_instance == null and _is_focused:
+		var scene_root: Node = target_scene.instantiate()
+		if scene_root == null:
+			return
+		_marker_overlay = _ensure_marker_overlay()
+		_marker_scene_instance = scene_root
+		_marker_overlay.add_child(scene_root)
+		_marker_scene_bounds = MenuEntryMarkerGeometry.visual_bounds(scene_root, self)
+	if _marker_scene_instance != null:
+		_marker_overlay.visible = _is_focused and p_kind == &"scene"
+		if _is_focused and p_kind == &"scene":
+			_marker_scene_bounds = MenuEntryMarkerGeometry.visual_bounds(_marker_scene_instance, self)
+
+
+## 取得位于所有内容之后的共享二维宿主。
+func _ensure_marker_overlay() -> Node2D:
+	if not is_instance_valid(_marker_overlay):
+		_marker_overlay = Node2D.new()
+		_marker_overlay.name = "FocusMarkerOverlay"
+		_marker_overlay.position = Vector2.ZERO
+		add_child(_marker_overlay)
+	return _marker_overlay
+
+
+## 释放当前皮肤场景生成的运行时节点，已有作者节点不受影响。
+func _dispose_marker_scene() -> void:
+	if is_instance_valid(_marker_scene_instance):
+		if _marker_scene_instance.get_parent() != null:
+			_marker_scene_instance.get_parent().remove_child(_marker_scene_instance)
+		_marker_scene_instance.queue_free()
+	_marker_scene_instance = null
+	_marker_scene_bounds = Rect2()
+	if is_instance_valid(_marker_overlay):
+		_marker_overlay.visible = false
+
+
+## 合并同帧请求，等容器排好原始控件后再测量实际几何。
+func _schedule_marker_layout() -> void:
+	if _marker_layout_queued or not is_inside_tree():
+		return
+	_marker_layout_queued = true
+	call_deferred(&"_update_marker_layout")
+
+
+## 将文字或贴图钳制到标题允许范围内。已接管节点在原位上按实际边界钳制。
+func _update_marker_layout() -> void:
+	_marker_layout_queued = false
+	if not _is_focused or not show_focus_marker:
+		if is_instance_valid(_marker_overlay):
+			_marker_overlay.visible = false
+		return
+	var kind: StringName = _marker_source_kind()
+	if is_instance_valid(_existing_marker) and (kind == &"node" or kind == &"subtree"):
+		_existing_marker.position = _existing_marker_position
+		var existing_bounds: Rect2 = MenuEntryMarkerGeometry.visual_bounds(_existing_marker, self)
+		_existing_marker.position.x += MenuEntryMarkerGeometry.clamp_offset(
+			existing_bounds, _title_visual_rect(), _marker_limit_left(), _marker_limit_right()
+		)
+	if kind == &"scene" and is_instance_valid(_marker_scene_instance):
+		_update_marker_scene_layout()
+	queue_redraw()
+
+
+## 把自建场景围绕行内占位或固定矩形居中，再按左右距离钳制。
+func _update_marker_scene_layout() -> void:
+	if not is_instance_valid(_marker_overlay):
+		return
+	_marker_overlay.position = Vector2.ZERO
+	_marker_overlay.visible = true
+	var measured: Rect2 = MenuEntryMarkerGeometry.visual_bounds(_marker_scene_instance, self)
+	if measured.size.x <= 0.0 or measured.size.y <= 0.0:
+		return
+	_marker_scene_bounds = measured
+	var target: Rect2 = _scene_slot_rect()
+	if _has_fixed_marker():
+		target = _active_marker_rect()
+	if target.size.x <= 0.0 or target.size.y <= 0.0:
+		return
+	var centered: Rect2 = Rect2(target.position + (target.size - measured.size) * 0.5, measured.size)
+	var clamped_x: float = centered.position.x + MenuEntryMarkerGeometry.clamp_offset(
+		centered, _title_visual_rect(), _marker_limit_left(), _marker_limit_right()
+	)
+	var visual_offset_x: float = clamped_x - measured.position.x
+	var visual_offset_y: float = centered.position.y - measured.position.y
+	_marker_scene_instance.position += Vector2(visual_offset_x, visual_offset_y)
+
+
+## 给自建场景预留的行内竖向区域，宽度取配置值与场景实际宽度中的较大者。
+func _scene_slot_rect() -> Rect2:
+	var padding: Vector2 = _resolved_padding()
+	var width: float = 24.0
+	if _skin_style != null:
+		width = _skin_style.marker_min_width
+	width = maxf(width, _marker_scene_bounds.size.x)
+	return Rect2(padding.x, padding.y, width, maxf(size.y - padding.y * 2.0, 0.0))
+
+
+## 返回左右最大标记距离，零表示不限制。
+func _marker_limit_left() -> float:
+	return _skin_style.marker_max_distance_left if _skin_style != null else 0.0
+
+
+## 返回右侧最大标记距离，零表示不限制。
+func _marker_limit_right() -> float:
+	return _skin_style.marker_max_distance_right if _skin_style != null else 0.0
+
+
+## 标题控件的实际矩形，转换到本视图坐标。
+func _title_visual_rect() -> Rect2:
+	if _content == null or not is_instance_valid(_content):
+		return Rect2()
+	var rect: Rect2 = MenuEntryMarkerGeometry.transform_rect(
+		get_global_transform().affine_inverse(), _content.get_global_rect()
+	)
+	return MenuEntryMarkerGeometry.control_text_visual_rect(_content, rect)
+
+
+## 内置行内文字或贴图在左侧预留位中的居中矩形。
+func _inline_builtin_rect() -> Rect2:
+	var padding: Vector2 = _resolved_padding()
+	var width: float = 24.0
+	if _skin_style != null:
+		width = maxf(_skin_style.marker_min_width, 0.0)
+	return Rect2(padding.x, padding.y, width, maxf(size.y - padding.y * 2.0, 0.0))
+
+
+## 从固定矩形的理想位置得到经过皮肤距离钳制的实际绘制矩形。
+func _clamped_fixed_marker_rect() -> Rect2:
+	var rect: Rect2 = _active_marker_rect()
+	rect.position.x += _marker_clamp_delta(rect)
+	return rect
+
+
+## 对指定矩形应用当前皮肤的左右钳制。
+func _marker_clamp_delta(p_rect: Rect2) -> float:
+	if _skin_style == null or not _is_focused:
+		return 0.0
+	return MenuEntryMarkerGeometry.clamp_offset(
+		p_rect, _title_visual_rect(), _marker_limit_left(), _marker_limit_right()
+	)
+
+
 ## 自绘状态面板与固定矩形标记。[br]
 ## 原始控件显示在其上。
 func _draw() -> void:
 	var panel: StyleBox = _panel_for_state()
 	if panel != null and not (panel is StyleBoxEmpty):
 		panel.draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
-	if not _is_focused or not show_focus_marker or not _has_fixed_marker():
+	if not _is_focused or not show_focus_marker:
 		return
-	var rect: Rect2 = _active_marker_rect()
+	var kind: StringName = _marker_source_kind()
+	if kind != &"texture" and kind != &"text":
+		return
+	var rect: Rect2 = _active_marker_rect() if _has_fixed_marker() else _inline_builtin_rect()
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return
+	rect.position.x += _marker_clamp_delta(rect)
 	var icon: Texture2D = _marker_icon()
-	if icon != null:
+	if kind == &"texture" and icon != null:
 		var texture_size: Vector2 = icon.get_size()
 		if texture_size.x > 0.0 and texture_size.y > 0.0:
 			var factor: float = minf(rect.size.x / texture_size.x, rect.size.y / texture_size.y)

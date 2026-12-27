@@ -118,7 +118,9 @@ host.register_submenu_node(
 
 常驻层在宿主接入时就会建立预览，不需要先压栈；空闲时不占焦点，也不遮挡角色页的输入。角色焦点变化时，可以用 `session.set_entry_value()` 更新装备栏的值与文本，它的展示器会立即刷新。节点由调用方所有，注销或卸载宿主时归还；弹出式层仍可使用独立 `.tscn` 或 `register_submenu_factory()`，每次需要新实例时再创建节点树。
 
-内置通用条目视图用 `MenuEntryStyle.focus_icon` 接收 `Texture2D`，单张图片或 `AtlasTexture` 均可，`focus_icon_size` 控制显示尺寸。设置图标后由它代替焦点文字标记；未聚焦时仍保留占位，标题不会左右跳动。自定义视图若要使用同一字段，需要自行读取样式。完整示例见[常驻面板与递归子菜单](docs/manual/persistent.html#idea)。
+内置通用条目视图与普通控件适配器的标记来源优先级为：文字 → `Texture2D` 贴图 → 单个已有节点 → `PackedScene` → 已有子树根，后者覆盖前者。`MenuEntryStyle.focus_icon` 接收单张图片或 `AtlasTexture`，`focus_icon_size` 控制显示尺寸。更复杂的标记可把 `Sprite2D`、`AnimatedSprite2D` 或控件子树预放到视图中，用 `MenuEntryViewDefault.focus_marker_node_path` 指向它；也可把独立场景赋给 `MenuEntryStyle.focus_marker_scene`。场景首次聚焦才实例化，同一视图失焦只隐藏并复用，视图销毁时释放；已有节点归原场景所有，只切换可见性，不重置动画或变换。
+
+`MenuEntryStyle.focus_marker_rect` 可把标记固定在相对视图左上角的任意像素矩形内，文字、贴图、已有节点和场景标记都适用；`MenuPlacementLayout` 的具名摆放项可逐条覆盖它。仍想沿用行内左侧标记时，用 `marker_max_distance_left`、`marker_max_distance_right` 独立限制标记到标题左右可见范围的最大距离（超过才推近，`0` 不限）。完整规则与示例见[皮肤与条目样式](docs/manual/skins.html#focus-marker-custom)；常驻面板中的用法见[常驻面板与递归子菜单](docs/manual/persistent.html#idea)。
 
 ## 原生控件、富文本与提示音
 
@@ -156,6 +158,8 @@ func _ready() -> void:
 
 这份预设去掉底板、右侧值和 `>` 标记，只显示居中的标题，使用 32 号 Determination Mono 字体；普通项是白色，焦点所在项是黄色，禁用项为暗灰色。颜色、字号、字体、间距、内边距、对齐、焦点标记和三种状态的面板都能通过 `MenuEntryStyle` 修改，再用 `MenuSkin` 的 `default_style`、`kind_styles`、`id_styles` 按未命中时的回退项、条目类型或条目 id 分配。样式可以存成 `.tres`，直接在检查器里调。
 
+条目外框最小尺寸与内容自然尺寸彼此独立：`get_natural_size()` 报告完整标题、值、标记、内边距和面板所需的尺寸，自动布局仍可用它预留空间；但显式设置更小的 `size`、`minimum_size`、`control_min_size` 或摆放项尺寸时，不会再被长文本或普通 `Button` 的自然尺寸撑回。超出外框的内容只在视图边界裁剪，不会自动缩字或改动原始控件；恢复足够大的外框后内容重新完整显示，普通控件适配器也会重新铺满可用区域。详见[外框尺寸、自然尺寸与裁剪](docs/manual/skins.html#style-sizing-behavior)。
+
 需要完全不同的布局时，新建继承 `MenuEntryView` 的条目场景，把绘制写在 `_render_entry_view(p_view_state)` 里，再赋给 `MenuEntry.view_scene`。编辑器的「自定义条目视图」模板可以生成起步脚本。基类已经处理状态接收、焦点、禁用、预览和皮肤传递，绘制时读统一的 `MenuEntryViewState`。`MenuPresenter.entry_view_scene` 和 `entry_view_factory` 仍然可以批量换视图。具体做法和完整脚本见手册的[自定义条目视图](docs/manual/views.html)和[皮肤与条目样式](docs/manual/skins.html)。
 
 ## 内嵌子场景菜单
@@ -188,6 +192,8 @@ audio.embedded_config = embedded
 - **预先摆放的视图**：容器里已有带 `entry_id` 的控件时，展示器会优先采用它，不释放场景手动添加的节点。
 - **编辑器预览**：在检查器里修改页面、条目、策略、皮肤或视图模板，编辑器内可看到对应状态；继承基类的自制视图也有预览。预览不执行动作，也不创建真实业务栈。
 - **鼠标开关**：`mouse_input_enabled` 默认是 `false`，整条菜单鼠标链路都关着，包括条目的悬停和左键、展示器转交的指针事件以及原生菜单子控件的鼠标操作。要支持鼠标，把 `MenuInputRouter` 的 `mouse_input_enabled` 设为 `true`；键盘和手柄无论开关如何都不受影响，`enabled` 则是更高一层的总开关。关闭鼠标时 `focus_entry()` 和 `activate_entry()` 也返回 `false`。
+- **检查器分组**：全部含导出属性的节点与资源类按职责使用英文 Title Case 的 `@export_group`，例如 `Focus Marker`、`Surfaces`、`Size Limits`、`Focus Rules`；只是编辑器折叠分区，不改变默认值和序列化名称。
+- **常见问题**：鼠标默认关闭、确认无反应、标记选源和距离限制、尺寸裁剪、运行时值为何不改场景等，集中列在[常见问题（FAQ）](docs/manual/troubleshooting.html#faq)。
 
 ## 使用手册与示例
 

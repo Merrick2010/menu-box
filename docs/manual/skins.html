@@ -114,13 +114,17 @@
     <table>
       <thead><tr><th>字段</th><th>作用</th></tr></thead>
       <tbody>
-        <tr><td><code>minimum_size</code></td><td>条目的最小尺寸；<code>Vector2.ZERO</code> 表示不设下限。</td></tr>
+        <tr><td><code>minimum_size</code></td><td>条目外框的最小尺寸；<code>Vector2.ZERO</code> 表示不设下限。它是外框下限，不会把标题和值的自然尺寸强制变成外框下限。</td></tr>
         <tr><td><code>padding_left</code> / <code>padding_right</code> / <code>padding_top</code> / <code>padding_bottom</code></td><td>条目内容四周的留白，单位像素。</td></tr>
         <tr><td><code>content_separation</code></td><td>焦点标记、名称、值之间的间隔。</td></tr>
         <tr><td><code>name_alignment</code> / <code>value_alignment</code></td><td>名称和值的水平对齐。值默认靠左，想让它靠右要显式设为右对齐。</td></tr>
       </tbody>
     </table>
   </div>
+
+  <h3 id="style-sizing-behavior">外框尺寸、自然尺寸与裁剪</h3>
+  <p><code>get_natural_size()</code> 返回标题、值、焦点标记、内边距和面板合在一起所需的完整自然尺寸。自动布局可以用它预留合适空间；但 <code>minimum_size</code>、<code>control_min_size</code> 或 <code>MenuPlacementItem.size</code> 指定的是外框要显示多大，不是“必须装下全部文字”的硬下限。因此可以显式把通用视图或普通控件适配器设得比内容自然尺寸小，外层 <code>Control</code> 不会被长文本反向撑大；它会在自己的矩形边界裁剪溢出部分。</p>
+  <p>裁剪是纯视觉行为：内部标题、值或原始 <code>Button</code> 保持完整内容与自然尺寸，不会自动省略、缩小字体或改写原始控件。缩小时应自行选择能看清标题和焦点标记的尺寸，或者相应缩短文案；若要恢复完整显示，把外框调回至少 <code>get_natural_size()</code>。自动布局若没有显式指定尺寸，仍按完整自然尺寸摆放，不要求手动补偿。普通控件适配器的内边距取其左右／上下两边内边距的平均值，原始控件从该内边距起点放置且不会被强行改小；视图放大后，原始控件会重新铺满扣除内边距的可用区域。</p>
 
   <h3 id="style-display">显示哪些东西</h3>
   <div class="table-wrap">
@@ -130,7 +134,10 @@
         <tr><td><code>show_panel</code></td><td>为 <code>true</code> 才画底板；为 <code>false</code> 时普通、聚焦、禁用三种底板都不画。</td></tr>
         <tr><td><code>show_value</code></td><td>为 <code>true</code> 才显示右侧的值文字。</td></tr>
         <tr><td><code>focus_marker</code></td><td>焦点标记的文字，例如 <code>">"</code>。留空就不创建文字标记。</td></tr>
-        <tr><td><code>focus_icon</code></td><td>一张 <code>Texture2D</code>（也可以是 <code>AtlasTexture</code>）。设了图标就不再画 <code>focus_marker</code> 的文字，未聚焦时图标透明但仍然占着位置。</td></tr>
+        <tr><td><code>focus_icon</code></td><td>一张 <code>Texture2D</code>（也可以是 <code>AtlasTexture</code>）。贴图的优先级高于文字，低于单个已有节点和场景标记；未聚焦时图标透明但仍然占着位置。</td></tr>
+        <tr><td><code>focus_marker_scene</code></td><td>自定义标记的 <code>PackedScene</code>。优先于文字、贴图和单个已有叶子节点；已有子树根又优先于它。首次聚焦才实例化，同一视图之后复用；详细规则见下方<a href="#focus-marker-custom">自定义焦点标记</a>。</td></tr>
+        <tr><td><code>marker_max_distance_left</code></td><td>标记位于标题左侧时，与标题可见范围之间允许的最大距离（像素）。超过只向右推近，不改纵向位置；<code>0</code> 不限制。</td></tr>
+        <tr><td><code>marker_max_distance_right</code></td><td>标记位于标题右侧时的对应右上限，超过只向左推近；<code>0</code> 不限制。左右上限独立。</td></tr>
         <tr><td><code>focus_icon_size</code></td><td>焦点图标的显示尺寸，两个分量都要大于 0。图标会保持宽高比居中显示，不会改动纹理资源本身。</td></tr>
         <tr><td><code>marker_min_width</code></td><td>文字标记预留的最小宽度。只用图标、不显示文字标记时可以设成 <code>0</code>。</td></tr>
       </tbody>
@@ -284,6 +291,35 @@ style.focus_icon = preload("res://ui/icons/focus_diamond.png")
 style.focus_icon_size = Vector2(28, 28)</code></pre>
   </figure>
   <p>图标原样缩放到 <code>focus_icon_size</code> 内并保持宽高比，不修改纹理；未聚焦时透明占位，所以其他条目的文字不会因为焦点离开而左右跳动。通用视图会自己读这些字段；如果你写了自己的 <code>MenuEntryView</code> 子类，要在 <code>_render_entry_view</code> 里自己读取 <code>get_skin_style().focus_icon</code> 来显示。</p>
+
+  <h3 id="focus-marker-position">把焦点标记放到任意位置</h3>
+  <p>给 <code>MenuEntryStyle.focus_marker_rect</code> 一个宽高都大于 0 的 <code>Rect2</code>，坐标相对条目视图左上角，单位为像素。文字、<code>focus_icon</code>、已有节点和 <code>focus_marker_scene</code> 都使用这个固定区域，在区域内居中；固定区域启用后不再占用左侧行内列，标题也不会被标记的最小宽度推开。标记区域超出视图的部分仍由视图边界裁剪，应把矩形留在可显示范围内。</p>
+  <figure class="code">
+    <figcaption>标记固定在标题上方的徽章区域，而不是永远贴最左边</figcaption>
+<pre><code>style.focus_marker_rect = Rect2(12, 4, 40, 24)
+style.focus_marker = "◆"
+# 也可以换成 focus_icon 或 focus_marker_scene，坐标不变。</code></pre>
+  </figure>
+  <p><code>MenuPlacementLayout</code> 的自由摆放项或网格项若提供非零 <code>focus_marker_rect</code>，该条目的摆放矩形优先于皮肤中的固定矩形；否则沿用皮肤值。保留零尺寸 <code>Rect2()</code> 就是原来的行内左侧标记。</p>
+
+  <h3 id="focus-marker-custom">自定义焦点标记：Sprite2D、动画与子树</h3>
+  <p>需要动画或更复杂的徽章时，可以用已有节点、动画子树或独立场景。优先级从低到高是：<strong>文字 → 贴图 → 单个已有节点 → PackedScene → 已有子树根</strong>。低优先级来源被更高来源覆盖，不会同时绘制或额外占位；移除高优先级来源后自动回退到下一个可用来源。</p>
+  <ul>
+    <li><strong>单个已有节点</strong>：在 <code>MenuEntryViewDefault.focus_marker_node_path</code> 填相对本视图的 <code>NodePath</code>，例如直接放在视图下的 <code>Sprite2D</code>、<code>AnimatedSprite2D</code> 或其他画布节点。它优先于皮肤文字和贴图；若皮肤同时提供 <code>focus_marker_scene</code>，单个叶子节点让位给场景资源。</li>
+    <li><strong>PackedScene</strong>：把标记做成独立场景，赋给 <code>MenuEntryStyle.focus_marker_scene</code>。场景根可以是普通 <code>Node</code>、<code>Node2D</code>、<code>Control</code> 或容器，内部可放 <code>AnimatedSprite2D</code> 等任意子树。它在所属条目第一次真正聚焦时延迟实例化；同一视图失焦后仍保留，再次聚焦复用而非重播或重建；每个视图拥有自己的实例，视图销毁时随之释放，不修改原场景资源。</li>
+    <li><strong>已有子树根</strong>：把带子节点的 <code>Node2D</code>、<code>Control</code> 等子树根预先放在视图里，再用 <code>focus_marker_node_path</code> 指向它。它拥有最高优先级，即使皮肤同时配置了 <code>focus_marker_scene</code> 也不实例化被覆盖的场景。节点仍归原场景所有，视图释放后仍存活。</li>
+  </ul>
+  <p>已有单节点和子树只改变可见性，聚焦时显示、失焦时隐藏；节点、动画帧、速度、位置、旋转、缩放都由你自己管理。插件不调用 <code>play()</code>、不重置 <code>frame</code>、也不改内部动画参数。若要把已有节点移到标题旁，只有根节点在超出距离上限时被水平推近，内部子节点完全不动。更换路径或清空路径会恢复原节点的可见性和位置；节点原本隐藏的，也会在聚焦期间临时显示，失焦后恢复隐藏。</p>
+  <p>这些来源由通用视图 <code>MenuEntryViewDefault</code> 与普通控件适配器 <code>MenuEntryViewControl</code> 内置；自定义 <code>MenuEntryView</code> 子类仍需在自己的渲染里读取样式并管理节点。普通控件适配器以样式中的文字、贴图和 <code>focus_marker_scene</code> 为主，PackedScene 根为 <code>Control</code> 时作为独立覆盖层显示，不会接管原生内容控件。</p>
+  <figure class="code">
+    <figcaption>左右独立限制标记到标题可见范围的距离，0 表示不限制</figcaption>
+<pre><code>style.focus_marker = "→"
+style.marker_max_distance_left = 12.0   # 左侧最多离标题 12px
+style.focus_icon = preload("res://ui/icons/badge.png")
+style.marker_max_distance_right = 8.0   # 右侧标记的独立右上限</code></pre>
+  </figure>
+  <p>距离衡量标记可见范围与标题可见范围之间的空隙，不是控件逻辑圆点；左右按标记相对标题的位置判断，与 <code>content_separation</code> 的原始行内位置无关。距离为 <code>0</code> 或负数时关闭该方向限制。上限只缩小过大间距，不会把标记推过标题或改变原始纵向位置；贴图、字符和自定义节点都按各自可见边界计算。完整字段与测量规则可在逐类参考的 <code>MenuEntryStyle</code>、<code>MenuEntryViewDefault</code> 和 <code>MenuEntryViewControl</code> 中查到。</p>
+
 </section>
 
 <section >

@@ -623,8 +623,8 @@ func test_baseline_viewport_compacts_layout_without_overflow() -> void:
 			expect_false(previous.intersects(view_rect), "%s 不应覆盖紧凑网格中的其他卡片。" % str(entry_id))
 		occupied.append(view_rect)
 	_expect_rect(
-		(views[&"camp"] as Control).get_rect(), Rect2(0.0, 336.0, 268.0, 100.0),
-		"窄视口网格中营火按第四行左侧格定位。",
+		(views[&"camp"] as Control).get_rect(), Rect2(0.0, 336.0, 264.0, 92.0),
+		"窄视口网格中营火按第四行左侧格定位，并实际缩到声明的 264×92，不被自然尺寸撑回。",
 	)
 	_expect_rect(
 		(views[&"play"] as Control).get_rect(), Rect2(326.0, 0.0, 310.0, 104.0),

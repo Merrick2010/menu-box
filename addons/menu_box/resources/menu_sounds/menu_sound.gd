@@ -11,6 +11,7 @@ extends Resource
 ##
 
 
+@export_group("Feedback Sounds")
 ## 确认操作被接受时播放的声音。[br]
 ## 为 null 时静音。
 @export var confirm_sound: AudioStreamWAV = null

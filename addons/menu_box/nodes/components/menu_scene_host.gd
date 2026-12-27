@@ -39,6 +39,7 @@ signal layer_deactivated(page_id: StringName, scene_root: Control, session: Menu
 signal layer_released(page_id: StringName, scene_root: Control)
 
 
+@export_group("Scene Stack")
 ## 可在检查器中配置的场景式子菜单列表。
 ## 仅在 [method attach] 时批量注册，数组中的 null 项会使接入整体失败。
 ## 成功接入后增删、替换数组元素不会同步工厂或登记映射，请使用 [method register_submenu]

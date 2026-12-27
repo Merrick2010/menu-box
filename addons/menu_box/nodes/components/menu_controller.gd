@@ -19,6 +19,7 @@ extends Node
 signal setup_completed
 
 
+@export_group("Startup")
 ## 首次创建后压入的页面标识。[br]
 ## 非空时在首次 setup 末尾调用 [method MenuStack.push_page]，
 ## 页面必须已注册。[br]
@@ -32,6 +33,7 @@ signal setup_completed
 ## 设为 [code]false[/code] 后需自行调用 [method setup]。在 _ready 之后修改不会补调用或撤销初始化。
 @export var auto_setup: bool = true
 
+@export_group("Connections")
 ## 与控制器相连的路由器。[br]
 ## 首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuInputRouter] 并写回。[br]
 ## 页面注册成功后把 [member MenuInputRouter.stack] 设为共享栈，不改动其开关和动作名。[br]
@@ -45,6 +47,7 @@ signal setup_completed
 ## 已在 setup 后替换本引用不会自动重新绑定。编辑器预览解析展示器时不写回本属性。
 @export var presenter: MenuPresenter = null
 
+@export_group("Editor Preview")
 ## 是否在编辑器中实时驱动页面与展示器的预览。[br]
 ## 为 [code]false[/code] 时 [method refresh_editor_preview]
 ## 会清除已有预览。[br]
@@ -52,6 +55,7 @@ signal setup_completed
 ## 只影响编辑器显示，不调用 setup，也不创建或修改运行时栈、pages 与 context。
 @export var preview_in_editor: bool = true
 
+@export_group("Scene Host")
 ## 可选的场景式子菜单宿主。[br]
 ## 首次 setup 遇到 null 时在控制器子树中深度优先查找首个 [MenuSceneHost] 并写回。[br]
 ## 非 null 时，页面注册与路由器接线完成后调用 scene_host.attach(self)。连接成功后由宿主[br]

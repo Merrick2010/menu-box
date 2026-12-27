@@ -13,6 +13,7 @@ extends NavigationPolicy
 ##
 
 
+@export_group("Navigation")
 ## 没有前向候选时，是否从同一行或同一列的对侧回绕。[br]
 ## 为 true 时上方/左侧等后方候选参与回绕选择。为 false 时直接忽略它们。
 ## 回绕不会绕过当前条目本身、已禁用或不可聚焦的条目，也不能越过已存在的前向候选。

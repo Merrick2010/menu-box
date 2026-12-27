@@ -17,6 +17,7 @@ extends NavigationPolicy
 ##
 
 
+@export_group("Viewport")
 ## 每个窗口包含的条目数量。小于 1 的值按 1 处理。[br]
 ## 该数量包含隐藏以外的全部可见条目，包括禁用或不可聚焦、因而仅占位的条目。
 @export var page_size: int = 5

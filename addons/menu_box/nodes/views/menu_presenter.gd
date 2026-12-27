@@ -29,6 +29,7 @@ const EMBEDDED_VIEW_SCENE: PackedScene = preload(
 )
 
 
+@export_group("Presentation")
 ## 承载条目视图的容器控件。[br]
 ## 受管视图挂为它的直接子节点，并按条目顺序依次移到从索引 0 开始的位置。
 ## 预放视图也只从直接子节点扫描，非 Control 子节点不参与。[br]
@@ -43,6 +44,7 @@ const EMBEDDED_VIEW_SCENE: PackedScene = preload(
 ## 修改本字段不会自动替换已有视图，需 refresh 或等待该条目创建新视图。
 @export var entry_view_scene: PackedScene = null
 
+@export_group("Skin")
 ## 可选的菜单皮肤。[br]
 ## 每次同步视图时通过 [method MenuSkin.get_style_for] 为条目选择样式，
 ## 再调用视图可选的 apply_skin_style(style) 方法。[br]

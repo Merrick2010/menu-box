@@ -29,6 +29,7 @@ const DEFAULT_RESOURCE: String = (
 )
 
 
+@export_group("Scene")
 ## 要实例化的内嵌场景，根节点应为 Control。[br]
 ## 通常在其中放置独立的 MenuController 管理内层菜单。
 @export var scene: PackedScene = null
@@ -37,6 +38,7 @@ const DEFAULT_RESOURCE: String = (
 ## 相对内嵌场景根节点。留空或找不到时按整条目规则处理。
 @export var focus_target_path: NodePath = NodePath("")
 
+@export_group("Highlight")
 ## 是否允许高亮整个外层选项作为目标找不到时的回退。
 @export var override_highlight_whole_option: bool = false
 
@@ -66,6 +68,7 @@ const DEFAULT_RESOURCE: String = (
 ## 自定义固定目标 [member focus_target_path] 适用于不做焦点跟随的静态强调。
 @export var inner_focus_style: StyleBox = null
 
+@export_group("Activation")
 ## 是否在进入内层的方式上采用本层设置。
 @export var override_activation_mode: bool = false
 
@@ -74,6 +77,7 @@ const DEFAULT_RESOURCE: String = (
 ## 开启覆盖并改为 [constant ActivationMode.ON_FOCUS] 可恢复随外层焦点自动展开的行为。
 @export var activation_mode: ActivationMode = ActivationMode.ON_CONFIRM
 
+@export_group("Outer Pause")
 ## 是否在外层菜单处理该条目时暂停外层并转发操作给内层。
 @export var override_pause_outer: bool = false
 
@@ -84,12 +88,14 @@ const DEFAULT_RESOURCE: String = (
 ## 负值表示继承上层，最终默认是 0.0，即完全不改变外层亮度。
 @export_range(-1.0, 1.0, 0.01, "suffix:%") var dim_outer: float = -1.0
 
+@export_group("Instance Lifetime")
 ## 每次进入时是否丢弃旧实例并重新创建内嵌内容。
 @export var override_recreate_on_enter: bool = false
 
 ## 为 true 时每次打开都从场景或来源节点重新创建，内层状态不跨次保留。
 @export var recreate_on_enter: bool = true
 
+@export_group("Disabled Appearance")
 ## 禁用条目是否改变内嵌内容的外观。
 @export var override_disabled_appearance: bool = false
 

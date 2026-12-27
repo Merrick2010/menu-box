@@ -20,6 +20,7 @@ enum LayoutAxis {
 }
 
 
+@export_group("Navigation")
 ## 条目的排列轴。[br]
 ## 决定哪些单位方向有效，以及方向分量如何转换为索引步长。每次查找时读取当前值。
 @export var layout_axis: LayoutAxis = LayoutAxis.VERTICAL

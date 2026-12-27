@@ -19,6 +19,7 @@ extends Node
 signal session_created(session: MenuSession, payload: Variant)
 
 
+@export_group("Identity")
 ## 页面标识。由控制器注册为上下文中的页面键，
 ## 并写入新 [MenuState.page_id]。[br]
 ## 在控制器内必须非空且唯一，重复页面在 setup 收集时被报告并跳过。[br]
@@ -34,6 +35,7 @@ signal session_created(session: MenuSession, payload: Variant)
 ## 只在新状态创建时应用（含预览），命中缓存不会重设焦点。可在 [signal session_created] 中调整。
 @export var initial_focus_id: StringName = &""
 
+@export_group("Navigation")
 ## 页面导航策略。[br]
 ## 构造新 [MenuSession] 时传入，并由会话回退为按实际控件布局导航的
 ## [LayoutNavigationPolicy]。[br]
@@ -50,6 +52,7 @@ signal session_created(session: MenuSession, payload: Variant)
 ## [method invalidate] 并重建，或直接修改活动会话的策略。
 @export var navigation_preset: MenuNavigationPreset = null
 
+@export_group("Session")
 ## 是否缓存并复用会话。[br]
 ## [method create_session] 直接返回 [member _session]，
 ## 保留焦点、值与 metadata，[br]
@@ -58,6 +61,7 @@ signal session_created(session: MenuSession, payload: Variant)
 ## 要丢弃旧引用需调用 [method invalidate]。
 @export var reuse_session: bool = true
 
+@export_group("Embedded Scene")
 ## 本页所有内嵌菜单共用的默认配置。[br]
 ## 条目的 [member MenuEntry.embedded_config] 中未指定的字段会继承这里的值，
 ## 仍为空的字段再继承项目全局配置。每次收集条目时写入状态快照。

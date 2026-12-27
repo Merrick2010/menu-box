@@ -26,10 +26,12 @@ enum Mode {
 }
 
 
+@export_group("Mode")
 ## 导航方式。默认自动适配已有控件布局。[br]
 ## 修改后仅影响之后由 [method create_policy] 新建的策略。
 @export var mode: Mode = Mode.AUTO
 
+@export_group("Paging")
 ## 分页或滚动窗口一屏显示的条目总数。[br]
 ## 仅用于 [constant Mode.PAGED] 和 [constant Mode.SCROLLING] 的一维模式，至少为 1。[br]
 ## 启用二维显示区后，窗口大小由 [member viewport_rows] 与
@@ -47,6 +49,7 @@ enum Mode {
 ## [code]viewport_rows = 2[/code]、[code]viewport_columns = 3[/code]。
 @export_range(0, 20, 1, "or_greater") var viewport_columns: int = 0
 
+@export_group("Edge Behavior")
 ## 单行或单列列表的方向，仅用于 [constant Mode.LINEAR]。[br]
 ## [constant LinearNavigationPolicy.LayoutAxis.HORIZONTAL] 使用左右键，
 ## [constant LinearNavigationPolicy.LayoutAxis.VERTICAL] 使用上下键。

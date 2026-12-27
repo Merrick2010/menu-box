@@ -12,6 +12,7 @@ extends Resource
 ##
 
 
+@export_group("Styles")
 ## 没有更具体匹配时使用的样式。
 @export var default_style: MenuEntryStyle = null
 
@@ -22,6 +23,7 @@ extends Resource
 ## 同一标识同时命中本字典和 [member kind_styles] 时本字典优先。
 @export var id_styles: Dictionary[StringName, MenuEntryStyle] = {}
 
+@export_group("Size Limits")
 ## 整个皮肤默认使用的控件最小宽高，零分量表示不额外设置下限。[br]
 ## 条目的样式或 [MenuPlacementItem] 可以按轴覆盖它。[br]
 ## 设为零可取消该轴限制。
