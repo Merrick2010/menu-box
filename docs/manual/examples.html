@@ -98,7 +98,7 @@
         <tr><td>多级嵌套与暂停策略</td><td><code>menu_nested_demo/menu_nested_demo.tscn</code></td><td>独立场景子菜单、FROZEN 与 INPUT_ONLY、返回数据、递归层、常驻层等层级行为。</td></tr>
         <tr><td>综合完整业务</td><td><code>menu_complete_demo/menu_complete_demo.tscn</code></td><td>把页面、动作、值、子菜单和皮肤串成一个连贯的小菜单，看它们怎样一起工作。</td></tr>
         <tr><td>内嵌子场景菜单</td><td><code>menu_embedded_demo/menu_embedded_demo.tscn</code></td><td>用 PackedScene 和已有节点树两种来源提供内嵌界面；内层有自己的 MenuController 和多个页面，可确认、取消并把值带回外层。内嵌时外层菜单和兄弟选项保持可见、不压暗，返回后焦点回到入口。这个专题演示显式选用 <code>ON_FOCUS</code> 以便一聚焦就展开内容，方便直接体验内嵌界面；插件默认仍是先确认或点击当前条目再进入。对照手册的<a href="views.html#embedded">内嵌子场景菜单</a>与<a href="submenus.html">独立场景子菜单</a>。</td></tr>
-        <tr><td>存档槽位与确认进入</td><td><code>menu_save_slots_demo/menu_save_slots_demo.tscn</code></td><td>默认 <code>ON_CONFIRM</code> 的槽位待机：方向键浏览外层槽位，确认或点击当前槽位后才进入内层选择“继续冒险”或“返回槽位”。外层用 <code>active_outer_style</code> 做弱高亮，内层真实焦点用 <code>inner_focus_style</code> 强调；外层默认暂停，返回后恢复槽位导航。对照手册的<a href="views.html#embedded-save-slots">存档槽位示例</a>。</td></tr>
+        <tr><td>存档槽位与确认进入</td><td><code>menu_save_slots_demo/menu_save_slots_demo.tscn</code></td><td>三个槽位一开始就展示标题、章节与游玩时间；方向键或鼠标悬停只移动高亮，按 Enter（含小键盘）或用左键选择当前槽位，才在摘要下展开“确认进入／取消”。确认后在右侧结果栏显示已进入的槽位与确认载荷，取消或 Esc 收起确认区并留在列表，不会切换真实游戏场景。槽位用 <code>active_outer_style</code> 做弱高亮，内层真实焦点用 <code>inner_focus_style</code> 强调，外层暂停且不压暗其他槽位。对照手册的<a href="views.html#embedded-save-slots">存档槽位示例</a>。</td></tr>
       </tbody>
     </table>
   </div>
@@ -121,7 +121,7 @@
 
 <section >
   <h2 id="run">运行和调试</h2>
-  <p>在编辑器里打开一个示例场景，按 <strong>F6</strong> 运行当前场景。要运行项目本身，直接按 F5；主场景是上面说的总入口。如果焦点不在菜单上，先让游戏窗口获得焦点。插件的菜单鼠标默认关闭，键盘操作用方向键加回车；输入与鼠标、原生控件、综合业务等演示提供切换键来观察开关前后，内嵌专题演示为了直接体验内嵌界面与标签点击而显式开启了外层鼠标；存档槽位演示也在脚本里开启了外层鼠标，所以可以直接点击槽位进入，并在内层点击决策。具体以场景里的 <code>MenuInputRouter.mouse_input_enabled</code> 和脚本说明为准，在检查器里可以查看。</p>
+  <p>在编辑器里打开一个示例场景，按 <strong>F6</strong> 运行当前场景。要运行项目本身，直接按 F5；主场景是上面说的总入口。如果焦点不在菜单上，先让游戏窗口获得焦点。插件的菜单鼠标默认关闭，键盘操作用方向键加回车；输入与鼠标、原生控件、综合业务等演示提供切换键来观察开关前后，内嵌专题演示为了直接体验内嵌界面与标签点击而显式开启了外层鼠标；存档槽位演示也在脚本里开启了外层鼠标，悬停只移动槽位高亮，左键点击当前槽位才展开确认区，在内层左键点击“确认进入／取消”才提交结果。具体以场景里的 <code>MenuInputRouter.mouse_input_enabled</code> 和脚本说明为准，在检查器里可以查看。</p>
   <p>看行为时有两类信息最有帮助：一是在控制器脚本里临时 <code>print()</code> 栈深度、焦点和 <code>MenuResult</code>；二是连接栈的信号。比如在任意脚本里加 <code>controller.stack.action_rejected.connect(func(id, reason): print(id, " 被拒：", reason))</code>，就能看到某个操作为什么没生效。常见原因见<a href="troubleshooting.html">排查问题</a>。</p>
 </section>
 

@@ -206,7 +206,7 @@ audio.embedded_config = embedded
 | `res://scenes/examples/menu_nested_demo/menu_nested_demo.tscn` | 多级嵌套、暂停策略与常驻面板 |
 | `res://scenes/examples/menu_complete_demo/menu_complete_demo.tscn` | 综合的业务菜单 |
 | `res://scenes/examples/menu_embedded_demo/menu_embedded_demo.tscn` | 内嵌子场景菜单：PackedScene 与已有节点树两种来源、多层确认/取消、外层保持可见 |
-| `res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.tscn` | 存档槽位：先选择槽位，确认后进入内层决策并分层高亮，父槽位暂停但保持可见 |
+| `res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.tscn` | 存档槽位：三个槽位直接展示完整摘要；选中当前槽位才展开确认／取消，确认后在右侧显示已进入的槽位，取消或 Esc 留在列表，分层高亮且父槽位保持可见 |
 
 旧的三组示例仍在：`scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用；`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
 

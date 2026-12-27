@@ -126,7 +126,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–8：直接打开对应演示\n08 存档槽位：先选槽位，确认后进入内层，内层 Esc 只收起内层\n各演示内按 Esc 或点「返回总入口」回到这里"
+text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–8：直接打开对应演示\n08 存档槽位：摘要常显，Enter／左键选中槽位后确认；取消或 Esc 留在列表\n各演示内按 Esc 或点「返回总入口」回到这里"
 autowrap_mode = 3
 
 [node name="HubEntries" type="GridContainer" parent="HubMargin/HubRow"]
@@ -334,14 +334,14 @@ focus_neighbor_top = NodePath("../../EntryCard6/EntryButton6")
 focus_neighbor_bottom = NodePath("../../EntryCard2/EntryButton2")
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
-text = "08  存档槽位与分层高亮"
+text = "08  存档槽位与确认进入"
 alignment = 0
-tooltip_text = "存档槽位 · 先选槽位，确认后进入内层：ON_CONFIRM 待机只高亮外层，进入后父槽位弱高亮、内层焦点独立强高亮，不遮暗外层"
+tooltip_text = "存档槽位 · 三个摘要直接展开，方向键或悬停只移高亮；Enter（含小键盘）或左键选中当前槽位才展开确认／取消；确认后在右侧显示已进入的槽位，取消或 Esc 留在列表"
 
 [node name="EntryCaption8" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard8"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 15
-text = "存档槽位 · 先选槽位，确认后进入内层：三个通用槽位共用决策场景与分层样式，真实展示确认、取消与 Esc 的返回结果"
+text = "存档槽位 · 摘要直接展示，选中后再确认：三个通用槽位共用确认场景，真实展示确认进入、取消与 Esc；父槽位弱高亮且保持可见"
 autowrap_mode = 3

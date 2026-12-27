@@ -1,6 +1,6 @@
 [gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://scenes/examples/menu_save_slots_demo/save_slot_decision.gd" id="1_root"]
+[ext_resource type="Script" path="res://scenes/examples/menu_save_slots_demo/save_slot_confirmation.gd" id="1_root"]
 [ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="2_router"]
 [ext_resource type="Script" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="3_presenter"]
 [ext_resource type="Script" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="4_controller"]
@@ -29,7 +29,7 @@ script = ExtResource("7_policy")
 layout_axis = 0
 wrap_navigation = false
 
-[node name="SaveSlotDecision" type="Control"]
+[node name="SaveSlotConfirmation" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,6 +37,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+clip_contents = true
 script = ExtResource("1_root")
 
 [node name="Surface" type="PanelContainer" parent="."]
@@ -61,7 +62,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
 theme_override_font_sizes/font_size = 20
-text = "要继续这段冒险吗？"
+text = "确认进入这个存档吗？"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -70,7 +71,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 14
-text = "←  → 切换决策 · Enter 确认 · Esc 收起内层"
+text = "←  → 选择 · Enter 确认 · Esc 取消并收起"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -86,13 +87,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
 theme_override_font_sizes/font_size = 14
-text = "待决定 · Esc 只会收起内层，不会继续。"
+text = "待选择 · 确认进入会进入该存档；取消或 Esc 会留在列表。"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="InnerRouter" type="Node" parent="."]
 script = ExtResource("2_router")
 mouse_input_enabled = true
+confirm_action = &"ui_accept"
 confirm_key = 4194309
 cancel_key = 4194305
 move_up_key = 4194320
@@ -106,27 +108,27 @@ view_container = NodePath("../Surface/Body/DecisionEntries")
 
 [node name="InnerController" type="Node" parent="." node_paths=PackedStringArray("router", "presenter")]
 script = ExtResource("4_controller")
-initial_page_id = &"slot_decision"
+initial_page_id = &"slot_confirm"
 auto_setup = false
 router = NodePath("../InnerRouter")
 presenter = NodePath("../InnerPresenter")
 
 [node name="DecisionPage" type="Node" parent="InnerController"]
 script = ExtResource("5_page")
-page_id = &"slot_decision"
-initial_focus_id = &"continue_adventure"
+page_id = &"slot_confirm"
+initial_focus_id = &"confirm_enter"
 navigation_policy = SubResource("Resource_horizontal_policy")
 
-[node name="ContinueAdventure" type="Node" parent="InnerController/DecisionPage"]
+[node name="ConfirmEnter" type="Node" parent="InnerController/DecisionPage"]
 script = ExtResource("6_entry")
-entry_id = &"continue_adventure"
+entry_id = &"confirm_enter"
 kind = &"confirm"
-label = "继续冒险"
-value_text = "读取存档"
+label = "确认进入"
+value_text = "进入此存档"
 
-[node name="BackToSlots" type="Node" parent="InnerController/DecisionPage"]
+[node name="CancelEnter" type="Node" parent="InnerController/DecisionPage"]
 script = ExtResource("6_entry")
-entry_id = &"back_to_slots"
+entry_id = &"cancel_enter"
 kind = &"cancel"
-label = "返回槽位"
-value_text = "保留进度"
+label = "取消"
+value_text = "留在槽位列表"

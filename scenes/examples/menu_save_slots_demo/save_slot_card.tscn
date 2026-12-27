@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://scenes/examples/menu_save_slots_demo/save_slot_card.gd" id="1_card"]
 
 [node name="SaveSlotCard" type="PanelContainer"]
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 112)
 offset_right = 720.0
-offset_bottom = 88.0
+offset_bottom = 112.0
 size_flags_horizontal = 3
 mouse_filter = 0
 script = ExtResource("1_card")
@@ -40,4 +40,4 @@ size_flags_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
 theme_override_font_sizes/font_size = 15
-text = "ENTER · 进入"
+text = "ENTER · 选择"

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MenuEmbeddedConfig" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://addons/menu_box/resources/menu_embedded/menu_embedded_config.gd" id="1_config"]
-[ext_resource type="PackedScene" path="res://scenes/examples/menu_save_slots_demo/save_slot_decision.tscn" id="2_decision"]
+[ext_resource type="PackedScene" path="res://scenes/examples/menu_save_slots_demo/save_slot_confirmation.tscn" id="2_confirmation"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_outer_idle_focus"]
 content_margin_left = 22.0
@@ -51,7 +51,7 @@ corner_radius_bottom_left = 10
 
 [resource]
 script = ExtResource("1_config")
-scene = ExtResource("2_decision")
+scene = ExtResource("2_confirmation")
 focus_style = SubResource("StyleBoxFlat_outer_idle_focus")
 active_outer_style = SubResource("StyleBoxFlat_parent_weak")
 inner_focus_style = SubResource("StyleBoxFlat_inner_strong")

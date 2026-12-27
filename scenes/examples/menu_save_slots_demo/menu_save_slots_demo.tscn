@@ -124,13 +124,13 @@ text = "08 / 08 · 存档槽位与分层高亮 · SAVE SLOTS"
 [node name="PageTitle" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 31
-text = "存档槽位：先选槽位，确认后进入内层"
+text = "存档槽位：直接浏览完整信息，选中后再确认"
 
 [node name="Intro" type="Label" parent="PageMargin/PageColumn/Header/Titles"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 15
-text = "待机只高亮外层槽位；按 Enter 或左键点击当前槽位才进入内层。三个槽位共用同一份决策场景与分层样式配置。"
+text = "三个存档槽位已直接展开，标题、章节与游玩时间全部可见。移动焦点只改变高亮；按 Enter、小键盘 Enter 或左键选中当前槽位后，才在摘要下方出现确认与取消。"
 autowrap_mode = 3
 
 [node name="BackToHubButton" type="Button" parent="PageMargin/PageColumn/Header"]
@@ -159,7 +159,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_colors/font_color = Color(0.721569, 0.776471, 0.87451, 1)
 theme_override_font_sizes/font_size = 15
-text = "外层 · 三个静态槽位（待机只高亮，不展开）"
+text = "三个已展开的存档槽位 · 移动焦点只改变高亮"
 
 [node name="SlotsBarSpacer" type="Control" parent="PageMargin/PageColumn/BodyRow/SlotsColumn/SlotsBar"]
 layout_mode = 2
@@ -170,7 +170,7 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
 theme_override_font_sizes/font_size = 14
-text = "↑ ↓ 切换槽位 · Enter / 左键点击进入"
+text = "↑ ↓ 浏览存档 · Enter / 左键选择当前槽位"
 
 [node name="OuterViewContainer" type="VBoxContainer" parent="PageMargin/PageColumn/BodyRow/SlotsColumn"]
 layout_mode = 2
@@ -204,12 +204,12 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
 theme_override_font_sizes/font_size = 14
-text = "最近一次返回结果 · LAST RESULT"
+text = "当前状态 · SELECTION STATUS"
 
 [node name="ResultHeadline" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 27
-text = "尚未进入内层"
+text = "请选择存档槽位"
 autowrap_mode = 3
 
 [node name="ResultDetail" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
@@ -217,7 +217,7 @@ custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85098, 0.890196, 0.956863, 1)
 theme_override_font_sizes/font_size = 16
-text = "当前外层焦点在槽位 01 · 星港旅人。待机只高亮外层槽位，三个槽位都还没有创建内层内容。"
+text = "三个存档槽位已直接展开标题、章节与游玩时间，当前焦点在槽位 01 · 星港旅人。移动焦点不会改变存档；选中当前槽位后才出现「确认进入 / 取消」。"
 autowrap_mode = 3
 
 [node name="ResultSpacer" type="Control" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
@@ -229,53 +229,54 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
 theme_override_font_sizes/font_size = 16
-text = "高亮分层 · 全部由配置里的 StyleBox 决定"
+text = "确认区高亮 · 全部由配置里的 StyleBox 决定"
 
 [node name="LegendIdle" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.368627, 0.917647, 0.831373, 1)
 theme_override_font_sizes/font_size = 14
-text = "● 青色亮边 · 外层待机焦点（focus_style）"
+text = "● 青色亮边 · 浏览时的当前槽位（focus_style）"
 autowrap_mode = 3
 
 [node name="LegendParent" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.458824, 0.717647, 0.721569, 1)
 theme_override_font_sizes/font_size = 14
-text = "● 淡青细边 · 内层活动时的父槽位，保持弱高亮（active_outer_style）"
+text = "● 淡青细边 · 出现确认区后的父槽位，保持弱高亮（active_outer_style）"
 autowrap_mode = 3
 
 [node name="LegendInner" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
 theme_override_font_sizes/font_size = 14
-text = "● 琥珀粗边 · 内层当前焦点，独立的强高亮（inner_focus_style）"
+text = "● 琥珀粗边 · 确认区当前焦点「确认进入 / 取消」（inner_focus_style）"
 autowrap_mode = 3
 
 [node name="LegendRule" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 14
-text = "dim_outer = 0 · 不淡出、不遮暗任何外层槽位（包括父槽位）"
+text = "dim_outer = 0 · 不淡出、不遮暗任何槽位，其他存档摘要仍清晰可见"
 autowrap_mode = 3
 
 [node name="FocusStatusLabel" type="Label" parent="PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
 theme_override_font_sizes/font_size = 15
-text = "外层焦点：槽位 01 · 星港旅人 · 待机 · Enter 或左键点击进入内层"
+text = "外层焦点：槽位 01 · 星港旅人 · 已展开 · Enter 或左键选择当前槽位"
 autowrap_mode = 3
 
 [node name="FooterHint" type="Label" parent="PageMargin/PageColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 14
-text = "键盘：↑ ↓ 切换外层槽位 → Enter 进入内层 → ← → 选择「继续冒险 / 返回槽位」→ Enter 确认；Esc 只收起内层并保留槽位焦点，外层待机时再按 Esc 返回总入口。　鼠标：悬停聚焦外层槽位，左键点击当前槽位进入内层，再左键点击内层选项确认。"
+text = "键盘：↑ ↓ 只移动槽位高亮；Enter 或小键盘 Enter 选择当前槽位，出现「确认进入 / 取消」后 ← → 移动、Enter 确认当前项；Esc 关闭确认区等同取消，回到槽位列表后可再按 Esc 返回总入口。　鼠标：悬停只高亮，左键点击当前槽位才展开确认区，再左键点击确认或取消。"
 autowrap_mode = 3
 
 [node name="OuterRouter" type="Node" parent="."]
 script = ExtResource("4_router")
 mouse_input_enabled = true
+confirm_action = &"ui_accept"
 confirm_key = 4194309
 cancel_key = 4194305
 move_up_key = 4194320

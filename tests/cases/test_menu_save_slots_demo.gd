@@ -2,12 +2,12 @@ extends MenuTestCase
 
 
 ##
-## 存档槽位演示的回归测试。
+## 存档槽位示例的回归测试。
 ##
-## 真实挂载静态场景，通过根窗口注入键盘与鼠标事件驱动外层/内层路由器：[br]
-## 检查配置里的两种 StyleBox 分层高亮、ON_CONFIRM 待机不创建内层、Enter/左键进入内层、[br]
-## 内层焦点移动时外层锁定与高亮跟随、Esc 只折叠内层并保留槽位、重新进入时重新实例化，[br]
-## 以及内层确认/取消/根页 Esc 交回的真实结果更新。
+## 真实挂载示例场景，通过根窗口注入键盘与鼠标事件：[br]
+## 验证三个槽位初始就显示完整摘要、画面内没有确认控件、方向键与悬停只移动高亮、[br]
+## Enter（含小键盘）/左键选中后才出现确认区、前两帧透明排版后尺寸稳定、[br]
+## 确认/取消/Esc 的真实返回文案、父槽位与内层焦点分层样式，以及重新进入时重建实例。
 ##
 
 
@@ -23,36 +23,70 @@ const TEST_WINDOW_SIZE: Vector2i = Vector2i(1280, 960)
 ## 外层三个槽位的条目 id。
 const SLOT_IDS: Array[StringName] = [&"slot_1", &"slot_2", &"slot_3"]
 
-## 外层三个槽位的标签，与 MenuEntry.label 及脚本中的结果名称一致。
+## 外层三个槽位的标签。
 const SLOT_LABELS: Array[String] = [
 	"槽位 01 · 星港旅人",
 	"槽位 02 · 潮汐灯塔",
 	"槽位 03 · 未启程的旅人",
 ]
 
-## “继续冒险”条目的 id。
-const CONTINUE_ID: StringName = &"continue_adventure"
+## 三个槽位始终展示的完整存档摘要。
+const SLOT_SUMMARIES: Array[String] = [
+	"第 14 章 · 星港码头 · 游玩 12 小时 40 分",
+	"第 06 章 · 灯塔顶层 · 游玩 05 小时 12 分",
+	"空存档 · 从序章开始新的冒险",
+]
 
-## “返回槽位”条目的 id。
-const BACK_ID: StringName = &"back_to_slots"
+## 确认区中确认进入条目的 id。
+const CONFIRM_ID: StringName = &"confirm_enter"
+
+## 确认区中取消并收起条目的 id。
+const CANCEL_ID: StringName = &"cancel_enter"
+
+## 确认场景的页面 id。
+const INNER_PAGE_ID: StringName = &"slot_confirm"
+
+## 确认进入条目在场景中实际显示的两段文字。
+const CONFIRM_TEXTS: Array[String] = ["确认进入", "进入此存档"]
+
+## 取消条目在场景中实际显示的两段文字。
+const CANCEL_TEXTS: Array[String] = ["取消", "留在槽位列表"]
 
 ## 插件绘制内层强高亮的动态 Panel 名称。
 const INNER_OVERLAY_NAME: String = "MenuEmbeddedInnerFocusOverlay"
 
-## 结果标题 Label 的节点路径。
+## 右侧结果面板中状态标题的节点路径。
 const RESULT_HEADLINE_PATH: String = (
-	"PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn/ResultHeadline"
+	"PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn/"
+	+ "ResultHeadline"
 )
 
-## 结果详情 Label 的节点路径。
+## 右侧结果面板中状态明细的节点路径。
 const RESULT_DETAIL_PATH: String = (
-	"PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn/ResultDetail"
+	"PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn/"
+	+ "ResultDetail"
 )
 
-## 外层焦点状态 Label 的节点路径。
+## 右侧结果面板中焦点状态标签的节点路径。
 const FOCUS_STATUS_PATH: String = (
-	"PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn/FocusStatusLabel"
+	"PageMargin/PageColumn/BodyRow/ResultPanel/ResultColumn/"
+	+ "FocusStatusLabel"
 )
+
+## 三个槽位待机时卡片应有的固定高度。
+const IDLE_HEIGHT: float = 112.0
+
+## 当前槽位展开确认区后应有的固定高度。
+const ACTIVE_HEIGHT: float = 304.0
+
+## 尚未选择槽位时右侧状态标题。
+const INITIAL_HEADLINE: String = "请选择存档槽位"
+
+## 确认进入后右侧状态标题的前缀，后面接槽位展示名称。
+const ENTERED_HEADLINE: String = "已进入存档 · "
+
+## 点击取消或在确认区按 Esc 后右侧状态标题。
+const CANCELLED_HEADLINE: String = "已取消 · 留在槽位列表"
 
 
 ## 等待指定数量的进程帧，让布局、焦点、样式刷新与延迟释放完成。
@@ -97,13 +131,12 @@ func _key_event(p_key: int, p_pressed: bool) -> InputEventKey:
 	return event
 
 
-## 向真实根窗口注入一次完整按键。
+## 向真实根窗口注入一次完整按键并等待两帧。
 func _tap_key(p_tree: SceneTree, p_key: int) -> void:
 	p_tree.root.push_input(_key_event(p_key, true))
 	await p_tree.process_frame
 	p_tree.root.push_input(_key_event(p_key, false))
-	await p_tree.process_frame
-	await p_tree.process_frame
+	await _wait_frames(p_tree, 2)
 
 
 ## 向真实根窗口注入一次绝对坐标鼠标移动。
@@ -133,8 +166,7 @@ func _click_at(p_tree: SceneTree, p_position: Vector2) -> void:
 	up.position = p_position
 	up.global_position = p_position
 	p_tree.root.push_input(up)
-	await p_tree.process_frame
-	await p_tree.process_frame
+	await _wait_frames(p_tree, 2)
 
 
 ## 返回菜单栈顶层活动会话当前的焦点条目 id。
@@ -190,10 +222,7 @@ func _expect_panel_style(p_view: Control, p_expected: StyleBox, p_tag: String) -
 	var applied: StyleBox = _panel_style(p_view)
 	expect_not_null(p_expected, "%s：配置应提供非空 StyleBox。" % p_tag)
 	expect_not_null(applied, "%s：视图应解析出 panel 样式。" % p_tag)
-	expect_true(
-		applied != null and applied == p_expected,
-		"%s：实际应用的 panel 样式应是配置指定的 StyleBox。" % p_tag,
-	)
+	expect_true(applied != null and applied == p_expected, "%s：应应用配置指定的 StyleBox。" % p_tag)
 
 
 ## 断言外层视图没有套用任何配置的高亮样式（仍是主题的普通待机外观）。
@@ -205,9 +234,8 @@ func _expect_no_configured_highlight(
 	if p_config == null:
 		return
 	expect_true(
-		applied != p_config.focus_style
-			and applied != p_config.active_outer_style
-			and applied != p_config.inner_focus_style,
+		applied != p_config.focus_style and applied != p_config.active_outer_style
+		and applied != p_config.inner_focus_style,
 		"%s：未获焦的外层槽位不应套用 focus/active_outer/inner_focus 任一高亮样式。" % p_tag,
 	)
 
@@ -227,34 +255,51 @@ func _expect_inner_overlay(
 	expect_eq(overlay.mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s：强调层不应拦截鼠标。" % p_tag)
 	expect_eq(overlay.focus_mode, Control.FOCUS_NONE, "%s：强调层不应抢占焦点。" % p_tag)
 	_expect_panel_style(overlay, p_config.inner_focus_style, "%s 的强调层" % p_tag)
-	expect_true(
-		overlay.size.x > 0.0 and overlay.size.y > 0.0,
-		"%s：强调层应覆盖真实的内层焦点区域。" % p_tag,
-	)
+	expect_true(overlay.size.x > 0.0 and overlay.size.y > 0.0, "%s：强调层应覆盖真实的内层焦点区域。" % p_tag)
 
 
 ## 断言指定内层视图上没有任何强高亮强调层。
 func _expect_no_inner_overlay(p_inner_view: Control, p_tag: String) -> void:
 	if p_inner_view == null or not is_instance_valid(p_inner_view):
 		return
-	expect_null(
-		p_inner_view.get_node_or_null(INNER_OVERLAY_NAME),
-		"%s：非焦点的内层选项不应保留强高亮强调层。" % p_tag,
-	)
+	expect_null(p_inner_view.get_node_or_null(INNER_OVERLAY_NAME), "%s：非焦点的内层选项不应保留强调层。" % p_tag)
 
 
-## 断言所有槽位都处于不活动的待机状态：没有内层实例、没有变暗。
+## 断言指定的一个槽位待机：没有内层实例、没有淡出和遮暗。
+func _expect_slot_idle(p_view: MenuEntryViewEmbedded, p_tag: String) -> void:
+	expect_not_null(p_view, "%s：槽位视图应存在。" % p_tag)
+	if p_view == null:
+		return
+	expect_false(p_view.is_embedded_active(), "%s：不应处于确认中。" % p_tag)
+	expect_null(p_view.get_inner_controller(), "%s：不应创建内层控制器。" % p_tag)
+	expect_null(p_view.get_embedded_root(), "%s：不应创建内层内容实例。" % p_tag)
+	expect_eq(p_view.modulate, Color.WHITE, "%s：槽位不应被淡出。" % p_tag)
+	expect_eq(p_view.self_modulate, Color.WHITE, "%s：槽位自身应保持完全不透明。" % p_tag)
+
+
+## 断言三个槽位全部待机，且卡片高度、完整摘要和静态标题始终可见。
 func _expect_all_slots_idle(p_views: Array[MenuEntryViewEmbedded], p_tag: String) -> void:
 	for index: int in range(p_views.size()):
 		var view: MenuEntryViewEmbedded = p_views[index]
-		expect_not_null(view, "%s：槽位 %d 的视图应存在。" % [p_tag, index + 1])
+		_expect_slot_idle(view, "%s：槽位 %d" % [p_tag, index + 1])
 		if view == null:
 			continue
-		expect_false(view.is_embedded_active(), "%s：槽位 %d 不应处于内层活动状态。" % [p_tag, index + 1])
-		expect_null(view.get_inner_controller(), "%s：槽位 %d 不应创建内层控制器。" % [p_tag, index + 1])
-		expect_null(view.get_embedded_root(), "%s：槽位 %d 不应创建内层内容实例。" % [p_tag, index + 1])
-		expect_eq(view.modulate, Color.WHITE, "%s：槽位 %d 不应被淡出或遮暗。" % [p_tag, index + 1])
-		expect_eq(view.self_modulate, Color.WHITE, "%s：槽位 %d 自身应保持完全不透明。" % [p_tag, index + 1])
+		expect_true(
+			is_equal_approx(view.size.y, IDLE_HEIGHT),
+			"%s：槽位 %d 待机高度应为 %.0f。" % [p_tag, index + 1, IDLE_HEIGHT],
+		)
+		var title: Label = view.get_node("SlotHeader/SlotText/SlotTitle") as Label
+		var summary: Label = view.get_node("SlotHeader/SlotText/SlotSummary") as Label
+		expect_eq(title.text, SLOT_LABELS[index], "%s：槽位 %d 标题应始终保留。" % [p_tag, index + 1])
+		expect_true(summary.is_visible_in_tree(), "%s：槽位 %d 待机摘要必须可见。" % [p_tag, index + 1])
+		expect_eq(summary.text, SLOT_SUMMARIES[index], "%s：槽位 %d 应显示完整摘要。" % [p_tag, index + 1])
+		expect_true(summary.get_global_rect().has_area(), "%s：槽位 %d 摘要应有真实可见区域。" % [p_tag, index + 1])
+		var badge: Label = view.get_node("SlotHeader/SlotBadge") as Label
+		expect_eq(badge.text, "ENTER · 选择", "%s：槽位 %d 待机徽标应提示选择。" % [p_tag, index + 1])
+		expect_true(
+			view.get_global_rect().encloses(summary.get_global_rect()),
+			"%s：槽位 %d 摘要必须完整落在卡片内。" % [p_tag, index + 1],
+		)
 
 
 ## 收集节点子树中所有真实 Label 的文本。
@@ -265,63 +310,140 @@ func _collect_label_texts(p_node: Node, p_out: PackedStringArray) -> void:
 		_collect_label_texts(child, p_out)
 
 
-## 断言三个内层决策项的文字真实出现在内层视图中（由 presenter 渲染）。
-func _expect_inner_option_text(
-	p_inner: MenuController, p_entry_id: StringName, p_expected: PackedStringArray, p_tag: String,
+## 断言内层选项的玩家可见文字真实出现在受管视图中。
+func _expect_option_text(
+	p_inner: MenuController, p_entry_id: StringName,
+	p_expected: Array[String], p_tag: String,
 ) -> void:
 	var inner_view: Control = p_inner.presenter.get_view(p_entry_id) as Control
-	expect_not_null(inner_view, "%s：内层选项 %s 应有真实视图。" % [p_tag, str(p_entry_id)])
+	expect_not_null(inner_view, "%s：选项 %s 应有真实视图。" % [p_tag, str(p_entry_id)])
 	if inner_view == null:
 		return
 	var texts: PackedStringArray = PackedStringArray()
 	_collect_label_texts(inner_view, texts)
 	var joined: String = "\n".join(texts)
 	for expected: String in p_expected:
+		expect_true(joined.contains(expected), "%s：选项视图应包含「%s」（实际：%s）。" % [p_tag, expected, joined])
+
+
+## 断言确认区透明显形结束后，整棵内层布局都被卡片裁剪并实际落在卡片范围内。
+func _expect_confirmation_layout(p_view: MenuEntryViewEmbedded, p_tag: String) -> void:
+	var root: Control = p_view.get_embedded_root()
+	expect_not_null(root, "%s：确认区根节点应存在。" % p_tag)
+	if root == null:
+		return
+	expect_true(is_equal_approx(root.self_modulate.a, 1.0), "%s：两帧后确认区应完全显示。" % p_tag)
+	expect_true(
+		is_equal_approx(p_view.size.y, ACTIVE_HEIGHT),
+		"%s：选中卡片高度应为 %.0f。" % [p_tag, ACTIVE_HEIGHT],
+	)
+	var slot_rect: Rect2 = p_view.get_global_rect()
+	var root_rect: Rect2 = root.get_global_rect()
+	expect_true(root_rect.has_area() and slot_rect.encloses(root_rect), "%s：确认区根节点应完整落在卡片内。" % p_tag)
+	expect_true(root.clip_contents, "%s：确认区根节点必须裁剪越界内容。" % p_tag)
+	var surface: Control = root.get_node("Surface") as Control
+	var body: Control = root.get_node("Surface/Body") as Control
+	var title: Label = root.get_node("Surface/Body/DecisionTitle") as Label
+	var hint: Label = root.get_node("Surface/Body/DecisionHint") as Label
+	var entries: Control = root.get_node("Surface/Body/DecisionEntries") as Control
+	var status: Label = root.get_node("Surface/Body/DecisionStatus") as Label
+	for control: Control in [surface, body, title, hint, entries, status]:
+		expect_true(control.get_global_rect().has_area(), "%s：%s 应已完成排版并有可见尺寸。" % [p_tag, control.name])
 		expect_true(
-			joined.contains(expected),
-			"%s：内层选项 %s 的视图文字应包含「%s」（实际：%s）。" % [p_tag, str(p_entry_id), expected, joined],
+			root_rect.encloses(control.get_global_rect()),
+			"%s：%s 必须完整位于确认区内，不能溢出卡片。" % [p_tag, control.name],
 		)
+	expect_true(surface.size.y <= root.size.y, "%s：确认底板不能高于根节点。" % p_tag)
+	expect_true(
+		title.size.y < 80.0 and hint.size.y < 80.0 and status.size.y < 80.0,
+		"%s：自动折行标签不应被压成宽度 1 后产生巨型高度。" % p_tag,
+	)
+	expect_true(
+		title.size.x > 300.0 and hint.size.x > 300.0 and status.size.x > 300.0,
+		"%s：确认区文字应使用正常行宽。" % p_tag,
+	)
+	expect_true(entries.size.x > 300.0, "%s：两个并排确认选项应有正常的横向尺寸。" % p_tag)
+	expect_true(
+		(root.get_node("Surface/Body/DecisionTitle") as Label).text.length() > 0,
+		"%s：确认标题应来自实际场景。" % p_tag,
+	)
 
 
-## 配置资源必须明确声明分层高亮的两个 StyleBox，并保持 ON_CONFIRM 与不遮暗。
-func test_config_declares_layered_styleboxes_on_confirm_and_no_dim() -> void:
+## 读取当前活动的内层控制器，并断言页 id、初始焦点与确认区内容。
+func _expect_confirmation_open(p_view: MenuEntryViewEmbedded, p_tag: String) -> MenuController:
+	expect_true(p_view.is_embedded_active(), "%s：选中槽位后应出现确认区。" % p_tag)
+	var inner: MenuController = p_view.get_inner_controller()
+	expect_not_null(inner, "%s：应创建内层控制器。" % p_tag)
+	if inner == null or inner.stack == null or inner.presenter == null:
+		return null
+	expect_eq(_active_page_id(inner.stack), INNER_PAGE_ID, "%s：内层应在 slot_confirm 页。" % p_tag)
+	expect_eq(_active_focus(inner.stack), CONFIRM_ID, "%s：确认区初始焦点应在「确认进入」。" % p_tag)
+	_expect_option_text(inner, CONFIRM_ID, CONFIRM_TEXTS, p_tag)
+	_expect_option_text(inner, CANCEL_ID, CANCEL_TEXTS, p_tag)
+	var status: Label = p_view.get_embedded_root().get_node("Surface/Body/DecisionStatus") as Label
+	expect_true(status.text.contains("确认进入"), "%s：确认区状态说明应指出当前焦点在确认进入。" % p_tag)
+	return inner
+
+
+## 断言刚选中的槽位套用三层样式，另外两个槽位保持普通外观且没有任何内层强调层残留。
+func _expect_layered_styles(
+	p_views: Array[MenuEntryViewEmbedded], p_config: MenuEmbeddedConfig,
+	p_active_index: int, p_inner: MenuController, p_tag: String,
+	p_inner_focus: StringName = CONFIRM_ID,
+) -> void:
+	for index: int in range(p_views.size()):
+		if index == p_active_index:
+			_expect_panel_style(
+				p_views[index], p_config.active_outer_style,
+				"%s：活动父槽位 %d" % [p_tag, index + 1],
+			)
+			expect_eq(p_views[index].self_modulate, Color.WHITE, "%s：活动父槽位不应淡出。" % p_tag)
+		else:
+			_expect_no_configured_highlight(p_views[index], p_config, "%s：非活动槽位 %d" % [p_tag, index + 1])
+			expect_eq(p_views[index].modulate, Color.WHITE, "%s：其他槽位仍应清晰可见。" % p_tag)
+	if p_inner != null and p_inner.presenter != null:
+		_expect_inner_overlay(
+			p_inner.presenter.get_view(p_inner_focus) as Control, p_config,
+			"%s：当前内层焦点项" % p_tag,
+		)
+		var other_id: StringName = CANCEL_ID if p_inner_focus == CONFIRM_ID else CONFIRM_ID
+		_expect_no_inner_overlay(p_inner.presenter.get_view(other_id) as Control, "%s：非焦点内层选项" % p_tag)
+
+
+## 配置必须声明选中确认的新场景与三种可区分高亮，且不遮暗。
+func test_config_and_initial_view_show_full_summaries_without_confirmation() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var original_root_size: Vector2i = tree.root.size
+	tree.root.size = TEST_WINDOW_SIZE
 	var config: MenuEmbeddedConfig = load(
 		"res://scenes/examples/menu_save_slots_demo/save_slot_embedded.tres"
 	) as MenuEmbeddedConfig
-	expect_not_null(config, "存档槽位示例应使用独立可打包的 MenuEmbeddedConfig 资源。")
-	if config == null:
-		return
-	expect_not_null(config.scene, "配置应指向本示例目录内的内层决策场景。")
-	if config.scene != null:
+	expect_not_null(config, "存档槽位示例应使用独立可打包的菜单配置资源。")
+	if config != null:
+		expect_not_null(config.scene, "配置应指向本示例的内层确认场景。")
+		if config.scene != null:
+			expect_eq(
+				config.scene.resource_path,
+				"res://scenes/examples/menu_save_slots_demo/save_slot_confirmation.tscn",
+				"应加载改名后的确认场景。",
+			)
 		expect_eq(
-			config.scene.resource_path,
-			"res://scenes/examples/menu_save_slots_demo/save_slot_decision.tscn",
-			"内层决策场景应来自本示例目录，不依赖外部未打包资源。",
+			config.activation_mode, MenuEmbeddedConfig.ActivationMode.ON_CONFIRM,
+			"必须保持 ON_CONFIRM：只有选中槽位才出现确认区。",
 		)
-	expect_false(config.override_activation_mode, "示例不应覆盖默认激活模式，保持 ON_CONFIRM。")
-	expect_eq(
-		config.activation_mode, MenuEmbeddedConfig.ActivationMode.ON_CONFIRM,
-		"激活模式应为 ON_CONFIRM：待机聚焦只高亮外层，确认后才进入内层。",
-	)
-	expect_true(config.focus_style is StyleBox, "focus_style 应为非空 StyleBox，作为待机外层焦点高亮。")
-	expect_true(config.active_outer_style is StyleBox, "active_outer_style 应为非空 StyleBox，作为父槽位的弱高亮。")
-	expect_true(config.inner_focus_style is StyleBox, "inner_focus_style 应为非空 StyleBox，作为内层焦点的独立强高亮。")
-	expect_false(is_same(config.active_outer_style, config.focus_style), "父槽位弱高亮应与待机焦点样式区分。")
-	expect_false(is_same(config.inner_focus_style, config.active_outer_style), "内层强高亮应与父槽位弱高亮区分。")
-	expect_false(is_same(config.inner_focus_style, config.focus_style), "内层强高亮应与外层待机焦点区分。")
-	expect_true(is_zero_approx(config.dim_outer), "dim_outer 应显式为 0：不淡出、不遮暗父/外层槽位。")
-	expect_true(config.override_recreate_on_enter, "应显式开启每次进入时重建内层实例。")
-	expect_true(config.recreate_on_enter, "recreate_on_enter 应为 true，取消或 Esc 折叠后释放旧实例。")
-	expect_true(config.highlight_whole_option, "内层未指定 focus_target_path 时保持整卡外层高亮。")
-
-
-## 初始与待机只高亮外层当前槽位，不创建任何内层内容，上下键仍可切换三个槽位。
-func test_idle_only_outer_slots_highlight_and_arrows_switch_without_entering() -> void:
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var original_root_size: Vector2i = tree.root.size
-	tree.root.size = TEST_WINDOW_SIZE
+		expect_true(config.focus_style is StyleBox, "focus_style 应为待机当前槽位的样式。")
+		expect_true(config.active_outer_style is StyleBox, "active_outer_style 应为选中后父槽位的弱高亮。")
+		expect_true(config.inner_focus_style is StyleBox, "inner_focus_style 应为确认项的强高亮。")
+		expect_false(is_same(config.active_outer_style, config.focus_style), "父槽位弱高亮应与待机焦点区分。")
+		expect_false(
+			is_same(config.inner_focus_style, config.focus_style)
+			or is_same(config.inner_focus_style, config.active_outer_style),
+			"内层强高亮应独立于两种外层样式。",
+		)
+		expect_true(is_zero_approx(config.dim_outer), "dim_outer 应为 0，不淡出或遮暗任何存档槽位。")
+		expect_true(config.recreate_on_enter, "每次重新选中应重建确认场景，不残留上一次的焦点。")
 	var demo: Control = await _mount_scene(DEMO_PATH)
-	expect_not_null(demo, "存档槽位演示场景应能实例化并挂载。")
+	expect_not_null(demo, "存档槽位演示应能真实实例化并挂载。")
 	if demo == null:
 		tree.root.size = original_root_size
 		return
@@ -329,87 +451,204 @@ func test_idle_only_outer_slots_highlight_and_arrows_switch_without_entering() -
 	var controller: MenuController = demo.get_node("OuterController") as MenuController
 	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
 	var headline: Label = demo.get_node(RESULT_HEADLINE_PATH) as Label
+	var detail: Label = demo.get_node(RESULT_DETAIL_PATH) as Label
 	var status: Label = demo.get_node(FOCUS_STATUS_PATH) as Label
 	var stack: MenuStack = controller.stack if controller != null else null
-	var views: Array[MenuEntryViewEmbedded] = []
-	if presenter != null:
-		views = _slot_views(presenter)
+	var views: Array[MenuEntryViewEmbedded] = _slot_views(presenter) if presenter != null else []
+	expect_true(
+		router != null and controller != null and presenter != null and stack != null
+		and headline != null and detail != null and status != null,
+		"演示应保留外置路由/控制器/展示器与状态文本。",
+	)
+	expect_eq(views.size(), 3, "外层只应有三个静态声明的槽位卡片。")
 	if (
-		router == null or controller == null or presenter == null or headline == null or status == null
-		or stack == null or views.size() != 3
+		router == null or stack == null or headline == null or detail == null
+		or status == null or views.size() != 3
 	):
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	expect_true(router.mouse_input_enabled, "外层路由器应显式启用鼠标输入，支持左键点击槽位。")
-	expect_eq(stack.get_depth(), 1, "外层初始应只有根页。")
+	expect_true(router.mouse_input_enabled, "存储槽演示应显式开启鼠标输入。")
+	expect_eq(router.confirm_action, &"ui_accept", "外层确认应绑定 ui_accept，使 Enter 与小键盘 Enter 都可选中槽位。")
+	expect_eq(router.confirm_key, KEY_ENTER, "主键盘 Enter 的直接确认绑定应保留。")
+	expect_eq(presenter.view_container.get_child_count(), 3, "鼠标悬停不能新增或删除卡片。")
+	expect_eq(stack.get_depth(), 1, "初始只有存档槽位列表这一层。")
 	expect_eq(_active_page_id(stack), &"save_slots", "外层根页应为 save_slots。")
 	expect_eq(_active_focus(stack), &"slot_1", "初始外层焦点应在槽位 1。")
-	expect_eq(presenter.view_container.get_child_count(), 3, "外层只有三个静态声明的槽位视图，不应动态增删卡片。")
-	for index: int in range(3):
-		var config: MenuEmbeddedConfig = _entry_config(stack, SLOT_IDS[index])
-		expect_not_null(config, "槽位 %d 应共用菜单配置资源。" % (index + 1))
-		if config != null and index == 0:
-			expect_false(config.override_activation_mode, "运行中的槽位应继承 ON_CONFIRM 默认模式。")
-			_expect_panel_style(views[0], config.focus_style, "初始槽位 1")
-			_expect_no_configured_highlight(views[1], config, "初始槽位 2")
-			_expect_no_configured_highlight(views[2], config, "初始槽位 3")
-		expect_eq(
-			views[index].get_node("SlotHeader/SlotText/SlotTitle").get("text"), SLOT_LABELS[index],
-			"静态卡片标题应来自外层 label。",
-		)
-		var summary: Label = views[index].get_node("SlotHeader/SlotText/SlotSummary") as Label
-		expect_true(summary.visible, "待机卡片应显示 value_text 摘要。")
-		expect_false(summary.text.is_empty(), "待机卡片摘要不应为空。")
 	_expect_all_slots_idle(views, "初始")
-	expect_eq(headline.text, "尚未进入内层", "初始右侧结果应保持待决定。")
-	expect_true(status.text.contains("待机"), "初始状态条应说明外层待机。")
-	expect_true(status.text.contains(SLOT_LABELS[0]), "初始状态条应标出外层焦点槽位。")
-	# DOWN：槽位 1 → 槽位 2，只换外层高亮。
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_2", "DOWN 应把外层焦点切到槽位 2。")
-	expect_eq(stack.get_depth(), 1, "待机 DOWN 不应压入新页。")
-	var config_2: MenuEmbeddedConfig = _entry_config(stack, &"slot_2")
-	_expect_panel_style(views[1], config_2.focus_style if config_2 != null else null, "DOWN 后槽位 2")
-	_expect_no_configured_highlight(views[0], config_2, "DOWN 后槽位 1")
-	_expect_all_slots_idle(views, "DOWN 后")
-	expect_eq(headline.text, "尚未进入内层", "只移动外层焦点不应产生返回结果。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[1]) and status.text.contains("待机"),
-		"状态条应跟随外层焦点到槽位 2 且仍待机。",
+	for index: int in range(views.size()):
+		expect_true(views[index].is_visible_in_tree(), "初始槽位 %d 应完整可见。" % (index + 1))
+		expect_true(views[index].get_embedded_root() == null, "初始槽位 %d 不应预创建确认场景。" % (index + 1))
+	var first_entry: MenuEntryState = stack.get_active_session().get_entry(SLOT_IDS[0])
+	expect_eq(
+		str(first_entry.metadata.get(&"value_text", "")), SLOT_SUMMARIES[0],
+		"状态中的摘要也应与静态展开内容一致。",
 	)
-	# DOWN：槽位 2 → 槽位 3。
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_3", "第二次 DOWN 应把外层焦点切到槽位 3。")
-	var config_3: MenuEmbeddedConfig = _entry_config(stack, &"slot_3")
-	_expect_panel_style(views[2], config_3.focus_style if config_3 != null else null, "DOWN 后槽位 3")
-	_expect_no_configured_highlight(views[1], config_3, "再次 DOWN 后槽位 2")
-	_expect_all_slots_idle(views, "第二次 DOWN 后")
-	# UP：槽位 3 → 槽位 2 → 槽位 1。
-	await _tap_key(tree, KEY_UP)
-	expect_eq(_active_focus(stack), &"slot_2", "UP 应把外层焦点从槽位 3 切回槽位 2。")
-	_expect_panel_style(views[1], config_2.focus_style if config_2 != null else null, "UP 后槽位 2")
-	_expect_no_configured_highlight(views[2], config_2, "UP 后槽位 3")
-	await _tap_key(tree, KEY_UP)
-	expect_eq(_active_focus(stack), &"slot_1", "再次 UP 应把外层焦点切回槽位 1。")
-	_expect_no_configured_highlight(views[1], config_2, "回到槽位 1 后的槽位 2")
-	_expect_all_slots_idle(views, "UP 回到槽位 1 后")
-	expect_eq(headline.text, "尚未进入内层", "待机方向键切换全程都不应提前创建内层或产生结果。")
-	expect_true(status.text.contains("待机") and status.text.contains(SLOT_LABELS[0]), "状态条应回到槽位 1 待机。")
-	expect_true(demo.is_inside_tree(), "外层待机切换不应离开演示场景。")
+	expect_eq(headline.text, INITIAL_HEADLINE, "初始右栏应只引导选择槽位，不显示已进入或等待内层。")
+	expect_true(
+		detail.text.contains("三个存档槽位已直接展开") and detail.text.contains("Enter"),
+		"初始说明应告知摘要已经展开、Enter 才出现确认区。",
+	)
+	expect_true(
+		status.text.contains(SLOT_LABELS[0]) and status.text.contains("已展开"),
+		"焦点状态应说明槽位 1 已显示且仍只是选择。",
+	)
+	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "待机不应创建内层的动态强高亮层。")
+	for old_text: String in ["继续冒险", "返回槽位", "内层决策中", "尚未进入内层"]:
+		expect_false(
+			headline.text.contains(old_text) or detail.text.contains(old_text),
+			"初始界面不应残留旧版内层流程文案「%s」。" % old_text,
+		)
 	_unmount_scene(demo)
 	tree.root.size = original_root_size
 
 
-## Enter 确认才激活槽位 1 的内层。RIGHT/LEFT 只移动内层焦点，DOWN/UP 被拦截。
-## 外层弱高亮与内层强高亮随焦点真实生效，Esc 只折叠内层并保留槽位焦点。
-func test_enter_activates_inner_layered_styles_follow_focus_and_esc_folds_back() -> void:
+## ↑↓ 与鼠标悬停只改高亮，绝不展开确认区或改变返回状态。
+func test_outer_arrows_and_mouse_hover_only_move_highlight() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var original_root_size: Vector2i = tree.root.size
 	tree.root.size = TEST_WINDOW_SIZE
 	var demo: Control = await _mount_scene(DEMO_PATH)
-	expect_not_null(demo, "存档槽位演示场景应能实例化并挂载。")
 	if demo == null:
+		expect_not_null(demo, "存档槽位演示场景应能实例化。")
+		tree.root.size = original_root_size
+		return
+	var controller: MenuController = demo.get_node("OuterController") as MenuController
+	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
+	var headline: Label = demo.get_node(RESULT_HEADLINE_PATH) as Label
+	var detail: Label = demo.get_node(RESULT_DETAIL_PATH) as Label
+	var status: Label = demo.get_node(FOCUS_STATUS_PATH) as Label
+	var stack: MenuStack = controller.stack
+	var views: Array[MenuEntryViewEmbedded] = _slot_views(presenter)
+	var config: MenuEmbeddedConfig = _entry_config(stack, &"slot_1")
+	# DOWN → 槽位 2：只移动焦点与待机高亮。
+	await _tap_key(tree, KEY_DOWN)
+	expect_eq(_active_focus(stack), &"slot_2", "DOWN 应把外层焦点切到槽位 2。")
+	expect_eq(stack.get_depth(), 1, "DOWN 只是在存档列表中导航。")
+	_expect_all_slots_idle(views, "DOWN 到槽位 2 后")
+	_expect_panel_style(views[1], config.focus_style, "DOWN 后的待机槽位 2")
+	_expect_no_configured_highlight(views[0], config, "DOWN 后的槽位 1")
+	expect_eq(headline.text, INITIAL_HEADLINE, "仅移动焦点不能产生进入或取消结果。")
+	expect_true(
+		status.text.contains(SLOT_LABELS[1]) and status.text.contains("已展开"),
+		"状态应跟随槽位 2 并提示尚未确认。",
+	)
+	expect_true(
+		detail.text.contains(SLOT_LABELS[1]) and detail.text.contains("当前焦点"),
+		"初始引导的当前焦点说明也应跟随高亮移到槽位 2。",
+	)
+	# DOWN → 槽位 3，UP 回槽位 2，再 UP 回槽位 1。
+	await _tap_key(tree, KEY_DOWN)
+	expect_eq(_active_focus(stack), &"slot_3", "第二次 DOWN 应聚焦槽位 3。")
+	_expect_panel_style(views[2], config.focus_style, "待机槽位 3")
+	_expect_no_configured_highlight(views[1], config, "槽位 2 失去焦点后")
+	await _tap_key(tree, KEY_UP)
+	expect_eq(_active_focus(stack), &"slot_2", "UP 应回到槽位 2。")
+	await _tap_key(tree, KEY_UP)
+	expect_eq(_active_focus(stack), &"slot_1", "再次 UP 应回到槽位 1。")
+	_expect_all_slots_idle(views, "方向键往返后")
+	_expect_panel_style(views[0], config.focus_style, "回到待机槽位 1")
+	expect_eq(headline.text, INITIAL_HEADLINE, "方向键往返不能改变结果面板。")
+	expect_true(
+		detail.text.contains(SLOT_LABELS[0]) and not detail.text.contains(SLOT_LABELS[1]),
+		"回到槽位 1 后初始引导不应残留槽位 2。",
+	)
+	# 鼠标只悬停在槽位 3 的中心，不按下。
+	await _mouse_move(tree, views[2].get_global_rect().get_center())
+	await _wait_frames(tree, 3)
+	expect_eq(_active_focus(stack), &"slot_3", "鼠标悬停应把外层焦点移到槽位 3。")
+	expect_eq(stack.get_depth(), 1, "悬停绝不能压入内层页。")
+	_expect_all_slots_idle(views, "仅悬停槽位 3 后")
+	_expect_panel_style(views[2], config.focus_style, "悬停后的槽位 3")
+	_expect_no_configured_highlight(views[1], config, "悬停后未聚焦槽位 2")
+	expect_eq(headline.text, INITIAL_HEADLINE, "鼠标悬停不能产生确认或取消结果。")
+	expect_true(demo.is_inside_tree(), "只移动高亮不应离开演示场景。")
+	_unmount_scene(demo)
+	tree.root.size = original_root_size
+
+
+## 主键盘 Enter 只选中并展开确认区，首帧透明排版，稳定后所有控件落在卡片内。
+func test_enter_selects_slot_first_frame_is_transparent_then_layout_is_stable() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var original_root_size: Vector2i = tree.root.size
+	tree.root.size = TEST_WINDOW_SIZE
+	var demo: Control = await _mount_scene(DEMO_PATH)
+	if demo == null:
+		expect_not_null(demo, "存档槽位演示场景应能实例化。")
+		tree.root.size = original_root_size
+		return
+	var controller: MenuController = demo.get_node("OuterController") as MenuController
+	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
+	var headline: Label = demo.get_node(RESULT_HEADLINE_PATH) as Label
+	var detail: Label = demo.get_node(RESULT_DETAIL_PATH) as Label
+	var stack: MenuStack = controller.stack
+	var views: Array[MenuEntryViewEmbedded] = _slot_views(presenter)
+	var config: MenuEmbeddedConfig = _entry_config(stack, &"slot_1")
+	expect_eq(_active_focus(stack), &"slot_1", "前置：焦点应在槽位 1。")
+	# 按下 Enter 的同一调用里先核对状态：已选中并同步撑高卡片，新确认区先完全透明。
+	tree.root.push_input(_key_event(KEY_ENTER, true))
+	expect_eq(stack.get_depth(), 1, "选中槽位本身不改变外层栈深度。")
+	expect_true(views[0].is_embedded_active(), "Enter 应立即使槽位 1 进入确认状态。")
+	expect_true(is_equal_approx(views[0].size.y, ACTIVE_HEIGHT), "选中后卡片应第一时间增高到 %.0f。" % ACTIVE_HEIGHT)
+	var early_root: Control = views[0].get_embedded_root()
+	expect_not_null(early_root, "Enter 应真正创建共享确认场景的实例。")
+	if early_root != null:
+		expect_true(
+			is_zero_approx(early_root.self_modulate.a),
+			"新确认区在容器尚未排版的瞬间必须透明，不能把宽度为 1 的巨型折行标签画给玩家。",
+		)
+		expect_true(early_root.clip_contents, "确认区根节点从一开始就应裁剪任何瞬态越界内容。")
+	expect_false(
+		is_instance_valid(views[1].get_inner_controller())
+		or is_instance_valid(views[2].get_inner_controller()),
+		"只有当前槽位创建确认区。",
+	)
+	await tree.process_frame
+	tree.root.push_input(_key_event(KEY_ENTER, false))
+	await _wait_frames(tree, 5)
+	expect_eq(stack.get_depth(), 1, "外层仍停在存档列表；确认区只属于该槽位。")
+	expect_eq(_active_focus(stack), &"slot_1", "确认期间外层焦点与选中槽位保持槽位 1。")
+	var inner: MenuController = _expect_confirmation_open(views[0], "主键盘 Enter 后")
+	expect_not_null(inner, "应有真实的内层控制器。")
+	if inner == null or inner.stack == null or inner.presenter == null:
+		_unmount_scene(demo)
+		tree.root.size = original_root_size
+		return
+	expect_eq(inner.stack.get_depth(), 1, "确认场景内部只有当前确认页。")
+	expect_eq(views[0].get_embedded_root().get_parent().get_child_count(), 1, "内层确认只能有一个活实例。")
+	_expect_confirmation_layout(views[0], "稳定后的确认区")
+	_expect_layered_styles(views, config, 0, inner, "确认区展开后")
+	expect_eq(headline.text, "等待确认 · 尚未进入存档", "右栏应明确尚未确认，不是旧版内层决策。")
+	expect_true(
+		detail.text.contains(SLOT_LABELS[0]) and detail.text.contains("Esc"),
+		"右栏应显示当前槽位并说明确认区的操作。",
+	)
+	expect_false(detail.text.contains("继续冒险") or detail.text.contains("返回槽位"), "新确认提示不应含旧版菜单项。")
+	# RIGHT → 取消；LEFT → 确认进入。焦点移动只换确认项，不关闭确认区。
+	await _tap_key(tree, KEY_RIGHT)
+	expect_eq(_active_focus(inner.stack), CANCEL_ID, "RIGHT 应把确认区焦点移到「取消」。")
+	expect_true(views[0].is_embedded_active(), "只移动内层焦点不能关闭确认区。")
+	_expect_layered_styles(views, config, 0, inner, "内层 RIGHT 到取消", CANCEL_ID)
+	expect_true(
+		(views[0].get_embedded_root().get_node("Surface/Body/DecisionStatus") as Label)
+		.text.contains("取消"),
+		"内层状态文字应跟随焦点到取消项。",
+	)
+	expect_eq(headline.text, "等待确认 · 尚未进入存档", "仅移动内层焦点不能提前产生结果。")
+	await _tap_key(tree, KEY_LEFT)
+	expect_eq(_active_focus(inner.stack), CONFIRM_ID, "LEFT 应回到确认进入。")
+	_unmount_scene(demo)
+	tree.root.size = original_root_size
+
+
+## 内层确认/取消、重新进入重建实例、Esc 只收确认区、根 Esc 回总入口。
+func test_keyboard_confirm_cancel_escape_reentry_and_root_return() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var original_root_size: Vector2i = tree.root.size
+	tree.root.size = TEST_WINDOW_SIZE
+	var demo: Control = await _mount_scene(DEMO_PATH)
+	if demo == null:
+		expect_not_null(demo, "存档槽位演示场景应能实例化。")
 		tree.root.size = original_root_size
 		return
 	var router: MenuInputRouter = demo.get_node("OuterRouter") as MenuInputRouter
@@ -417,689 +656,195 @@ func test_enter_activates_inner_layered_styles_follow_focus_and_esc_folds_back()
 	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
 	var headline: Label = demo.get_node(RESULT_HEADLINE_PATH) as Label
 	var detail: Label = demo.get_node(RESULT_DETAIL_PATH) as Label
-	var status: Label = demo.get_node(FOCUS_STATUS_PATH) as Label
-	var stack: MenuStack = controller.stack if controller != null else null
-	var views: Array[MenuEntryViewEmbedded] = []
-	if presenter != null:
-		views = _slot_views(presenter)
-	if (
-		router == null or controller == null or presenter == null or headline == null or detail == null
-		or status == null or stack == null or views.size() != 3
-	):
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	expect_eq(_active_focus(stack), &"slot_1", "前置：初始外层焦点在槽位 1。")
-	_expect_all_slots_idle(views, "按 Enter 前")
+	var stack: MenuStack = controller.stack
+	var views: Array[MenuEntryViewEmbedded] = _slot_views(presenter)
 	var config: MenuEmbeddedConfig = _entry_config(stack, &"slot_1")
-	expect_not_null(config, "槽位 1 应挂有内嵌配置。")
-	if config == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	_expect_panel_style(views[0], config.focus_style, "按 Enter 前的槽位 1")
-	# Enter：槽位 1 进入内层，初始焦点在“继续冒险”。
+	# 槽位 1：Enter 展开，再 Enter 确认进入。右栏显示真实载荷，绝不切换场景。
 	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	expect_true(views[0].is_embedded_active(), "Enter 后槽位 1 应进入内层活动状态。")
-	expect_eq(_active_focus(stack), &"slot_1", "进入内层后外层焦点应保持在槽位 1。")
-	expect_eq(stack.get_depth(), 1, "激活内层不应改变外层栈深度。")
-	expect_eq(presenter.view_container.get_child_count(), 3, "激活内层不应动态增删外层槽位视图。")
-	var inner: MenuController = views[0].get_inner_controller()
-	expect_not_null(inner, "槽位 1 应创建内层控制器。")
-	if inner == null or inner.stack == null or inner.presenter == null or inner.router == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var inner_stack: MenuStack = inner.stack
-	expect_eq(inner_stack.get_depth(), 1, "内层初始应只有决策根页。")
-	expect_eq(_active_page_id(inner_stack), &"slot_decision", "内层根页应为 slot_decision。")
-	expect_eq(_active_focus(inner_stack), CONTINUE_ID, "内层初始焦点应在“继续冒险”。")
-	expect_eq(headline.text, "内层决策中 · 等待决定", "进入内层后结果面板应切到等待决定，尚未产生返回结果。")
-	expect_true(
-		detail.text.contains(SLOT_LABELS[0]) and detail.text.contains("返回槽位"),
-		"等待决定说明应标明当前父槽位与可确认或返回的内层选项。",
-	)
-	expect_null(views[1].get_embedded_root(), "内层活动期间槽位 2 仍不应创建内容。")
-	expect_null(views[2].get_embedded_root(), "内层活动期间槽位 3 仍不应创建内容。")
-	var inner_root: Control = views[0].get_embedded_root()
-	expect_not_null(inner_root, "槽位 1 的已确认内层应实例化决策场景。")
-	if inner_root == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	expect_true(
-		inner_root.scene_file_path.ends_with("menu_save_slots_demo/save_slot_decision.tscn"),
-		"内层根节点应为示例目录内 save_slot_decision.tscn 的实例。",
-	)
-	expect_eq(str(inner_root.call("get_slot_id")), "slot_1", "同一决策场景实例化到槽位 1 后应读取到 slot_1。")
-	expect_eq(str(inner_root.call("get_slot_label")), SLOT_LABELS[0], "同一决策场景实例化到槽位 1 后应读取到槽位 1 的名称。")
-	var decision_title: Label = inner_root.get_node_or_null("Surface/Body/DecisionTitle") as Label
-	var decision_status: Label = inner_root.get_node_or_null("Surface/Body/DecisionStatus") as Label
-	expect_not_null(decision_title, "内层应有静态的决策标题。")
-	expect_not_null(decision_status, "内层应有静态的决策状态标签。")
-	if decision_title != null:
-		expect_eq(decision_title.text, "要继续这段冒险吗？", "内层应展示通用存档决策标题。")
-	_expect_inner_option_text(inner, CONTINUE_ID, PackedStringArray(["继续冒险", "读取存档"]), "激活后")
-	_expect_inner_option_text(inner, BACK_ID, PackedStringArray(["返回槽位", "保留进度"]), "激活后")
-	if decision_status != null:
-		expect_true(decision_status.text.contains(SLOT_LABELS[0]), "内层状态应显示当前父槽位名称。")
-		expect_true(decision_status.text.contains("待决定"), "内层初始应等待用户确认。")
-	# 分层高亮：父槽位保持较弱 active_outer_style，未聚焦兄弟槽位不套用任何高亮。
-	_expect_panel_style(views[0], config.active_outer_style, "内层活动时的父槽位 1")
-	expect_true(_panel_style(views[0]) != config.focus_style, "内层活动时父槽位不应继续使用外层待机焦点样式。")
-	expect_true(_panel_style(views[0]) != config.inner_focus_style, "父槽位不应被套上内层强高亮。")
-	_expect_no_configured_highlight(views[1], config, "内层活动时的槽位 2")
-	_expect_no_configured_highlight(views[2], config, "内层活动时的槽位 3")
-	expect_true(views[0].is_embedded_active(), "父槽位仍应是活动视图。")
-	expect_false(views[1].is_embedded_active(), "槽位 2 不应被激活。")
-	expect_false(views[2].is_embedded_active(), "槽位 3 不应被激活。")
-	expect_true(
-		views[0].get_node("SlotHeader/SlotText/SlotSummary").get("visible") == false,
-		"内层展开时槽位卡片摘要应让位给内层内容。",
-	)
-	expect_true(
-		views[1].get_node("SlotHeader/SlotText/SlotSummary").get("visible") == true,
-		"未激活槽位仍显示静态摘要。",
-	)
-	var continue_view: Control = inner.presenter.get_view(CONTINUE_ID) as Control
-	var back_view: Control = inner.presenter.get_view(BACK_ID) as Control
-	expect_not_null(continue_view, "内层应有“继续冒险”的真实视图。")
-	expect_not_null(back_view, "内层应有“返回槽位”的真实视图。")
-	_expect_inner_overlay(continue_view, config, "激活后内层焦点“继续冒险”")
-	_expect_no_inner_overlay(back_view, "激活后非焦点的“返回槽位”")
-	expect_null(views[0].get_node_or_null(INNER_OVERLAY_NAME), "强高亮强调层应叠加在内层焦点选项上，而不是父槽位卡片根上。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[0]) and status.text.contains("内层决策中"),
-		"状态条应显示槽位 1 内层决策中。",
-	)
-	# RIGHT：内层焦点移到第二项“返回槽位”，外层焦点与父弱高亮保持不变。
-	await _tap_key(tree, KEY_RIGHT)
-	await _wait_frames(tree, 2)
-	expect_eq(_active_focus(inner_stack), BACK_ID, "RIGHT 应把内层焦点移到第二项“返回槽位”。")
-	expect_eq(_active_focus(stack), &"slot_1", "RIGHT 只移动内层焦点，外层焦点必须仍是槽位 1。")
-	expect_eq(stack.get_depth(), 1, "RIGHT 不应改变外层栈。")
-	expect_true(views[0].is_embedded_active(), "RIGHT 后槽位 1 内层应仍活动。")
-	_expect_panel_style(views[0], config.active_outer_style, "RIGHT 后的父槽位 1")
-	_expect_no_configured_highlight(views[1], config, "RIGHT 后的槽位 2")
-	_expect_inner_overlay(back_view, config, "RIGHT 后内层焦点“返回槽位”")
-	_expect_no_inner_overlay(continue_view, "RIGHT 后非焦点的“继续冒险”")
-	if decision_status != null:
-		expect_true(decision_status.text.contains("返回槽位"), "RIGHT 后内层状态应说明当前停在“返回槽位”。")
-		expect_true(decision_status.text.contains("不会继续"), "停在“返回槽位”时状态应明确尚未继续。")
-	expect_eq(headline.text, "内层决策中 · 等待决定", "仅移动内层焦点不应提前产生返回结果，仍停留在等待决定。")
-	# LEFT：内层焦点回到第一项，强调层跟随回到“继续冒险”。
-	await _tap_key(tree, KEY_LEFT)
-	await _wait_frames(tree, 2)
-	expect_eq(_active_focus(inner_stack), CONTINUE_ID, "LEFT 应把内层焦点移回第一项“继续冒险”。")
-	expect_eq(_active_focus(stack), &"slot_1", "LEFT 后外层焦点应仍是槽位 1。")
-	_expect_panel_style(views[0], config.active_outer_style, "LEFT 后的父槽位 1")
-	_expect_inner_overlay(continue_view, config, "LEFT 后内层焦点“继续冒险”")
-	_expect_no_inner_overlay(back_view, "LEFT 后非焦点的“返回槽位”")
-	if decision_status != null:
-		expect_true(
-			decision_status.text.contains("继续冒险") and decision_status.text.contains("待决定"),
-			"LEFT 后状态应说明仍在等待确认。",
-		)
-	# 内层活动期间：DOWN / UP 必须被拦截，不能切换外层槽位，也不能改变内层焦点。
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_1", "内层活动期间 DOWN 不得把外层焦点切到槽位 2。")
-	expect_eq(_active_focus(inner_stack), CONTINUE_ID, "内层活动期间垂直方向键不应移动横向决策焦点。")
-	expect_true(
-		views[0].is_embedded_active() and not views[1].is_embedded_active(),
-		"DOWN 后仍应只有槽位 1 处于内层活动。",
-	)
-	_expect_panel_style(views[0], config.active_outer_style, "内层 DOWN 后的父槽位 1")
-	_expect_inner_overlay(continue_view, config, "内层 DOWN 后“继续冒险”")
-	await _tap_key(tree, KEY_UP)
-	expect_eq(_active_focus(stack), &"slot_1", "内层活动期间 UP 不得改变外层焦点。")
-	expect_eq(_active_focus(inner_stack), CONTINUE_ID, "内层活动期间 UP 不应移动横向决策焦点。")
-	expect_true(views[0].is_embedded_active(), "UP 后槽位 1 内层应仍活动。")
-	# 把内层焦点停在第二项时按 DOWN/UP，也同样不应切槽或跳回第一项。
-	await _tap_key(tree, KEY_RIGHT)
-	expect_eq(_active_focus(inner_stack), BACK_ID, "再次 RIGHT 应把内层焦点停在第二项。")
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_1", "焦点在第二项时 DOWN 也不得切换外层槽位。")
-	expect_eq(_active_focus(inner_stack), BACK_ID, "焦点在第二项时 DOWN 不应改变内层焦点。")
-	await _tap_key(tree, KEY_UP)
-	expect_eq(_active_focus(stack), &"slot_1", "焦点在第二项时 UP 也不得切换外层槽位。")
-	expect_eq(_active_focus(inner_stack), BACK_ID, "焦点在第二项时 UP 不应改变内层焦点。")
-	_expect_all_slots_idle_after_first(views, "内层处理方向键后")
-	# Esc：内层根页只折叠回母槽位，外层焦点保留在槽位 1，不跳到总入口、不携带确认载荷。
-	await _tap_key(tree, KEY_ESCAPE)
 	await _wait_frames(tree, 3)
-	expect_false(views[0].is_embedded_active(), "内层根页 Esc 应折叠槽位 1 的内层。")
-	expect_null(views[0].get_inner_controller(), "Esc 折叠后应释放内层控制器引用。")
-	expect_null(views[0].get_embedded_root(), "Esc 折叠后应释放内层内容实例，等待下次重新创建。")
-	expect_false(is_instance_valid(inner), "Esc 折叠后旧内层控制器节点应已被释放。")
-	expect_eq(_active_focus(stack), &"slot_1", "Esc 折叠后外层焦点应保留在原槽位 1。")
-	expect_eq(stack.get_depth(), 1, "Esc 折叠后外层仍应停在根页。")
-	expect_true(demo.is_inside_tree(), "内层 Esc 不应切换到总入口。")
-	expect_true(is_instance_valid(demo), "内层 Esc 后演示实例应继续存在。")
-	_expect_panel_style(views[0], config.focus_style, "Esc 折叠后的槽位 1")
-	_expect_no_configured_highlight(views[1], config, "Esc 折叠后的槽位 2")
-	_expect_no_configured_highlight(views[2], config, "Esc 折叠后的槽位 3")
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "Esc 折叠后内层的强高亮强调层应全部移除。")
-	_expect_all_slots_idle(views, "Esc 折叠后")
-	expect_true(
-		views[0].get_node("SlotHeader/SlotText/SlotSummary").get("visible") == true,
-		"Esc 折叠后槽位卡片应恢复静态摘要。",
-	)
-	expect_eq(headline.text, "已按 Esc 收起 · 未继续", "Esc 收起应真实更新结果标题为未继续。")
-	expect_true(
-		detail.text.contains(SLOT_LABELS[0]) and detail.text.contains("slot_1"),
-		"Esc 结果详情应标明原槽位。",
-	)
-	expect_true(
-		detail.text.contains("cancelled = true") and detail.text.contains("value = null"),
-		"Esc 交回应是无选择载荷的取消。",
-	)
-	expect_false(detail.text.contains("\"continue\": true"), "Esc 结果不应伪装成已继续冒险。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[0]) and status.text.contains("待机"),
-		"Esc 折叠后状态条应回到槽位 1 待机。",
-	)
-	# Esc 折叠后外层路由恢复：DOWN 能再次切到槽位 2。
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_2", "内层 Esc 后外层方向键应恢复可用。")
-	var config_2: MenuEmbeddedConfig = _entry_config(stack, &"slot_2")
-	_expect_panel_style(views[1], config_2.focus_style if config_2 != null else null, "Esc 后切到槽位 2")
-	_expect_all_slots_idle(views, "Esc 后切到槽位 2")
-	await _tap_key(tree, KEY_UP)
-	expect_eq(_active_focus(stack), &"slot_1", "回到槽位 1 待机。")
-	# 内外层都收起后，再按一次 Esc 才由基类返回总入口，证明内层 Esc 没有直接退出演示。
-	tree.current_scene = demo
-	await _tap_key(tree, KEY_ESCAPE)
-	await _wait_frames(tree, 6)
-	var hub: Node = tree.current_scene
-	expect_not_null(hub, "外层待机 Esc 后应存在总入口场景。")
-	if hub != null and hub != demo:
-		expect_eq(hub.scene_file_path, HUB_PATH, "外层待机 Esc 应返回总入口。")
-		_unmount_scene(hub)
-	elif hub == demo:
-		_unmount_scene(demo)
-	tree.current_scene = null
-	tree.root.size = original_root_size
-
-
-## 供测试内部使用：断言只有槽位 1 仍处于内层活动，其余两个槽位没有创建内容且全部未变暗。
-func _expect_all_slots_idle_after_first(
-	p_views: Array[MenuEntryViewEmbedded], p_tag: String,
-) -> void:
-	expect_true(p_views[0].is_embedded_active(), "%s：槽位 1 应仍处于内层活动状态。" % p_tag)
-	for index: int in range(p_views.size()):
-		var view: MenuEntryViewEmbedded = p_views[index]
-		expect_eq(view.modulate, Color.WHITE, "%s：槽位 %d 不应被淡出或遮暗。" % [p_tag, index + 1])
-		expect_eq(view.self_modulate, Color.WHITE, "%s：槽位 %d 自身应保持完全不透明。" % [p_tag, index + 1])
-		if index > 0:
-			expect_false(view.is_embedded_active(), "%s：槽位 %d 不应被激活。" % [p_tag, index + 1])
-			expect_null(view.get_embedded_root(), "%s：槽位 %d 不应创建内层内容。" % [p_tag, index + 1])
-
-
-## 折叠后再进入槽位 2、槽位 3 都会重新实例化内层，并读取到各自的外层槽位名称。
-func test_reentry_creates_fresh_inner_instances_for_slots_two_and_three() -> void:
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var original_root_size: Vector2i = tree.root.size
-	tree.root.size = TEST_WINDOW_SIZE
-	var demo: Control = await _mount_scene(DEMO_PATH)
-	expect_not_null(demo, "存档槽位演示场景应能实例化并挂载。")
-	if demo == null:
-		tree.root.size = original_root_size
-		return
-	var controller: MenuController = demo.get_node("OuterController") as MenuController
-	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
-	var status: Label = demo.get_node(FOCUS_STATUS_PATH) as Label
-	var stack: MenuStack = controller.stack if controller != null else null
-	var views: Array[MenuEntryViewEmbedded] = []
-	if presenter != null:
-		views = _slot_views(presenter)
-	if controller == null or presenter == null or status == null or stack == null or views.size() != 3:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var config: MenuEmbeddedConfig = _entry_config(stack, &"slot_1")
-	expect_not_null(config, "三个槽位应共用同一份 MenuEmbeddedConfig。")
-	if config == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	# 槽位 1 第一次进入。
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
 	var inner_1: MenuController = views[0].get_inner_controller()
-	expect_not_null(inner_1, "槽位 1 首次进入应有内层实例。")
-	if inner_1 == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var id_1: int = inner_1.get_instance_id()
-	var root_1: Control = views[0].get_embedded_root()
-	expect_not_null(root_1, "槽位 1 首次进入应有内层内容实例。")
-	_expect_inner_overlay(inner_1.presenter.get_view(CONTINUE_ID) as Control, config, "槽位 1 首次进入")
-	await _tap_key(tree, KEY_ESCAPE)
-	await _wait_frames(tree, 3)
-	expect_false(views[0].is_embedded_active(), "槽位 1 Esc 后应折叠。")
-	expect_false(is_instance_valid(inner_1), "槽位 1 折叠后首次内层控制器应被释放。")
-	expect_false(is_instance_valid(root_1), "槽位 1 折叠后首次内层内容实例应被释放。")
-	expect_eq(_active_focus(stack), &"slot_1", "槽位 1 折叠后外层焦点仍在槽位 1。")
-	# 槽位 2：DOWN 后 Enter，重新创建新的内层实例。
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_2", "DOWN 后外层焦点应在槽位 2。")
-	_expect_all_slots_idle(views, "切到槽位 2 待机")
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	expect_true(views[1].is_embedded_active(), "Enter 后槽位 2 应进入内层。")
-	expect_false(views[0].is_embedded_active(), "进入槽位 2 时槽位 1 不应重新激活。")
-	expect_null(views[0].get_embedded_root(), "槽位 1 不应残留内层内容。")
-	var inner_2: MenuController = views[1].get_inner_controller()
-	expect_not_null(inner_2, "槽位 2 应有自己的内层实例。")
-	if (
-		inner_2 == null or inner_2.stack == null or inner_2.presenter == null
-		or inner_2.get_instance_id() == id_1
-	):
-		expect_not_null(inner_2, "槽位 2 内层应可读取。")
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var id_2: int = inner_2.get_instance_id()
-	expect_ne(id_2, id_1, "槽位 2 的内层控制器应是重新实例化的新对象。")
-	expect_eq(_active_focus(stack), &"slot_2", "槽位 2 内层活动时外层焦点保持槽位 2。")
-	expect_eq(inner_2.stack.get_depth(), 1, "槽位 2 新内层应回到根页。")
-	expect_eq(_active_focus(inner_2.stack), CONTINUE_ID, "槽位 2 新内层初始焦点应重新在“继续冒险”。")
-	var root_2: Control = views[1].get_embedded_root()
-	expect_not_null(root_2, "槽位 2 应实例化决策场景。")
-	if root_2 != null:
-		expect_eq(str(root_2.call("get_slot_id")), "slot_2", "槽位 2 内层应读取到 slot_2。")
-		expect_eq(str(root_2.call("get_slot_label")), SLOT_LABELS[1], "槽位 2 内层应读取到槽位 2 名称。")
-		var decision_status_2: Label = root_2.get_node_or_null("Surface/Body/DecisionStatus") as Label
-		if decision_status_2 != null:
-			expect_true(decision_status_2.text.contains(SLOT_LABELS[1]), "槽位 2 内层状态文案应标明槽位 2。")
-	_expect_panel_style(views[1], config.active_outer_style, "槽位 2 内层活动时的父槽位")
-	_expect_no_configured_highlight(views[0], config, "槽位 2 内层活动时的槽位 1")
-	_expect_no_configured_highlight(views[2], config, "槽位 2 内层活动时的槽位 3")
-	expect_true(
-		views[1].get_node("SlotHeader/SlotText/SlotSummary").get("visible") == false,
-		"槽位 2 展开时摘要隐藏。",
-	)
-	_expect_inner_overlay(inner_2.presenter.get_view(CONTINUE_ID) as Control, config, "槽位 2 初始内层焦点")
-	_expect_inner_option_text(inner_2, CONTINUE_ID, PackedStringArray(["继续冒险", "读取存档"]), "槽位 2")
-	_expect_inner_option_text(inner_2, BACK_ID, PackedStringArray(["返回槽位", "保留进度"]), "槽位 2")
-	expect_true(
-		status.text.contains(SLOT_LABELS[1]) and status.text.contains("内层决策中"),
-		"状态条应显示槽位 2 内层决策中。",
-	)
-	# Esc 折叠槽位 2，再进入槽位 3。
-	await _tap_key(tree, KEY_ESCAPE)
-	await _wait_frames(tree, 3)
-	expect_false(views[1].is_embedded_active(), "槽位 2 Esc 后应折叠。")
-	expect_false(is_instance_valid(inner_2), "槽位 2 折叠后内层控制器应被释放。")
-	expect_false(is_instance_valid(root_2), "槽位 2 折叠后内层内容应被释放。")
-	expect_eq(_active_focus(stack), &"slot_2", "槽位 2 Esc 后外层焦点保留在槽位 2。")
-	_expect_panel_style(views[1], config.focus_style, "Esc 后槽位 2 回到待机焦点样式")
-	_expect_all_slots_idle(views, "槽位 2 Esc 后")
-	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_3", "DOWN 后外层焦点应在槽位 3。")
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	expect_true(views[2].is_embedded_active(), "Enter 后槽位 3 应进入内层。")
-	expect_false(views[0].is_embedded_active() or views[1].is_embedded_active(), "进入槽位 3 时其它槽位不应激活。")
-	expect_null(views[0].get_embedded_root(), "槽位 1 不应残留内层内容。")
-	expect_null(views[1].get_embedded_root(), "槽位 2 不应残留内层内容。")
-	var inner_3: MenuController = views[2].get_inner_controller()
-	expect_not_null(inner_3, "槽位 3 应有自己的内层实例。")
-	if inner_3 == null or inner_3.stack == null or inner_3.presenter == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var id_3: int = inner_3.get_instance_id()
-	expect_ne(id_3, id_1, "槽位 3 的内层控制器不应是槽位 1 的旧实例。")
-	expect_ne(id_3, id_2, "槽位 3 的内层控制器不应是槽位 2 的旧实例。")
-	expect_eq(_active_focus(stack), &"slot_3", "槽位 3 内层活动时外层焦点保持槽位 3。")
-	expect_eq(inner_3.stack.get_depth(), 1, "槽位 3 新内层应回到根页。")
-	expect_eq(_active_focus(inner_3.stack), CONTINUE_ID, "槽位 3 新内层初始焦点应重新在“继续冒险”。")
-	var root_3: Control = views[2].get_embedded_root()
-	expect_not_null(root_3, "槽位 3 应实例化决策场景。")
-	if root_3 != null:
-		expect_eq(str(root_3.call("get_slot_id")), "slot_3", "槽位 3 内层应读取到 slot_3。")
-		expect_eq(str(root_3.call("get_slot_label")), SLOT_LABELS[2], "槽位 3 内层应读取到槽位 3 名称。")
-	_expect_panel_style(views[2], config.active_outer_style, "槽位 3 内层活动时的父槽位")
-	_expect_no_configured_highlight(views[0], config, "槽位 3 内层活动时的槽位 1")
-	_expect_no_configured_highlight(views[1], config, "槽位 3 内层活动时的槽位 2")
-	_expect_inner_overlay(inner_3.presenter.get_view(CONTINUE_ID) as Control, config, "槽位 3 初始内层焦点")
-	_expect_no_inner_overlay(inner_3.presenter.get_view(BACK_ID) as Control, "槽位 3 非焦点的“返回槽位”")
-	expect_true(
-		status.text.contains(SLOT_LABELS[2]) and status.text.contains("内层决策中"),
-		"状态条应显示槽位 3 内层决策中。",
-	)
-	# 槽位 3 的内层焦点移动与 Esc 同样只影响内层。
-	await _tap_key(tree, KEY_RIGHT)
-	await _wait_frames(tree, 2)
-	expect_eq(_active_focus(inner_3.stack), BACK_ID, "槽位 3 内层 RIGHT 应切到“返回槽位”。")
-	expect_eq(_active_focus(stack), &"slot_3", "槽位 3 内层 RIGHT 不应改变外层焦点。")
-	_expect_inner_overlay(
-		inner_3.presenter.get_view(BACK_ID) as Control, config, "槽位 3 RIGHT 后焦点“返回槽位”",
-	)
-	await _tap_key(tree, KEY_ESCAPE)
-	await _wait_frames(tree, 3)
-	expect_false(views[2].is_embedded_active(), "槽位 3 Esc 应折叠。")
-	expect_false(is_instance_valid(inner_3), "槽位 3 折叠后内层控制器应被释放。")
-	expect_false(is_instance_valid(root_3), "槽位 3 折叠后内层内容应被释放。")
-	expect_eq(_active_focus(stack), &"slot_3", "槽位 3 Esc 后外层焦点保留在槽位 3。")
-	_expect_panel_style(views[2], config.focus_style, "Esc 后槽位 3 回到待机焦点样式")
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "全部折叠后不应残留任何内层强调层。")
-	_expect_all_slots_idle(views, "槽位 3 Esc 后")
-	_unmount_scene(demo)
-	tree.root.size = original_root_size
-
-
-## 真实键盘确认/取消与根页 Esc 都会把结果写回右侧结果标签，且随所选槽位变化。
-func test_confirm_cancel_and_root_escape_update_real_results() -> void:
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var original_root_size: Vector2i = tree.root.size
-	tree.root.size = TEST_WINDOW_SIZE
-	var demo: Control = await _mount_scene(DEMO_PATH)
-	expect_not_null(demo, "存档槽位演示场景应能实例化并挂载。")
-	if demo == null:
-		tree.root.size = original_root_size
-		return
-	var controller: MenuController = demo.get_node("OuterController") as MenuController
-	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
-	var headline: Label = demo.get_node(RESULT_HEADLINE_PATH) as Label
-	var detail: Label = demo.get_node(RESULT_DETAIL_PATH) as Label
-	var status: Label = demo.get_node(FOCUS_STATUS_PATH) as Label
-	var stack: MenuStack = controller.stack if controller != null else null
-	var views: Array[MenuEntryViewEmbedded] = []
-	if presenter != null:
-		views = _slot_views(presenter)
-	if (
-		controller == null or presenter == null or headline == null or detail == null
-		or status == null or stack == null or views.size() != 3
-	):
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var config: MenuEmbeddedConfig = _entry_config(stack, &"slot_1")
-	expect_not_null(config, "槽位 1 应挂有内嵌配置。")
-	if config == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	expect_eq(headline.text, "尚未进入内层", "前置：初始尚无返回结果。")
-	# ① 槽位 1：Enter 进入 → RIGHT 到“返回槽位” → Enter 取消。
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	var inner_1: MenuController = views[0].get_inner_controller()
-	expect_not_null(inner_1, "槽位 1 应有内层实例。")
-	if inner_1 == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	var inner_1_id: int = inner_1.get_instance_id()
-	await _tap_key(tree, KEY_RIGHT)
-	expect_eq(_active_focus(inner_1.stack), BACK_ID, "RIGHT 后内层焦点应在“返回槽位”。")
-	_expect_inner_overlay(inner_1.presenter.get_view(BACK_ID) as Control, config, "取消前内层焦点“返回槽位”")
+	expect_not_null(inner_1, "槽位 1 确认应实例化内层控制器。")
+	expect_true(router.enabled, "外层路由器保持启用，由内嵌视图的输入拦截层锁定外层。")
 	await _tap_key(tree, KEY_ENTER)
 	await _wait_frames(tree, 3)
-	expect_false(views[0].is_embedded_active(), "在“返回槽位”上确认后内层应收起。")
-	expect_false(is_instance_valid(inner_1), "取消后内层控制器实例应被释放。")
-	expect_eq(_active_focus(stack), &"slot_1", "取消后外层焦点应保留在槽位 1。")
-	_expect_panel_style(views[0], config.focus_style, "取消后的槽位 1")
-	_expect_all_slots_idle(views, "槽位 1 取消后")
-	expect_eq(headline.text, "已返回槽位 · 未继续", "内层“返回槽位”应把结果标题更新为未继续。")
-	expect_false(headline.text.contains("等待决定"), "取消结果应替换掉等待决定占位。")
-	expect_true(
-		detail.text.contains("已选择槽位：" + SLOT_LABELS[0]) and detail.text.contains("slot = slot_1"),
-		"取消结果应标明所选槽位 1 与 slot_1。",
-	)
-	expect_true(detail.text.contains("\"continue\": false"), "取消载荷应显式携带 continue=false。")
-	expect_false(detail.text.contains("\"continue\": true"), "取消结果不应同时显示继续为真。")
-	expect_true(detail.text.contains("没有读取任何进度"), "取消结果应说明未读取任何进度。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[0]) and status.text.contains("待机"),
-		"取消后状态条应显示槽位 1 待机。",
-	)
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "取消折叠后不应残留内层强调层。")
-	# ② 槽位 1 再次进入，初始焦点“继续冒险”直接 Enter 确认。
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	var inner_1b: MenuController = views[0].get_inner_controller()
-	expect_not_null(inner_1b, "槽位 1 再次进入应重新创建内层实例。")
-	if inner_1b == null or inner_1b.stack == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	expect_ne(inner_1b.get_instance_id(), inner_1_id, "重新进入槽位 1 应得到新的内层控制器实例。")
-	expect_eq(_active_focus(inner_1b.stack), CONTINUE_ID, "重新进入后内层初始焦点应重新在“继续冒险”。")
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 3)
-	expect_false(views[0].is_embedded_active(), "在“继续冒险”上确认后内层应收起。")
-	expect_false(is_instance_valid(inner_1b), "确认后内层控制器实例应被释放。")
-	expect_eq(_active_focus(stack), &"slot_1", "确认后外层焦点应保留在槽位 1。")
-	expect_eq(stack.get_depth(), 1, "确认后外层仍只有根页。")
-	_expect_panel_style(views[0], config.focus_style, "确认后的槽位 1")
+	expect_false(views[0].is_embedded_active(), "在「确认进入」上按 Enter 应收起确认区。")
+	expect_null(views[0].get_embedded_root(), "确认后应释放确认区内容实例。")
+	expect_false(is_instance_valid(inner_1), "确认后旧内层控制器应释放。")
+	expect_eq(stack.get_depth(), 1, "确认结果只返回外层，不切换真实游戏场景。")
+	expect_eq(_active_focus(stack), &"slot_1", "确认后外层焦点保留在槽位 1。")
 	_expect_all_slots_idle(views, "槽位 1 确认后")
-	expect_eq(headline.text, "已选择继续冒险", "内层“继续冒险”应把结果标题更新为已选择继续冒险。")
-	expect_false(headline.text.contains("等待决定"), "确认结果应替换掉等待决定占位。")
+	_expect_panel_style(views[0], config.focus_style, "确认后待机槽位 1")
+	expect_true(router.enabled, "确认收起后外层路由器继续处理导航。")
+	expect_eq(headline.text, ENTERED_HEADLINE + SLOT_LABELS[0], "右栏应以真实槽位名称报告已进入。")
 	expect_true(
-		detail.text.contains("已选择槽位：" + SLOT_LABELS[0]) and detail.text.contains("slot = slot_1"),
-		"确认结果应显示所选槽位 1 与 slot_1。",
+		detail.text.contains("\"confirmed\": true") and detail.text.contains("\"slot\": \"slot_1\""),
+		"确认载荷应写明 confirmed=true 与 slot_1。",
 	)
 	expect_true(
-		detail.text.contains("\"continue\": true") and detail.text.contains("MenuResult.pop"),
-		"确认结果应显示内层 pop 交回的真实 continue=true 载荷。",
+		detail.text.contains(SLOT_SUMMARIES[0]) and detail.text.contains("不读写真实存档"),
+		"右栏应展示对应槽位的完整摘要并说明仅为演示。",
 	)
-	expect_false(detail.text.contains("\"continue\": false"), "确认结果不应携带取消载荷。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[0]) and status.text.contains("待机"),
-		"确认后状态条应显示槽位 1 待机。",
-	)
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "确认折叠后不应残留内层强调层。")
-	# ③ 槽位 2：DOWN → Enter 进入 → Enter 直接确认，结果应切换到槽位 2 的真实载荷。
+	# 槽位 2：Enter 展开 → RIGHT 到取消 → Enter 显式取消，不进入存档。
 	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_2", "DOWN 应把外层焦点切到槽位 2。")
+	expect_eq(_active_focus(stack), &"slot_2", "DOWN 应切到槽位 2。")
 	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	var inner_2: MenuController = views[1].get_inner_controller()
-	expect_not_null(inner_2, "槽位 2 应有内层实例。")
-	if inner_2 == null or inner_2.stack == null:
+	await _wait_frames(tree, 3)
+	var inner_2: MenuController = _expect_confirmation_open(views[1], "槽位 2")
+	expect_not_null(inner_2, "槽位 2 应新建内层控制器。")
+	if inner_2 == null:
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	expect_eq(_active_focus(inner_2.stack), CONTINUE_ID, "槽位 2 内层初始焦点应在“继续冒险”。")
-	_expect_panel_style(views[1], config.active_outer_style, "槽位 2 确认前的父槽位")
+	expect_true(inner_2 != inner_1, "再次选中其他槽位必须创建新的内层实例。")
+	_expect_layered_styles(views, config, 1, inner_2, "槽位 2 确认中")
+	await _tap_key(tree, KEY_DOWN)
+	expect_eq(_active_focus(inner_2.stack), CONFIRM_ID, "确认区只有一行，DOWN 不应越过当前确认项或让外层换槽。")
+	expect_eq(_active_focus(stack), &"slot_2", "内层确认期间外层焦点锁定。")
+	await _tap_key(tree, KEY_RIGHT)
+	expect_eq(_active_focus(inner_2.stack), CANCEL_ID, "RIGHT 后焦点应在取消。")
 	await _tap_key(tree, KEY_ENTER)
 	await _wait_frames(tree, 3)
-	expect_false(views[1].is_embedded_active(), "槽位 2 确认后内层应收起。")
-	expect_eq(_active_focus(stack), &"slot_2", "槽位 2 确认后外层焦点应保留在槽位 2。")
-	_expect_panel_style(views[1], config.focus_style, "确认后的槽位 2")
-	_expect_no_configured_highlight(views[0], config, "槽位 2 确认后的槽位 1")
-	_expect_no_configured_highlight(views[2], config, "槽位 2 确认后的槽位 3")
-	_expect_all_slots_idle(views, "槽位 2 确认后")
-	expect_eq(headline.text, "已选择继续冒险", "槽位 2 确认后结果标题应为已选择继续冒险。")
+	expect_false(views[1].is_embedded_active(), "Enter 确认「取消」后应收起确认区。")
+	expect_false(is_instance_valid(inner_2), "显式取消后旧内层实例应释放。")
+	expect_eq(_active_focus(stack), &"slot_2", "取消后仍停留在槽位 2 列表项。")
+	expect_eq(stack.get_depth(), 1, "取消不改变外层栈。")
+	expect_eq(headline.text, CANCELLED_HEADLINE, "显式取消应显示留在列表的真实结果。")
 	expect_true(
-		detail.text.contains("已选择槽位：" + SLOT_LABELS[1]) and detail.text.contains("slot = slot_2"),
-		"槽位 2 确认结果应显示槽位 2，而不是上一次的槽位 1。",
+		detail.text.contains(SLOT_LABELS[1]) and detail.text.contains("\"confirmed\": false")
+		and detail.text.contains("\"slot\": \"slot_2\""),
+		"取消载荷应标明未确认的槽位 2。",
 	)
-	expect_false(detail.text.contains("slot = slot_1"), "槽位 2 确认后结果不应残留上一次的 slot_1。")
-	expect_true(
-		detail.text.contains("\"slot\": \"slot_2\"") and detail.text.contains("\"continue\": true"),
-		"槽位 2 确认载荷应为 continue=true、slot=slot_2。",
-	)
-	expect_true(
-		status.text.contains(SLOT_LABELS[1]) and status.text.contains("待机"),
-		"槽位 2 确认后状态条应显示槽位 2 待机。",
-	)
-	# ④ 槽位 3：DOWN → Enter 进入 → Esc 收起，结果应切换为槽位 3 的 Esc 取消。
+	expect_false(detail.text.contains("\"confirmed\": true"), "取消不能伪装成已进入。")
+	expect_false(detail.text.contains(SLOT_SUMMARIES[0]), "槽位 2 的结果不能残留槽位 1 的摘要。")
+	_expect_all_slots_idle(views, "槽位 2 取消后")
+	# 槽位 3：小键盘 Enter 也能选中；Esc 只取消确认区，不退出演示。
 	await _tap_key(tree, KEY_DOWN)
-	expect_eq(_active_focus(stack), &"slot_3", "DOWN 应把外层焦点切到槽位 3。")
-	await _tap_key(tree, KEY_ENTER)
-	await _wait_frames(tree, 2)
-	var inner_3: MenuController = views[2].get_inner_controller()
-	expect_not_null(inner_3, "槽位 3 应有内层实例。")
+	expect_eq(_active_focus(stack), &"slot_3", "DOWN 应切到槽位 3。")
+	await _tap_key(tree, KEY_KP_ENTER)
+	await _wait_frames(tree, 3)
+	expect_true(views[2].is_embedded_active(), "小键盘 Enter（ui_accept）也应选中槽位并出现确认区。")
+	var inner_3: MenuController = _expect_confirmation_open(views[2], "小键盘 Enter 后")
+	expect_not_null(inner_3, "槽位 3 应新建内层控制器。")
 	if inner_3 == null:
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	_expect_panel_style(views[2], config.active_outer_style, "槽位 3 Esc 前的父槽位")
+	expect_true(inner_3 != inner_2 and inner_3 != inner_1, "槽位 3 不能复用前两次的确认实例。")
+	var inner_3_id: int = inner_3.get_instance_id()
+	_expect_layered_styles(views, config, 2, inner_3, "槽位 3 确认中")
 	await _tap_key(tree, KEY_ESCAPE)
 	await _wait_frames(tree, 3)
-	expect_false(views[2].is_embedded_active(), "槽位 3 Esc 后内层应收起。")
-	expect_false(is_instance_valid(inner_3), "槽位 3 Esc 后内层控制器实例应被释放。")
-	expect_eq(_active_focus(stack), &"slot_3", "槽位 3 Esc 后外层焦点应保留在槽位 3。")
-	expect_true(demo.is_inside_tree(), "槽位 3 Esc 不应退出演示。")
-	_expect_panel_style(views[2], config.focus_style, "Esc 后的槽位 3")
+	expect_false(views[2].is_embedded_active(), "Esc 应关闭确认区。")
+	expect_false(
+		is_instance_valid(inner_3) and inner_3.get_instance_id() == inner_3_id,
+		"Esc 后旧内层控制器应释放。",
+	)
+	expect_true(is_instance_valid(demo) and demo.is_inside_tree(), "Esc 只关闭确认区，不应离开存档演示。")
+	expect_eq(stack.get_depth(), 1, "Esc 取消后仍在外层存档列表。")
+	expect_eq(_active_focus(stack), &"slot_3", "Esc 取消后焦点保留在槽位 3。")
+	expect_eq(headline.text, CANCELLED_HEADLINE, "Esc 取消也应显示未进入的真实结果。")
+	expect_true(
+		detail.text.contains(SLOT_LABELS[2]) and detail.text.contains("cancelled = true")
+		and detail.text.contains("value = null"),
+		"Esc 结果应说明空值取消且不携带确认载荷。",
+	)
+	expect_false(detail.text.contains("\"confirmed\": true"), "Esc 取消不能产生确认载荷。")
 	_expect_all_slots_idle(views, "槽位 3 Esc 后")
-	expect_eq(headline.text, "已按 Esc 收起 · 未继续", "槽位 3 Esc 后结果标题应显示未继续。")
-	expect_true(
-		detail.text.contains("保留槽位：" + SLOT_LABELS[2]) and detail.text.contains("slot_3"),
-		"槽位 3 Esc 结果应标明槽位 3。",
-	)
-	expect_false(detail.text.contains("已选择槽位：" + SLOT_LABELS[1]), "槽位 3 Esc 后结果不应残留槽位 2。")
-	expect_true(
-		detail.text.contains("cancelled = true") and detail.text.contains("value = null"),
-		"Esc 结果应显示无载荷取消。",
-	)
-	expect_true(
-		status.text.contains(SLOT_LABELS[2]) and status.text.contains("待机"),
-		"槽位 3 Esc 后状态条应显示槽位 3 待机。",
-	)
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "全部返回后不应残留内层强调层。")
+	_expect_panel_style(views[2], config.focus_style, "Esc 收起后的槽位 3")
+	expect_true(router.enabled, "Esc 收起后外层键盘路由恢复。")
+	# 确认区已经收起，再按 Esc 才由演示外壳返回总入口。
+	await _tap_key(tree, KEY_ESCAPE)
+	await _wait_frames(tree, 4)
+	var hub: Node = tree.current_scene
+	expect_not_null(hub, "外层待机 Esc 后应切换回总入口场景。")
+	if hub != null:
+		expect_eq(hub.scene_file_path, HUB_PATH, "只有外层待机 Esc 才返回总入口。")
+		_unmount_scene(hub)
 	_unmount_scene(demo)
 	tree.root.size = original_root_size
 
 
-## 真实左键点击当前槽位才进入内层，内层悬停移动焦点，左键按下确认/返回写回结果。
-## （指针对视图像素做真实命中：悬停走 mouse_entered，按下走 gui_input → 路由器激活。）
-func test_real_mouse_click_enters_inner_and_reports_results() -> void:
+## 鼠标悬停只高亮，左键选中后点取消或确认进入，三条真实结果路径都可走通。
+func test_mouse_click_selects_then_cancel_and_confirm_are_reported() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var original_root_size: Vector2i = tree.root.size
 	tree.root.size = TEST_WINDOW_SIZE
 	var demo: Control = await _mount_scene(DEMO_PATH)
-	expect_not_null(demo, "存档槽位演示场景应能实例化并挂载。")
 	if demo == null:
+		expect_not_null(demo, "存档槽位演示场景应能实例化。")
 		tree.root.size = original_root_size
 		return
 	var controller: MenuController = demo.get_node("OuterController") as MenuController
 	var presenter: MenuPresenter = demo.get_node("OuterPresenter") as MenuPresenter
 	var headline: Label = demo.get_node(RESULT_HEADLINE_PATH) as Label
 	var detail: Label = demo.get_node(RESULT_DETAIL_PATH) as Label
-	var status: Label = demo.get_node(FOCUS_STATUS_PATH) as Label
-	var stack: MenuStack = controller.stack if controller != null else null
-	var views: Array[MenuEntryViewEmbedded] = []
-	if presenter != null:
-		views = _slot_views(presenter)
-	if (
-		controller == null or presenter == null or headline == null or detail == null
-		or status == null or stack == null or views.size() != 3
-	):
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
+	var stack: MenuStack = controller.stack
+	var views: Array[MenuEntryViewEmbedded] = _slot_views(presenter)
 	var config: MenuEmbeddedConfig = _entry_config(stack, &"slot_1")
-	expect_not_null(config, "槽位 1 应挂有内嵌配置。")
-	if config == null:
+	_expect_all_slots_idle(views, "鼠标操作前")
+	# 点击槽位 2 的摘要区域：悬停先移动外层焦点，左键随后选中当前槽位。
+	var slot_2_point: Vector2 = views[1].get_global_rect().get_center()
+	await _click_at(tree, slot_2_point)
+	await _wait_frames(tree, 4)
+	expect_eq(_active_focus(stack), &"slot_2", "左键点击槽位 2 应把焦点移到槽位 2。")
+	expect_true(views[1].is_embedded_active(), "左键点击槽位 2 后才出现确认区。")
+	var inner_2: MenuController = _expect_confirmation_open(views[1], "鼠标选中槽位 2")
+	if inner_2 == null or inner_2.presenter == null:
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	_expect_all_slots_idle(views, "鼠标点击前")
-	# 左键点击待机槽位 2 的卡片中心：先聚焦再进入内层。
-	var slot_2_rect: Rect2 = views[1].get_global_rect()
-	expect_true(slot_2_rect.has_area(), "槽位 2 应有可点击的真实屏幕区域。")
-	await _click_at(tree, slot_2_rect.get_center())
-	await _wait_frames(tree, 3)
-	expect_eq(_active_focus(stack), &"slot_2", "左键点击槽位 2 应把外层焦点切到槽位 2。")
-	expect_true(views[1].is_embedded_active(), "左键点击当前槽位 2 应进入内层。")
-	expect_false(views[0].is_embedded_active() or views[2].is_embedded_active(), "点击槽位 2 不应激活其它槽位。")
-	var mouse_inner: MenuController = views[1].get_inner_controller()
-	expect_not_null(mouse_inner, "鼠标进入后槽位 2 应有内层控制器。")
-	if mouse_inner == null or mouse_inner.stack == null or mouse_inner.presenter == null:
+	_expect_confirmation_layout(views[1], "鼠标选中槽位 2 后")
+	_expect_layered_styles(views, config, 1, inner_2, "鼠标选中槽位 2")
+	var cancel_view: Control = inner_2.presenter.get_view(CANCEL_ID) as Control
+	expect_not_null(cancel_view, "确认区应有可点击的取消视图。")
+	if cancel_view == null:
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	expect_eq(_active_page_id(mouse_inner.stack), &"slot_decision", "鼠标进入后内层应在决策根页。")
-	expect_eq(_active_focus(mouse_inner.stack), CONTINUE_ID, "鼠标进入后内层初始焦点应在“继续冒险”。")
-	_expect_panel_style(views[1], config.active_outer_style, "鼠标进入后的父槽位 2")
-	_expect_no_configured_highlight(views[0], config, "鼠标进入后的槽位 1")
-	_expect_no_configured_highlight(views[2], config, "鼠标进入后的槽位 3")
-	var mouse_back: Control = mouse_inner.presenter.get_view(BACK_ID) as Control
-	var mouse_continue: Control = mouse_inner.presenter.get_view(CONTINUE_ID) as Control
-	expect_not_null(mouse_back, "鼠标流程应能定位内层“返回槽位”视图。")
-	expect_not_null(mouse_continue, "鼠标流程应能定位内层“继续冒险”视图。")
-	if mouse_back == null or mouse_continue == null:
-		_unmount_scene(demo)
-		tree.root.size = original_root_size
-		return
-	_expect_inner_overlay(mouse_continue, config, "鼠标进入后内层初始焦点")
-	# 左键点击“返回槽位”视图左上角内侧：移动进入该视图时悬停先把内层焦点移到它，
-	# 随后的按下由内层路由器直接激活“返回槽位”（取消并收起内层）。
-	# 指针留在槽位 2 卡片的范围内，折叠后的外层悬停焦点因此保持槽位 2。
-	var back_point: Vector2 = mouse_back.get_global_rect().position + Vector2(24.0, 12.0)
-	await _click_at(tree, back_point)
-	await _wait_frames(tree, 3)
-	expect_false(views[1].is_embedded_active(), "左键点击内层“返回槽位”应收起内层。")
-	expect_false(is_instance_valid(mouse_inner), "鼠标取消后内层控制器应被释放。")
-	expect_eq(_active_focus(stack), &"slot_2", "鼠标取消后外层焦点应仍在槽位 2。")
-	expect_eq(stack.get_depth(), 1, "鼠标取消后外层仍只有根页。")
-	_expect_panel_style(views[1], config.focus_style, "鼠标取消后的槽位 2")
+	# 左键点击取消按钮内部：指针移入先让内层焦点跟随到取消，按下后提交取消。
+	await _click_at(tree, cancel_view.get_global_rect().position + Vector2(24.0, 14.0))
+	await _wait_frames(tree, 4)
+	expect_false(views[1].is_embedded_active(), "左键点击取消应关闭确认区。")
+	expect_false(is_instance_valid(inner_2), "鼠标取消后旧内层实例应释放。")
+	expect_eq(_active_focus(stack), &"slot_2", "鼠标取消后外层焦点仍在槽位 2。")
 	_expect_all_slots_idle(views, "鼠标取消后")
-	expect_eq(headline.text, "已返回槽位 · 未继续", "鼠标取消应真实更新结果标题。")
+	expect_eq(headline.text, CANCELLED_HEADLINE, "鼠标取消应更新右栏为留在列表。")
 	expect_true(
-		detail.text.contains(SLOT_LABELS[1]) and detail.text.contains("slot_2")
-		and detail.text.contains("\"continue\": false"),
-		"鼠标取消结果应显示槽位 2 与 continue=false。",
+		detail.text.contains(SLOT_LABELS[1]) and detail.text.contains("\"confirmed\": false")
+		and detail.text.contains("\"slot\": \"slot_2\""),
+		"鼠标取消结果应写明槽位 2 与 confirmed=false。",
 	)
-	expect_false(detail.text.contains("\"continue\": true"), "鼠标取消结果不应携带继续为真的载荷。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[1]) and status.text.contains("待机"),
-		"鼠标取消后状态条应显示槽位 2 待机。",
-	)
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "鼠标取消折叠后不应残留内层强调层。")
-	# 鼠标点击槽位 3 卡片中心进入，随后点击“继续冒险”确认。
-	var slot_3_rect: Rect2 = views[2].get_global_rect()
-	expect_true(slot_3_rect.has_area(), "槽位 3 应有可点击的真实屏幕区域。")
-	await _click_at(tree, slot_3_rect.get_center())
-	await _wait_frames(tree, 3)
-	expect_eq(_active_focus(stack), &"slot_3", "左键点击槽位 3 应把外层焦点切到槽位 3。")
-	expect_true(views[2].is_embedded_active(), "左键点击当前槽位 3 应进入内层。")
-	var mouse_inner_3: MenuController = views[2].get_inner_controller()
-	expect_not_null(mouse_inner_3, "鼠标进入后槽位 3 应有内层控制器。")
-	if mouse_inner_3 == null or mouse_inner_3.presenter == null:
+	# 点击槽位 3：用鼠标选中并确认进入。
+	await _click_at(tree, views[2].get_global_rect().get_center())
+	await _wait_frames(tree, 4)
+	expect_eq(_active_focus(stack), &"slot_3", "左键点击槽位 3 应把焦点移到槽位 3。")
+	expect_true(views[2].is_embedded_active(), "槽位 3 被左键选中后应出现确认区。")
+	var inner_3: MenuController = _expect_confirmation_open(views[2], "鼠标选中槽位 3")
+	if inner_3 == null or inner_3.presenter == null:
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	_expect_panel_style(views[2], config.active_outer_style, "鼠标进入后的父槽位 3")
-	var mouse_continue_3: Control = mouse_inner_3.presenter.get_view(CONTINUE_ID) as Control
-	var mouse_back_3: Control = mouse_inner_3.presenter.get_view(BACK_ID) as Control
-	expect_not_null(mouse_continue_3, "槽位 3 鼠标流程应能定位“继续冒险”。")
-	expect_not_null(mouse_back_3, "槽位 3 鼠标流程应能定位“返回槽位”。")
-	if mouse_continue_3 == null or mouse_back_3 == null:
+	_expect_confirmation_layout(views[2], "鼠标选中槽位 3 后")
+	_expect_layered_styles(views, config, 2, inner_3, "鼠标选中槽位 3")
+	var confirm_view: Control = inner_3.presenter.get_view(CONFIRM_ID) as Control
+	expect_not_null(confirm_view, "确认区应有可点击的确认进入视图。")
+	if confirm_view == null:
 		_unmount_scene(demo)
 		tree.root.size = original_root_size
 		return
-	_expect_inner_overlay(mouse_continue_3, config, "槽位 3 鼠标进入后的内层焦点")
-	var continue_point: Vector2 = mouse_continue_3.get_global_rect().position + Vector2(24.0, 12.0)
-	await _click_at(tree, continue_point)
-	await _wait_frames(tree, 3)
-	expect_false(views[2].is_embedded_active(), "左键点击内层“继续冒险”应确认并收起内层。")
-	expect_false(is_instance_valid(mouse_inner_3), "鼠标确认后内层控制器应被释放。")
-	expect_eq(_active_focus(stack), &"slot_3", "鼠标确认后外层焦点应仍在槽位 3。")
-	expect_eq(stack.get_depth(), 1, "鼠标确认后外层仍只有根页。")
-	_expect_panel_style(views[2], config.focus_style, "鼠标确认后的槽位 3")
+	await _click_at(tree, confirm_view.get_global_rect().position + Vector2(24.0, 14.0))
+	await _wait_frames(tree, 4)
+	expect_false(views[2].is_embedded_active(), "左键点击确认进入应关闭确认区。")
+	expect_false(is_instance_valid(inner_3), "鼠标确认后旧内层实例应释放。")
+	expect_eq(_active_focus(stack), &"slot_3", "鼠标确认后仍保留外层槽位 3 焦点。")
+	expect_eq(stack.get_depth(), 1, "鼠标确认后外层仍只有存档列表。")
 	_expect_all_slots_idle(views, "鼠标确认后")
-	expect_eq(headline.text, "已选择继续冒险", "鼠标确认应真实更新结果标题为已选择继续冒险。")
+	expect_eq(headline.text, ENTERED_HEADLINE + SLOT_LABELS[2], "鼠标确认后右栏应显示已进入槽位 3。")
 	expect_true(
-		detail.text.contains(SLOT_LABELS[2]) and detail.text.contains("slot_3"),
-		"鼠标确认结果应显示槽位 3。",
+		detail.text.contains("\"confirmed\": true") and detail.text.contains("\"slot\": \"slot_3\"")
+		and detail.text.contains(SLOT_SUMMARIES[2]),
+		"鼠标确认应返回槽位 3 的真实确认载荷与空存档摘要。",
 	)
-	expect_true(
-		detail.text.contains("\"continue\": true") and detail.text.contains("MenuResult.pop"),
-		"鼠标确认结果应显示 continue=true 的 pop 载荷。",
-	)
-	expect_false(detail.text.contains(SLOT_LABELS[1]), "槽位 3 鼠标确认后结果不应残留槽位 2。")
-	expect_true(
-		status.text.contains(SLOT_LABELS[2]) and status.text.contains("待机"),
-		"鼠标确认后状态条应显示槽位 3 待机。",
-	)
-	expect_null(demo.find_child(INNER_OVERLAY_NAME, true, false), "鼠标确认折叠后不应残留内层强调层。")
+	expect_false(detail.text.contains("\"slot\": \"slot_2\""), "槽位 3 的确认结果不应残留槽位 2。")
 	_unmount_scene(demo)
 	tree.root.size = original_root_size
