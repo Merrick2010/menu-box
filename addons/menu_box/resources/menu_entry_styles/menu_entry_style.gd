@@ -14,6 +14,24 @@ extends Resource
 ## 条目视图的最小尺寸，两个分量均为零时不额外限制。
 @export var minimum_size: Vector2 = Vector2.ZERO
 
+## 是否由本样式单独决定控件的尺寸上下限。[br]
+## 为 [code]false[/code] 时，正数分量覆盖 [MenuSkin] 的全局限制，零分量继承全局。[br]
+## 为 [code]true[/code] 时直接使用 [member control_min_size] 与 [member control_max_size]，
+## 零分量表示该轴不限制，可以屏蔽全局上限。
+@export var override_control_size_limits: bool = false
+
+## 本样式希望的控件最小宽高，零分量表示不额外设置下限。
+@export var control_min_size: Vector2 = Vector2.ZERO
+
+## 本样式希望的控件最大宽高，零分量表示该轴没有上限。
+@export var control_max_size: Vector2 = Vector2.ZERO
+
+## 固定的焦点标记矩形，左上角相对控件左上角。[br]
+## 宽高都大于零时，文字或 [member focus_icon] 只在该矩形内居中显示，超出部分裁剪。[br]
+## [br]
+## 零尺寸保留原有行内标记布局。字体使用 [member marker_font] 与 [member marker_font_size]。
+@export var focus_marker_rect: Rect2 = Rect2()
+
 ## 面板内容与左边的间距。
 @export var padding_left: int = 0
 

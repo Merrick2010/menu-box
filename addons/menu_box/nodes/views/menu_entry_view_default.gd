@@ -72,6 +72,42 @@ var _rich_name_label: RichTextLabel
 ## 普通纯文本模式隐藏本控件，继续使用 [member _value_label]。
 var _rich_value_label: RichTextLabel
 
+## 摆放项是否覆盖固定焦点标记区域。
+var _placement_marker_override: bool = false
+
+## 摆放项给出的固定焦点标记矩形。[br]
+## 尺寸为零表示关闭固定区域。
+var _placement_marker_rect: Rect2 = Rect2()
+
+## MenuSkin 传入的全局最小尺寸限制。
+var _global_minimum_limit: Vector2 = Vector2.ZERO
+
+## MenuSkin 传入的全局最大尺寸限制，零分量不限制。
+var _global_maximum_limit: Vector2 = Vector2.ZERO
+
+## 当前生效的固定焦点标记矩形。[br]
+## 空矩形表示仍使用行内标记。
+var _active_marker_rect: Rect2 = Rect2()
+
+## 固定标记模式下为标题让出横向空间的占位节点。
+var _marker_spacer: Control
+
+## 固定标记当前使用的文字，与行内标记共享皮肤值。
+var _marker_text: String = ""
+
+## 固定标记当前使用的图标。[br]
+## 非 null 时优先于文字。
+var _marker_icon: Texture2D = null
+
+## 固定标记当前使用的颜色，禁用时取禁用标记色。
+var _marker_color: Color = Color.WHITE
+
+## 固定标记当前使用的字体，null 表示主题默认字体。
+var _marker_font: Font = null
+
+## 固定标记当前使用的字号，零表示内置字号。
+var _marker_font_size: int = 26
+
 
 ## 构建子节点并刷新一次运行时或编辑器外观。
 func _init() -> void:
@@ -106,6 +142,9 @@ func _init() -> void:
 	_row = HBoxContainer.new()
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.add_theme_constant_override("separation", 12)
+	_marker_spacer = Control.new()
+	_marker_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marker_spacer.visible = false
 	_arrow_label = Label.new()
 	_arrow_label.custom_minimum_size = Vector2(24.0, 0.0)
 	_arrow_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -298,7 +337,20 @@ func _apply_skin_layout() -> void:
 		name_size = _skin_style.name_font_size
 		value_size = _skin_style.value_font_size
 		marker_size = _skin_style.marker_font_size
-	custom_minimum_size = min_size
+	var fixed_rect: Rect2 = _resolve_marker_rect()
+	var fixed_enabled: bool = fixed_rect.size.x > 0.0 and fixed_rect.size.y > 0.0
+	_active_marker_rect = fixed_rect if fixed_enabled else Rect2()
+	_marker_spacer.visible = fixed_enabled
+	if fixed_enabled and _marker_spacer.get_parent() == null:
+		_row.add_child(_marker_spacer)
+		_row.move_child(_marker_spacer, 0)
+	elif not fixed_enabled and _marker_spacer.get_parent() == _row:
+		_row.remove_child(_marker_spacer)
+	_marker_spacer.custom_minimum_size = Vector2(
+		maxf(fixed_rect.end.x - float(left), 0.0) if fixed_enabled else 0.0,
+		0.0,
+	)
+	_apply_custom_size_limits(min_size)
 	_margin.add_theme_constant_override("margin_left", left)
 	_margin.add_theme_constant_override("margin_right", right)
 	_margin.add_theme_constant_override("margin_top", top)
@@ -306,9 +358,9 @@ func _apply_skin_layout() -> void:
 	_row.add_theme_constant_override("separation", separation)
 	_arrow_label.custom_minimum_size = Vector2(marker_width, 0.0)
 	_focus_icon.texture = icon_texture
-	_focus_icon.visible = icon_texture != null
+	_focus_icon.visible = not fixed_enabled and icon_texture != null
 	_focus_icon.custom_minimum_size = Vector2(maxf(icon_extent.x, 0.0), maxf(icon_extent.y, 0.0))
-	_arrow_label.visible = not _focus_icon.visible and not marker.is_empty()
+	_arrow_label.visible = not fixed_enabled and not _focus_icon.visible and not marker.is_empty()
 	_name_label.horizontal_alignment = name_align
 	_value_label.horizontal_alignment = value_align
 	_apply_label_font(_arrow_label, marker_font, marker_size)
@@ -432,3 +484,120 @@ func _refresh_visuals() -> void:
 		_rich_name_label.add_theme_color_override("default_color", name_color)
 	if _rich_value_label != null:
 		_rich_value_label.add_theme_color_override("default_color", value_color)
+	_marker_text = marker
+	_marker_icon = _skin_style.focus_icon if _skin_style != null else null
+	_marker_font = _skin_style.marker_font if _skin_style != null else null
+	_marker_font_size = 26
+	if _skin_style != null and _skin_style.marker_font_size > 0:
+		_marker_font_size = _skin_style.marker_font_size
+	_marker_color = marker_color
+	queue_redraw()
+
+
+## 接收展示器的皮肤全局尺寸限制，局部样式可逐轴覆盖。[br]
+## [param p_minimum] 与 [param p_maximum] 的零分量分别表示不设下限、没有上限。
+func apply_control_size_limits(p_minimum: Vector2, p_maximum: Vector2) -> void:
+	_global_minimum_limit = Vector2(maxf(p_minimum.x, 0.0), maxf(p_minimum.y, 0.0))
+	_global_maximum_limit = Vector2(maxf(p_maximum.x, 0.0), maxf(p_maximum.y, 0.0))
+	_apply_skin_layout()
+	if _view_state != null:
+		_render_entry_view(_view_state)
+
+
+## 返回解析了局部样式与皮肤全局值后的控件最小宽高，零分量不设下限。
+func get_control_size_minimum() -> Vector2:
+	var local: Vector2 = _skin_style.control_min_size if _skin_style != null else Vector2.ZERO
+	var standalone: bool = _skin_style != null and _skin_style.override_control_size_limits
+	return Vector2(
+		maxf(local.x if standalone else (local.x if local.x > 0.0 else _global_minimum_limit.x), 0.0),
+		maxf(local.y if standalone else (local.y if local.y > 0.0 else _global_minimum_limit.y), 0.0),
+	)
+
+
+## 返回解析了局部样式与皮肤全局值后的控件最大宽高，零分量无上限。
+func get_control_size_maximum() -> Vector2:
+	var local: Vector2 = _skin_style.control_max_size if _skin_style != null else Vector2.ZERO
+	var standalone: bool = _skin_style != null and _skin_style.override_control_size_limits
+	return Vector2(
+		maxf(local.x if standalone else (local.x if local.x > 0.0 else _global_maximum_limit.x), 0.0),
+		maxf(local.y if standalone else (local.y if local.y > 0.0 else _global_maximum_limit.y), 0.0),
+	)
+
+
+## 由摆放项传入固定标记覆盖。[br]
+## [param p_rect] 宽高非正时等同关闭固定区域。
+func apply_focus_marker_override(p_enabled: bool, p_rect: Rect2) -> void:
+	if _placement_marker_override == p_enabled and _placement_marker_rect == p_rect:
+		return
+	_placement_marker_override = p_enabled
+	_placement_marker_rect = p_rect
+	_apply_skin_layout()
+
+
+## 清除摆放项的固定标记覆盖，恢复当前皮肤或内置行内标记。
+func clear_focus_marker_override() -> void:
+	if not _placement_marker_override:
+		return
+	_placement_marker_override = false
+	_placement_marker_rect = Rect2()
+	_apply_skin_layout()
+
+
+## 返回摆放项或皮肤选定的固定标记矩形。[br]
+## 没有启用时为空矩形。
+func _resolve_marker_rect() -> Rect2:
+	if _placement_marker_override:
+		if _placement_marker_rect.size.x > 0.0 and _placement_marker_rect.size.y > 0.0:
+			return _placement_marker_rect
+		return Rect2()
+	if _skin_style != null:
+		return _skin_style.focus_marker_rect
+	return Rect2()
+
+
+## 把基础最小尺寸夹取到最终上下限。[br]
+## 上限优先于下限，零上限不限制。
+func _apply_custom_size_limits(p_base_minimum: Vector2) -> void:
+	var floor_size: Vector2 = p_base_minimum
+	var minimum_limit: Vector2 = get_control_size_minimum()
+	var maximum_limit: Vector2 = get_control_size_maximum()
+	floor_size.x = maxf(floor_size.x, minimum_limit.x)
+	floor_size.y = maxf(floor_size.y, minimum_limit.y)
+	if maximum_limit.x > 0.0:
+		floor_size.x = minf(floor_size.x, maximum_limit.x)
+	if maximum_limit.y > 0.0:
+		floor_size.y = minf(floor_size.y, maximum_limit.y)
+	custom_minimum_size = Vector2(maxf(floor_size.x, 0.0), maxf(floor_size.y, 0.0))
+
+
+## 在固定矩形内居中绘制聚焦标记。[br]
+## 图标等比缩放后居中，不越过边界。[br]
+## 文字超过高度时逐级缩小字号，宽度超过时裁剪。[br]
+## 仅在聚焦且启用固定矩形时绘制，焦点或尺寸变化会触发重绘。
+func _draw() -> void:
+	if not _is_focused or _active_marker_rect.size.x <= 0.0 or _active_marker_rect.size.y <= 0.0:
+		return
+	var rect: Rect2 = _active_marker_rect
+	if _marker_icon != null:
+		var texture_size: Vector2 = _marker_icon.get_size()
+		if texture_size.x > 0.0 and texture_size.y > 0.0:
+			var factor: float = minf(rect.size.x / texture_size.x, rect.size.y / texture_size.y)
+			var fitted: Vector2 = texture_size * factor
+			var draw_rect: Rect2 = Rect2(rect.position + (rect.size - fitted) * 0.5, fitted)
+			draw_texture_rect(_marker_icon, draw_rect, false, Color.WHITE)
+		return
+	if _marker_text.is_empty():
+		return
+	var font: Font = _marker_font if _marker_font != null else get_theme_default_font()
+	var font_size: int = _marker_font_size
+	while font_size > 1 and font.get_height(font_size) > rect.size.y:
+		font_size -= 1
+	var text_height: float = font.get_height(font_size)
+	var baseline: Vector2 = Vector2(
+		rect.position.x,
+		rect.position.y + (rect.size.y - text_height) * 0.5 + font.get_ascent(font_size),
+	)
+	draw_string(
+		font, baseline, _marker_text, HORIZONTAL_ALIGNMENT_CENTER,
+		rect.size.x, font_size, _marker_color,
+	)

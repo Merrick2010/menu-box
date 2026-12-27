@@ -22,6 +22,7 @@ enum Mode {
 	SPATIAL, ## 按方向夹角自由寻找最近控件，适合任意位置摆放。
 	PAGED, ## 到达页边界才整页切换，页内逐项移动。
 	SCROLLING, ## 焦点到中间位置后逐行或逐列滚动，首尾贴边。
+	COORDINATE, ## 按实际显示矩形中心的方向锥选择最近控件，适合任意坐标摆放。
 }
 
 
@@ -73,6 +74,8 @@ func create_policy() -> NavigationPolicy:
 		return _create_grid_policy()
 	if mode == Mode.SPATIAL:
 		return _create_spatial_policy()
+	if mode == Mode.COORDINATE:
+		return _create_coordinate_policy()
 	if mode == Mode.PAGED:
 		return _create_paged_policy()
 	if mode == Mode.SCROLLING:
@@ -112,6 +115,14 @@ func _create_grid_policy() -> GridNavigationPolicy:
 ## 返回新的 [SpatialNavigationPolicy]，不修改本资源。
 func _create_spatial_policy() -> SpatialNavigationPolicy:
 	var policy: SpatialNavigationPolicy = SpatialNavigationPolicy.new()
+	policy.can_focus_disabled = can_focus_disabled
+	return policy
+
+
+## 创建按实际显示坐标寻找邻居的策略，同时应用禁用聚焦选项。[br]
+## 返回新的 [CoordinateNavigationPolicy]，不修改本资源。
+func _create_coordinate_policy() -> CoordinateNavigationPolicy:
+	var policy: CoordinateNavigationPolicy = CoordinateNavigationPolicy.new()
 	policy.can_focus_disabled = can_focus_disabled
 	return policy
 

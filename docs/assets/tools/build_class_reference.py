@@ -26,12 +26,13 @@ OUTPUT = DOCS / "classes"
 GROUPS = [
     ("components", "节点组件", [
         "MenuController", "MenuPage", "MenuEntry", "MenuInputRouter",
-        "MenuSceneHost", "MenuPresenter", "MenuEntryView", "MenuEntryViewDefault",
-        "MenuEntryViewNative", "MenuEntryViewEmbedded",
+        "MenuSceneHost", "MenuPresenter", "MenuPlacementLayout", "MenuEntryView",
+        "MenuEntryViewDefault", "MenuEntryViewControl", "MenuEntryViewNative",
+        "MenuEntryViewEmbedded",
     ]),
     ("data", "数据与流程", [
         "MenuContext", "MenuState", "MenuEntryState", "MenuEntryViewState",
-        "MenuIntent", "MenuResult", "MenuSession", "MenuStack",
+        "MenuIntent", "MenuResult", "MenuSession", "MenuStack", "MenuPlacementItem",
     ]),
     ("appearance", "外观与声音资源", [
         "MenuEntryStyle", "MenuSkin", "MenuSound", "MenuSceneRegistration",
@@ -40,7 +41,8 @@ GROUPS = [
     ("navigation", "导航策略与预设", [
         "NavigationPolicy", "GridNavigationPolicy", "LayoutNavigationPolicy",
         "LinearNavigationPolicy", "SpatialNavigationPolicy", "WindowNavigationPolicy",
-        "PagedNavigationPolicy", "ScrollingNavigationPolicy", "MenuNavigationPreset",
+        "PagedNavigationPolicy", "ScrollingNavigationPolicy", "CoordinateNavigationPolicy",
+        "MenuNavigationPreset",
     ]),
 ]
 
@@ -612,7 +614,7 @@ def render_overview(ordered: list[ClassInfo], classes: dict[str, ClassInfo]) -> 
     parts.append('''<header class="page-header">
 <p class="eyebrow">参考 · Godot 风格类参考</p>
 <h1>类参考总览</h1>
-<p class="lead">这 32 个公开类按职责分组。刚开始用，优先读「节点组件」里的入口类；只想知道某个参数或返回值，搜索类名或成员名即可。每个类都有继承关系、用途、属性、方法、信号和枚举，说明与源码里的 <code>##</code> 注释保持一致。</p>
+<p class="lead">这 36 个公开类按职责分组。刚开始用，优先读「节点组件」里的入口类；只想知道某个参数或返回值，搜索类名或成员名即可。每个类都有继承关系、用途、属性、方法、信号和枚举，说明与源码里的 <code>##</code> 注释保持一致。</p>
 </header>
 <aside class="callout"><p><strong>怎么读：</strong>属性是可在检查器、资源或运行时设置的字段；方法是要调用的函数；信号是发生事件时发出的通知；枚举是可选的命名常量。标签「导出」表示 Godot 检查器会显示该属性。带下划线的内部实现不在公开参考中，基类留给子类覆写的 <code>_render_entry_view()</code> 是例外。</p></aside>
 <h2 id="guide">先看哪几个类</h2>
@@ -680,8 +682,8 @@ def patch_manual_navigation() -> None:
 def main() -> int:
     global classes_list
     classes_list = load_classes()
-    if len(classes_list) != 32:
-        raise ValueError(f"类参考应覆盖 32 个公开类，实际为 {len(classes_list)}")
+    if len(classes_list) != 36:
+        raise ValueError(f"类参考应覆盖 36 个公开类，实际为 {len(classes_list)}")
     classes = {item.name: item for item in classes_list}
     OUTPUT.mkdir(parents=True, exist_ok=True)
     # 清理已经不再属于公开类的旧生成页，避免死链。

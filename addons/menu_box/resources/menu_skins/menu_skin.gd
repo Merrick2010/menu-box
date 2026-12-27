@@ -22,6 +22,14 @@ extends Resource
 ## 同一标识同时命中本字典和 [member kind_styles] 时本字典优先。
 @export var id_styles: Dictionary[StringName, MenuEntryStyle] = {}
 
+## 整个皮肤默认使用的控件最小宽高，零分量表示不额外设置下限。[br]
+## 条目的样式或 [MenuPlacementItem] 可以按轴覆盖它。[br]
+## 设为零可取消该轴限制。
+@export var control_min_size: Vector2 = Vector2.ZERO
+
+## 整个皮肤默认使用的控件最大宽高，零分量表示该轴没有上限。
+@export var control_max_size: Vector2 = Vector2.ZERO
+
 
 ## 返回 [param p_entry] 最终应使用的样式。[br]
 ## 查找顺序是 [member id_styles]、[member kind_styles]、[member default_style]。

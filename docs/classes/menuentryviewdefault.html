@@ -79,8 +79,10 @@
 <li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
 <li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
 <li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuplacementlayout.html"><span>MenuPlacementLayout</span></a></li>
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html" aria-current="page"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewcontrol.html"><span>MenuEntryViewControl</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
 <li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
@@ -91,6 +93,7 @@
 <li><a href="menuresult.html"><span>MenuResult</span></a></li>
 <li><a href="menusession.html"><span>MenuSession</span></a></li>
 <li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuplacementitem.html"><span>MenuPlacementItem</span></a></li>
 <li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
@@ -104,6 +107,7 @@
 <li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
 <li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
 <li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="coordinatenavigationpolicy.html"><span>CoordinateNavigationPolicy</span></a></li>
 <li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
 </ul></details></li></ul></div></nav>
 <div class="main-column">
@@ -150,9 +154,14 @@
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">
-<h2 id="methods">方法 <span class="class-count">1 项</span></h2>
+<h2 id="methods">方法 <span class="class-count">6 项</span></h2>
 <nav class="member-index" aria-label="本页方法快速跳转">
 <a href="#method-apply_skin_style"><code>apply_skin_style</code></a>
+<a href="#method-apply_control_size_limits"><code>apply_control_size_limits</code></a>
+<a href="#method-get_control_size_minimum"><code>get_control_size_minimum</code></a>
+<a href="#method-get_control_size_maximum"><code>get_control_size_maximum</code></a>
+<a href="#method-apply_focus_marker_override"><code>apply_focus_marker_override</code></a>
+<a href="#method-clear_focus_marker_override"><code>clear_focus_marker_override</code></a>
 </nav>
 <section class="class-member" aria-labelledby="method-apply_skin_style">
   <h3 id="method-apply_skin_style"><code>apply_skin_style</code><span class="api-kind">方法 apply_skin_style</span></h3>
@@ -161,10 +170,42 @@
 <p>保存展示器给定的样式，重新布置三个文本标签，再按当前快照重绘。<br>
 <code>p_style</code> 为 null 时恢复内置外观。</p>
 </section>
+<section class="class-member" aria-labelledby="method-apply_control_size_limits">
+  <h3 id="method-apply_control_size_limits"><code>apply_control_size_limits</code><span class="api-kind">方法 apply_control_size_limits</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func apply_control_size_limits(p_minimum: Vector2, p_maximum: Vector2) -&gt; void:</code></pre></figure>
+<p>接收展示器的皮肤全局尺寸限制，局部样式可逐轴覆盖。<br>
+<code>p_minimum</code> 与 <code>p_maximum</code> 的零分量分别表示不设下限、没有上限。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_control_size_minimum">
+  <h3 id="method-get_control_size_minimum"><code>get_control_size_minimum</code><span class="api-kind">方法 get_control_size_minimum</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_control_size_minimum() -&gt; Vector2:</code></pre></figure>
+<p>返回解析了局部样式与皮肤全局值后的控件最小宽高，零分量不设下限。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_control_size_maximum">
+  <h3 id="method-get_control_size_maximum"><code>get_control_size_maximum</code><span class="api-kind">方法 get_control_size_maximum</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_control_size_maximum() -&gt; Vector2:</code></pre></figure>
+<p>返回解析了局部样式与皮肤全局值后的控件最大宽高，零分量无上限。</p>
+</section>
+<section class="class-member" aria-labelledby="method-apply_focus_marker_override">
+  <h3 id="method-apply_focus_marker_override"><code>apply_focus_marker_override</code><span class="api-kind">方法 apply_focus_marker_override</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func apply_focus_marker_override(p_enabled: bool, p_rect: Rect2) -&gt; void:</code></pre></figure>
+<p>由摆放项传入固定标记覆盖。<br>
+<code>p_rect</code> 宽高非正时等同关闭固定区域。</p>
+</section>
+<section class="class-member" aria-labelledby="method-clear_focus_marker_override">
+  <h3 id="method-clear_focus_marker_override"><code>clear_focus_marker_override</code><span class="api-kind">方法 clear_focus_marker_override</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func clear_focus_marker_override() -&gt; void:</code></pre></figure>
+<p>清除摆放项的固定标记覆盖，恢复当前皮肤或内置行内标记。</p>
+</section>
 </section>
 <nav class="pager" aria-label="类翻页">
 <a class="prev" href="menuentryview.html"><span class="dir-label">上一个类</span><span class="title">MenuEntryView</span></a>
-<a class="next" href="menuentryviewnative.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryViewNative</span></a>
+<a class="next" href="menuentryviewcontrol.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryViewControl</span></a>
 </nav>
 </article>
     </main>

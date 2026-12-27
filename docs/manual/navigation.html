@@ -78,12 +78,12 @@
 <article>
   <header class="page-header">
     <p class="eyebrow">导航</p>
-    <h1>方向导航：五种选择</h1>
+    <h1>方向导航：六种选择</h1>
     <p class="lead">上下左右按下去以后，焦点该落到哪一项？这是页面上的导航策略决定的。建议先用 <code>navigation_preset</code> 选一个中文预设；也可以直接把 <code>navigation_policy</code> 赋成策略资源，或继承基类自己写。两者都没指定时自动使用 <b>LayoutNavigationPolicy</b>，对用容器排出来的菜单它已经够用。</p>
   </header>
 
   <aside class="note" role="note">
-    <p><strong>不想先学五种策略？</strong>日常菜单推荐先在 <code>MenuPage.navigation_preset</code> 里选择一个中文命名的 <code>MenuNavigationPreset</code> 预设，例如“自动布局”“纵向列表”“二维分页”。预设会自动创建对应策略，只有需要微调高级参数时才直接写下面的策略类。详见<a href="window-navigation.html#preset">先选预设：不用先记住策略类</a>。</p>
+    <p><strong>不想先学六种策略？</strong>日常菜单推荐先在 <code>MenuPage.navigation_preset</code> 里选择一个中文命名的 <code>MenuNavigationPreset</code> 预设，例如“自动布局”“纵向列表”“二维分页”。预设会自动创建对应策略，只有需要微调高级参数时才直接写下面的策略类。详见<a href="window-navigation.html#preset">先选预设：不用先记住策略类</a>。</p>
   </aside>
   <h2 id="attach">策略放在哪，怎么换</h2>
   <p>策略是 <code>NavigationPolicy</code> 类型的资源，放在 <code>MenuPage.navigation_policy</code> 上。留空就使用 Layout。可以在检查器里给页面新建一个资源，也可以在代码里赋：</p>
@@ -110,6 +110,7 @@ controller.get_page(&amp;"root").navigation_policy = policy</code></pre>
         <tr><td><code>LinearNavigationPolicy</code></td><td>页面里的条目顺序</td><td>单列或单行列表，希望严格按顺序走</td></tr>
         <tr><td><code>GridNavigationPolicy</code></td><td>逻辑坐标 <code>position</code>（或已显示时的实际矩形）</td><td>有明确行列坐标的菜单</td></tr>
         <tr><td><code>SpatialNavigationPolicy</code></td><td>逻辑坐标，按方向锥和横向偏差打分</td><td>不规则排布的按钮、环形或斜向布局</td></tr>
+        <tr><td><code>CoordinateNavigationPolicy</code></td><td>实际显示矩形 <code>view_rect</code> 的几何中心，候选可以不在同一行或列</td><td>自由摆放的控件、坐标任意且与条目声明顺序不同的菜单</td></tr>
         <tr><td>自定义 <code>NavigationPolicy</code></td><td>你的 <code>find_candidate()</code></td><td>以上都不合意的规则</td></tr>
       </tbody>
     </table>
@@ -244,6 +245,23 @@ page.navigation_policy = spatial</code></pre>
   </figure>
 
   <p>坐标的 y 轴向下增大（和 Godot 界面一致）：<code>UP = Vector2(0, -1)</code>、<code>DOWN = Vector2(0, 1)</code>。上面这个十字布局在中心按左会去 West、按上会去 North。如果焦点在 North <code>(0, -3)</code> 按右：East 的前进距离（x 差）是 4、横向偏差（y 差）是 3，进锥（3 ≤ 4），评分 4 + 3×2 = 10；Center 的 x 差是 0，没有正向位移，不参与。跑一遍就能直观看出。</p>
+
+  <h2 id="coordinate">按实际坐标导航：CoordinateNavigationPolicy</h2>
+  <p><code>CoordinateNavigationPolicy</code> 不读逻辑 <code>position</code>，也不要求候选与当前项同行同列。它读取会话中由展示器采集的 <code>MenuEntryState.view_rect</code>，按矩形中心的前向距离与横向偏差打分；方向锥由 <code>cone_slope</code>（默认 <code>1.0</code>）限制，评分公式与 <code>cross_penalty</code>（默认 <code>2.0</code>）同 <code>SpatialNavigationPolicy</code>。因此控件换了大小、间距或容器布局后，下一次方向键就会按新的真实几何移动，无需把逻辑坐标改成像素值。</p>
+  <p><code>MenuNavigationPreset.Mode.COORDINATE</code> 创建它；也可以直接赋给页面的 <code>navigation_policy</code>，或在已有会话里替换 <code>session.policy</code>。策略只选下一个焦点，不移动控件、不修改值、不自动绕回。方向键不会把卡片上的原生控件当作菜单条目；纯鼠标编辑文字可继续由控件自己的 MouseFilter 接收，须配合 <code>MenuEntryViewControl.content_uses_mouse_filter</code> 等适配选项。</p>
+  <figure class="code-block">
+    <figcaption>按控件的实际矩形选择自由摆放的邻居</figcaption>
+<pre><code>var policy := CoordinateNavigationPolicy.new()
+policy.cone_slope = 1.0
+policy.cross_penalty = 2.0
+page.navigation_policy = policy
+
+# 布局容器已排序、控件真实显示后；session 可取当前活动会话
+presenter.refresh()
+# 下一次 direction_move 会读取各 entry.view_rect，而不是逻辑 position</code></pre>
+  </figure>
+  <p><strong>摆放与适配。</strong><code>MenuPlacementLayout</code> 是可以直接使用的自由摆放容器：每项由 <code>MenuPlacementItem</code> 声明 <code>entry_id</code>、像素坐标 <code>position</code> 或稀疏网格 <code>grid_position</code>，并可单独覆盖首选尺寸、最小/最大尺寸和固定焦点标记矩形。像素模式下没有尺寸覆盖的轴取控件自然尺寸；网格模式使用 <code>cell_size</code> 和 <code>cell_gap</code>，允许负坐标并整体平移。装饰节点不登记就不会被摆放。<code>MenuEntryViewControl</code> 可以把普通 <code>Button</code>、<code>Label</code>、<code>TextureRect</code> 等控件包装成菜单视图，由菜单运行时绘制焦点并转发一次确认；原来的控件不需要菜单脚本。<code>Input/MouseInputEnabled</code> 关闭时包装层会恢复控件原本的鼠标过滤，确认只走菜单输入。</p>
+  <p>可直接运行 <code>res://scenes/examples/menu_free_placement_demo/menu_free_placement_demo.tscn</code>：八张普通 Button 故意以与声明不同的顺序排成三列，方向键按真实坐标选路，<code>L</code> 切换错位像素坐标和稀疏整数网格，<code>M</code> 开关鼠标。原生宽屏与工程基准视口会采用不同密度，切换只重排而不重建控件、不丢焦点或会话值。新增 API 的逐项签名见 <a href="../classes/coordinatenavigationpolicy.html">CoordinateNavigationPolicy</a>、<a href="../classes/menuplacementlayout.html">MenuPlacementLayout</a>、<a href="../classes/menuplacementitem.html">MenuPlacementItem</a> 和 <a href="../classes/menuentryviewcontrol.html">MenuEntryViewControl</a>。</p>
 
   <h2 id="custom">自己写一个导航策略</h2>
   <p>继承 <code>NavigationPolicy</code>（一个 <code>Resource</code>），重写 <code>find_candidate(p_state: MenuState, p_from_entry: MenuEntryState, p_direction: Vector2i) -&gt; MenuEntryState</code>，返回下一个要聚焦的条目或 <code>null</code>。基类已经提供了三件省事的工具：<code>is_valid_direction()</code> 校验方向、<code>can_focus_entry(state, entry)</code> 判断条目是否可选、<code>is_valid_move(state, from_entry, direction)</code> 把前两项一起检查。基类的 <code>can_focus_disabled</code> 就是靠 <code>can_focus_entry()</code> 生效的，记得用它，别自己另写一套判断。</p>

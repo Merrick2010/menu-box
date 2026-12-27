@@ -864,6 +864,10 @@ func _apply_view_skin(p_view: Control, p_entry: MenuEntryState) -> void:
 	if skin != null:
 		style = skin.get_style_for(p_entry)
 	p_view.call("apply_skin_style", style)
+	if p_view.has_method("apply_control_size_limits"):
+		var global_minimum: Vector2 = skin.control_min_size if skin != null else Vector2.ZERO
+		var global_maximum: Vector2 = skin.control_max_size if skin != null else Vector2.ZERO
+		p_view.call("apply_control_size_limits", global_minimum, global_maximum)
 
 
 ## 若 [param p_view] 实现了 apply_state 方法，就把 [param p_entry] 传给它。[br]

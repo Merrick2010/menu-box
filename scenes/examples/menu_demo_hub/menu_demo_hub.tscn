@@ -98,7 +98,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 19
-text = "八个可独立 F6 运行的演示，均采用统一深色界面；从输入开关、导航翻页一路看到皮肤、场景栈、完整业务、内嵌子场景与存档槽位。"
+text = "九个可独立 F6 运行的演示，均采用统一深色界面；从输入开关、导航翻页一路看到皮肤、场景栈、完整业务、内嵌子场景、存档槽位与自由摆放。"
 autowrap_mode = 3
 
 [node name="HubHeroSpacer" type="Control" parent="HubMargin/HubRow/HubHero"]
@@ -126,7 +126,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.933333, 0.984314, 1)
 theme_override_constants/line_spacing = 5
 theme_override_font_sizes/font_size = 17
-text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–8：直接打开对应演示\n08 存档槽位：摘要常显，Enter／左键选中槽位后确认；取消或 Esc 留在列表\n各演示内按 Esc 或点「返回总入口」回到这里"
+text = "鼠标：点击右侧入口按钮\n键盘：方向键或 Tab 移动焦点，Enter / 空格打开\n数字键 1–9：直接打开对应演示\n08 存档槽位：摘要常显，Enter／左键选中槽位后确认；取消或 Esc 留在列表\n09 自由摆放：普通控件按坐标或网格布局，L 切换布局、M 开关鼠标\n各演示内按 Esc 或点「返回总入口」回到这里"
 autowrap_mode = 3
 
 [node name="HubEntries" type="GridContainer" parent="HubMargin/HubRow"]
@@ -147,7 +147,7 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 focus_mode = 2
 focus_neighbor_bottom = NodePath("../../EntryCard3/EntryButton3")
-focus_neighbor_top = NodePath("../../EntryCard7/EntryButton7")
+focus_neighbor_top = NodePath("../../EntryCard9/EntryButton9")
 focus_neighbor_right = NodePath("../../EntryCard2/EntryButton2")
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
@@ -279,7 +279,6 @@ focus_mode = 2
 focus_neighbor_left = NodePath("../../EntryCard5/EntryButton5")
 focus_neighbor_bottom = NodePath("../../EntryCard8/EntryButton8")
 focus_neighbor_top = NodePath("../../EntryCard4/EntryButton4")
-focus_neighbor_right = NodePath("../../EntryCard8/EntryButton8")
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "06  综合完整业务"
@@ -303,7 +302,7 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 focus_mode = 2
-focus_neighbor_bottom = NodePath("../../EntryCard1/EntryButton1")
+focus_neighbor_bottom = NodePath("../../EntryCard9/EntryButton9")
 focus_neighbor_top = NodePath("../../EntryCard5/EntryButton5")
 focus_neighbor_right = NodePath("../../EntryCard8/EntryButton8")
 mouse_default_cursor_shape = 2
@@ -344,4 +343,29 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
 theme_override_font_sizes/font_size = 15
 text = "存档槽位 · 摘要直接展示，选中后再确认：三个通用槽位共用确认场景，真实展示确认进入、取消与 Esc；父槽位弱高亮且保持可见"
+autowrap_mode = 3
+
+[node name="EntryCard9" type="VBoxContainer" parent="HubMargin/HubRow/HubEntries"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EntryButton9" type="Button" parent="HubMargin/HubRow/HubEntries/EntryCard9"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_top = NodePath("../../EntryCard7/EntryButton7")
+focus_neighbor_bottom = NodePath("../../EntryCard1/EntryButton1")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "09  自由摆放与几何导航"
+alignment = 0
+tooltip_text = "覆盖自由摆放：八张普通 Button 不经自定义菜单脚本，由适配器接入真实控制器；按实际控件矩形导航，支持错位像素与稀疏网格布局、鼠标开关和值写回"
+
+[node name="EntryCaption9" type="Label" parent="HubMargin/HubRow/HubEntries/EntryCard9"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.615686, 0.690196, 0.811765, 1)
+theme_override_font_sizes/font_size = 15
+text = "自由摆放：八张原生 Button 按实际矩形选路，支持错位坐标、稀疏整数网格与鼠标开关；L 换布局、M 切换鼠标，确认后写回真实控件"
 autowrap_mode = 3

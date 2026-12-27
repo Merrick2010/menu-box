@@ -193,9 +193,9 @@ audio.embedded_config = embedded
 
 完整手册是 [docs/index.html](docs/index.html)：一份离线多页网站，直接双击首页就能在浏览器里读，不需要构建或联网。手册含 18 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障、API 速查和逐类参考；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
 
-需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 32 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
+需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 36 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
 
-不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；八个独立演示也可以单独打开，编辑器里可直接打开它们的 `.tscn` 在场景树和检查器里改页面、条目与样式，界面全部由静态节点声明，脚本只负责绑定与更新：
+不想从零搭时，先运行总入口 `res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn`，它会在各演示之间带路；九个独立演示也可以单独打开，编辑器里可直接打开它们的 `.tscn` 在场景树和检查器里改页面、条目与样式，界面全部由静态节点声明，脚本只负责绑定与更新：
 
 | 演示 | 看什么 |
 | --- | --- |
@@ -207,6 +207,7 @@ audio.embedded_config = embedded
 | `res://scenes/examples/menu_complete_demo/menu_complete_demo.tscn` | 综合的业务菜单 |
 | `res://scenes/examples/menu_embedded_demo/menu_embedded_demo.tscn` | 内嵌子场景菜单：PackedScene 与已有节点树两种来源、多层确认/取消、外层保持可见 |
 | `res://scenes/examples/menu_save_slots_demo/menu_save_slots_demo.tscn` | 存档槽位：三个槽位直接展示完整摘要；选中当前槽位才展开确认／取消，确认后在右侧显示已进入的槽位，取消或 Esc 留在列表，分层高亮且父槽位保持可见 |
+| `res://scenes/examples/menu_free_placement_demo/menu_free_placement_demo.tscn` | 自由摆放与真实几何导航：八张普通原生 `Button` 由 `MenuPlacementLayout` 按独立像素坐标或稀疏整数网格摆放，方向键读取实际矩形；支持 L 切换布局、M 切换鼠标、确认回写真实按钮，并在基准窗口自动切换紧凑双列坐标 |
 
 旧的三组示例仍在：`scenes/examples/menu_box_test/menu_box_test.tscn` 演示普通菜单、多种条目和页面切换；`scenes/examples/menu_scene_stack_test/menu_scene_stack_test.tscn` 演示独立场景叠加、层级冻结、递归、返回值与复用；`scenes/examples/menu_persistent_demo/menu_persistent_demo.tscn` 演示角色选择与固定装备栏、菱形焦点图标、工厂创建的强化临时层以及返回结果。在 Godot 中打开场景后按 F6 运行。原生控件、富文本和提示音由 `tests/cases/test_menu_entry_view_native.gd`、`tests/cases/test_menu_entry_view_rich_text.gd` 和 `tests/cases/test_menu_sound_styles.gd` 等自动化用例验证。
 

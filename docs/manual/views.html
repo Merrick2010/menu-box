@@ -306,6 +306,18 @@ func set_focused(focused: bool) -&gt; void:
 </section>
 
 <section >
+  <h2 id="control-adapter">普通控件适配：MenuEntryViewControl</h2>
+  <p><code>MenuEntryViewControl</code> 是一个可以直接使用的 <code>MenuEntryView</code> 子类。它把场景里已有的普通 <code>Control</code>（例如原生 <code>Button</code>、<code>LineEdit</code> 或 <code>CheckBox</code>）作为 <code>content_path</code> 指向的子节点，由适配器绘制菜单背景和焦点标记，并把菜单状态、可用性与皮肤同步给原始控件。原始控件不必实现任何菜单协议；如果页面上声明了 <code>MenuEntryViewControl</code> 的预放节点，<code>entry_id</code> 要与对应条目相同。</p>
+  <ul class="plain">
+    <li><code>button_confirm_enabled</code> 为 true 时，原始 <code>BaseButton</code> 的 <code>pressed</code> 也会转成一次菜单确认；菜单确认不会重复触发两次。</li>
+    <li><code>content_uses_mouse_filter</code> 可让文本编辑等控件继续自己接收指针；普通选择卡片的鼠标仍须由 <code>MenuInputRouter.mouse_input_enabled</code> 打开。</li>
+    <li><code>apply_skin_style()</code> 接收皮肤，<code>apply_control_size_limits()</code> 接收全局最小/最大尺寸。原有的 <code>MenuEntryStyle.control_min_size</code>、<code>control_max_size</code> 与 <code>override_control_size_limits</code> 可按条目覆盖全局值；<code>focus_marker_rect</code> 可把标记固定在控件内，文本或图标自动居中。</li>
+    <li>重新绑定内容时适配器会解绑旧信号并恢复旧控件的鼠标过滤，不留下失效连接。</li>
+  </ul>
+  <p><code>MenuPlacementLayout</code> 负责把这些控件摆在自由像素位置或稀疏整数网格上：<code>configure_item()</code>/<code>configure_grid_item()</code> 创建或更新具名摆放项，<code>refresh_placement()</code> 应用当前外观并立即布置，<code>get_control_rect()</code> 读取实际本地矩形，<code>get_placement_bounds()</code> 返回整体包围尺寸。它不改会话焦点或值；配合 <code>CoordinateNavigationPolicy</code> 即可按真实矩形导航，最小尺寸变化时重新排序。完整示例见 <a href="examples.html#hub">示例总入口</a> 的第 9 项和<a href="navigation.html#coordinate">按实际坐标导航</a>。</p>
+</section>
+
+<section >
   <h2 id="embedded">内嵌子场景菜单：让一条选项直接显示自己的界面</h2>
   <p>前面的视图都是把“一条选项”画成卡片或控件。如果你已经有一个可交互的 <code>Control</code> 场景——比如带滑块和按钮的音量面板、角色小卡片、设置表单，甚至另一套带 <code>MenuController</code> 的完整小菜单——可以把整个场景当成某条选项的内容嵌进来。外层条目仍然只是外层菜单的一条选项，里面却直接显示并运行这块真实界面。插件为此内置了视图 <code>MenuEntryViewEmbedded</code>，只要配置了有效的内嵌场景或来源，展示器就会自动选用这个视图，一般不用自己写视图脚本。这里的“自动选用”只是挑视图；默认进入方式仍是先高亮外层槽位，按确认或用鼠标点击后才进入内嵌内容。</p>
   <div class="table-wrap">

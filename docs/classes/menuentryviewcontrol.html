@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuEntryViewControl · MenuBox 使用手册</title>
+<meta name="description" content="MenuEntryViewControl 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuentryviewcontrol">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuplacementlayout.html"><span>MenuPlacementLayout</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewcontrol.html" aria-current="page"><span>MenuEntryViewControl</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuplacementitem.html"><span>MenuPlacementItem</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="coordinatenavigationpolicy.html"><span>CoordinateNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuEntryViewControl</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuEntryViewControl <span class="api-kind">Control</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuentryviewcontrol.html">MenuEntryViewControl</a> → <code>Control</code> → <code>CanvasItem</code> → <code>Node</code> → <code>Object</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/views/menu_entry_view_control.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>普通 <code>Control</code> 的菜单适配视图。</p>
+<p>把一个 <code>Button</code>、<code>Label</code>、<code>TextureRect</code> 或任意控件设为 <a href="menuentryviewcontrol.html#property-content_path"><code>content_path</code></a>，<br>
+由适配器绘制菜单面板和焦点标记，并把悬停、左键、禁用与焦点外观交给菜单运行时。<br>
+原始控件不需要菜单脚本。<br>
+复杂交互控件仍可使用自定义 <a href="menuentryview.html">MenuEntryView</a> 接管。</p>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">7 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-entry_id"><code>entry_id</code></a>
+<a href="#property-content_path"><code>content_path</code></a>
+<a href="#property-forward_native_pressed"><code>forward_native_pressed</code></a>
+<a href="#property-show_focus_marker"><code>show_focus_marker</code></a>
+<a href="#property-content_padding"><code>content_padding</code></a>
+<a href="#property-marker_gap"><code>marker_gap</code></a>
+<a href="#property-default_minimum_size"><code>default_minimum_size</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-entry_id">
+  <h3 id="property-entry_id"><code>entry_id</code><span class="api-kind">属性 entry_id · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var entry_id: StringName = &amp;&quot;&quot;:</code></pre></figure>
+<p>菜单条目与预放视图标识。<br>
+作为预放子节点时必须与页面条目的 id 相同。</p>
+</section>
+<section class="class-member" aria-labelledby="property-content_path">
+  <h3 id="property-content_path"><code>content_path</code><span class="api-kind">属性 content_path · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var content_path: NodePath = ^&quot;&quot;</code></pre></figure>
+<p>原始控件相对本节点的路径。<br>
+留空时取第一个非内部子控件。</p>
+</section>
+<section class="class-member" aria-labelledby="property-forward_native_pressed">
+  <h3 id="property-forward_native_pressed"><code>forward_native_pressed</code><span class="api-kind">属性 forward_native_pressed · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var forward_native_pressed: bool = true</code></pre></figure>
+<p>原始 <code>BaseButton</code> 的 pressed 信号也转成菜单确认。<br>
+关闭后仅保留菜单输入。</p>
+</section>
+<section class="class-member" aria-labelledby="property-show_focus_marker">
+  <h3 id="property-show_focus_marker"><code>show_focus_marker</code><span class="api-kind">属性 show_focus_marker · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var show_focus_marker: bool = true</code></pre></figure>
+<p>是否自动绘制皮肤选择的焦点标记。</p>
+</section>
+<section class="class-member" aria-labelledby="property-content_padding">
+  <h3 id="property-content_padding"><code>content_padding</code><span class="api-kind">属性 content_padding · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var content_padding: Vector2 = Vector2(22.0, 12.0)</code></pre></figure>
+<p>原始控件相对本节点的四边内边距，顺序为左、上、右、下。</p>
+</section>
+<section class="class-member" aria-labelledby="property-marker_gap">
+  <h3 id="property-marker_gap"><code>marker_gap</code><span class="api-kind">属性 marker_gap · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var marker_gap: float = 10.0</code></pre></figure>
+<p>标记与原始控件之间的横向间距。</p>
+</section>
+<section class="class-member" aria-labelledby="property-default_minimum_size">
+  <h3 id="property-default_minimum_size"><code>default_minimum_size</code><span class="api-kind">属性 default_minimum_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var default_minimum_size: Vector2 = Vector2(180.0, 64.0)</code></pre></figure>
+<p>没有皮肤最小尺寸时的包装控件自然宽高。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">20 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-bind_router"><code>bind_router</code></a>
+<a href="#method-set_pointer_input_enabled"><code>set_pointer_input_enabled</code></a>
+<a href="#method-get_entry_id"><code>get_entry_id</code></a>
+<a href="#method-get_view_kind"><code>get_view_kind</code></a>
+<a href="#method-set_content_control"><code>set_content_control</code></a>
+<a href="#method-get_content_control"><code>get_content_control</code></a>
+<a href="#method-apply_state"><code>apply_state</code></a>
+<a href="#method-set_focused"><code>set_focused</code></a>
+<a href="#method-set_enabled"><code>set_enabled</code></a>
+<a href="#method-apply_skin_style"><code>apply_skin_style</code></a>
+<a href="#method-apply_control_size_limits"><code>apply_control_size_limits</code></a>
+<a href="#method-get_control_size_minimum"><code>get_control_size_minimum</code></a>
+<a href="#method-get_control_size_maximum"><code>get_control_size_maximum</code></a>
+<a href="#method-get_natural_size"><code>get_natural_size</code></a>
+<a href="#method-apply_focus_marker_override"><code>apply_focus_marker_override</code></a>
+<a href="#method-clear_focus_marker_override"><code>clear_focus_marker_override</code></a>
+<a href="#method-get_view_state"><code>get_view_state</code></a>
+<a href="#method-get_feedback_player"><code>get_feedback_player</code></a>
+<a href="#method-play_feedback_sound"><code>play_feedback_sound</code></a>
+<a href="#method-stop_feedback_sound"><code>stop_feedback_sound</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-bind_router">
+  <h3 id="method-bind_router"><code>bind_router</code><span class="api-kind">方法 bind_router</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func bind_router(p_router: MenuInputRouter) -&gt; void:</code></pre></figure>
+<p>绑定输入路由器。<br>
+视图生成、采用和皮肤刷新均由 <a href="menupresenter.html">MenuPresenter</a> 负责。</p>
+</section>
+<section class="class-member" aria-labelledby="method-set_pointer_input_enabled">
+  <h3 id="method-set_pointer_input_enabled"><code>set_pointer_input_enabled</code><span class="api-kind">方法 set_pointer_input_enabled</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func set_pointer_input_enabled(p_enabled: bool) -&gt; void:</code></pre></figure>
+<p>接收路由器的指针总开关。<br>
+关闭后原始控件同样不接收鼠标。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_entry_id">
+  <h3 id="method-get_entry_id"><code>get_entry_id</code><span class="api-kind">方法 get_entry_id</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_entry_id() -&gt; StringName:</code></pre></figure>
+<p>返回条目标识，供展示器扫描、布局和输入路由识别。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_view_kind">
+  <h3 id="method-get_view_kind"><code>get_view_kind</code><span class="api-kind">方法 get_view_kind</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_view_kind() -&gt; StringName:</code></pre></figure>
+<p>预放适配器接受任意条目类型。</p>
+</section>
+<section class="class-member" aria-labelledby="method-set_content_control">
+  <h3 id="method-set_content_control"><code>set_content_control</code><span class="api-kind">方法 set_content_control</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func set_content_control(p_control: Control) -&gt; void:</code></pre></figure>
+<p>设置被包装的原始控件，自动脱离旧父节点并连接指针信号。<br>
+新控件会成为适配器的直接子节点。<br>
+传入 null 只解绑原控件。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_content_control">
+  <h3 id="method-get_content_control"><code>get_content_control</code><span class="api-kind">方法 get_content_control</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_content_control() -&gt; Control:</code></pre></figure>
+<p>返回当前自动适配的原始控件，尚未绑定时为 null。</p>
+</section>
+<section class="class-member" aria-labelledby="method-apply_state">
+  <h3 id="method-apply_state"><code>apply_state</code><span class="api-kind">方法 apply_state</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func apply_state(p_entry: MenuEntryState) -&gt; void:</code></pre></figure>
+<p>接收真实条目状态并更新包装的可用性。<br>
+不创建或修改菜单条目。</p>
+</section>
+<section class="class-member" aria-labelledby="method-set_focused">
+  <h3 id="method-set_focused"><code>set_focused</code><span class="api-kind">方法 set_focused</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func set_focused(p_focused: bool) -&gt; void:</code></pre></figure>
+<p>更新焦点外观，不改变菜单会话的焦点。</p>
+</section>
+<section class="class-member" aria-labelledby="method-set_enabled">
+  <h3 id="method-set_enabled"><code>set_enabled</code><span class="api-kind">方法 set_enabled</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func set_enabled(p_enabled: bool) -&gt; void:</code></pre></figure>
+<p>更新可用外观并同步原始 BaseButton 的 disabled。</p>
+</section>
+<section class="class-member" aria-labelledby="method-apply_skin_style">
+  <h3 id="method-apply_skin_style"><code>apply_skin_style</code><span class="api-kind">方法 apply_skin_style</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func apply_skin_style(p_style: MenuEntryStyle) -&gt; void:</code></pre></figure>
+<p>接收展示器选出的皮肤，null 时恢复内置深色外观。</p>
+</section>
+<section class="class-member" aria-labelledby="method-apply_control_size_limits">
+  <h3 id="method-apply_control_size_limits"><code>apply_control_size_limits</code><span class="api-kind">方法 apply_control_size_limits</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func apply_control_size_limits(p_minimum: Vector2, p_maximum: Vector2) -&gt; void:</code></pre></figure>
+<p>接收展示器的皮肤全局尺寸限制，局部样式优先。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_control_size_minimum">
+  <h3 id="method-get_control_size_minimum"><code>get_control_size_minimum</code><span class="api-kind">方法 get_control_size_minimum</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_control_size_minimum() -&gt; Vector2:</code></pre></figure>
+<p>返回解析了皮肤全局值后的最小宽高限制，零分量不设下限。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_control_size_maximum">
+  <h3 id="method-get_control_size_maximum"><code>get_control_size_maximum</code><span class="api-kind">方法 get_control_size_maximum</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_control_size_maximum() -&gt; Vector2:</code></pre></figure>
+<p>返回解析了皮肤全局值后的最大宽高限制，零分量无上限。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_natural_size">
+  <h3 id="method-get_natural_size"><code>get_natural_size</code><span class="api-kind">方法 get_natural_size</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_natural_size() -&gt; Vector2:</code></pre></figure>
+<p>返回不含尺寸上下限的包装自然尺寸，供 <a href="menuplacementlayout.html">MenuPlacementLayout</a> 自动决定大小。</p>
+</section>
+<section class="class-member" aria-labelledby="method-apply_focus_marker_override">
+  <h3 id="method-apply_focus_marker_override"><code>apply_focus_marker_override</code><span class="api-kind">方法 apply_focus_marker_override</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func apply_focus_marker_override(p_enabled: bool, p_rect: Rect2) -&gt; void:</code></pre></figure>
+<p>摆放项覆盖固定焦点标记矩形。<br>
+关闭时恢复皮肤设置。</p>
+</section>
+<section class="class-member" aria-labelledby="method-clear_focus_marker_override">
+  <h3 id="method-clear_focus_marker_override"><code>clear_focus_marker_override</code><span class="api-kind">方法 clear_focus_marker_override</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func clear_focus_marker_override() -&gt; void:</code></pre></figure>
+<p>清除摆放项的固定焦点标记覆盖。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_view_state">
+  <h3 id="method-get_view_state"><code>get_view_state</code><span class="api-kind">方法 get_view_state</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_view_state() -&gt; MenuEntryViewState:</code></pre></figure>
+<p>显示当前快照，尚无状态时返回 null。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_feedback_player">
+  <h3 id="method-get_feedback_player"><code>get_feedback_player</code><span class="api-kind">方法 get_feedback_player</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_feedback_player() -&gt; AudioStreamPlayer:</code></pre></figure>
+<p>返回适配器自己的提示音播放器。</p>
+</section>
+<section class="class-member" aria-labelledby="method-play_feedback_sound">
+  <h3 id="method-play_feedback_sound"><code>play_feedback_sound</code><span class="api-kind">方法 play_feedback_sound</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func play_feedback_sound(p_stream: AudioStreamWAV) -&gt; void:</code></pre></figure>
+<p>播放一次提示音。<br>
+离开场景树时在根节点创建自动释放的临时播放器。</p>
+</section>
+<section class="class-member" aria-labelledby="method-stop_feedback_sound">
+  <h3 id="method-stop_feedback_sound"><code>stop_feedback_sound</code><span class="api-kind">方法 stop_feedback_sound</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func stop_feedback_sound() -&gt; void:</code></pre></figure>
+<p>停止适配器持有的提示音。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menuentryviewdefault.html"><span class="dir-label">上一个类</span><span class="title">MenuEntryViewDefault</span></a>
+<a class="next" href="menuentryviewnative.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryViewNative</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

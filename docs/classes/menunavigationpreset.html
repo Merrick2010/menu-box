@@ -79,8 +79,10 @@
 <li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
 <li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
 <li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuplacementlayout.html"><span>MenuPlacementLayout</span></a></li>
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewcontrol.html"><span>MenuEntryViewControl</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
 <li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
@@ -91,6 +93,7 @@
 <li><a href="menuresult.html"><span>MenuResult</span></a></li>
 <li><a href="menusession.html"><span>MenuSession</span></a></li>
 <li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuplacementitem.html"><span>MenuPlacementItem</span></a></li>
 <li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
 <li><a href="menuskin.html"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
@@ -104,6 +107,7 @@
 <li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
 <li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
 <li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="coordinatenavigationpolicy.html"><span>CoordinateNavigationPolicy</span></a></li>
 <li><a href="menunavigationpreset.html" aria-current="page"><span>MenuNavigationPreset</span></a></li>
 </ul></details></li></ul></div></nav>
 <div class="main-column">
@@ -133,6 +137,7 @@
     SPATIAL,  # 3   按方向夹角自由寻找最近控件，适合任意位置摆放。
     PAGED,  # 4   到达页边界才整页切换，页内逐项移动。
     SCROLLING,  # 5   焦点到中间位置后逐行或逐列滚动，首尾贴边。
+    COORDINATE,  # 6   按实际显示矩形中心的方向锥选择最近控件，适合任意坐标摆放。
 }</code></pre></figure>
 <p>可直接选择的导航方式。</p>
 </section>
@@ -141,7 +146,8 @@
 <tr id="constant-mode-grid"><td><code>GRID</code></td><td><code>2</code></td><td>按控件的真实布局或逻辑坐标寻找同行、同列的邻居，不自动摆放控件。</td></tr>
 <tr id="constant-mode-spatial"><td><code>SPATIAL</code></td><td><code>3</code></td><td>按方向夹角自由寻找最近控件，适合任意位置摆放。</td></tr>
 <tr id="constant-mode-paged"><td><code>PAGED</code></td><td><code>4</code></td><td>到达页边界才整页切换，页内逐项移动。</td></tr>
-<tr id="constant-mode-scrolling"><td><code>SCROLLING</code></td><td><code>5</code></td><td>焦点到中间位置后逐行或逐列滚动，首尾贴边。</td></tr></tbody></table></div>
+<tr id="constant-mode-scrolling"><td><code>SCROLLING</code></td><td><code>5</code></td><td>焦点到中间位置后逐行或逐列滚动，首尾贴边。</td></tr>
+<tr id="constant-mode-coordinate"><td><code>COORDINATE</code></td><td><code>6</code></td><td>按实际显示矩形中心的方向锥选择最近控件，适合任意坐标摆放。</td></tr></tbody></table></div>
 </section>
 <section class="class-group" aria-labelledby="properties">
 <h2 id="properties">属性 <span class="class-count">7 项</span></h2>
@@ -226,7 +232,7 @@
 </section>
 </section>
 <nav class="pager" aria-label="类翻页">
-<a class="prev" href="scrollingnavigationpolicy.html"><span class="dir-label">上一个类</span><span class="title">ScrollingNavigationPolicy</span></a>
+<a class="prev" href="coordinatenavigationpolicy.html"><span class="dir-label">上一个类</span><span class="title">CoordinateNavigationPolicy</span></a>
 <a class="next" href="../manual/classes.html"><span class="dir-label">返回</span><span class="title">类参考总览</span></a>
 </nav>
 </article>

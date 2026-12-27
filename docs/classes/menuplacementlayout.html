@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuPlacementLayout · MenuBox 使用手册</title>
+<meta name="description" content="MenuPlacementLayout 的 MenuBox 类参考：属性、方法、信号与枚举。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.classList.add("js");</script>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/manual.js" defer></script>
+</head>
+<body data-root="../" data-page="class-menuplacementlayout">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="MenuBox 使用手册首页">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor"/><rect x="12" y="2" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="2" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".45"/><rect x="12" y="12" width="8" height="8" rx="2" fill="currentColor" opacity=".18"/></svg>
+    <span>MenuBox</span><small>使用手册</small>
+  </a>
+  <button type="button" class="header-btn" data-search-open aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>搜索</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <button type="button" class="header-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" hidden>目录</button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="手册目录">
+<a class="side-home" href="../index.html">手册首页</a>
+<div class="nav-group">
+<p class="nav-group-title">开始</p>
+<ul>
+<li><a href="../manual/install.html"><span class="nav-num">01</span><span>安装与目录</span></a></li>
+<li><a href="../manual/concepts.html"><span class="nav-num">02</span><span>核心对象与数据流</span></a></li>
+<li><a href="../manual/getting-started.html"><span class="nav-num">03</span><span>最小可运行菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">使用</p>
+<ul>
+<li><a href="../manual/sessions.html"><span class="nav-num">04</span><span>页面、会话与条目状态</span></a></li>
+<li><a href="../manual/actions.html"><span class="nav-num">05</span><span>动作与返回值</span></a></li>
+<li><a href="../manual/input.html"><span class="nav-num">06</span><span>输入、焦点与鼠标</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">导航</p>
+<ul>
+<li><a href="../manual/navigation.html"><span class="nav-num">07</span><span>方向导航策略</span></a></li>
+<li><a href="../manual/window-navigation.html"><span class="nav-num">08</span><span>翻页与滚动</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">外观与视图</p>
+<ul>
+<li><a href="../manual/skins.html"><span class="nav-num">09</span><span>皮肤与条目样式</span></a></li>
+<li><a href="../manual/views.html"><span class="nav-num">10</span><span>自定义条目视图</span></a></li>
+<li><a href="../manual/native.html"><span class="nav-num">11</span><span>原生控件、富文本与提示音</span></a></li>
+<li><a href="../manual/editor-preview.html"><span class="nav-num">12</span><span>编辑器预览与外观</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">场景子菜单</p>
+<ul>
+<li><a href="../manual/submenus.html"><span class="nav-num">13</span><span>独立场景的子菜单</span></a></li>
+<li><a href="../manual/persistent.html"><span class="nav-num">14</span><span>常驻面板与递归子菜单</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">实战</p>
+<ul>
+<li><a href="../manual/examples.html"><span class="nav-num">15</span><span>示例、演示与测试</span></a></li>
+<li><a href="../manual/troubleshooting.html"><span class="nav-num">16</span><span>排查问题</span></a></li>
+</ul></div>
+<div class="nav-group">
+<p class="nav-group-title">参考</p>
+<ul>
+<li><a href="../manual/api.html"><span class="nav-num">17</span><span>API 速查</span></a></li>
+<li><a href="../manual/classes.html" aria-current="page"><span class="nav-num">18</span><span>Godot 风格类参考</span></a></li>
+<li class="class-side-list"><details><summary>全部 32 个类</summary><ul>
+<li><a href="menucontroller.html"><span>MenuController</span></a></li>
+<li><a href="menupage.html"><span>MenuPage</span></a></li>
+<li><a href="menuentry.html"><span>MenuEntry</span></a></li>
+<li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
+<li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
+<li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuplacementlayout.html" aria-current="page"><span>MenuPlacementLayout</span></a></li>
+<li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
+<li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewcontrol.html"><span>MenuEntryViewControl</span></a></li>
+<li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
+<li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
+<li><a href="menucontext.html"><span>MenuContext</span></a></li>
+<li><a href="menustate.html"><span>MenuState</span></a></li>
+<li><a href="menuentrystate.html"><span>MenuEntryState</span></a></li>
+<li><a href="menuentryviewstate.html"><span>MenuEntryViewState</span></a></li>
+<li><a href="menuintent.html"><span>MenuIntent</span></a></li>
+<li><a href="menuresult.html"><span>MenuResult</span></a></li>
+<li><a href="menusession.html"><span>MenuSession</span></a></li>
+<li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuplacementitem.html"><span>MenuPlacementItem</span></a></li>
+<li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
+<li><a href="menuskin.html"><span>MenuSkin</span></a></li>
+<li><a href="menusound.html"><span>MenuSound</span></a></li>
+<li><a href="menusceneregistration.html"><span>MenuSceneRegistration</span></a></li>
+<li><a href="menuembeddedconfig.html"><span>MenuEmbeddedConfig</span></a></li>
+<li><a href="navigationpolicy.html"><span>NavigationPolicy</span></a></li>
+<li><a href="gridnavigationpolicy.html"><span>GridNavigationPolicy</span></a></li>
+<li><a href="layoutnavigationpolicy.html"><span>LayoutNavigationPolicy</span></a></li>
+<li><a href="linearnavigationpolicy.html"><span>LinearNavigationPolicy</span></a></li>
+<li><a href="spatialnavigationpolicy.html"><span>SpatialNavigationPolicy</span></a></li>
+<li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
+<li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
+<li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="coordinatenavigationpolicy.html"><span>CoordinateNavigationPolicy</span></a></li>
+<li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
+</ul></details></li></ul></div></nav>
+<div class="main-column">
+<main id="content">
+<article class="class-reference">
+<nav class="class-breadcrumb" aria-label="面包屑"><a href="../manual/classes.html">类参考总览</a><span aria-hidden="true">/</span><span>节点组件</span><span aria-hidden="true">/</span><span>MenuPlacementLayout</span></nav>
+<header class="page-header"><p class="eyebrow">类参考 · 节点组件</p><h1>MenuPlacementLayout <span class="api-kind">Container</span></h1><p class="class-chain"><strong>继承链：</strong><a href="menuplacementlayout.html">MenuPlacementLayout</a> → <code>Container</code></p><p class="class-source">源码：<code>addons/menu_box/nodes/components/menu_placement_layout.gd</code></p></header>
+<aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
+<h2 id="summary">概述</h2>
+<p>按条目标识摆放控件的自由布局容器。</p>
+<p>每个具名 <a href="menuplacementitem.html">MenuPlacementItem</a> 独立描述位置与可选的尺寸覆盖，节点顺序与显示顺序分离。<br>
+支持像素坐标和带格宽高、间距的稀疏整数网格。<br>
+未登记的装饰子节点保持原有布局。<br>
+可承载普通 <code>Button</code>、<code>TextureRect</code>、自定义 <code>Control</code> 或菜单视图，不要求控件实现菜单脚本。<br>
+本容器只摆放并约束尺寸，焦点、确认和键盘方向解析仍由菜单运行时负责。<br></p>
+<section class="class-group" aria-labelledby="enums">
+<h2 id="enums">枚举 <span class="class-count">1 项</span></h2>
+<nav class="member-index" aria-label="本页枚举快速跳转">
+<a href="#enum-placementmode"><code>PlacementMode</code></a>
+</nav>
+<section class="class-member" aria-labelledby="enum-placementmode">
+  <h3 id="enum-placementmode"><code>PlacementMode</code><span class="api-kind">枚举 PlacementMode</span></h3>
+  <figure class="code-block class-signature"><figcaption>枚举声明</figcaption>
+<pre><code>enum PlacementMode {
+    FREE_PIXELS,  # 0   每项按 [member MenuPlacementItem.position] 自由摆放。
+    SPARSE_GRID,  # 1   每项按 [member MenuPlacementItem.grid_position] 占用任意整数格。
+}</code></pre></figure>
+<p>坐标的解释方式。</p>
+</section>
+<div class="table-wrap class-enum-values"><table><thead><tr><th>成员</th><th>值</th><th>说明</th></tr></thead><tbody><tr id="constant-placementmode-free_pixels"><td><code>FREE_PIXELS</code></td><td><code>0</code></td><td>每项按 <a href="../classes/menuplacementitem.html#property-position"><code>position</code></a> 自由摆放。</td></tr>
+<tr id="constant-placementmode-sparse_grid"><td><code>SPARSE_GRID</code></td><td><code>1</code></td><td>每项按 <a href="../classes/menuplacementitem.html#property-grid_position"><code>grid_position</code></a> 占用任意整数格。</td></tr></tbody></table></div>
+</section>
+<section class="class-group" aria-labelledby="properties">
+<h2 id="properties">属性 <span class="class-count">5 项</span></h2>
+<nav class="member-index" aria-label="本页属性快速跳转">
+<a href="#property-placement_mode"><code>placement_mode</code></a>
+<a href="#property-content_padding"><code>content_padding</code></a>
+<a href="#property-cell_size"><code>cell_size</code></a>
+<a href="#property-cell_gap"><code>cell_gap</code></a>
+<a href="#property-items"><code>items</code></a>
+</nav>
+<section class="class-member" aria-labelledby="property-placement_mode">
+  <h3 id="property-placement_mode"><code>placement_mode</code><span class="api-kind">属性 placement_mode · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var placement_mode: PlacementMode = PlacementMode.FREE_PIXELS:</code></pre></figure>
+<p>当前坐标模式，切换后立即重新摆放全部已登记项。</p>
+</section>
+<section class="class-member" aria-labelledby="property-content_padding">
+  <h3 id="property-content_padding"><code>content_padding</code><span class="api-kind">属性 content_padding · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var content_padding: Vector2 = Vector2.ZERO:</code></pre></figure>
+<p>容器左上角预留的像素内边距，两个分量都不得为负。</p>
+</section>
+<section class="class-member" aria-labelledby="property-cell_size">
+  <h3 id="property-cell_size"><code>cell_size</code><span class="api-kind">属性 cell_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var cell_size: Vector2 = Vector2(220.0, 64.0):</code></pre></figure>
+<p>网格模式的格宽高。<br>
+非正分量在计算时按 0 处理。</p>
+</section>
+<section class="class-member" aria-labelledby="property-cell_gap">
+  <h3 id="property-cell_gap"><code>cell_gap</code><span class="api-kind">属性 cell_gap · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var cell_gap: Vector2 = Vector2(16.0, 16.0):</code></pre></figure>
+<p>相邻网格之间的间距，非正分量在计算时按 0 处理。</p>
+</section>
+<section class="class-member" aria-labelledby="property-items">
+  <h3 id="property-items"><code>items</code><span class="api-kind">属性 items · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var items: Array[MenuPlacementItem] = []:</code></pre></figure>
+<p>全部具名摆放项。<br>
+相同标识重复时只有第一项生效。<br>
+可以附加子资源，也可以在运行时用 <a href="menuplacementlayout.html#method-configure_item"><code>configure_item()</code></a> 创建或修改。</p>
+</section>
+</section>
+<section class="class-group" aria-labelledby="methods">
+<h2 id="methods">方法 <span class="class-count">6 项</span></h2>
+<nav class="member-index" aria-label="本页方法快速跳转">
+<a href="#method-get_placement_for"><code>get_placement_for</code></a>
+<a href="#method-configure_item"><code>configure_item</code></a>
+<a href="#method-place_in_grid"><code>place_in_grid</code></a>
+<a href="#method-refresh_placement"><code>refresh_placement</code></a>
+<a href="#method-get_item_rect"><code>get_item_rect</code></a>
+<a href="#method-get_placed_controls"><code>get_placed_controls</code></a>
+</nav>
+<section class="class-member" aria-labelledby="method-get_placement_for">
+  <h3 id="method-get_placement_for"><code>get_placement_for</code><span class="api-kind">方法 get_placement_for</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_placement_for(p_entry_id: StringName) -&gt; MenuPlacementItem:</code></pre></figure>
+<p>返回 <code>p_entry_id</code> 的第一个具名摆放项。<br>
+没有登记时返回 null，不修改任何状态。</p>
+</section>
+<section class="class-member" aria-labelledby="method-configure_item">
+  <h3 id="method-configure_item"><code>configure_item</code><span class="api-kind">方法 configure_item</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func configure_item( p_entry_id: StringName, p_position: Vector2, p_size: Vector2 = Vector2.ZERO,</code></pre></figure>
+<p>创建或更新一个自由像素摆放项并重新布局。<br>
+<code>p_size</code> 两个分量都为零时保留该轴自动决定，<code>p_position</code> 是相对内容原点的位置。<br>
+已存在时只改位置和首选尺寸，不清除尺寸与标记覆盖。</p>
+</section>
+<section class="class-member" aria-labelledby="method-place_in_grid">
+  <h3 id="method-place_in_grid"><code>place_in_grid</code><span class="api-kind">方法 place_in_grid</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func place_in_grid( p_entry_id: StringName, p_grid_position: Vector2i, p_size: Vector2 = Vector2.ZERO,</code></pre></figure>
+<p>在稀疏整数网格中放置或移动一个条目的格子，<code>p_size</code> 为零时沿用格大小。<br>
+返回被更新的摆放项，不创建菜单条目。</p>
+</section>
+<section class="class-member" aria-labelledby="method-refresh_placement">
+  <h3 id="method-refresh_placement"><code>refresh_placement</code><span class="api-kind">方法 refresh_placement</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func refresh_placement() -&gt; void:</code></pre></figure>
+<p>立即把已登记位置和刚改过的外观覆盖应用到控件，再等待容器正常排序。<br>
+键控或鼠标改动坐标后调用即可。<br>
+不修改焦点或会话数据。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_item_rect">
+  <h3 id="method-get_item_rect"><code>get_item_rect</code><span class="api-kind">方法 get_item_rect</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_item_rect(p_entry_id: StringName) -&gt; Rect2:</code></pre></figure>
+<p>返回 <code>p_entry_id</code> 当前所在控件的本地矩形。<br>
+尚未布置、不可见或找不到标识时返回空矩形。<br>
+不参与导航或状态写入。</p>
+</section>
+<section class="class-member" aria-labelledby="method-get_placed_controls">
+  <h3 id="method-get_placed_controls"><code>get_placed_controls</code><span class="api-kind">方法 get_placed_controls</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func get_placed_controls() -&gt; Array[Control]:</code></pre></figure>
+<p>返回全部实际参与摆放的控件，顺序为场景树子节点顺序。<br>
+没有标识的装饰节点和已隐藏但已登记的控件也在结果中。</p>
+</section>
+</section>
+<nav class="pager" aria-label="类翻页">
+<a class="prev" href="menupresenter.html"><span class="dir-label">上一个类</span><span class="title">MenuPresenter</span></a>
+<a class="next" href="menuentryview.html"><span class="dir-label">下一个类</span><span class="title">MenuEntryView</span></a>
+</nav>
+</article>
+    </main>
+    <aside class="page-toc" id="page-toc" aria-label="本页目录" hidden>
+      <p class="toc-title">本页目录</p>
+      <ol></ol>
+    </aside>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>MenuBox 使用手册 · 适用于 Godot 4.8 · 离线可读，无需联网</p>
+    <nav aria-label="页脚快捷链接">
+      <a href="../index.html">首页</a>
+      <a href="../manual/install.html">安装</a>
+      <a href="../manual/examples.html">示例</a>
+      <a href="../manual/api.html">API 速查</a>
+      <a href="../manual/classes.html">类参考</a>
+      <a href="../manual/troubleshooting.html">排障</a>
+    </nav>
+  </div>
+</footer>
+<dialog class="search-dialog" id="site-search" aria-labelledby="search-title">
+  <div class="search-box">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="search-input" id="search-title">搜索手册</label>
+    <input class="search-input" id="search-input" type="search" placeholder="搜索条目、方法或概念…" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-close" data-search-close>Esc</button>
+  </div>
+  <p class="search-hint">例如：viewport_rows、viewport_columns、MenuNavigationPreset、payload、reuse_session。多个词用空格分开。</p>
+  <ul class="search-results" id="search-results" aria-label="搜索结果" hidden></ul>
+  <p class="search-empty" id="search-empty"></p>
+  <p class="search-status" id="search-status" role="status"></p>
+  <p class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span><span>查找范围：手册与类参考的正文、代码和成员</span></p>
+</dialog>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>示例、演示与测试 · MenuBox 使用手册</title>
-<meta name="description" content="示例总入口、八个独立演示与三组旧示例分别看什么；静态场景怎样在编辑器里改；怎么运行和无头测试。">
+<meta name="description" content="示例总入口、九个独立演示与三组旧示例分别看什么；静态场景怎样在编辑器里改；怎么运行和无头测试。">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="../assets/manual.css">
 <script>document.documentElement.classList.add("js");</script>
@@ -86,7 +86,7 @@
   <h2 id="hub">从哪里开始看</h2>
   <p>示例都在项目的 <code>res://scenes/examples/</code> 下。总入口是：</p>
   <p><code>res://scenes/examples/menu_demo_hub/menu_demo_hub.tscn</code></p>
-  <p>它按主题列出八个独立演示：输入与鼠标、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合业务、内嵌子场景菜单，以及存档槽位。总入口里选一项会打开对应的场景；也可以直接在编辑器的文件系统里打开某个演示场景，按 <strong>F6</strong> 单独运行它，不必绕道总入口。运行项目默认进入的就是总入口；总入口里的八张入口卡也可以用方向键加回车或空格打开，或用数字键 1–8 直接选择。</p>
+  <p>它按主题列出九个独立演示：输入与鼠标、导航与翻页、原生控件与富文本、皮肤与自定义视图、多级嵌套与暂停策略、综合业务、内嵌子场景菜单、存档槽位，以及自由摆放与几何导航。总入口里选一项会打开对应的场景；也可以直接在编辑器的文件系统里打开某个演示场景，按 <strong>F6</strong> 单独运行它，不必绕道总入口。运行项目默认进入的就是总入口；总入口里的九张入口卡也可以用方向键加回车或空格打开，或用数字键 1–9 直接选择。</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>演示</th><th>场景路径（都在 <code>res://scenes/examples/</code> 下）</th><th>适合对照</th></tr></thead>
@@ -99,6 +99,7 @@
         <tr><td>综合完整业务</td><td><code>menu_complete_demo/menu_complete_demo.tscn</code></td><td>把页面、动作、值、子菜单和皮肤串成一个连贯的小菜单，看它们怎样一起工作。</td></tr>
         <tr><td>内嵌子场景菜单</td><td><code>menu_embedded_demo/menu_embedded_demo.tscn</code></td><td>用 PackedScene 和已有节点树两种来源提供内嵌界面；内层有自己的 MenuController 和多个页面，可确认、取消并把值带回外层。内嵌时外层菜单和兄弟选项保持可见、不压暗，返回后焦点回到入口。这个专题演示显式选用 <code>ON_FOCUS</code> 以便一聚焦就展开内容，方便直接体验内嵌界面；插件默认仍是先确认或点击当前条目再进入。对照手册的<a href="views.html#embedded">内嵌子场景菜单</a>与<a href="submenus.html">独立场景子菜单</a>。</td></tr>
         <tr><td>存档槽位与确认进入</td><td><code>menu_save_slots_demo/menu_save_slots_demo.tscn</code></td><td>三个槽位一开始就展示标题、章节与游玩时间；方向键或鼠标悬停只移动高亮，按 Enter（含小键盘）或用左键选择当前槽位，才在摘要下展开“确认进入／取消”。确认后在右侧结果栏显示已进入的槽位与确认载荷，取消或 Esc 收起确认区并留在列表，不会切换真实游戏场景。槽位用 <code>active_outer_style</code> 做弱高亮，内层真实焦点用 <code>inner_focus_style</code> 强调，外层暂停且不压暗其他槽位。对照手册的<a href="views.html#embedded-save-slots">存档槽位示例</a>。</td></tr>
+        <tr><td>自由摆放与真实几何导航</td><td><code>menu_free_placement_demo/menu_free_placement_demo.tscn</code></td><td>八张普通原生 <code>Button</code> 由 <code>MenuPlacementLayout</code> 按独立像素坐标摆放，声明顺序与屏幕位置故意不同。方向键由 <code>CoordinateNavigationPolicy</code> 读取控件的实际矩形来选最近邻居；<code>L</code> 在错位自由坐标与稀疏整数网格间切换，<code>M</code> 切换鼠标许可，<code>Enter</code> 或鼠标左键会确认并回写真实按钮。右侧实时显示当前焦点、实际矩形、音效与休整次数，重排不重建控件、不丢焦点或值。原生 1440×900 保留三列错位设计，工程基准 1280×960 自动换成双列紧凑间距与网格，八张卡片和说明均留在棋盘内。对照手册的<a href="navigation.html#coordinate">按实际坐标导航</a>和<a href="views.html#control-adapter">普通控件适配</a>。</td></tr>
       </tbody>
     </table>
   </div>

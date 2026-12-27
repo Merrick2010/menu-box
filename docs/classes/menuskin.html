@@ -79,8 +79,10 @@
 <li><a href="menuinputrouter.html"><span>MenuInputRouter</span></a></li>
 <li><a href="menuscenehost.html"><span>MenuSceneHost</span></a></li>
 <li><a href="menupresenter.html"><span>MenuPresenter</span></a></li>
+<li><a href="menuplacementlayout.html"><span>MenuPlacementLayout</span></a></li>
 <li><a href="menuentryview.html"><span>MenuEntryView</span></a></li>
 <li><a href="menuentryviewdefault.html"><span>MenuEntryViewDefault</span></a></li>
+<li><a href="menuentryviewcontrol.html"><span>MenuEntryViewControl</span></a></li>
 <li><a href="menuentryviewnative.html"><span>MenuEntryViewNative</span></a></li>
 <li><a href="menuentryviewembedded.html"><span>MenuEntryViewEmbedded</span></a></li>
 <li><a href="menucontext.html"><span>MenuContext</span></a></li>
@@ -91,6 +93,7 @@
 <li><a href="menuresult.html"><span>MenuResult</span></a></li>
 <li><a href="menusession.html"><span>MenuSession</span></a></li>
 <li><a href="menustack.html"><span>MenuStack</span></a></li>
+<li><a href="menuplacementitem.html"><span>MenuPlacementItem</span></a></li>
 <li><a href="menuentrystyle.html"><span>MenuEntryStyle</span></a></li>
 <li><a href="menuskin.html" aria-current="page"><span>MenuSkin</span></a></li>
 <li><a href="menusound.html"><span>MenuSound</span></a></li>
@@ -104,6 +107,7 @@
 <li><a href="windownavigationpolicy.html"><span>WindowNavigationPolicy</span></a></li>
 <li><a href="pagednavigationpolicy.html"><span>PagedNavigationPolicy</span></a></li>
 <li><a href="scrollingnavigationpolicy.html"><span>ScrollingNavigationPolicy</span></a></li>
+<li><a href="coordinatenavigationpolicy.html"><span>CoordinateNavigationPolicy</span></a></li>
 <li><a href="menunavigationpreset.html"><span>MenuNavigationPreset</span></a></li>
 </ul></details></li></ul></div></nav>
 <div class="main-column">
@@ -117,11 +121,13 @@
 <p>由 <a href="menupresenter.html">MenuPresenter</a> 按条目标识、业务类型和通用样式的顺序匹配 <a href="menuentrystyle.html">MenuEntryStyle</a>。<br>
 通用样式为空时使用 <a href="menuentryviewdefault.html">MenuEntryViewDefault</a> 的中性内置外观。</p>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">3 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">5 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-default_style"><code>default_style</code></a>
 <a href="#property-kind_styles"><code>kind_styles</code></a>
 <a href="#property-id_styles"><code>id_styles</code></a>
+<a href="#property-control_min_size"><code>control_min_size</code></a>
+<a href="#property-control_max_size"><code>control_max_size</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-default_style">
   <h3 id="property-default_style"><code>default_style</code><span class="api-kind">属性 default_style · 导出</span></h3>
@@ -141,6 +147,20 @@
 <pre><code>@export var id_styles: Dictionary[StringName, MenuEntryStyle] = {}</code></pre></figure>
 <p>按 <a href="../classes/menuentrystate.html#property-id"><code>id</code></a> 索引的样式覆盖。<br>
 同一标识同时命中本字典和 <a href="menuskin.html#property-kind_styles"><code>kind_styles</code></a> 时本字典优先。</p>
+</section>
+<section class="class-member" aria-labelledby="property-control_min_size">
+  <h3 id="property-control_min_size"><code>control_min_size</code><span class="api-kind">属性 control_min_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var control_min_size: Vector2 = Vector2.ZERO</code></pre></figure>
+<p>整个皮肤默认使用的控件最小宽高，零分量表示不额外设置下限。<br>
+条目的样式或 <a href="menuplacementitem.html">MenuPlacementItem</a> 可以按轴覆盖它。<br>
+设为零可取消该轴限制。</p>
+</section>
+<section class="class-member" aria-labelledby="property-control_max_size">
+  <h3 id="property-control_max_size"><code>control_max_size</code><span class="api-kind">属性 control_max_size · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var control_max_size: Vector2 = Vector2.ZERO</code></pre></figure>
+<p>整个皮肤默认使用的控件最大宽高，零分量表示该轴没有上限。</p>
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">
