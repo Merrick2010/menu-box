@@ -176,7 +176,7 @@
 </section>
 </section>
 <section class="class-group" aria-labelledby="methods">
-<h2 id="methods">方法 <span class="class-count">7 项</span></h2>
+<h2 id="methods">方法 <span class="class-count">8 项</span></h2>
 <nav class="member-index" aria-label="本页方法快速跳转">
 <a href="#method-get_natural_size"><code>get_natural_size</code></a>
 <a href="#method-apply_skin_style"><code>apply_skin_style</code></a>
@@ -185,6 +185,7 @@
 <a href="#method-get_control_size_maximum"><code>get_control_size_maximum</code></a>
 <a href="#method-apply_focus_marker_override"><code>apply_focus_marker_override</code></a>
 <a href="#method-clear_focus_marker_override"><code>clear_focus_marker_override</code></a>
+<a href="#method-clear_minimum_size_override"><code>clear_minimum_size_override</code></a>
 </nav>
 <section class="class-member" aria-labelledby="method-get_natural_size">
   <h3 id="method-get_natural_size"><code>get_natural_size</code><span class="api-kind">方法 get_natural_size</span></h3>
@@ -231,6 +232,13 @@
   <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
 <pre><code>func clear_focus_marker_override() -&gt; void:</code></pre></figure>
 <p>清除摆放项的固定标记覆盖，恢复当前皮肤或内置行内标记。</p>
+</section>
+<section class="class-member" aria-labelledby="method-clear_minimum_size_override">
+  <h3 id="method-clear_minimum_size_override"><code>clear_minimum_size_override</code><span class="api-kind">方法 clear_minimum_size_override</span></h3>
+  <figure class="code-block class-signature"><figcaption>方法声明</figcaption>
+<pre><code>func clear_minimum_size_override() -&gt; void:</code></pre></figure>
+<p>清除通过 <code>Control.custom_minimum_size</code> 直接设置的最小尺寸覆盖。<br>
+清除后立即恢复当前样式的基础值，并继续服从全局与局部控件限制。</p>
 </section>
 </section>
 <nav class="pager" aria-label="类翻页">

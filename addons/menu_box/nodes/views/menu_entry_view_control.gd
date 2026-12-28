@@ -92,6 +92,15 @@ var _global_minimum_limit: Vector2 = Vector2.ZERO
 ## 全局最大尺寸限制，零分量不限制。
 var _global_maximum_limit: Vector2 = Vector2.ZERO
 
+## 本视图最近一次写入的最小尺寸，用来识别外部直接设置的覆盖。
+var _managed_minimum_size: Vector2 = Vector2.ZERO
+
+## 外部是否直接设置过最小尺寸；直接设置后持续生效，直到显式清除。
+var _has_minimum_size_override: bool = false
+
+## 外部直接设置的最小尺寸，未锚定上下限前的原始值。
+var _minimum_size_override: Vector2 = Vector2.ZERO
+
 ## 摆放项的固定标记覆盖是否启用。
 var _placement_marker_override: bool = false
 
@@ -150,6 +159,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = default_minimum_size
+	_managed_minimum_size = custom_minimum_size
 	_normal_style = _make_style(Color(0.10, 0.14, 0.20, 0.96), Color(0.36, 0.44, 0.55, 0.9), 2)
 	_focused_style = _make_style(Color(0.16, 0.24, 0.34, 1.0), Color(0.95, 0.72, 0.28, 1.0), 3)
 	_disabled_style = _make_style(Color(0.08, 0.09, 0.12, 0.7), Color(0.24, 0.27, 0.32, 0.7), 2)
@@ -415,10 +425,17 @@ func _refresh_style() -> void:
 ## 计算允许强制占用的最小尺寸并夹取到已解析上下限，零上限不限制。[br]
 ## 自然尺寸不在此处兜底。较小控件由 [member clip_contents] 裁切内容，
 ## 自动摆放仍通过 [method get_natural_size] 取得完整内容尺寸。
+## 调用方直接设置的最小尺寸优先于全局与局部下限，仍受控件最大尺寸限制约束。[br]
+## 展示器重复刷新样式、改变焦点与全局限制都不会丢失该外部设置。
 func _update_custom_minimum_size() -> void:
+	if not custom_minimum_size.is_equal_approx(_managed_minimum_size):
+		_minimum_size_override = custom_minimum_size
+		_has_minimum_size_override = true
 	var minimum_limit: Vector2 = get_control_size_minimum()
 	var maximum_limit: Vector2 = get_control_size_maximum()
-	var floor_size: Vector2 = minimum_limit
+	var floor_size: Vector2 = (
+		_minimum_size_override if _has_minimum_size_override else minimum_limit
+	)
 	floor_size.x = maxf(floor_size.x, minimum_limit.x)
 	floor_size.y = maxf(floor_size.y, minimum_limit.y)
 	if maximum_limit.x > 0.0:
@@ -426,6 +443,17 @@ func _update_custom_minimum_size() -> void:
 	if maximum_limit.y > 0.0:
 		floor_size.y = minf(floor_size.y, maximum_limit.y)
 	custom_minimum_size = Vector2(maxf(floor_size.x, 0.0), maxf(floor_size.y, 0.0))
+	_managed_minimum_size = custom_minimum_size
+
+
+## 清除通过 [member Control.custom_minimum_size] 直接设置的最小尺寸覆盖。[br]
+## 清除后立即恢复全局与局部控件限制，并刷新适配器布局。
+func clear_minimum_size_override() -> void:
+	if not _has_minimum_size_override:
+		return
+	_has_minimum_size_override = false
+	_minimum_size_override = Vector2.ZERO
+	_refresh_style()
 
 
 ## 返回皮肤内容边距，顺序为左、上、右、下。

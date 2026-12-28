@@ -131,3 +131,71 @@ func _expect_vector_close(p_actual: Vector2, p_expected: Vector2, p_message: Str
 		p_actual.distance_to(p_expected) < 0.01,
 		"%s（期望：%s，实际：%s）" % [p_message, str(p_expected), str(p_actual)],
 	)
+
+
+## 直接设置的最小尺寸属于调用方：重复同步样式、焦点和限制不能把它还原或逐帧改写。
+func test_default_view_external_minimum_size_survives_style_refresh() -> void:
+	var style: MenuEntryStyle = _small_style()
+	var view: MenuEntryViewDefault = MenuEntryViewDefault.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	view.apply_state(MenuEntryState.new(&"entry", &"button", "Entry"))
+	view.apply_skin_style(style)
+	expect_eq(view.custom_minimum_size, Vector2(96.0, 32.0), "前置：样式提供基础最小尺寸。")
+	view.custom_minimum_size = Vector2(0.0, 52.0)
+	# 展示器每次收到会话 changed 都会重送同一份样式和限制；模拟连续刷新与焦点切换。
+	for _index: int in range(3):
+		view.apply_skin_style(style)
+		view.set_focused(_index % 2 == 0)
+		view.apply_control_size_limits(Vector2.ZERO, Vector2.ZERO)
+		expect_eq(view.custom_minimum_size, Vector2(0.0, 52.0), "重复同步样式不能覆盖外部最小尺寸。")
+	# 控件限制仍须生效，但短时夹紧不能吃掉原始覆盖值。
+	view.apply_control_size_limits(Vector2(100.0, 40.0), Vector2.ZERO)
+	expect_eq(view.custom_minimum_size, Vector2(100.0, 52.0), "外部覆盖仍应服从全局最小尺寸。")
+	view.apply_control_size_limits(Vector2(80.0, 0.0), Vector2.ZERO)
+	expect_eq(view.custom_minimum_size, Vector2(80.0, 52.0), "降低限制后应回到外部原始高度并服从新下限。")
+	view.apply_skin_style(null)
+	expect_eq(view.custom_minimum_size, Vector2(80.0, 52.0), "取消皮肤不能把外部最小尺寸恢复为内置高度。")
+	view.apply_control_size_limits(Vector2.ZERO, Vector2.ZERO)
+	expect_eq(view.custom_minimum_size, Vector2(0.0, 52.0), "外部宽度为零、高度 52 应原样保持。")
+	style.minimum_size = Vector2(150.0, 64.0)
+	view.apply_skin_style(style)
+	expect_eq(view.custom_minimum_size, Vector2(0.0, 52.0), "样式原位修改后重送，仍不能覆盖显式外部尺寸。")
+	view.clear_minimum_size_override()
+	expect_eq(view.custom_minimum_size, Vector2(150.0, 64.0), "显式清除后应重新采用当前样式的最小尺寸。")
+	view.apply_skin_style(null)
+	expect_eq(view.custom_minimum_size, Vector2(420.0, 56.0), "清除后的视图继续随样式恢复内置尺寸。")
+	view.queue_free()
+
+
+## 普通控件适配器与默认视图遵守同一覆盖规则，重复样式同步不产生尺寸抖动。
+func test_control_view_external_minimum_size_survives_style_refresh() -> void:
+	var style: MenuEntryStyle = _small_style()
+	var view: MenuEntryViewControl = MenuEntryViewControl.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	view.show_focus_marker = false
+	var button: Button = Button.new()
+	button.text = "Native Button"
+	view.set_content_control(button)
+	view.apply_state(MenuEntryState.new(&"entry", &"button", "Long label"))
+	view.apply_skin_style(style)
+	view.custom_minimum_size = Vector2(40.0, 36.0)
+	for _index: int in range(3):
+		view.apply_skin_style(style)
+		view.set_focused(_index % 2 == 0)
+		view.apply_control_size_limits(Vector2.ZERO, Vector2.ZERO)
+		expect_eq(view.custom_minimum_size, Vector2(40.0, 36.0), "适配器重复刷新不能覆盖外部最小尺寸。")
+	view.apply_control_size_limits(Vector2(60.0, 50.0), Vector2(120.0, 80.0))
+	expect_eq(view.custom_minimum_size, Vector2(60.0, 50.0), "适配器外部覆盖仍应服从全局最小尺寸。")
+	view.apply_control_size_limits(Vector2(20.0, 20.0), Vector2.ZERO)
+	expect_eq(view.custom_minimum_size, Vector2(40.0, 36.0), "适配器降低限制后应恢复原始外部覆盖。")
+	view.apply_control_size_limits(Vector2.ZERO, Vector2(32.0, 30.0))
+	expect_eq(view.custom_minimum_size, Vector2(32.0, 30.0), "适配器最大尺寸仍优先约束外部覆盖。")
+	view.apply_control_size_limits(Vector2.ZERO, Vector2.ZERO)
+	expect_eq(view.custom_minimum_size, Vector2(40.0, 36.0), "取消上限后应恢复外部原始尺寸。")
+	view.apply_skin_style(null)
+	expect_eq(view.custom_minimum_size, Vector2(40.0, 36.0), "取消适配器皮肤不能覆盖外部最小尺寸。")
+	view.clear_minimum_size_override()
+	expect_eq(view.custom_minimum_size, Vector2.ZERO, "适配器清除覆盖后应回到无限制样式的基础值。")
+	view.apply_control_size_limits(Vector2(60.0, 50.0), Vector2.ZERO)
+	expect_eq(view.custom_minimum_size, Vector2(60.0, 50.0), "清除后由全局与局部控件限制继续管理尺寸。")
+	view.queue_free()

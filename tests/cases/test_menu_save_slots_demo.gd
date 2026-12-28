@@ -628,6 +628,8 @@ func test_enter_selects_slot_first_frame_is_transparent_then_layout_is_stable() 
 	await _tap_key(tree, KEY_RIGHT)
 	expect_eq(_active_focus(inner.stack), CANCEL_ID, "RIGHT 应把确认区焦点移到「取消」。")
 	expect_true(views[0].is_embedded_active(), "只移动内层焦点不能关闭确认区。")
+	# 焦点移动会触发展示器重送样式；并排按钮必须保持紧凑尺寸，不能恢复默认宽度挤爆卡片。
+	_expect_confirmation_layout(views[0], "内层 RIGHT 到取消后")
 	_expect_layered_styles(views, config, 0, inner, "内层 RIGHT 到取消", CANCEL_ID)
 	expect_true(
 		(views[0].get_embedded_root().get_node("Surface/Body/DecisionStatus") as Label)
@@ -637,6 +639,12 @@ func test_enter_selects_slot_first_frame_is_transparent_then_layout_is_stable() 
 	expect_eq(headline.text, "等待确认 · 尚未进入存档", "仅移动内层焦点不能提前产生结果。")
 	await _tap_key(tree, KEY_LEFT)
 	expect_eq(_active_focus(inner.stack), CONFIRM_ID, "LEFT 应回到确认进入。")
+	_expect_confirmation_layout(views[0], "内层 LEFT 回到确认后")
+	for _index: int in range(3):
+		await _tap_key(tree, KEY_RIGHT)
+		_expect_confirmation_layout(views[0], "内层往返焦点第 %d 次向右" % (_index + 1))
+		await _tap_key(tree, KEY_LEFT)
+		_expect_confirmation_layout(views[0], "内层往返焦点第 %d 次向左" % (_index + 1))
 	_unmount_scene(demo)
 	tree.root.size = original_root_size
 

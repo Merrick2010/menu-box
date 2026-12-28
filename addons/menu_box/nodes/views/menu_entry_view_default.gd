@@ -109,6 +109,15 @@ var _global_minimum_limit: Vector2 = Vector2.ZERO
 ## MenuSkin 传入的全局最大尺寸限制，零分量不限制。
 var _global_maximum_limit: Vector2 = Vector2.ZERO
 
+## 本视图最近一次写入的最小尺寸，用来识别外部直接设置的覆盖。
+var _managed_minimum_size: Vector2 = Vector2.ZERO
+
+## 外部是否直接设置过最小尺寸；直接设置后持续生效，直到显式清除。
+var _has_minimum_size_override: bool = false
+
+## 外部直接设置的最小尺寸，未锚定上下限前的原始值。
+var _minimum_size_override: Vector2 = Vector2.ZERO
+
 ## 当前生效的固定焦点标记矩形。[br]
 ## 空矩形表示仍使用行内标记。
 var _active_marker_rect: Rect2 = Rect2()
@@ -173,6 +182,7 @@ var _marker_layout_queued: bool = false
 func _init() -> void:
 	super()
 	custom_minimum_size = Vector2(420.0, 56.0)
+	_managed_minimum_size = custom_minimum_size
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -701,8 +711,15 @@ func _resolve_marker_rect() -> Rect2:
 
 ## 把基础最小尺寸夹取到最终上下限。[br]
 ## 上限优先于下限，零上限不限制。
+## 调用方直接设置的最小尺寸优先于样式基础值，仍受全局与局部控件限制约束。[br]
+## 展示器重复应用相同或不同的样式、改变焦点与全局限制都不会丢失该外部设置。
 func _apply_custom_size_limits(p_base_minimum: Vector2) -> void:
-	var floor_size: Vector2 = p_base_minimum
+	if not custom_minimum_size.is_equal_approx(_managed_minimum_size):
+		_minimum_size_override = custom_minimum_size
+		_has_minimum_size_override = true
+	var floor_size: Vector2 = (
+		_minimum_size_override if _has_minimum_size_override else p_base_minimum
+	)
 	var minimum_limit: Vector2 = get_control_size_minimum()
 	var maximum_limit: Vector2 = get_control_size_maximum()
 	floor_size.x = maxf(floor_size.x, minimum_limit.x)
@@ -712,6 +729,17 @@ func _apply_custom_size_limits(p_base_minimum: Vector2) -> void:
 	if maximum_limit.y > 0.0:
 		floor_size.y = minf(floor_size.y, maximum_limit.y)
 	custom_minimum_size = Vector2(maxf(floor_size.x, 0.0), maxf(floor_size.y, 0.0))
+	_managed_minimum_size = custom_minimum_size
+
+
+## 清除通过 [member Control.custom_minimum_size] 直接设置的最小尺寸覆盖。[br]
+## 清除后立即恢复当前样式的基础值，并继续服从全局与局部控件限制。
+func clear_minimum_size_override() -> void:
+	if not _has_minimum_size_override:
+		return
+	_has_minimum_size_override = false
+	_minimum_size_override = Vector2.ZERO
+	_apply_skin_layout()
 
 
 ## 返回当前最高优先级的标记来源。[br]

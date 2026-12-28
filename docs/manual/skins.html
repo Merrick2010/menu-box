@@ -125,6 +125,7 @@
   <h3 id="style-sizing-behavior">外框尺寸、自然尺寸与裁剪</h3>
   <p><code>get_natural_size()</code> 返回标题、值、焦点标记、内边距和面板合在一起所需的完整自然尺寸。自动布局可以用它预留合适空间；但 <code>minimum_size</code>、<code>control_min_size</code> 或 <code>MenuPlacementItem.size</code> 指定的是外框要显示多大，不是“必须装下全部文字”的硬下限。因此可以显式把通用视图或普通控件适配器设得比内容自然尺寸小，外层 <code>Control</code> 不会被长文本反向撑大；它会在自己的矩形边界裁剪溢出部分。</p>
   <p>裁剪是纯视觉行为：内部标题、值或原始 <code>Button</code> 保持完整内容与自然尺寸，不会自动省略、缩小字体或改写原始控件。缩小时应自行选择能看清标题和焦点标记的尺寸，或者相应缩短文案；若要恢复完整显示，把外框调回至少 <code>get_natural_size()</code>。自动布局若没有显式指定尺寸，仍按完整自然尺寸摆放，不要求手动补偿。普通控件适配器的内边距取其左右／上下两边内边距的平均值，原始控件从该内边距起点放置且不会被强行改小；视图放大后，原始控件会重新铺满扣除内边距的可用区域。</p>
+  <p>常规配置优先使用 <code>MenuEntryStyle.minimum_size</code>（或适配器的全局／局部尺寸限制）。如果确实需要在代码里单独覆盖某个 <code>MenuEntryViewDefault</code> 或 <code>MenuEntryViewControl</code> 的 <code>custom_minimum_size</code>，该设置会被保留：之后展示器因焦点、选择或会话变化重送样式及全局限制时，不会把它还原为样式基础值，上下限临时夹紧也不会改写原始覆盖。外部覆盖优先于样式基础值，但仍受 <code>control_min_size</code>／<code>control_max_size</code> 约束；它会跨换肤一直生效，要恢复样式管理需调用 <code>clear_minimum_size_override()</code>。多个并排的确认项如果只是要比默认 420 像素更窄，应在它们共用的样式里设置 <code>minimum_size</code>，不要把焦点切换后的重排误当成可以手工改一次尺寸的时机。</p>
 
   <h3 id="style-display">显示哪些东西</h3>
   <div class="table-wrap">

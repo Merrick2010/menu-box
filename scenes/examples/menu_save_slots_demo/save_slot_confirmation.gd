@@ -87,7 +87,8 @@ func get_slot_summary() -> String:
 	return _slot_summary
 
 
-## 默认条目视图最小宽度为 420，这里收窄以适合并排的“确认进入 / 取消”。
+## 默认条目视图最小宽度为 420，这里显式收窄以适合并排的“确认进入 / 取消”。[br]
+## 展示器会保留该外部覆盖，后续内层焦点切换重送样式与限制时不会还原宽度。
 func _fit_decision_views() -> void:
 	for entry_id: StringName in [CONFIRM_ACTION, CANCEL_ACTION]:
 		var view: Control = _presenter.get_view(entry_id)
