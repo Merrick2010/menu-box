@@ -588,8 +588,10 @@ extends Resource
 
 @export var confirm_sound: AudioStreamWAV
 @export var cancel_sound: AudioStreamWAV
-@export var disabled_confirm_sound: AudioStreamWAV</code></pre></figure>
-  <p>三个槽位都可以为 <code>null</code>（静音）。插件不附带音频资源。它挂在 <code>MenuEntryStyle.sound</code> 上，只对实现了提示音支持的内置条目视图（包括原生视图）生效。</p>
+@export var disabled_confirm_sound: AudioStreamWAV
+@export var move_sound: AudioStreamWAV
+@export var play_move_sound_on_hover: bool = false</code></pre></figure>
+  <p>四个槽位都可以为 <code>null</code>（静音）。成功移动焦点时按新目标的样式播放 <code>move_sound</code>；鼠标悬停引起焦点移动时默认不响，目标样式的 <code>play_move_sound_on_hover</code> 为 <code>true</code> 才播。插件不附带音频资源。它挂在 <code>MenuEntryStyle.sound</code> 上，只对实现了提示音支持的内置条目视图（包括原生视图）生效。</p>
 </section>
 
 <section >

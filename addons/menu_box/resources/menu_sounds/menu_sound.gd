@@ -6,8 +6,9 @@ extends Resource
 ##
 ## 菜单操作提示音资源。
 ##
-## 三个槽位分别保存确认、取消和禁用确认的 WAV。[br]
-## 由 [MenuEntryStyle] 持有，展示器在确认意图实际生效后交给对应条目视图播放。
+## 四个槽位分别保存确认、取消、禁用确认和移动的 WAV。[br]
+## 由 [MenuEntryStyle] 持有，展示器在操作实际生效后交给对应条目视图播放。[br]
+## 移动音效使用新焦点目标的样式，在目标视图的播放器播放。悬停发声默认关闭。
 ##
 
 
@@ -23,3 +24,11 @@ extends Resource
 ## 对禁用条目确认或激活被拒绝时播放的声音。[br]
 ## 为 null 时静音。
 @export var disabled_confirm_sound: AudioStreamWAV = null
+
+## 焦点实际移到另一个条目时播放的声音。[br]
+## 由目标条目的样式决定，不改变原焦点视图的播放器。为 null 时静音。
+@export var move_sound: AudioStreamWAV = null
+
+## 鼠标悬停造成焦点移动时是否也播放 [member move_sound]。[br]
+## 默认 false，仅成功的移动意图发声，显式聚焦始终静音。
+@export var play_move_sound_on_hover: bool = false

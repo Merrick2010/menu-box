@@ -168,7 +168,8 @@
     <li><strong>套了皮肤却没有变化。</strong>先确认赋值后调用了 <code>presenter.refresh()</code>；再确认视图实现了 <code>apply_skin_style()</code>：内置视图和继承基类的视图会收到，普通 Control 不会。最后看样式是否命中——<code>id_styles</code>、<code>kind_styles</code>、<code>default_style</code> 依次回退，都没有就是中性灰后备。</li>
     <li><strong>继承基类的自定义视图换肤无效。</strong>基类只是把匹配到的 <code>MenuEntryStyle</code> 交给你；自己的 <code>_render_entry_view()</code> 里要用 <code>get_skin_style()</code> 读颜色、字号、面板等字段并应用到子控件，并在样式为空时回退到自带配色。</li>
     <li><strong>焦点图标不出现。</strong>检查样式是否命中（<code>id_styles</code> 不分页面），<code>focus_icon</code> 是否为有效 <code>Texture2D</code>，<code>focus_icon_size</code> 的宽高是否都大于 0。设了 <code>focus_icon</code> 后文字 <code>focus_marker</code> 会被取代，这是预期行为；自定义视图要自己读这两个字段。</li>
-    <li><strong>提示音不响。</strong>插件不自带音频，先确认项目有导入的 WAV 并赋给了 <code>MenuSound</code> 的槽位，又把 <code>MenuSound</code> 赋给了命中的 <code>MenuEntryStyle.sound</code>。再核对槽位是否用对：确认成功用 <code>confirm_sound</code>，被接受的取消用 <code>cancel_sound</code>，禁用被拒用 <code>disabled_confirm_sound</code>；槽位为 <code>null</code> 就静音。空处理器返回 <code>none()</code>、纯移动焦点、普通拒绝都不响；直接调用会话或栈也不会自动播。</li>
+    <li><strong>提示音不响。</strong>插件不自带音频，先确认项目有导入的 WAV 并赋给了 <code>MenuSound</code> 的槽位，又把 <code>MenuSound</code> 赋给了命中的 <code>MenuEntryStyle.sound</code>。再核对槽位是否用对：确认成功用 <code>confirm_sound</code>，被接受的取消用 <code>cancel_sound</code>，禁用被拒用 <code>disabled_confirm_sound</code>，实际移到另一个条目用 <code>move_sound</code>；槽位为 <code>null</code> 就静音。空处理器返回 <code>none()</code>、边界或没有改变焦点的移动、普通拒绝都不响；直接调用会话或栈也不会自动播。</li>
+    <li><strong>方向键移动有声音，鼠标悬停却没有？</strong>悬停移动音默认关闭，而且按新焦点条目的样式决定。先给目标条目命中的 <code>MenuEntryStyle.sound</code> 填 <code>move_sound</code>，再把同一个 <code>MenuSound.play_move_sound_on_hover</code> 设为 <code>true</code>。只开启路由器的鼠标输入或来源样式的开关不够；显式 <code>FOCUS</code> 仍然静音。</li>
     <li><strong>鼠标点原生控件会响吗？</strong>不会。原生视图只在自身的键盘交互里发声；文本输入、点击拖动、值变化本身不播提示音。菜单层的提示音规则仍由路由器的意图触发。</li>
   </ul>
 </section>

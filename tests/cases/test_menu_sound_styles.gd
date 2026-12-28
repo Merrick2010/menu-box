@@ -15,12 +15,20 @@ var _cancel_stream: AudioStreamWAV
 ## 当前测试实例使用的禁用确认音。
 var _disabled_stream: AudioStreamWAV
 
+## 当前测试实例使用的默认样式移动音。
+var _move_stream: AudioStreamWAV
+
+## 当前测试实例使用的另一种移动音，用来分辨目标条目的样式。
+var _special_move_stream: AudioStreamWAV
+
 
 ## 为每个测试实例生成三段音高不同的一秒内存 WAV，不读取项目音频文件。
 func _init() -> void:
 	_confirm_stream = _create_test_stream(440.0)
 	_cancel_stream = _create_test_stream(660.0)
 	_disabled_stream = _create_test_stream(880.0)
+	_move_stream = _create_test_stream(550.0)
+	_special_move_stream = _create_test_stream(770.0)
 
 
 ## 返回指定频率的短单声道 16 位 PCM 流，供真实播放器播放。
@@ -222,7 +230,15 @@ func test_no_bundled_audio_assets_and_memory_tones() -> void:
 	expect_null(sound.confirm_sound, "确认槽没有预置流")
 	expect_null(sound.cancel_sound, "取消槽没有预置流")
 	expect_null(sound.disabled_confirm_sound, "禁用确认槽没有预置流")
-	for stream: AudioStreamWAV in [_confirm_stream, _cancel_stream, _disabled_stream]:
+	expect_null(sound.move_sound, "移动槽没有预置流")
+	expect_false(sound.play_move_sound_on_hover, "鼠标悬停移动默认静音，需要逐样式显式开启")
+	for stream: AudioStreamWAV in [
+		_confirm_stream,
+		_cancel_stream,
+		_disabled_stream,
+		_move_stream,
+		_special_move_stream,
+	]:
 		expect_true(stream.data.size() > 0, "内存夹具包含 PCM 数据")
 	expect_ne(_confirm_stream.data, _cancel_stream.data, "确认与取消不是同一音色")
 	expect_ne(_confirm_stream.data, _disabled_stream.data, "确认与禁用不是同一音色")
@@ -353,4 +369,167 @@ func test_entry_styles_router_entries_and_direct_stack_dispatch() -> void:
 	expect_eq(direct_result.kind, MenuResult.Kind.SUBMITTED, "直接派发仍正常提交")
 	expect_null(enabled_player.stream, "绕过 Router 直接调用 MenuStack 不会自动播放")
 	expect_null(disabled_player.stream, "直接派发也不触发其它视图的播放器")
+	await _free_sound_controller(controller)
+
+
+## 成功移到新条目时只在新焦点目标的视图播放它自己的移动音，边界和空槽静音。
+func test_move_sound_uses_new_focus_target_style() -> void:
+	var default_style: MenuEntryStyle = MenuEntryStyle.new()
+	var default_sound: MenuSound = MenuSound.new()
+	default_sound.move_sound = _move_stream
+	default_style.sound = default_sound
+	var special_style: MenuEntryStyle = MenuEntryStyle.new()
+	var special_sound: MenuSound = MenuSound.new()
+	special_sound.move_sound = _special_move_stream
+	special_style.sound = special_sound
+	var controller: MenuController = _create_sound_controller(default_style)
+	controller.presenter.skin.kind_styles[&"choice"] = special_style
+	var session: MenuSession = _push_sound_entries(controller)
+	var enabled_view: MenuEntryView = controller.presenter.get_view(&"enabled") as MenuEntryView
+	var special_view: MenuEntryView = controller.presenter.get_view(&"special") as MenuEntryView
+	expect_eq(session.state.focus_id, &"enabled", "默认从第一个可用条目开始")
+	expect_not_null(enabled_view, "默认样式条目的视图已创建")
+	expect_not_null(special_view, "另一种样式条目的视图已创建")
+	if enabled_view == null or special_view == null:
+		await _free_sound_controller(controller)
+		return
+	var enabled_player: AudioStreamPlayer = enabled_view.get_feedback_player()
+	var special_player: AudioStreamPlayer = special_view.get_feedback_player()
+	expect_null(enabled_player.stream, "初始聚焦不播放移动音")
+	expect_null(special_player.stream, "其它条目也不播放初始提示音")
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.DOWN)), "方向路由正常发出")
+	expect_eq(session.state.focus_id, &"special", "向下实际跳到可用且有特殊样式的条目")
+	expect_same(special_player.stream, _special_move_stream, "移动音取新焦点目标的样式")
+	expect_true(special_player.playing, "由目标条目自己的播放器播放")
+	expect_null(enabled_player.stream, "原焦点视图不播放目标的移动音")
+	special_player.stop()
+	special_player.stream = null
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.UP)), "反向移动正常发出")
+	expect_eq(session.state.focus_id, &"enabled", "向上回到默认样式条目")
+	expect_same(enabled_player.stream, _move_stream, "反向移动同样按新目标取流")
+	expect_null(special_player.stream, "上一焦点的播放器不参与本次移动")
+	enabled_player.stop()
+	enabled_player.stream = null
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.DOWN)), "再次向下回到特殊条目")
+	expect_eq(session.state.focus_id, &"special", "焦点确实回到特殊条目")
+	special_player.stop()
+	special_player.stream = null
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.DOWN)), "末项继续向下仍可路由")
+	expect_eq(session.state.focus_id, &"special", "无候选的边界移动不改变焦点")
+	controller.router.route_intent(MenuIntent.move(Vector2i(1, 0)))
+	expect_eq(session.state.focus_id, &"special", "跨轴方向不成立也不改变焦点")
+	expect_null(special_player.stream, "边界、跨轴和未改变焦点均不播放")
+	expect_null(enabled_player.stream, "未移动时原焦点的播放器也保持静音")
+	expect_true(controller.router.focus_entry(&"enabled"), "显式聚焦可回到默认条目")
+	expect_null(enabled_player.stream, "显式聚焦即使改变焦点也不播放移动音")
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.DOWN)), "再次正常移动到特殊条目")
+	special_player.stop()
+	special_player.stream = null
+	expect_true(controller.router.focus_entry(&"enabled"), "再次显式回到默认条目")
+	special_sound.move_sound = null
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.DOWN)), "目标缺少流不阻止移动")
+	expect_eq(session.state.focus_id, &"special", "缺少移动音时焦点照常移动")
+	expect_null(special_player.stream, "目标样式的移动槽为空时静音")
+	expect_null(enabled_player.stream, "空槽也不回退或借用上一焦点的声音")
+	special_style.sound = null
+	expect_true(controller.router.focus_entry(&"enabled"), "准备验证目标没有声音资源配置")
+	expect_true(controller.router.route_intent(MenuIntent.move(Vector2i.DOWN)), "缺少声音资源仍可移动")
+	expect_eq(session.state.focus_id, &"special", "声音资源缺失不影响焦点")
+	expect_null(special_player.stream, "目标样式没配置 sound 时静音")
+	await _free_sound_controller(controller)
+
+
+## 直接聚焦和绕过路由器的会话移动没有展示器反馈来源，因此保持静音。
+func test_move_sound_requires_router_dispatch() -> void:
+	var style: MenuEntryStyle = MenuEntryStyle.new()
+	var sound: MenuSound = MenuSound.new()
+	sound.move_sound = _move_stream
+	style.sound = sound
+	var controller: MenuController = _create_sound_controller(style)
+	var session: MenuSession = _push_sound_entries(controller)
+	var enabled_view: MenuEntryView = controller.presenter.get_view(&"enabled") as MenuEntryView
+	var special_view: MenuEntryView = controller.presenter.get_view(&"special") as MenuEntryView
+	expect_not_null(enabled_view, "默认视图已创建")
+	expect_not_null(special_view, "特殊视图已创建")
+	if enabled_view == null or special_view == null:
+		await _free_sound_controller(controller)
+		return
+	var enabled_player: AudioStreamPlayer = enabled_view.get_feedback_player()
+	var special_player: AudioStreamPlayer = special_view.get_feedback_player()
+	expect_true(controller.router.focus_entry(&"special"), "显式聚焦路由到可用的特殊条目")
+	expect_eq(session.state.focus_id, &"special", "显式聚焦确实改变焦点")
+	expect_null(special_player.stream, "直接请求聚焦不播放移动音")
+	expect_null(enabled_player.stream, "直接请求聚焦也不影响原视图")
+	var direct_result: MenuResult = controller.stack.dispatch(MenuIntent.move(Vector2i.UP))
+	expect_eq(direct_result.kind, MenuResult.Kind.FOCUS_MOVED, "绕过路由器直接移动仍改变会话")
+	expect_eq(direct_result.entry_id, &"enabled", "直接移动记录新的焦点")
+	expect_eq(session.state.focus_id, &"enabled", "直接移动生效")
+	expect_null(enabled_player.stream, "绕过路由器的直接移动不自动播放")
+	expect_null(special_player.stream, "直接移动也不向其它视图播放")
+	await _free_sound_controller(controller)
+
+
+## 鼠标悬停只有在目标样式的 play_move_sound_on_hover 开启时才播放其移动音。
+func test_hover_move_sound_is_target_style_opt_in() -> void:
+	var default_style: MenuEntryStyle = MenuEntryStyle.new()
+	var default_sound: MenuSound = MenuSound.new()
+	default_sound.move_sound = _move_stream
+	default_style.sound = default_sound
+	var special_style: MenuEntryStyle = MenuEntryStyle.new()
+	var special_sound: MenuSound = MenuSound.new()
+	special_sound.move_sound = _special_move_stream
+	special_style.sound = special_sound
+	var controller: MenuController = _create_sound_controller(default_style)
+	controller.presenter.skin.kind_styles[&"choice"] = special_style
+	var session: MenuSession = _push_sound_entries(controller)
+	var enabled_view: MenuEntryView = controller.presenter.get_view(&"enabled") as MenuEntryView
+	var special_view: MenuEntryView = controller.presenter.get_view(&"special") as MenuEntryView
+	expect_not_null(enabled_view, "可悬停的默认视图已创建")
+	expect_not_null(special_view, "可悬停的特殊样式视图已创建")
+	if enabled_view == null or special_view == null:
+		await _free_sound_controller(controller)
+		return
+	var enabled_player: AudioStreamPlayer = enabled_view.get_feedback_player()
+	var special_player: AudioStreamPlayer = special_view.get_feedback_player()
+	special_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"special", "悬停通过路由器真实改变了焦点")
+	expect_null(special_player.stream, "默认关闭悬停发声时静音")
+	default_sound.play_move_sound_on_hover = true
+	expect_true(controller.router.focus_entry(&"enabled"), "静默回到默认条目以重新开始悬停")
+	special_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"special", "第二次悬停命中目标条目")
+	expect_null(special_player.stream, "是否发声由目标而不是来源样式的开关决定")
+	expect_null(enabled_player.stream, "来源的播放器也不误播")
+	special_sound.play_move_sound_on_hover = true
+	expect_true(controller.router.focus_entry(&"enabled"), "再次静默回位")
+	expect_null(enabled_player.stream, "显式回位即使开启悬停也不播放")
+	special_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"special", "目标开关开启后悬停切到特殊条目")
+	expect_same(special_player.stream, _special_move_stream, "开启悬停时播放目标样式的移动音")
+	expect_true(special_player.playing, "悬停移动音由目标视图真实播放")
+	expect_null(enabled_player.stream, "悬停移动同样不串到来源播放器")
+	special_player.stop()
+	special_player.stream = null
+	special_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"special", "重复进入已是焦点的条目")
+	expect_null(special_player.stream, "没有实际焦点移动时不重复发声")
+	enabled_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"enabled", "悬停到默认样式条目")
+	expect_same(enabled_player.stream, _move_stream, "目标默认样式开启了悬停则按目标播放")
+	expect_null(special_player.stream, "目标播放器仍在原地")
+	enabled_player.stop()
+	enabled_player.stream = null
+	default_sound.play_move_sound_on_hover = false
+	expect_true(controller.router.focus_entry(&"enabled"), "显式重置到默认条目保持静音")
+	special_view.mouse_entered.emit()
+	expect_same(special_player.stream, _special_move_stream, "来源样式关闭不妨碍开启了悬停的目标样式")
+	special_player.stop()
+	special_player.stream = null
+	default_sound.play_move_sound_on_hover = false
+	expect_true(controller.router.focus_entry(&"special"), "静默回到特殊条目")
+	expect_null(enabled_player.stream, "显式聚焦回到特殊条目不播")
+	enabled_view.mouse_entered.emit()
+	expect_eq(session.state.focus_id, &"enabled", "悬停到默认条目")
+	expect_null(enabled_player.stream, "默认样式开关已关时即使特殊样式开启也不播")
+	expect_null(special_player.stream, "未发声的悬停不污染其它播放器")
 	await _free_sound_controller(controller)

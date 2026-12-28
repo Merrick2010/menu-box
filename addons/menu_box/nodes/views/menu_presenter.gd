@@ -202,6 +202,14 @@ var _feedback_view: Control = null
 ## 在意图派发前从皮肤解析，结果通知到达后用于取得对应槽位的提示音。
 var _feedback_style: MenuEntryStyle = null
 
+## 本次经展示器悬停入口发起、尚在等待路由处理的条目标识，未悬停时为 null。[br]
+## 只用于区分展示器自身的鼠标悬停聚焦与外部显式聚焦，调用返回后立即清空。
+var _hover_focus_request: StringName = &""
+
+## 本次路由意图是否由展示器的鼠标悬停入口发起，结果处理后立即清空。[br]
+## 仅在路由成功生成并同步处理聚焦意图时参与移动音效判断。
+var _feedback_hover_focus: bool = false
+
 
 ## 绑定菜单栈、可选路由器和容器，取消固定并立即为当前活动会话建立视图。[br]
 ## 先结束预览、断开旧栈信号并清理旧运行时视图，再保存参数、扫描预放视图。
@@ -459,19 +467,29 @@ func _disconnect_router() -> void:
 		router.mouse_input_toggled.disconnect(_on_router_pointer_state_changed)
 	_feedback_view = null
 	_feedback_style = null
+	_feedback_hover_focus = false
+	_hover_focus_request = &""
 
 
 ## 在路由意图派发前记录来源条目视图与样式，无返回值。[br]
 ## [param p_intent] 是即将派发的意图。只处理当前活动会话由本展示器呈现的情况。[br]
-## 确认和取消读取当前焦点条目，激活读取意图指定的条目。方向移动与聚焦不记录。
+## 确认和取消读取当前焦点条目，激活读取意图指定的条目。移动音效改为在结果
+## 通知中按新焦点目标解析，因此这里只记录悬停聚焦的来源。
 func _on_router_intent_generated(p_intent: MenuIntent) -> void:
 	_feedback_view = null
 	_feedback_style = null
+	_feedback_hover_focus = false
 	if p_intent == null or stack == null:
 		return
 	var session: MenuSession = stack.get_active_session()
 	if session == null or session.state == null or session != get_presented_session():
 		return
+	if (
+		p_intent.kind == MenuIntent.Kind.FOCUS
+		and _hover_focus_request != &""
+		and p_intent.entry_id == _hover_focus_request
+	):
+		_feedback_hover_focus = true
 	var entry: MenuEntryState = null
 	match p_intent.kind:
 		MenuIntent.Kind.CONFIRM, MenuIntent.Kind.CANCEL:
@@ -491,7 +509,9 @@ func _on_router_intent_generated(p_intent: MenuIntent) -> void:
 ## 根据一次已派发意图的最终结果触发来源视图的提示音，无返回值。[br]
 ## [param p_intent] 是原始意图，[param p_result] 是最终结果。[br]
 ## 确认或激活成功播放确认音，禁用拒绝播放禁用确认音，接受取消播放取消音。[br]
-## 其他拒绝和方向移动静音。实际流与槽位由派发前记录的条目样式决定。[br]
+## 实际移入新条目时由目标条目视图播放目标样式的移动音。[br]
+## 只有展示器自身悬停引起的聚焦移动才受目标的悬停开关控制。[br]
+## 其他拒绝和显式聚焦静音。[br]
 ## 直接调用菜单栈而不经路由器时不会记录来源，因此不播放。
 func _on_router_intent_processed(
 	p_intent: MenuIntent,
@@ -501,9 +521,18 @@ func _on_router_intent_processed(
 ) -> void:
 	var view: Control = _feedback_view
 	var style: MenuEntryStyle = _feedback_style
+	var hover_focus: bool = _feedback_hover_focus
 	_feedback_view = null
 	_feedback_style = null
-	if p_intent == null or p_result == null or view == null or not is_instance_valid(view):
+	_feedback_hover_focus = false
+	if p_intent == null or p_result == null:
+		return
+	if p_intent.kind == MenuIntent.Kind.MOVE or (
+		p_intent.kind == MenuIntent.Kind.FOCUS and hover_focus
+	):
+		_play_move_feedback(p_intent, p_result, hover_focus)
+		return
+	if view == null or not is_instance_valid(view):
 		return
 	if style == null or style.sound == null or not view.has_method("play_feedback_sound"):
 		return
@@ -520,6 +549,47 @@ func _on_router_intent_processed(
 	):
 		stream = style.sound.cancel_sound
 	if stream == null:
+		return
+	view.call("play_feedback_sound", stream)
+
+
+## 根据成功的焦点移动结果，在目标条目视图上播放目标样式的移动音，无返回值。[br]
+## [param p_intent] 是移动或聚焦的原始意图，[param p_result] 是处理结果。[br]
+## [param p_hover_focus] 表示原意图是否由展示器自身的鼠标悬停入口发起。[br]
+## 只接受 [constant MenuResult.Kind.FOCUS_MOVED]，目标必须属于当前正在呈现的
+## 活动会话。边界、拒绝和未改变焦点均静音。显式聚焦不播。[br]
+## 悬停时还须开启 [member MenuSound.play_move_sound_on_hover]。
+## 缺失样式、流、视图或播放能力时静音。
+func _play_move_feedback(
+	p_intent: MenuIntent, p_result: MenuResult, p_hover_focus: bool
+) -> void:
+	if p_result.kind != MenuResult.Kind.FOCUS_MOVED or p_result.entry_id == &"":
+		return
+	if p_intent.kind == MenuIntent.Kind.FOCUS and not p_hover_focus:
+		return
+	if skin == null or stack == null:
+		return
+	var session: MenuSession = stack.get_active_session()
+	if session == null or session.state == null or session != get_presented_session():
+		return
+	var target: MenuEntryState = session.state.find_entry(p_result.entry_id)
+	if target == null:
+		return
+	var style: MenuEntryStyle = skin.get_style_for(target)
+	if style == null or style.sound == null:
+		return
+	if (
+		p_intent.kind == MenuIntent.Kind.FOCUS
+		and not style.sound.play_move_sound_on_hover
+	):
+		return
+	var stream: AudioStreamWAV = style.sound.move_sound
+	if stream == null:
+		return
+	var view: Control = _views.get(target.id) as Control
+	if view == null or not is_instance_valid(view):
+		return
+	if not view.has_method("play_feedback_sound"):
 		return
 	view.call("play_feedback_sound", stream)
 
@@ -992,7 +1062,9 @@ func _on_native_pointer_focus_requested(p_entry_id: StringName) -> void:
 	var view: Control = get_view(p_entry_id)
 	if view == null or not view.visible:
 		return
+	_hover_focus_request = p_entry_id
 	router.focus_entry(p_entry_id)
+	_hover_focus_request = &""
 
 
 ## 判断当前是否应把鼠标交由菜单视图处理，无参数。[br]
@@ -1442,7 +1514,9 @@ func _on_view_mouse_entered(p_entry_id: StringName) -> void:
 	var view: Control = get_view(p_entry_id)
 	if view == null or not view.visible:
 		return
+	_hover_focus_request = p_entry_id
 	router.focus_entry(p_entry_id)
+	_hover_focus_request = &""
 
 
 ## 左键按下 [param p_entry_id] 的可见视图时，先消费事件再请求激活条目。[br]

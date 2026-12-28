@@ -157,7 +157,7 @@
 
   <h3 id="style-panel-sound">底板与声音</h3>
   <p><code>normal_panel</code>、<code>focused_panel</code>、<code>disabled_panel</code> 是三个 <code>StyleBox</code>，最常见的是 <code>StyleBoxFlat</code>。某个状态的面板留空时，会用内置的中性灰设计稿：普通是深灰底，聚焦是浅灰描边，禁用更暗。这里说的是底板资源自身的边距，它和前面的 <code>padding_*</code> 不是同一个东西。</p>
-  <p><code>sound</code> 是一个 <code>MenuSound</code>，决定这一条样式命中时确认、取消、禁用各播放什么声音。留空就不响；具体规则在<a href="native.html#sound">提示音</a>一节。</p>
+  <p><code>sound</code> 是一个 <code>MenuSound</code>，决定这一条样式命中时确认、取消、禁用确认和移动各播放什么声音。确认、取消和禁用确认由来源条目的样式决定；焦点移到新条目时，移动音由目标条目的样式决定。留空就不响。悬停移动默认不播移动音，目标样式的 <code>play_move_sound_on_hover</code> 设为 <code>true</code> 才发声；具体规则在<a href="native.html#sound">提示音</a>一节。</p>
 </section>
 
 <section >

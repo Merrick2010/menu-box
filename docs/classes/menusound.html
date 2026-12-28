@@ -118,14 +118,17 @@
 <aside class="callout class-generated"><p>本页由源码的 <code>##</code> 文档注释生成；属性默认值、方法参数和返回值以源码为准。返回<a href="../manual/classes.html">全部类</a>可按职责查入口，也可以从<a href="../manual/api.html">API 速查</a>按旧写法查找。</p></aside>
 <h2 id="summary">概述</h2>
 <p>菜单操作提示音资源。</p>
-<p>三个槽位分别保存确认、取消和禁用确认的 WAV。<br>
-由 <a href="menuentrystyle.html">MenuEntryStyle</a> 持有，展示器在确认意图实际生效后交给对应条目视图播放。</p>
+<p>四个槽位分别保存确认、取消、禁用确认和移动的 WAV。<br>
+由 <a href="menuentrystyle.html">MenuEntryStyle</a> 持有，展示器在操作实际生效后交给对应条目视图播放。<br>
+移动音效使用新焦点目标的样式，在目标视图的播放器播放。悬停发声默认关闭。</p>
 <section class="class-group" aria-labelledby="properties">
-<h2 id="properties">属性 <span class="class-count">3 项</span></h2>
+<h2 id="properties">属性 <span class="class-count">5 项</span></h2>
 <nav class="member-index" aria-label="本页属性快速跳转">
 <a href="#property-confirm_sound"><code>confirm_sound</code></a>
 <a href="#property-cancel_sound"><code>cancel_sound</code></a>
 <a href="#property-disabled_confirm_sound"><code>disabled_confirm_sound</code></a>
+<a href="#property-move_sound"><code>move_sound</code></a>
+<a href="#property-play_move_sound_on_hover"><code>play_move_sound_on_hover</code></a>
 </nav>
 <section class="class-member" aria-labelledby="property-confirm_sound">
   <h3 id="property-confirm_sound"><code>confirm_sound</code><span class="api-kind">属性 confirm_sound · 导出</span></h3>
@@ -147,6 +150,20 @@
 <pre><code>@export var disabled_confirm_sound: AudioStreamWAV = null</code></pre></figure>
 <p>对禁用条目确认或激活被拒绝时播放的声音。<br>
 为 null 时静音。</p>
+</section>
+<section class="class-member" aria-labelledby="property-move_sound">
+  <h3 id="property-move_sound"><code>move_sound</code><span class="api-kind">属性 move_sound · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var move_sound: AudioStreamWAV = null</code></pre></figure>
+<p>焦点实际移到另一个条目时播放的声音。<br>
+由目标条目的样式决定，不改变原焦点视图的播放器。为 null 时静音。</p>
+</section>
+<section class="class-member" aria-labelledby="property-play_move_sound_on_hover">
+  <h3 id="property-play_move_sound_on_hover"><code>play_move_sound_on_hover</code><span class="api-kind">属性 play_move_sound_on_hover · 导出</span></h3>
+  <figure class="code-block class-signature"><figcaption>属性声明</figcaption>
+<pre><code>@export var play_move_sound_on_hover: bool = false</code></pre></figure>
+<p>鼠标悬停造成焦点移动时是否也播放 <a href="menusound.html#property-move_sound"><code>move_sound</code></a>。<br>
+默认 false，仅成功的移动意图发声，显式聚焦始终静音。</p>
 </section>
 </section>
 <nav class="pager" aria-label="类翻页">
