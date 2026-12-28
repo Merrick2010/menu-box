@@ -64,6 +64,16 @@ func _handle_sound_action(_p_context: MenuContext, p_entry: MenuEntryState) -> M
 	return MenuResult.submitted(p_entry.id)
 
 
+## 返回留在当前页的成功结果，验证确认音不只对切页或再次提交生效。
+func _handle_sound_noop(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
+	return MenuResult.none()
+
+
+## 返回无效结果，验证处理器违反约定时仍以拒绝处理且不冒用确认音。
+func _handle_sound_invalid(_p_context: MenuContext, _p_entry: MenuEntryState) -> void:
+	pass
+
+
 ## 把控制器加入根窗口，以便内置音频播放器可以真实播放。
 func _create_sound_controller(p_style: MenuEntryStyle) -> MenuController:
 	var controller: MenuController = MenuController.new()
@@ -307,6 +317,75 @@ func test_actual_results_select_view_sound() -> void:
 	enabled_player.stream = null
 	router.route_intent(MenuIntent.confirm())
 	expect_null(enabled_player.stream, "没有生效皮肤时不播放也不报错")
+	await _free_sound_controller(controller)
+
+
+## 动作成功返回 none() 时仍由来源视图播放确认音，无效返回值保持拒绝且静音。
+func test_confirmation_sound_for_none_and_invalid_handler_results() -> void:
+	var style: MenuEntryStyle = MenuEntryStyle.new()
+	var sound: MenuSound = MenuSound.new()
+	sound.confirm_sound = _confirm_stream
+	style.sound = sound
+	var controller: MenuController = _create_sound_controller(style)
+	var processed: Array[MenuResult] = []
+	controller.router.intent_processed.connect(
+		func(
+			_p_intent: MenuIntent,
+			p_result: MenuResult,
+			_p_session: MenuSession,
+			_p_entry: MenuEntryState,
+		) -> void:
+			processed.append(p_result)
+	)
+	_push_sound_entries(controller)
+	var enabled_view: MenuEntryView = controller.presenter.get_view(&"enabled") as MenuEntryView
+	expect_not_null(enabled_view, "可确认条目创建了带播放器的视图")
+	if enabled_view == null:
+		await _free_sound_controller(controller)
+		return
+	var enabled_player: AudioStreamPlayer = enabled_view.get_feedback_player()
+	expect_true(
+		controller.context.register_action(&"enabled", _handle_sound_noop),
+		"用成功留在本页的处理器替换原动作",
+	)
+	expect_true(controller.router.route_intent(MenuIntent.confirm()), "确认意图进入路由器")
+	expect_eq(processed.size(), 1, "一次确认只有一个最终处理结果")
+	expect_eq(processed[0].kind, MenuResult.Kind.NONE, "确认处理器成功返回 none，没有切页")
+	expect_same(enabled_player.stream, _confirm_stream, "返回 none 仍由来源条目播放确认音")
+	expect_true(enabled_player.playing, "返回 none 的确认音实际开始播放")
+	enabled_player.stop()
+	enabled_player.stream = null
+	expect_true(controller.router.activate_entry(&"enabled"), "鼠标激活入口仍被路由")
+	expect_eq(processed.size(), 2, "激活也产生最终处理结果")
+	expect_eq(processed[1].kind, MenuResult.Kind.NONE, "激活处理器同样可以成功返回 none")
+	expect_same(enabled_player.stream, _confirm_stream, "返回 none 的激活由同一视图播放确认音")
+	expect_true(enabled_player.playing, "返回 none 的激活音实际开始播放")
+	enabled_player.stop()
+	enabled_player.stream = null
+	expect_true(
+		controller.context.register_action(&"enabled", _handle_sound_invalid),
+		"注册错误地不返回 MenuResult 的处理器",
+	)
+	expect_true(controller.router.route_intent(MenuIntent.confirm()), "无效处理器的确认仍被路由")
+	expect_eq(processed.size(), 3, "无效处理器也产生一个最终处理结果")
+	expect_eq(processed[2].kind, MenuResult.Kind.REJECTED, "无返回值的处理器仍以拒绝结束")
+	expect_eq(
+		processed[2].reason,
+		MenuResult.RejectionReason.INVALID_ACTION_RESULT,
+		"无返回值的处理器拒绝原因保持不变",
+	)
+	expect_null(enabled_player.stream, "无效处理器没有成功确认，不冒用确认音")
+	expect_false(enabled_player.playing, "无效处理器结束后播放器保持静音")
+	expect_true(controller.router.activate_entry(&"enabled"), "无效处理器的激活也仍被路由")
+	expect_eq(processed.size(), 4, "无效激活产生最终处理结果")
+	expect_eq(processed[3].kind, MenuResult.Kind.REJECTED, "无效激活仍以拒绝结束")
+	expect_eq(
+		processed[3].reason,
+		MenuResult.RejectionReason.INVALID_ACTION_RESULT,
+		"无效激活的拒绝原因保持不变",
+	)
+	expect_null(enabled_player.stream, "无效激活同样不冒用确认音")
+	expect_false(enabled_player.playing, "无效激活结束后播放器保持静音")
 	await _free_sound_controller(controller)
 
 

@@ -14,6 +14,7 @@ extends Resource
 
 @export_group("Feedback Sounds")
 ## 确认操作被接受时播放的声音。[br]
+## 动作成功返回 [MenuResult.none] 留在本页时也播放，未处理的拒绝不播放。[br]
 ## 为 null 时静音。
 @export var confirm_sound: AudioStreamWAV = null
 

@@ -244,7 +244,7 @@ session.upsert_entry(entry)</code></pre>
     <table>
       <thead><tr><th>字段</th><th>什么时候响</th></tr></thead>
       <tbody>
-        <tr><td><code>confirm_sound</code></td><td>确认或激活成功，最终结果不是 <code>NONE</code> 也不是拒绝。</td></tr>
+        <tr><td><code>confirm_sound</code></td><td>确认或激活成功，最终结果不是 <code>REJECTED</code>；动作返回 <code>none()</code> 留在本页也响。</td></tr>
         <tr><td><code>cancel_sound</code></td><td>取消被接受，返回 <code>CANCEL_REQUESTED</code> 的结果。</td></tr>
         <tr><td><code>disabled_confirm_sound</code></td><td>确认或激活禁用条目，被 <code>ENTRY_DISABLED</code> 拒绝时。</td></tr>
         <tr><td><code>move_sound</code></td><td>移动意图实际把焦点移到另一个条目时，按<strong>新焦点目标</strong>的样式播放；边界、拒绝、没有改变焦点和显式聚焦不响。</td></tr>
@@ -286,18 +286,19 @@ func _apply_sound() -&gt; void:
     <table>
       <thead><tr><th>这次操作的结果</th><th>声音</th></tr></thead>
       <tbody>
-        <tr><td>确认、激活成功：返回了 <code>submitted</code>、<code>push</code>、<code>pop</code>、<code>replace</code>、<code>cancel_requested</code> 等非 <code>NONE</code> 的结果</td><td><code>confirm_sound</code></td></tr>
+        <tr><td>确认、激活成功：动作返回了有效的 <code>MenuResult</code>，最终没有以 <code>REJECTED</code> 结束；包括 <code>none()</code>、<code>push()</code>、<code>pop()</code>、<code>replace()</code>、<code>cancel_requested()</code> 等</td><td><code>confirm_sound</code></td></tr>
         <tr><td>确认或激活一个禁用条目，被 <code>ENTRY_DISABLED</code> 拒绝</td><td><code>disabled_confirm_sound</code></td></tr>
         <tr><td>取消被接受，结果为 <code>CANCEL_REQUESTED</code></td><td><code>cancel_sound</code></td></tr>
         <tr><td>移动意图把焦点实际移到另一个条目，结果为 <code>FOCUS_MOVED</code></td><td>目标样式的 <code>move_sound</code>，在目标视图播放</td></tr>
         <tr><td>鼠标悬停实际把焦点移到另一个条目，且目标样式开启了 <code>play_move_sound_on_hover</code></td><td>目标样式的 <code>move_sound</code>，在目标视图播放</td></tr>
-        <tr><td><code>NONE</code>（例如没有处理器的空操作）、边界或没有改变焦点的移动、显式 <code>FOCUS</code> 聚焦、悬停开关关闭；其它拒绝，如 <code>NO_FOCUS</code>、<code>ACTION_NOT_FOUND</code>、<code>BUSY</code></td><td>不响</td></tr>
+        <tr><td>边界或没有改变焦点的移动、显式 <code>FOCUS</code> 聚焦、悬停开关关闭；拒绝，如 <code>NO_FOCUS</code>、<code>ACTION_NOT_FOUND</code>、<code>BUSY</code>、<code>INVALID_ACTION_RESULT</code></td><td>不响</td></tr>
       </tbody>
     </table>
   </div>
-  <p>注意两点：</p>
+  <p>注意：</p>
   <ul>
-    <li>在根页按取消、没注册处理器时，结果是 <code>NONE</code>，没有声音。子页按取消能返回、没注册处理器时，结果是 <code>CANCEL_REQUESTED</code>，会响取消音。</li>
+    <li>确认或激活时，处理器返回 <code>MenuResult.none()</code> 表示成功处理但留在本页，会播放 <code>confirm_sound</code>。处理器没有返回值或返回的不是 <code>MenuResult</code> 时以 <code>INVALID_ACTION_RESULT</code> 拒绝，不播放确认音；请始终返回一个 <code>MenuResult</code>。</li>
+    <li>子页按取消能返回时，结果是 <code>CANCEL_REQUESTED</code>，会响取消音；没有被菜单接受的取消保持静音。</li>
     <li>移动音只跟成功的移动结果走。到达列表边界、被导航策略拒绝、还是停在原条目、显式 <code>FOCUS</code> 或直接设置焦点都不会播放。鼠标开关只决定悬停能否移动焦点，具体目标是否在悬停时发声由该目标的 <code>MenuSound.play_move_sound_on_hover</code> 决定，默认关闭。</li>
     <li>直接调用 <code>stack.dispatch()</code> 或 <code>session.handle_intent()</code> 不经过路由器，不会自动播放。自己写输入路径时要自行调用视图的播放方法。</li>
   </ul>

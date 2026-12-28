@@ -508,7 +508,8 @@ func _on_router_intent_generated(p_intent: MenuIntent) -> void:
 
 ## 根据一次已派发意图的最终结果触发来源视图的提示音，无返回值。[br]
 ## [param p_intent] 是原始意图，[param p_result] 是最终结果。[br]
-## 确认或激活成功播放确认音，禁用拒绝播放禁用确认音，接受取消播放取消音。[br]
+## 确认或激活成功播放确认音，包括动作返回 [constant MenuResult.Kind.NONE] 留在本页。
+## 禁用拒绝播放禁用确认音，接受取消播放取消音。[br]
 ## 实际移入新条目时由目标条目视图播放目标样式的移动音。[br]
 ## 只有展示器自身悬停引起的聚焦移动才受目标的悬停开关控制。[br]
 ## 其他拒绝和显式聚焦静音。[br]
@@ -541,7 +542,7 @@ func _on_router_intent_processed(
 		if p_result.kind == MenuResult.Kind.REJECTED:
 			if p_result.reason == MenuResult.RejectionReason.ENTRY_DISABLED:
 				stream = style.sound.disabled_confirm_sound
-		elif p_result.kind != MenuResult.Kind.NONE:
+		else:
 			stream = style.sound.confirm_sound
 	elif (
 		p_intent.kind == MenuIntent.Kind.CANCEL
