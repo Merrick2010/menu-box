@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dsfu0kuh0ynf7"]
 
 [ext_resource type="Script" uid="uid://c0x8cc2doyl8m" path="res://addons/menu_box/nodes/components/menu_controller.gd" id="1_ompy4"]
+[ext_resource type="Script" uid="uid://ctwcndceg7uom" path="res://scenes/tests/skin_test/skin_test.gd" id="1_op5tp"]
 [ext_resource type="Script" uid="uid://2csfbpt4liut" path="res://addons/menu_box/nodes/components/menu_page.gd" id="2_6o1fy"]
 [ext_resource type="Script" uid="uid://cxs6ec8s4lfde" path="res://addons/menu_box/nodes/components/menu_input_router.gd" id="2_48o3n"]
 [ext_resource type="Script" uid="uid://deq60q0jd0r1m" path="res://addons/menu_box/nodes/views/menu_presenter.gd" id="3_eg2yc"]
@@ -14,6 +15,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_op5tp")
 
 [node name="MenuController" type="Node" parent="." unique_id=174112378 node_paths=PackedStringArray("router", "presenter")]
 script = ExtResource("1_ompy4")
@@ -63,8 +65,5 @@ metadata/_custom_type_script = "uid://deq60q0jd0r1m"
 
 [node name="VBoxContainer" type="HBoxContainer" parent="." unique_id=303148336]
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.36458334
-anchor_bottom = 0.35339507
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 876.0
+offset_bottom = 78.0

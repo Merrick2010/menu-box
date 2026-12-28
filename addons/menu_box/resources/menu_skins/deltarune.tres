@@ -1,41 +1,48 @@
 [gd_resource type="Resource" script_class="MenuSkin" format=3 uid="uid://c0nu8043euaas"]
 
+[ext_resource type="Texture2D" uid="uid://dqr3fcg4j1vt5" path="res://addons/menu_box/resources/textures/deltarune_soul.png" id="1_0q8no"]
 [ext_resource type="Script" uid="uid://c5mra7o2iewox" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="1_1obbw"]
 [ext_resource type="FontFile" uid="uid://byumaabupe40o" path="res://addons/menu_box/resources/fonts/determination_mono.otf" id="1_16y1j"]
 [ext_resource type="Script" uid="uid://d04jn8g3l0fwt" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="2_16y1j"]
+[ext_resource type="Script" uid="uid://can6tv083ut32" path="res://addons/menu_box/resources/menu_sounds/menu_sound.gd" id="4_6hmbg"]
+[ext_resource type="AudioStream" uid="uid://dlnismcmejnwl" path="res://addons/menu_box/resources/sounds/menu_sfx/deltarune/cancel.wav" id="4_ybk04"]
+[ext_resource type="AudioStream" uid="uid://dpqwxjk4j8vlv" path="res://addons/menu_box/resources/sounds/menu_sfx/deltarune/select.wav" id="5_iaibd"]
+[ext_resource type="AudioStream" uid="uid://dj508a15bm35" path="res://addons/menu_box/resources/sounds/menu_sfx/deltarune/cannot_select.wav" id="6_1wens"]
+[ext_resource type="AudioStream" uid="uid://b574ol5d5l7m3" path="res://addons/menu_box/resources/sounds/menu_sfx/deltarune/menu_move.wav" id="7_1dvtp"]
 
-[sub_resource type="Resource" id="Resource_2nqo1"]
+[sub_resource type="Resource" id="Resource_op5tp"]
+script = ExtResource("4_6hmbg")
+confirm_sound = ExtResource("5_iaibd")
+cancel_sound = ExtResource("4_ybk04")
+disabled_confirm_sound = ExtResource("6_1wens")
+move_sound = ExtResource("7_1dvtp")
+metadata/_custom_type_script = "uid://can6tv083ut32"
+
+[sub_resource type="Resource" id="Resource_phhax"]
 script = ExtResource("1_1obbw")
-minimum_size = Vector2(100, 56)
-padding_left = 18
+padding_left = 34
 padding_right = 18
 padding_top = 10
 padding_bottom = 10
 content_separation = 12
-show_panel = false
-show_value = false
-focus_marker = ""
-focus_icon_size = Vector2(24, 24)
-marker_min_width = 24.0
+focus_icon = ExtResource("1_0q8no")
+marker_max_distance_left = 16.0
+marker_max_distance_right = 16.0
+focus_icon_size = Vector2(32, 32)
+marker_min_width = 32.0
 name_alignment = 1
 value_alignment = 1
 name_font = ExtResource("1_16y1j")
 value_font = ExtResource("1_16y1j")
 marker_font = ExtResource("1_16y1j")
-name_font_size = 32
-value_font_size = 24
-marker_font_size = 26
+name_font_size = 48
 name_color = Color(1, 1, 1, 1)
 name_focused_color = Color(1, 1, 0, 1)
 name_disabled_color = Color(0.3779188, 0.37791887, 0.37791884, 1)
-value_color = Color(0, 0, 0, 1)
-value_focused_color = Color(0, 0, 0, 1)
-value_disabled_color = Color(0, 0, 0, 1)
-marker_color = Color(0, 0, 0, 1)
-marker_disabled_color = Color(0, 0, 0, 1)
+sound = SubResource("Resource_op5tp")
 metadata/_custom_type_script = "uid://c5mra7o2iewox"
 
 [resource]
 script = ExtResource("2_16y1j")
-default_style = SubResource("Resource_2nqo1")
+default_style = SubResource("Resource_phhax")
 metadata/_custom_type_script = "uid://d04jn8g3l0fwt"

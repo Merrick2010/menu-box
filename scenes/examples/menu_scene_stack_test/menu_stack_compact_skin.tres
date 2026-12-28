@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="MenuSkin" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MenuSkin" format=3 uid="uid://cjujcqcvpml2b"]
 
-[ext_resource type="Script" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="1_entry_style"]
-[ext_resource type="Script" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="2_skin"]
+[ext_resource type="Script" uid="uid://c5mra7o2iewox" path="res://addons/menu_box/resources/menu_entry_styles/menu_entry_style.gd" id="1_entry_style"]
+[ext_resource type="Script" uid="uid://d04jn8g3l0fwt" path="res://addons/menu_box/resources/menu_skins/menu_skin.gd" id="2_skin"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_normal"]
-bg_color = Color(0.07, 0.105, 0.17, 0.94)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_disabled"]
+bg_color = Color(0.045, 0.065, 0.105, 0.82)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.22, 0.32, 0.47, 0.9)
+border_color = Color(0.15, 0.21, 0.31, 0.72)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
 corner_radius_bottom_right = 7
@@ -27,13 +27,13 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_disabled"]
-bg_color = Color(0.045, 0.065, 0.105, 0.82)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row_normal"]
+bg_color = Color(0.07, 0.105, 0.17, 0.94)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.15, 0.21, 0.31, 0.72)
+border_color = Color(0.22, 0.32, 0.47, 0.9)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
 corner_radius_bottom_right = 7
