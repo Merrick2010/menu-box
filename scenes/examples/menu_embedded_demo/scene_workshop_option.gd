@@ -94,7 +94,7 @@ func _on_discard(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResul
 
 ## 内层根正常返回：向外层条目交出当前已保存值。
 func _on_return_outer(_p_context: MenuContext, _p_entry: MenuEntryState) -> MenuResult:
-	var payload: Dictionary = {"source": SOURCE_NAME, "lighting": _saved}
+	var payload: Dictionary[String, Variant] = {"source": SOURCE_NAME, "lighting": _saved}
 	# 只有本次进入后确实做过「确认 / 取消」选择时才附带子页结果，供外层说明栏展示。
 	if _last_child_outcome != &"":
 		payload["confirmed"] = _last_child_outcome == &"confirmed"

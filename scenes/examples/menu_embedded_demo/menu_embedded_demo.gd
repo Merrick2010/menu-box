@@ -22,7 +22,7 @@ const ENTRY_STAGE_MIN_HEIGHT: float = 300.0
 
 
 ## 两个由展示器自动创建的 MenuEntryViewEmbedded，以条目 id 为键。
-var _views: Dictionary = {}
+var _views: Dictionary[StringName, MenuEntryViewEmbedded] = {}
 
 ## 刚从内层返回的入口暂时收起舞台区，直到外层焦点离开或重新进入。
 var _collapsed_entry: StringName = &""
@@ -81,7 +81,7 @@ func _refresh_shell() -> void:
 	if _collapsed_entry != &"" and _collapsed_entry != focus_id:
 		_collapsed_entry = &""
 	for entry_id: StringName in _views.keys():
-		var view: MenuEntryViewEmbedded = _views[entry_id] as MenuEntryViewEmbedded
+		var view: MenuEntryViewEmbedded = _views[entry_id]
 		if view == null:
 			continue
 		var expanded: bool = entry_id == focus_id and entry_id != _collapsed_entry
@@ -134,12 +134,15 @@ func _format_return_value(
 	var name: String = "① 画面工坊" if p_entry_id == ENTRY_SCENE else "② 发布工坊"
 	var value_field: String = "lighting" if p_entry_id == ENTRY_SCENE else "audience"
 	var value_label: String = "光线" if p_entry_id == ENTRY_SCENE else "可见范围"
+	var payload: Dictionary[String, Variant] = {}
 	if p_cancelled:
 		return "来自 %s：已取消（Esc），没有带回值；外层焦点已恢复并留在该入口。" % name
-	if p_value is Dictionary and (p_value as Dictionary).has(value_field):
-		var detail: String = "%s「%s」" % [value_label, str((p_value as Dictionary)[value_field])]
-		if (p_value as Dictionary).has("confirmed"):
-			detail += "（子页已确认）" if bool(p_value["confirmed"]) else "（子页取消，保留原值）"
+	if p_value is Dictionary:
+		payload.assign(p_value as Dictionary)
+	if payload.has(value_field):
+		var detail: String = "%s「%s」" % [value_label, str(payload[value_field])]
+		if payload.has("confirmed"):
+			detail += "（子页已确认）" if bool(payload["confirmed"]) else "（子页取消，保留原值）"
 		return "来自 %s：带回%s · 外层焦点已恢复。" % [name, detail]
 	return "来自 %s：带回值 %s · 外层焦点已恢复。" % [name, str(p_value)]
 

@@ -16,7 +16,7 @@ func _own_subtree(p_node: Node, p_owner: Node) -> void:
 
 ## 创建含独立内层控制器、路由器和页面树的 Control 根节点。
 func _make_inner_root(
-	p_entry_ids: Array,
+	p_entry_ids: Array[StringName],
 	p_with_child: bool = false,
 ) -> Control:
 	var inner_root: Control = Control.new()
@@ -75,7 +75,7 @@ func _make_inner_root(
 
 ## 把内层根节点打包成可实例化的场景并保留原节点作为来源。
 func _make_inner_scene(
-	p_entry_ids: Array,
+	p_entry_ids: Array[StringName],
 	p_with_child: bool = false,
 ) -> PackedScene:
 	var root: Control = _make_inner_root(p_entry_ids, p_with_child)
@@ -97,8 +97,10 @@ func _focus_activated_config(p_scene: PackedScene) -> MenuEmbeddedConfig:
 
 
 ## 创建带一个内嵌条目和一个普通条目的真实外层菜单夹具。
-func _mount_outer(p_options: Dictionary = {}) -> Dictionary:
-	var fixture: Dictionary = {}
+func _mount_outer(
+	p_options: Dictionary[StringName, Variant] = {},
+) -> Dictionary[StringName, Variant]:
+	var fixture: Dictionary[StringName, Variant] = {}
 	var root: Control = Control.new()
 	root.size = Vector2(1200.0, 800.0)
 	var controller: MenuController = MenuController.new()
@@ -166,7 +168,7 @@ func _settle() -> void:
 
 
 ## 经外层真实路由器发送一次按下事件。
-func _press(p_fixture: Dictionary, p_key: Key) -> void:
+func _press(p_fixture: Dictionary[StringName, Variant], p_key: Key) -> void:
 	var router: MenuInputRouter = p_fixture[&"router"] as MenuInputRouter
 	var event: InputEventKey = InputEventKey.new()
 	event.keycode = p_key
@@ -175,13 +177,13 @@ func _press(p_fixture: Dictionary, p_key: Key) -> void:
 
 
 ## 读取外层夹具中当前内嵌视图。
-func _embedded_view(p_fixture: Dictionary) -> MenuEntryViewEmbedded:
+func _embedded_view(p_fixture: Dictionary[StringName, Variant]) -> MenuEntryViewEmbedded:
 	var presenter: MenuPresenter = p_fixture[&"presenter"] as MenuPresenter
 	return presenter.get_view(&"embedded") as MenuEntryViewEmbedded
 
 
 ## 读取外层当前焦点，没有活动会话时返回空标识。
-func _outer_focus(p_fixture: Dictionary) -> StringName:
+func _outer_focus(p_fixture: Dictionary[StringName, Variant]) -> StringName:
 	var session: MenuSession = p_fixture[&"session"] as MenuSession
 	if session == null or session.state == null:
 		return &""
@@ -197,7 +199,7 @@ func _inner_session(p_view: MenuEntryViewEmbedded) -> MenuSession:
 
 
 ## 释放外层夹具及其运行期间的夹具资源。
-func _free(p_fixture: Dictionary) -> void:
+func _free(p_fixture: Dictionary[StringName, Variant]) -> void:
 	var presenter: MenuPresenter = p_fixture[&"presenter"] as MenuPresenter
 	var root: Control = p_fixture[&"root"] as Control
 	presenter.unbind()
@@ -229,7 +231,7 @@ func test_embedded_confirmation_is_required_by_default() -> void:
 		"新的内嵌配置默认选择确认后进入"
 	)
 	expect_false(config.override_activation_mode, "默认值不冒充显式覆盖上层配置")
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
 	expect_true(view.is_focused(), "外层初始焦点位于存档槽位")
@@ -287,7 +289,7 @@ func test_embedded_confirmed_mouse_and_activation_layer_priority() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a"])
 	var config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
 	config.scene = packed
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
 	expect_true(router.route_intent(MenuIntent.activate(&"embedded")), "点击当前槽位的意图应被接受")
@@ -332,7 +334,7 @@ func test_embedded_confirmed_mouse_and_activation_layer_priority() -> void:
 func test_embedded_view_automatic_selection_and_keyboard_forwarding() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b", &"inner_c"] )
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	expect_not_null(view, "设置条目内嵌配置后应自动采用 MenuEntryViewEmbedded")
 	var inner: MenuSession = _inner_session(view)
@@ -358,12 +360,12 @@ func test_embedded_view_automatic_selection_and_keyboard_forwarding() -> void:
 func test_embedded_top_level_cancel_folds_and_restores_outer_focus() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"] )
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var first_inner: MenuController = view.get_inner_controller()
 	var first_instance_id: int = first_inner.get_instance_id() if first_inner != null else 0
 	var controller: MenuController = fixture[&"controller"] as MenuController
-	var results: Array = []
+	var results: Array[Variant] = []
 	view.embedded_returned.connect(
 		func(p_id: StringName, p_value: Variant, p_cancelled: bool) -> void:
 			results.append([p_id, p_value, p_cancelled])
@@ -400,10 +402,10 @@ func test_embedded_inner_pop_keeps_embedding_until_root_returns() -> void:
 		[&"inner_a", &"inner_b", &"open_child"] , true
 	)
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var inner: MenuController = view.get_inner_controller()
-	var results: Array = []
+	var results: Array[Variant] = []
 	view.embedded_returned.connect(
 		func(p_id: StringName, p_value: Variant, p_cancelled: bool) -> void:
 			results.append([p_id, p_value, p_cancelled])
@@ -445,10 +447,10 @@ func test_embedded_inner_pop_keeps_embedding_until_root_returns() -> void:
 func test_embedded_root_normal_return_emits_value_once() -> void:
 	var packed: PackedScene = _make_inner_scene([&"finish"] )
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var inner: MenuController = view.get_inner_controller()
-	var results: Array = []
+	var results: Array[Variant] = []
 	view.embedded_returned.connect(
 		func(p_id: StringName, p_value: Variant, p_cancelled: bool) -> void:
 			results.append([p_id, p_value, p_cancelled])
@@ -476,7 +478,7 @@ func test_embedded_pause_outer_disabled_does_not_lock_outer_navigation() -> void
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	config.override_pause_outer = true
 	config.pause_outer = false
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	expect_true(view.is_embedded_active(), "聚焦后仍创建可访问的内层菜单")
 	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
@@ -492,7 +494,7 @@ func test_embedded_pause_outer_disabled_does_not_lock_outer_navigation() -> void
 func test_embedded_disabled_entry_never_activates_or_consumes_input() -> void:
 	var packed: PackedScene = _make_inner_scene([&"inner_a", &"inner_b"] )
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({
 		&"entry_config": config, &"enabled": false, &"can_focus_disabled": true,
 	})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
@@ -514,7 +516,7 @@ func test_embedded_dim_inherits_and_changes_with_nested_return() -> void:
 	page_config.dim_outer = 0.3
 	var entry_config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	entry_config.dim_outer = 0.6
-	var fixture: Dictionary = await _mount_outer({
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({
 		&"page_config": page_config, &"entry_config": entry_config,
 	})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
@@ -538,7 +540,7 @@ func test_embedded_dim_falls_back_to_page_and_defaults_to_transparent_effect() -
 	var page_config: MenuEmbeddedConfig = MenuEmbeddedConfig.new()
 	page_config.dim_outer = 0.3
 	var entry_config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({
 		&"page_config": page_config, &"entry_config": entry_config,
 	})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
@@ -607,7 +609,9 @@ func test_embedded_target_overlay_and_source_instance_copy() -> void:
 	config.use_skin_highlight = false
 	config.override_recreate_on_enter = true
 	config.recreate_on_enter = false
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config, &"source": source})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer(
+		{&"entry_config": config, &"source": source}
+	)
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	expect_not_null(view, "仅有条目来源节点且配置非空时也应自动启用内嵌视图")
 	var embedded_root: Control = view.get_embedded_root()
@@ -635,7 +639,7 @@ func test_embedded_explicit_entry_view_scene_keeps_priority() -> void:
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	config.recreate_on_enter = false
 	config.override_recreate_on_enter = true
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	_press(fixture, KEY_ESCAPE)
 	expect_not_null(view.get_inner_controller(), "关闭重建后折叠保留内层实例和状态")
@@ -658,7 +662,7 @@ func test_embedded_scene_without_controller_does_not_capture_outer_input() -> vo
 	expect_eq(packed.pack(source), OK, "无控制器的内嵌界面应能打包")
 	source.free()
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	expect_not_null(view.get_embedded_root(), "无控制器的场景仍应实例化为内嵌内容")
 	expect_not_null(
@@ -684,7 +688,7 @@ func test_embedded_runtime_disable_restores_visuals_and_retained_router() -> voi
 	config.disabled_appearance = true
 	config.override_disabled_modulate = true
 	config.disabled_modulate = Color(1.0, 1.0, 1.0, 0.25)
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var embedded_root: Control = view.get_embedded_root()
 	var inner_router: MenuInputRouter = view.get_inner_controller().router
@@ -727,7 +731,7 @@ func test_embedded_layered_highlight_follows_inner_focus_and_restores_outer() ->
 	var config: MenuEmbeddedConfig = _focus_activated_config(packed)
 	config.active_outer_style = outer_style
 	config.inner_focus_style = inner_style
-	var fixture: Dictionary = await _mount_outer({&"entry_config": config})
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({&"entry_config": config})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)
 	var inner_controller: MenuController = view.get_inner_controller()
 	expect_not_null(inner_controller, "分层高亮不改动内层菜单的自动装配")
@@ -807,7 +811,7 @@ func test_embedded_highlight_styles_inherit_nearest_non_null_layer() -> void:
 	page_config.active_outer_style = page_outer
 	page_config.inner_focus_style = page_inner
 	var entry_config: MenuEmbeddedConfig = _focus_activated_config(packed)
-	var fixture: Dictionary = await _mount_outer({
+	var fixture: Dictionary[StringName, Variant] = await _mount_outer({
 		&"page_config": page_config, &"entry_config": entry_config,
 	})
 	var view: MenuEntryViewEmbedded = _embedded_view(fixture)

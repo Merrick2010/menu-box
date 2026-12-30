@@ -112,7 +112,7 @@ var _global_maximum_limit: Vector2 = Vector2.ZERO
 ## 本视图最近一次写入的最小尺寸，用来识别外部直接设置的覆盖。
 var _managed_minimum_size: Vector2 = Vector2.ZERO
 
-## 外部是否直接设置过最小尺寸；直接设置后持续生效，直到显式清除。
+## 外部是否直接设置过最小尺寸，直接设置后持续生效，直到显式清除。
 var _has_minimum_size_override: bool = false
 
 ## 外部直接设置的最小尺寸，未锚定上下限前的原始值。

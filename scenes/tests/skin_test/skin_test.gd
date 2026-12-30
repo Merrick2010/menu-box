@@ -11,7 +11,10 @@ extends Control
 
 
 func _ready() -> void:
-	menu_controller.context.register_page_action(&"root", &"a", func(_a, _b):
-		print(10)
-		return MenuResult.none()
+	menu_controller.context.register_page_action(
+		&"root",
+		&"a",
+		func(_a: Variant, _b: Variant) -> MenuResult:
+			print(10)
+			return MenuResult.none()
 	)

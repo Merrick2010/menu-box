@@ -34,7 +34,7 @@ const UPGRADE_SCENE: PackedScene = preload(
 const HERO_ORDER: Array[StringName] = [&"hero_ember", &"hero_aria", &"hero_sage"]
 
 ## 各角色展示名称与职业。
-const HERO_PROFILES: Dictionary[StringName, Dictionary] = {
+const HERO_PROFILES: Dictionary[StringName, Variant] = {
 	&"hero_ember": {"name": "焰刃", "role": "赤焰剑士", "tag": "爆发"},
 	&"hero_aria": {"name": "霜羽", "role": "霜华游侠", "tag": "灵巧"},
 	&"hero_sage": {"name": "岚心", "role": "星辉术士", "tag": "法术"},
@@ -42,7 +42,7 @@ const HERO_PROFILES: Dictionary[StringName, Dictionary] = {
 
 ## 各角色切换后装备栏显示的三件装备。[br]
 ## 装备条目本身始终是同一组节点。
-const HERO_EQUIPMENT: Dictionary[StringName, Array] = {
+const HERO_EQUIPMENT: Dictionary[StringName, Variant] = {
 	&"hero_ember": [
 		{"id": &"weapon", "label": "赤焰长剑", "value": "攻击 +18"},
 		{"id": &"armor", "label": "赤钢肩铠", "value": "防御 +12"},
@@ -290,13 +290,20 @@ func _on_upgrade_action(
 	return MenuResult.rejected(p_entry.id, MenuResult.RejectionReason.ACTION_NOT_FOUND)
 
 
+## 读取角色声明，并返回以 StringName 为键的类型化资料副本。
+func _hero_profile(p_hero_id: StringName) -> Dictionary[StringName, Variant]:
+	var profile: Dictionary[StringName, Variant] = {}
+	profile.assign(HERO_PROFILES[p_hero_id] as Dictionary)
+	return profile
+
+
 ## 返回装备菜单时组装结果，离开装备时一并带上当前角色。
 func _make_equipment_return(p_cancelled: bool, p_message: String = "") -> MenuResult:
-	var profile: Dictionary = HERO_PROFILES[_selected_hero_id] as Dictionary
+	var profile: Dictionary[StringName, Variant] = _hero_profile(_selected_hero_id)
 	var message: String = p_message
 	if message.is_empty():
 		message = "离开装备栏，回到%s的角色选择" % str(profile["name"])
-	var data: Dictionary = {
+	var data: Dictionary[String, Variant] = {
 		"hero": _selected_hero_id,
 		"message": message,
 		"cancelled": p_cancelled,
@@ -340,7 +347,8 @@ func _on_submenu_returned(
 		route = "装备栏 → 角色选择"
 	var detail: String = "已取消" if p_cancelled else "已返回"
 	if p_return_value is Dictionary:
-		var data: Dictionary = p_return_value as Dictionary
+		var data: Dictionary[String, Variant] = {}
+		data.assign(p_return_value as Dictionary)
 		detail = str(data.get("message", detail))
 	_result_label.text = "最近返回：%s｜%s" % [route, detail]
 
@@ -350,7 +358,7 @@ func _refresh_equipment_preview(p_hero_id: StringName) -> void:
 	if not HERO_PROFILES.has(p_hero_id) or _scene_host == null:
 		return
 	_selected_hero_id = p_hero_id
-	var profile: Dictionary = HERO_PROFILES[p_hero_id] as Dictionary
+	var profile: Dictionary[StringName, Variant] = _hero_profile(p_hero_id)
 	_equipment_title.text = "%s的装备" % str(profile["name"])
 	_equipment_subtitle.text = "当前角色：%s · %s｜常驻节点树只改写会话数据，不创建新控件" % [
 		str(profile["name"]), str(profile["role"]),
@@ -358,9 +366,10 @@ func _refresh_equipment_preview(p_hero_id: StringName) -> void:
 	var equipment_session: MenuSession = _scene_host.get_layer_session(PAGE_EQUIPMENT)
 	if equipment_session == null:
 		return
-	var rows: Array = HERO_EQUIPMENT[p_hero_id] as Array
+	var rows: Array[Variant] = HERO_EQUIPMENT[p_hero_id] as Array[Variant]
 	for index: int in range(rows.size()):
-		var row: Dictionary = rows[index] as Dictionary
+		var row: Dictionary[StringName, Variant] = {}
+		row.assign(rows[index] as Dictionary)
 		var entry_id: StringName = row["id"] as StringName
 		var entry: MenuEntryState = equipment_session.state.find_entry(entry_id)
 		if entry == null:
@@ -427,7 +436,7 @@ func _build_upgrade_panel() -> Control:
 		"UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn/UpgradeTitleLabel"
 	) as Label
 	title_label.text = "强化预览 · %s" % _pending_upgrade_title
-	var hero_name: String = str((HERO_PROFILES[_selected_hero_id] as Dictionary)["name"])
+	var hero_name: String = str(_hero_profile(_selected_hero_id)["name"])
 	var summary: Label = root.get_node(
 		"UpgradeCenter/UpgradePanel/UpgradeMargin/UpgradeColumn/UpgradeSummaryLabel"
 	) as Label

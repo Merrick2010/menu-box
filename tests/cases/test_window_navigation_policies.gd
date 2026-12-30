@@ -159,7 +159,7 @@ func test_paged_uses_geometry_and_excludes_hidden_entries() -> void:
 	var entries: Array[MenuEntryState] = _entries(6)
 	_place_grid(entries, 3)
 	var declared: Array[MenuEntryState] = [
-		entries[4], entries[0], entries[5], entries[2], entries[1], entries[3]
+		entries[4], entries[0], entries[5], entries[2], entries[1], entries[3],
 	]
 	declared[1].is_visible = false
 	var state: MenuState = _state(declared, &"e1")

@@ -413,7 +413,7 @@ func test_entry_styles_router_entries_and_direct_stack_dispatch() -> void:
 	var enabled_player: AudioStreamPlayer = enabled_view.get_feedback_player()
 	var special_player: AudioStreamPlayer = special_view.get_feedback_player()
 	var disabled_player: AudioStreamPlayer = disabled_view.get_feedback_player()
-	var processed: Array[Dictionary] = []
+	var processed: Array[Variant] = []
 	controller.router.intent_processed.connect(
 		func(
 			p_intent: MenuIntent,

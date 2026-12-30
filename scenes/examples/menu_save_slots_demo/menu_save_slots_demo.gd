@@ -157,7 +157,8 @@ func _on_embedded_returned(
 			],
 		)
 		return
-	var payload: Dictionary = p_return_value
+	var payload: Dictionary[String, Variant] = {}
+	payload.assign(p_return_value as Dictionary)
 	var returned_slot: StringName = StringName(str(payload.get("slot", p_entry_id)))
 	var confirmed: bool = bool(payload.get("confirmed", false))
 	if confirmed:

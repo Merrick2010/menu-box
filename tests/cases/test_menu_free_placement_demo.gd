@@ -177,7 +177,8 @@ func test_native_buttons_geometry_and_initial_inspector() -> void:
 	expect_eq(layout.items.size(), CARD_IDS.size(), "八个摆放项全部登记到容器。")
 	var views: Dictionary[StringName, MenuEntryViewControl] = _adapter_views(demo)
 	expect_eq(views.size(), CARD_IDS.size(), "八张卡片都有受管适配视图。")
-	var cards: Dictionary = demo.get("CARDS") as Dictionary
+	var cards: Dictionary[StringName, Variant] = {}
+	cards.assign(demo.get("CARDS") as Dictionary)
 	var occupied: Array[Rect2] = []
 	var board_rect: Rect2 = Rect2(Vector2.ZERO, layout.size)
 	for entry_id: StringName in CARD_IDS:
@@ -203,7 +204,8 @@ func test_native_buttons_geometry_and_initial_inspector() -> void:
 		expect_not_null(title_label, "%s 应有原生标题标签。" % str(entry_id))
 		expect_not_null(detail_label, "%s 应有原生说明标签。" % str(entry_id))
 		if title_label != null and detail_label != null:
-			var spec: Dictionary = cards[entry_id] as Dictionary
+			var spec: Dictionary[StringName, Variant] = {}
+			spec.assign(cards[entry_id] as Dictionary)
 			expect_eq(title_label.text, String(spec[&"title"]), "%s 标题应与演示声明一致。" % str(entry_id))
 			expect_eq(detail_label.text, String(spec[&"detail"]), "%s 初始摘要应完整可读。" % str(entry_id))
 			expect_true(title_label.is_visible_in_tree(), "%s 标题应实际可见。" % str(entry_id))

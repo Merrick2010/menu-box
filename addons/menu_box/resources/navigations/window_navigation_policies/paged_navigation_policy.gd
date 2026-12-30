@@ -29,10 +29,10 @@ func get_presented_entry_ids(p_state: MenuState) -> Array[StringName]:
 	if ordered.is_empty():
 		return ids
 	if has_grid_viewport():
-		var record: Dictionary = _ensure_layout(p_state)
+		var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 		var origin: Vector2i = get_window_origin(p_state)
 		var area: Vector2i = get_viewport_size(p_state)
-		var positions: Dictionary = record["positions"] as Dictionary
+		var positions: Dictionary[StringName, Vector2i] = record.positions
 		for entry: MenuEntryState in ordered:
 			var position: Vector2i = positions.get(entry.id, Vector2i(-99, -99)) as Vector2i
 			if (
@@ -57,9 +57,9 @@ func get_window_start(p_state: MenuState) -> int:
 	if ordered.is_empty():
 		return -1
 	if has_grid_viewport():
-		var record: Dictionary = _ensure_layout(p_state)
+		var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 		var origin: Vector2i = get_window_origin(p_state)
-		return origin.y * maxi(1, int(record["cols"])) + origin.x
+		return origin.y * maxi(1, record.cols) + origin.x
 	var index: int = _focused_index(p_state, ordered)
 	if index < 0:
 		return 0
@@ -75,7 +75,7 @@ func get_window_origin(p_state: MenuState) -> Vector2i:
 	var ordered: Array[MenuEntryState] = get_ordered_entries(p_state)
 	if ordered.is_empty():
 		return Vector2i(-1, -1)
-	var record: Dictionary = _ensure_layout(p_state)
+	var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 	var position: Vector2i = _focused_grid_position(p_state, ordered, record)
 	var area: Vector2i = get_viewport_size(p_state)
 	if position.x < 0 or area.x <= 0 or area.y <= 0:
@@ -92,10 +92,10 @@ func get_page_count(p_state: MenuState) -> int:
 	if ordered.is_empty():
 		return 0
 	if has_grid_viewport():
-		var record: Dictionary = _ensure_layout(p_state)
+		var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 		var area: Vector2i = get_viewport_size(p_state)
-		var block_columns: int = ceili(float(record["cols"]) / float(area.x))
-		var block_rows: int = ceili(float(record["rows"]) / float(area.y))
+		var block_columns: int = ceili(float(record.cols) / float(area.x))
+		var block_rows: int = ceili(float(record.rows) / float(area.y))
 		return block_columns * block_rows
 	var size: int = _normalized_page_size()
 	return ceili(float(ordered.size()) / float(size))
@@ -108,10 +108,10 @@ func get_page_index(p_state: MenuState) -> int:
 	if get_window_start(p_state) < 0:
 		return -1
 	if has_grid_viewport():
-		var record: Dictionary = _ensure_layout(p_state)
+		var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 		var origin: Vector2i = get_window_origin(p_state)
 		var area: Vector2i = get_viewport_size(p_state)
-		var block_columns: int = ceili(float(record["cols"]) / float(area.x))
+		var block_columns: int = ceili(float(record.cols) / float(area.x))
 		return floori(float(origin.y) / float(area.y)) * block_columns + floori(
 			float(origin.x) / float(area.x)
 		)
@@ -137,9 +137,9 @@ func find_candidate(
 	var index: int = ordered.find(p_from_entry)
 	if index < 0:
 		return null
-	var record: Dictionary = _ensure_layout(p_state)
-	var cols: int = maxi(1, int(record["cols"]))
-	var rows: int = maxi(1, int(record["rows"]))
+	var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
+	var cols: int = maxi(1, record.cols)
+	var rows: int = maxi(1, record.rows)
 	if p_direction.x != 0 and cols <= 1:
 		return null
 	if p_direction.y != 0 and rows <= 1:
@@ -210,18 +210,18 @@ func _find_linear_candidate(
 func _find_grid_candidate(
 	p_state: MenuState,
 	p_ordered: Array[MenuEntryState],
-	p_record: Dictionary,
+	p_record: WindowNavigationPolicy.LayoutRecord,
 	p_from_entry: MenuEntryState,
 	p_direction: Vector2i,
 ) -> MenuEntryState:
-	var positions: Dictionary = p_record["positions"] as Dictionary
+	var positions: Dictionary[StringName, Vector2i] = p_record.positions
 	if not positions.has(p_from_entry.id):
 		return null
 	var from_position: Vector2i = positions[p_from_entry.id] as Vector2i
 	var area: Vector2i = get_viewport_size(p_state)
 	var origin: Vector2i = get_window_origin(p_state)
-	var rows: int = maxi(1, int(p_record["rows"]))
-	var cols: int = maxi(1, int(p_record["cols"]))
+	var rows: int = maxi(1, p_record.rows)
+	var cols: int = maxi(1, p_record.cols)
 	var inside: MenuEntryState = _find_in_block(
 		p_state, p_ordered, positions, from_position, p_direction, origin, origin + area
 	)
@@ -253,7 +253,7 @@ func _find_grid_candidate(
 func _find_in_block(
 	p_state: MenuState,
 	p_ordered: Array[MenuEntryState],
-	p_positions: Dictionary,
+	p_positions: Dictionary[StringName, Vector2i],
 	p_from: Vector2i,
 	p_direction: Vector2i,
 	p_origin: Vector2i,
@@ -280,7 +280,7 @@ func _find_in_block(
 func _find_nearest_in_block(
 	p_state: MenuState,
 	p_ordered: Array[MenuEntryState],
-	p_positions: Dictionary,
+	p_positions: Dictionary[StringName, Vector2i],
 	p_target: Vector2i,
 	p_origin: Vector2i,
 	p_end: Vector2i,

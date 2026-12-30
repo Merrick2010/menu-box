@@ -95,7 +95,7 @@ var _global_maximum_limit: Vector2 = Vector2.ZERO
 ## 本视图最近一次写入的最小尺寸，用来识别外部直接设置的覆盖。
 var _managed_minimum_size: Vector2 = Vector2.ZERO
 
-## 外部是否直接设置过最小尺寸；直接设置后持续生效，直到显式清除。
+## 外部是否直接设置过最小尺寸，直接设置后持续生效，直到显式清除。
 var _has_minimum_size_override: bool = false
 
 ## 外部直接设置的最小尺寸，未锚定上下限前的原始值。
@@ -123,7 +123,21 @@ var _empty_style: StyleBoxEmpty
 var _pointer_nodes: Array[Control] = []
 
 ## 已连接信号的发送者、名称与回调，解绑时逐一断开。
-var _connections: Array[Dictionary] = []
+var _connections: Array[SignalConnection] = []
+
+
+## 适配器登记的一条原始控件信号连接。[br]
+## 由连接辅助方法创建，保存发送者、信号名与回调，供解绑时精确断开。
+class SignalConnection:
+	## 发出信号的原生控件。
+	var emitter: Object = null
+
+	## 原生控件声明的信号名。
+	var signal_name: StringName = &""
+
+	## 适配器连接到原生信号的绑定回调。
+	var callable: Callable = Callable()
+
 
 ## 原始控件进入适配前的自身 modulate。
 var _authored_modulate: Color = Color.WHITE
@@ -832,17 +846,21 @@ func _bind_pointer_tree(p_control: Control) -> void:
 func _connect_pointer_signal(p_emitter: Object, p_signal: StringName, p_callable: Callable) -> void:
 	if not p_emitter.is_connected(p_signal, p_callable):
 		p_emitter.connect(p_signal, p_callable)
-	_connections.append({"emitter": p_emitter, "signal": p_signal, "callable": p_callable})
+	var connection: SignalConnection = SignalConnection.new()
+	connection.emitter = p_emitter
+	connection.signal_name = p_signal
+	connection.callable = p_callable
+	_connections.append(connection)
 
 
 ## 清理旧内容节点的连接并恢复原输入属性。
 func _unbind_content() -> void:
-	for connection: Dictionary in _connections:
-		var emitter: Object = connection["emitter"] as Object
-		var callback: Callable = connection["callable"] as Callable
+	for connection: SignalConnection in _connections:
+		var emitter: Object = connection.emitter
+		var callback: Callable = connection.callable
 		if emitter != null and is_instance_valid(emitter) and callback.is_valid():
-			if emitter.is_connected(connection["signal"] as StringName, callback):
-				emitter.disconnect(connection["signal"] as StringName, callback)
+			if emitter.is_connected(connection.signal_name, callback):
+				emitter.disconnect(connection.signal_name, callback)
 	_connections.clear()
 	for node: Control in _pointer_nodes:
 		if not is_instance_valid(node):

@@ -10,6 +10,9 @@ extends MenuTestCase
 ## 鼠标确认实际提交到的条目，检验适配器、路由与业务动作整条链路。
 var _activated_ids: Array[StringName] = []
 
+## 最近一次意图派发记录，每项依次保存意图种类、目标与结果种类。
+var _intent_log: Array[Variant] = []
+
 
 ## 记录一次业务确认并返回无页面变化的结果。
 func _on_action(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
@@ -78,7 +81,7 @@ func _mount_fixture() -> Dictionary[StringName, Variant]:
 	skin.control_max_size = Vector2(320, 92)
 	presenter.skin = skin
 	# 几何：A 左上、B 右上、C 左下、D 右下偏低；声明顺序打乱。
-	var specs: Array[Dictionary] = [
+	var specs: Array[Variant] = [
 		{&"id": &"d", &"label": &"右下按钮", &"pos": Vector2(470, 260), &"size": Vector2(220, 78)},
 		{&"id": &"b", &"label": &"右上按钮", &"pos": Vector2(350, 34), &"size": Vector2(340, 84)},
 		{&"id": &"a", &"label": &"左上按钮", &"pos": Vector2(36, 38), &"size": Vector2(260, 84)},
@@ -86,7 +89,9 @@ func _mount_fixture() -> Dictionary[StringName, Variant]:
 	]
 	var adapters: Dictionary[StringName, MenuEntryViewControl] = {}
 	var placements: Array[MenuPlacementItem] = []
-	for spec: Dictionary in specs:
+	for spec_value: Variant in specs:
+		var spec: Dictionary[StringName, Variant] = {}
+		spec.assign(spec_value as Dictionary)
 		var id: StringName = spec[&"id"] as StringName
 		var control: Control
 		if id == &"c":
@@ -143,10 +148,6 @@ func _on_intent_processed(
 	_intent_log.append([p_intent.kind, p_intent.entry_id, p_result.kind])
 
 
-## 最近一次意图派发记录。
-var _intent_log: Array = []
-
-
 ## 等待展示器延迟采集布局与容器排序完成。
 func _settle_frames(p_count: int = 4) -> void:
 	for _index: int in range(p_count):
@@ -158,7 +159,8 @@ func test_adapters_present_native_controls_and_layout_rects() -> void:
 	var fixture: Dictionary[StringName, Variant] = _mount_fixture()
 	var controller: MenuController = fixture[&"controller"] as MenuController
 	var layout: MenuPlacementLayout = fixture[&"layout"] as MenuPlacementLayout
-	var adapters: Dictionary = fixture[&"adapters"] as Dictionary
+	var adapters: Dictionary[StringName, MenuEntryViewControl] = {}
+	adapters.assign(fixture[&"adapters"] as Dictionary)
 	expect_true(controller.setup(), "真实菜单装配成功")
 	await _settle_frames()
 	expect_eq(controller.stack.get_depth(), 1, "页面进入共享栈")
@@ -265,7 +267,8 @@ func test_skin_and_item_size_marker_limits() -> void:
 	var fixture: Dictionary[StringName, Variant] = _mount_fixture()
 	var controller: MenuController = fixture[&"controller"] as MenuController
 	var layout: MenuPlacementLayout = fixture[&"layout"] as MenuPlacementLayout
-	var adapters: Dictionary = fixture[&"adapters"] as Dictionary
+	var adapters: Dictionary[StringName, MenuEntryViewControl] = {}
+	adapters.assign(fixture[&"adapters"] as Dictionary)
 	var skin: MenuSkin = fixture[&"skin"] as MenuSkin
 	var style: MenuEntryStyle = fixture[&"style"] as MenuEntryStyle
 	style.control_min_size = Vector2(0, 78)
@@ -318,7 +321,8 @@ func test_real_geometry_keyboard_and_pointer_flow() -> void:
 	var fixture: Dictionary[StringName, Variant] = _mount_fixture()
 	var controller: MenuController = fixture[&"controller"] as MenuController
 	var router: MenuInputRouter = fixture[&"router"] as MenuInputRouter
-	var adapters: Dictionary = fixture[&"adapters"] as Dictionary
+	var adapters: Dictionary[StringName, MenuEntryViewControl] = {}
+	adapters.assign(fixture[&"adapters"] as Dictionary)
 	expect_true(controller.setup(), "键盘与鼠标夹具装配成功")
 	controller.context.register_action(&"a", Callable(self, &"_on_action"))
 	controller.context.register_action(&"b", Callable(self, &"_on_action"))

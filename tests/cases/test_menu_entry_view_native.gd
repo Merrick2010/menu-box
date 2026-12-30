@@ -217,7 +217,7 @@ func test_progress_bar_keyboard_edits_value() -> void:
 	expect_true(native != null, "进度应创建真实 ProgressBar")
 	expect_eq(view.get_native_value(), 66.0, "进度值来自状态")
 	expect_eq(native.focus_mode, Control.FOCUS_ALL, "进度条可以进入菜单焦点")
-	var observed: Array = []
+	var observed: Array[Variant] = []
 	view.native_value_changed.connect(
 		func(p_value: Variant) -> void: observed.append(p_value)
 	)

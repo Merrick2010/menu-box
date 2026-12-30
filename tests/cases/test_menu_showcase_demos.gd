@@ -77,14 +77,17 @@ func test_hub_lists_nine_working_entry_buttons() -> void:
 		expect_ne(button.focus_mode, Control.FOCUS_NONE, "入口 %d 必须可用键盘聚焦。" % (index + 1))
 		var caption: Label = hub.find_child("EntryCaption%d" % (index + 1), true, false) as Label
 		expect_not_null(caption, "入口 %d 应带操作说明。" % (index + 1))
-		var connections: Array = button.pressed.get_connections()
+		var connections: Array[Variant] = []
+		connections.assign(button.pressed.get_connections())
 		expect_eq(connections.size(), 1, "入口 %d 应只绑定一次打开场景的动作。" % (index + 1))
 		if connections.is_empty():
 			continue
-		var connection: Dictionary = connections[0]
+		var connection: Dictionary[StringName, Variant] = {}
+		connection.assign(connections[0] as Dictionary)
 		var callback: Callable = connection["callable"] as Callable
 		expect_eq(String(callback.get_method()), "_on_entry_pressed", "入口 %d 应绑定导航动作。" % (index + 1))
-		var bound: Array = callback.get_bound_arguments()
+		var bound: Array[Variant] = []
+		bound.assign(callback.get_bound_arguments())
 		expect_eq(bound.size(), 1, "入口 %d 应绑定一个目标路径。" % (index + 1))
 		if bound.is_empty():
 			continue

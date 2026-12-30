@@ -84,8 +84,8 @@ static func control_text_visual_rect(p_control: Control, p_control_rect: Rect2) 
 		alignment = button.alignment
 		var box: StyleBox = button.get_theme_stylebox(&"normal")
 		if box != null:
-				horizontal_padding.x = box.get_content_margin(SIDE_LEFT)
-				horizontal_padding.y = box.get_content_margin(SIDE_RIGHT)
+			horizontal_padding.x = box.get_content_margin(SIDE_LEFT)
+			horizontal_padding.y = box.get_content_margin(SIDE_RIGHT)
 	else:
 		return p_control_rect
 	var font: Font = p_control.get_theme_font(&"font")

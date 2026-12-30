@@ -123,12 +123,13 @@ func _on_page_session_created(p_session: MenuSession, p_payload: Variant) -> voi
 		return
 	var default_summary: String = "尚未生成行囊摘要" if page_id == PAGE_CONFIRM else "已提交的行囊"
 	var summary: String = default_summary
-	var snapshot: Dictionary = {}
+	var snapshot: Dictionary[String, Variant] = {}
 	if p_payload is Dictionary:
-		var payload: Dictionary = p_payload
+		var payload: Dictionary[String, Variant] = {}
+		payload.assign(p_payload as Dictionary)
 		summary = str(payload.get("summary", default_summary))
 		if payload.get("snapshot") is Dictionary:
-			snapshot = payload.get("snapshot") as Dictionary
+			snapshot.assign(payload.get("snapshot") as Dictionary)
 	for entry: MenuEntryState in p_session.state.entries:
 		entry.metadata[&"snapshot"] = snapshot
 		entry.metadata[&"summary"] = summary
@@ -167,7 +168,7 @@ func _on_pack_action(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuRe
 			_set_entry_value(session, &"flask", next_flask, "%d L" % FLASK_VALUES[next_flask])
 			_set_feedback("已切换「水壶容量」：%d L" % FLASK_VALUES[next_flask])
 		&"review":
-			var live_snapshot: Dictionary = _snapshot(session)
+			var live_snapshot: Dictionary[String, Variant] = _snapshot(session)
 			var live_summary: String = _summary(live_snapshot)
 			_set_feedback("正在核对行囊，进入第 2 层确认页…")
 			return MenuResult.push(PAGE_CONFIRM, {"summary": live_summary, "snapshot": live_snapshot})
@@ -182,7 +183,7 @@ func _on_confirm_action(_p_context: MenuContext, p_entry: MenuEntryState) -> Men
 	var session: MenuSession = _controller.stack.get_active_session()
 	if session == null or session.state.page_id != PAGE_CONFIRM:
 		return MenuResult.none()
-	var snapshot: Dictionary = _entry_snapshot(p_entry)
+	var snapshot: Dictionary[String, Variant] = _entry_snapshot(p_entry)
 	var summary: String = str(p_entry.metadata.get(&"summary", "尚未生成行囊摘要"))
 	match p_entry.id:
 		&"confirm_go":
@@ -207,7 +208,7 @@ func _on_result_action(_p_context: MenuContext, p_entry: MenuEntryState) -> Menu
 	if session == null or session.state.page_id != PAGE_RESULT:
 		return MenuResult.none()
 	if p_entry.id == &"ticket_continue":
-		var snapshot: Dictionary = _entry_snapshot(p_entry)
+		var snapshot: Dictionary[String, Variant] = _entry_snapshot(p_entry)
 		var summary: String = str(p_entry.metadata.get(&"summary", "已提交的行囊"))
 		_set_feedback("已带着出发凭证返回行囊主页：刚才提交的数值仍然保留。")
 		return MenuResult.pop({
@@ -217,9 +218,10 @@ func _on_result_action(_p_context: MenuContext, p_entry: MenuEntryState) -> Menu
 
 
 ## 从条目元数据读取行囊快照，缺失时退回当前行囊快照。
-func _entry_snapshot(p_entry: MenuEntryState) -> Dictionary:
+func _entry_snapshot(p_entry: MenuEntryState) -> Dictionary[String, Variant]:
 	if p_entry.metadata.get(&"snapshot") is Dictionary:
-		var stored: Dictionary = p_entry.metadata[&"snapshot"]
+		var stored: Dictionary[String, Variant] = {}
+		stored.assign(p_entry.metadata[&"snapshot"] as Dictionary)
 		if not stored.is_empty():
 			return stored
 	if _pack_session != null:
@@ -228,19 +230,20 @@ func _entry_snapshot(p_entry: MenuEntryState) -> Dictionary:
 
 
 ## 从行囊主页会话提取真实值快照。
-func _snapshot(p_session: MenuSession) -> Dictionary:
+func _snapshot(p_session: MenuSession) -> Dictionary[String, Variant]:
 	var flask_index: int = clampi(int(p_session.get_entry(&"flask").value), 0, FLASK_VALUES.size() - 1)
-	return {
+	var snapshot: Dictionary[String, Variant] = {
 		"name": str(p_session.get_entry(&"name").value),
 		"torch": bool(p_session.get_entry(&"torch").value),
 		"rope": bool(p_session.get_entry(&"rope").value),
 		"food": int(p_session.get_entry(&"food").value),
 		"flask": "%d L" % FLASK_VALUES[flask_index],
 	}
+	return snapshot
 
 
 ## 用快照生成适合默认条目视图单行显示的紧凑摘要。
-func _summary(p_snapshot: Dictionary) -> String:
+func _summary(p_snapshot: Dictionary[String, Variant]) -> String:
 	if p_snapshot.is_empty():
 		return "行囊为空"
 	return "%s｜火把%s 绳索%s 干粮×%d 水壶%s" % [
@@ -305,7 +308,7 @@ func _refresh_complete_ui() -> void:
 	_layer_label.text = "第 %d 层 / 共 %d 层 · %s" % [depth, depth, _page_title(page_id)]
 	if _pack_session == null or _bag_values_label == null:
 		return
-	var snapshot: Dictionary = _snapshot(_pack_session)
+	var snapshot: Dictionary[String, Variant] = _snapshot(_pack_session)
 	_bag_values_label.text = "行囊名：%s\n携带：火把 %s · 绳索 %s\n数量：干粮 ×%d · 水壶 %s" % [
 		str(snapshot.get("name", "行囊")),
 		"✓" if bool(snapshot.get("torch", false)) else "✗",
@@ -323,10 +326,10 @@ func _on_submenu_returned(
 	p_return_value: Variant,
 	p_cancelled: bool,
 ) -> void:
-	var data: Dictionary = {}
+	var data: Dictionary[String, Variant] = {}
 	if p_return_value is Dictionary:
-		data = p_return_value as Dictionary
-	var snapshot: Dictionary = _entry_snapshot_from_value(data)
+		data.assign(p_return_value as Dictionary)
+	var snapshot: Dictionary[String, Variant] = _entry_snapshot_from_value(data)
 	var verdict: String = ""
 	if p_cancelled:
 		verdict = "取消返回 · 未提交" if data.has("submitted") else "取消返回 · 回到行囊"
@@ -347,9 +350,10 @@ func _on_submenu_returned(
 
 
 ## 从返回结果的载荷字典取快照，载荷缺失时退回当前行囊快照。
-func _entry_snapshot_from_value(p_data: Dictionary) -> Dictionary:
+func _entry_snapshot_from_value(p_data: Dictionary[String, Variant]) -> Dictionary[String, Variant]:
 	if p_data.get("snapshot") is Dictionary:
-		var stored: Dictionary = p_data["snapshot"]
+		var stored: Dictionary[String, Variant] = {}
+		stored.assign(p_data["snapshot"] as Dictionary)
 		if not stored.is_empty():
 			return stored
 	if _pack_session != null:

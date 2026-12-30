@@ -134,6 +134,25 @@ func _init() -> void:
 	add_child(_host)
 
 
+## 离开场景树时移除对外层路由的拦截并释放内层连接。
+func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		return
+	_restore_outer_dimension()
+	_detach_interceptor()
+	_disconnect_inner_signals()
+	if _inner_router != null and is_instance_valid(_inner_router):
+		if _inner_router.intent_processed.is_connected(_on_inner_intent_processed):
+			_inner_router.intent_processed.disconnect(_on_inner_intent_processed)
+
+
+## 跟随目标控件在容器排版或父级移动后的实际矩形，[br]
+## 首次激活时控件尚未完成布局，独立画布层必须逐帧校正而不是只依赖尺寸变化。
+func _process(_p_delta: float) -> void:
+	if _inner_focus_overlay != null and is_instance_valid(_inner_focus_overlay):
+		_sync_inner_focus_overlay_geometry()
+
+
 ## 由展示器绑定外层输入路由器，重复绑定会先解绑旧路由器。[br]
 ## [param p_router] 可以为 null，表示没有可转发的输入来源。
 func bind_router(p_router: MenuInputRouter) -> void:
@@ -661,13 +680,6 @@ func _refresh_inner_focus_overlay() -> void:
 	target.item_rect_changed.connect(_on_inner_overlay_target_geometry_changed)
 
 
-## 跟随目标控件在容器排版或父级移动后的实际矩形，[br]
-## 首次激活时控件尚未完成布局，独立画布层必须逐帧校正而不是只依赖尺寸变化。
-func _process(_p_delta: float) -> void:
-	if _inner_focus_overlay != null and is_instance_valid(_inner_focus_overlay):
-		_sync_inner_focus_overlay_geometry()
-
-
 ## 让动态强调层覆盖当前目标控件的完整矩形，包括样式占用的内边距。
 func _sync_inner_focus_overlay_geometry() -> void:
 	if _inner_focus_overlay == null or not is_instance_valid(_inner_focus_overlay):
@@ -797,15 +809,3 @@ func _apply_disabled_modulates() -> void:
 	if _modulates.has(_embedded_root.get_instance_id()):
 		var original: Color = _modulates[_embedded_root.get_instance_id()] as Color
 		_embedded_root.modulate = original * _rule_disabled_color
-
-
-## 离开场景树时移除对外层路由的拦截并释放内层连接。
-func _exit_tree() -> void:
-	if Engine.is_editor_hint():
-		return
-	_restore_outer_dimension()
-	_detach_interceptor()
-	_disconnect_inner_signals()
-	if _inner_router != null and is_instance_valid(_inner_router):
-		if _inner_router.intent_processed.is_connected(_on_inner_intent_processed):
-			_inner_router.intent_processed.disconnect(_on_inner_intent_processed)

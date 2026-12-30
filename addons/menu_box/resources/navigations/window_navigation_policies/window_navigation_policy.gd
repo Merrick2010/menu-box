@@ -34,7 +34,35 @@ extends NavigationPolicy
 
 ## 每个状态最近一次建立的行优先布局缓存。[br]
 ## 键为 [method Object.get_instance_id]，值为含有签名、顺序、矩形、行列与准备标记的字典。
-var _layout_cache: Dictionary[int, Dictionary] = {}
+var _layout_cache: Dictionary[int, LayoutRecord] = {}
+
+
+## 单个状态的完整布局记录。[br]
+## 由策略在建立或刷新布局时创建，保存排序依据、几何快照和窗口计算所需信息。
+class LayoutRecord:
+	## 可见条目实例与声明顺序组成的缓存签名。
+	var signature: String = ""
+
+	## 按行优先排序的可见条目标识。
+	var ids: Array[StringName] = []
+
+	## 有效条目的原始矩形快照，键为条目标识。
+	var rects: Dictionary[StringName, Rect2] = {}
+
+	## 是否所有可见条目都提供了有效矩形。
+	var geometry: bool = false
+
+	## 原始布局的行数，没有可见条目时为零。
+	var rows: int = 0
+
+	## 原始布局的列数，没有可见条目时为零。
+	var cols: int = 0
+
+	## 条目在原始网格中的列行坐标，键为条目标识。
+	var positions: Dictionary[StringName, Vector2i] = {}
+
+	## 是否已经可以按稳定布局裁出窗口。
+	var ready: bool = false
 
 
 ## 是否启用了固定行数与列数的二维显示区域。[br]
@@ -57,11 +85,11 @@ func get_viewport_columns(p_state: MenuState) -> int:
 func get_viewport_size(p_state: MenuState) -> Vector2i:
 	if p_state == null or not has_grid_viewport():
 		return Vector2i.ZERO
-	var record: Dictionary = _ensure_layout(p_state)
-	if (record["ids"] as Array[StringName]).is_empty():
+	var record: LayoutRecord = _ensure_layout(p_state)
+	if record.ids.is_empty():
 		return Vector2i.ZERO
-	var columns: int = mini(viewport_columns, maxi(1, int(record["cols"])))
-	var rows: int = mini(viewport_rows, maxi(1, int(record["rows"])))
+	var columns: int = mini(viewport_columns, maxi(1, record.cols))
+	var rows: int = mini(viewport_rows, maxi(1, record.rows))
 	return Vector2i(columns, rows)
 
 
@@ -80,12 +108,12 @@ func get_ordered_entries(p_state: MenuState) -> Array[MenuEntryState]:
 	var ordered: Array[MenuEntryState] = []
 	if p_state == null:
 		return ordered
-	var record: Dictionary = _ensure_layout(p_state)
+	var record: LayoutRecord = _ensure_layout(p_state)
 	var by_id: Dictionary[StringName, MenuEntryState] = {}
 	for entry: MenuEntryState in p_state.entries:
 		if entry != null and not by_id.has(entry.id):
 			by_id[entry.id] = entry
-	for entry_id: StringName in record["ids"]:
+	for entry_id: StringName in record.ids:
 		var entry: MenuEntryState = by_id.get(entry_id) as MenuEntryState
 		if entry != null:
 			ordered.append(entry)
@@ -113,7 +141,7 @@ func get_window_start(_p_state: MenuState) -> int:
 func is_layout_ready(p_state: MenuState) -> bool:
 	if p_state == null:
 		return false
-	return bool(_ensure_layout(p_state)["ready"])
+	return _ensure_layout(p_state).ready
 
 
 ## 以当前可见条目及其控件矩形重新建立完整布局缓存。[br]
@@ -140,14 +168,14 @@ func invalidate_layout_cache(p_state: MenuState = null) -> void:
 ## 供子类读取完整序列的布局信息，同时确认缓存未过期。[br]
 ## [param p_state] 是调用方已经确认非空的状态。返回的字典包含标识、矩形、几何与行列信息。[br]
 ## 此方法只处理缓存，不移动焦点。不要修改返回的字典。
-func _ensure_layout(p_state: MenuState) -> Dictionary:
+func _ensure_layout(p_state: MenuState) -> LayoutRecord:
 	var state_key: int = p_state.get_instance_id()
 	var visible: Array[MenuEntryState] = _collect_visible(p_state)
 	var signature: String = _make_signature(p_state, visible)
-	var cached: Dictionary = _layout_cache.get(state_key, {}) as Dictionary
-	if not cached.is_empty() and str(cached.get("signature", "")) == signature:
+	var cached: LayoutRecord = _layout_cache.get(state_key) as LayoutRecord
+	if cached != null and cached.signature == signature:
 		return cached
-	var record: Dictionary = _build_layout(p_state, visible, false)
+	var record: LayoutRecord = _build_layout(p_state, visible, false)
 	_layout_cache[state_key] = record
 	return record
 
@@ -156,14 +184,14 @@ func _ensure_layout(p_state: MenuState) -> Dictionary:
 ## [param p_state] 是当前状态，[param p_visible] 是按声明顺序收集的可见条目。[br]
 ## [param p_forced_ready] 为 true 时即使没有有效矩形也把记录标为已准备。为 false 时只有
 ## 所有可见条目都有有效矩形才准备，否则留待展示器完成一次布局后再保存。[br]
-## 返回包含签名、ids、矩形、geometry、rows、cols 与 ready 的新字典。
+## 返回包含签名、标识、矩形、几何标记、行列与准备标记的新布局记录。
 func _build_layout(
 	p_state: MenuState,
 	p_visible: Array[MenuEntryState],
 	p_forced_ready: bool,
-) -> Dictionary:
+) -> LayoutRecord:
 	var signature: String = _make_signature(p_state, p_visible)
-	var rects: Dictionary = {}
+	var rects: Dictionary[StringName, Rect2] = {}
 	var declaration_index: Dictionary[StringName, int] = {}
 	var geometry: bool = not p_visible.is_empty()
 	for index: int in range(p_visible.size()):
@@ -182,7 +210,7 @@ func _build_layout(
 		)
 	var rows: int = p_visible.size()
 	var cols: int = 1 if not p_visible.is_empty() else 0
-	var positions: Dictionary = {}
+	var positions: Dictionary[StringName, Vector2i] = {}
 	if geometry:
 		var row_tops: Array[float] = _collect_axis_values(p_visible, rects, false)
 		var col_lefts: Array[float] = _collect_axis_values(p_visible, rects, true)
@@ -200,16 +228,16 @@ func _build_layout(
 	var ids: Array[StringName] = []
 	for entry: MenuEntryState in ordered:
 		ids.append(entry.id)
-	return {
-		"signature": signature,
-		"ids": ids,
-		"rects": rects,
-		"geometry": geometry,
-		"rows": rows,
-		"cols": cols,
-		"positions": positions,
-		"ready": geometry or p_forced_ready,
-	}
+	var record: LayoutRecord = LayoutRecord.new()
+	record.signature = signature
+	record.ids = ids
+	record.rects = rects
+	record.geometry = geometry
+	record.rows = rows
+	record.cols = cols
+	record.positions = positions
+	record.ready = geometry or p_forced_ready
+	return record
 
 
 ## 收集原始布局各行的顶边或各列的左边，返回升序的不同坐标。[br]
@@ -217,7 +245,7 @@ func _build_layout(
 ## [param p_horizontal] 为 true 取左边，为 false 取顶边。相差不超过 1 像素归为一项。
 func _collect_axis_values(
 	p_entries: Array[MenuEntryState],
-	p_rects: Dictionary,
+	p_rects: Dictionary[StringName, Rect2],
 	p_horizontal: bool,
 ) -> Array[float]:
 	var values: Array[float] = []
@@ -251,14 +279,14 @@ func _axis_index(p_values: Array[float], p_coordinate: float) -> int:
 func _focused_grid_position(
 	p_state: MenuState,
 	p_ordered: Array[MenuEntryState],
-	p_record: Dictionary,
+	p_record: LayoutRecord,
 ) -> Vector2i:
 	if p_state == null or p_state.focus_id == &"":
 		return Vector2i(-1, -1)
 	for entry: MenuEntryState in p_ordered:
 		if entry.id != p_state.focus_id:
 			continue
-		var positions: Dictionary = p_record["positions"] as Dictionary
+		var positions: Dictionary[StringName, Vector2i] = p_record.positions
 		if positions.has(entry.id):
 			return positions.get(entry.id, Vector2i(-1, -1)) as Vector2i
 		return Vector2i(-1, -1)
@@ -296,8 +324,8 @@ func _make_signature(_p_state: MenuState, p_visible: Array[MenuEntryState]) -> S
 func _is_rect_before(
 	p_left: MenuEntryState,
 	p_right: MenuEntryState,
-	p_rects: Dictionary,
-	p_declaration_index: Dictionary,
+	p_rects: Dictionary[StringName, Rect2],
+	p_declaration_index: Dictionary[StringName, int],
 ) -> bool:
 	var left: Rect2 = p_rects.get(p_left.id, Rect2()) as Rect2
 	var right: Rect2 = p_rects.get(p_right.id, Rect2()) as Rect2
@@ -311,7 +339,10 @@ func _is_rect_before(
 ## 计算原始布局中从上到下有多少行不同顶边。[br]
 ## [param p_entries] 是可见条目，[param p_rects] 是矩形快照。相差不超过 1 像素视为同一行。
 ## 返回至少为 1 的行数。调用方只在条目非空且几何有效时调用。
-func _count_rows(p_entries: Array[MenuEntryState], p_rects: Dictionary) -> int:
+func _count_rows(
+	p_entries: Array[MenuEntryState],
+	p_rects: Dictionary[StringName, Rect2],
+) -> int:
 	var tops: Array[float] = []
 	for entry: MenuEntryState in p_entries:
 		var top: float = (p_rects.get(entry.id, Rect2()) as Rect2).position.y
@@ -328,7 +359,10 @@ func _count_rows(p_entries: Array[MenuEntryState], p_rects: Dictionary) -> int:
 ## 计算原始布局中从左到右有多少列不同左边。[br]
 ## [param p_entries] 是可见条目，[param p_rects] 是矩形快照。相差不超过 1 像素视为同一列。
 ## 返回至少为 1 的列数。横向容器每项不同左边，纵向容器只有一列。
-func _count_columns(p_entries: Array[MenuEntryState], p_rects: Dictionary) -> int:
+func _count_columns(
+	p_entries: Array[MenuEntryState],
+	p_rects: Dictionary[StringName, Rect2],
+) -> int:
 	var lefts: Array[float] = []
 	for entry: MenuEntryState in p_entries:
 		var left: float = (p_rects.get(entry.id, Rect2()) as Rect2).position.x
@@ -351,7 +385,7 @@ func _count_columns(p_entries: Array[MenuEntryState], p_rects: Dictionary) -> in
 func _find_rect_candidate(
 	p_state: MenuState,
 	p_entries: Array[MenuEntryState],
-	p_rects: Dictionary,
+	p_rects: Dictionary[StringName, Rect2],
 	p_from_entry: MenuEntryState,
 	p_direction: Vector2i,
 ) -> MenuEntryState:
@@ -395,7 +429,7 @@ func _find_rect_candidate(
 func _is_better_tie(
 	p_entry: MenuEntryState,
 	p_best: MenuEntryState,
-	p_rects: Dictionary,
+	p_rects: Dictionary[StringName, Rect2],
 	p_direction: Vector2i,
 	p_from_rect: Rect2,
 	p_cross: float,

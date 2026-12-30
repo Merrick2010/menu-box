@@ -18,6 +18,10 @@ const ENTRY_VIEW_SCENE: PackedScene = preload(
 const PAYLOAD_PROBE_SCRIPT: Script = preload("res://tests/support/submenu_payload_probe.gd")
 
 
+## 工厂返回节点的构造次数，供新建副本测试核对调用时机。
+var _factory_build_count: int = 0
+
+
 ## 将节点的全部后代归属到打包根，保证 PackedScene 可以保存完整场景。
 func _assign_owner_recursive(p_node: Node, p_owner: Node) -> void:
 	for child: Node in p_node.get_children():
@@ -500,7 +504,7 @@ func test_return_values_and_cancelled_flag_reach_parent() -> void:
 		controller.context.register_page_action(&"detail", &"back", _handle_cancel_value_action),
 		"注册取消返回值动作",
 	)
-	var events: Array[Dictionary] = []
+	var events: Array[Variant] = []
 	stack.submenu_returned.connect(
 		func(
 			p_child_page_id: StringName,
@@ -809,10 +813,6 @@ func test_parent_dim_overlay_supports_input_only_and_reattach() -> void:
 	expect_eq(reattached_blocker.get_index() + 1, detail_root.get_index(), "重连后顶层仍在最上方")
 	expect_eq(base_layer.process_mode, Node.PROCESS_MODE_DISABLED, "重连后暂停策略正常工作")
 	_unmount_fixture(fixture)
-
-
-## 工厂返回节点的构造次数，供新建副本测试核对调用时机。
-var _factory_build_count: int = 0
 
 
 ## 为工厂测试实例化一份独立的子菜单节点树。

@@ -53,7 +53,7 @@ const COMPACT_GRID_POSITIONS: Dictionary[StringName, Vector2i] = {
 }
 
 ## 八张卡片的声明、像素布局、网格坐标、自然尺寸与配色类型。
-const CARDS: Dictionary[StringName, Dictionary] = {
+const CARDS: Dictionary[StringName, Variant] = {
 	&"profile": {
 		&"title": "旅者档案",
 		&"detail": "Lv.12 · 赤焰剑士",
@@ -489,7 +489,7 @@ func _build_menu() -> void:
 	policy.cross_penalty = 2.0
 	page.navigation_policy = policy
 	for entry_id: StringName in CARD_ORDER:
-		var spec: Dictionary = CARDS[entry_id]
+		var spec: Dictionary[StringName, Variant] = _card(entry_id)
 		var entry: MenuEntry = MenuEntry.new()
 		entry.name = entry_id
 		entry.entry_id = entry_id
@@ -503,7 +503,7 @@ func _build_menu() -> void:
 	_controller.initial_page_id = PAGE_ID
 	add_child(_controller)
 	for entry_id: StringName in CARD_ORDER:
-		var spec: Dictionary = CARDS[entry_id]
+		var spec: Dictionary[StringName, Variant] = _card(entry_id)
 		var item: MenuPlacementItem = MenuPlacementItem.new()
 		item.entry_id = entry_id
 		item.position = spec[&"pos"] as Vector2
@@ -566,6 +566,13 @@ func _make_entry_style(
 	return style
 
 
+## 读取一张卡片的声明，并把元数据字典转换为以 StringName 为键的类型化副本。
+func _card(p_entry_id: StringName) -> Dictionary[StringName, Variant]:
+	var spec: Dictionary[StringName, Variant] = {}
+	spec.assign(CARDS[p_entry_id] as Dictionary)
+	return spec
+
+
 ## 展示器工厂：返回只包含一个原生 Button 的普通控件适配视图，不创建任何自定义菜单派生脚本。
 func _create_control_view(p_entry: MenuEntryState) -> Control:
 	var view: MenuEntryViewControl = MenuEntryViewControl.new()
@@ -601,7 +608,7 @@ func _create_raw_button(p_entry_id: StringName) -> Button:
 	var title: Label = Label.new()
 	title.name = &"Title"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.text = String((CARDS[p_entry_id] as Dictionary)[&"title"])
+	title.text = String(_card(p_entry_id)[&"title"])
 	title.add_theme_font_size_override("font_size", 22)
 	var title_color: Color = COLOR_TEXT
 	if p_entry_id == &"play":
@@ -612,7 +619,7 @@ func _create_raw_button(p_entry_id: StringName) -> Button:
 	var detail: Label = Label.new()
 	detail.name = &"Detail"
 	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail.text = String((CARDS[p_entry_id] as Dictionary)[&"detail"])
+	detail.text = String(_card(p_entry_id)[&"detail"])
 	detail.add_theme_font_size_override("font_size", 16)
 	detail.add_theme_color_override("font_color", Color("b9c9e5"))
 	detail.clip_text = true
@@ -659,11 +666,11 @@ func _apply_placement_density() -> void:
 		var entry_id: StringName = item.entry_id
 		item.position = (
 			COMPACT_POSITIONS[entry_id] if compact
-			else (CARDS[entry_id][&"pos"] as Vector2)
+			else (_card(entry_id)[&"pos"] as Vector2)
 		)
 		item.grid_position = (
 			COMPACT_GRID_POSITIONS[entry_id] if compact
-			else (CARDS[entry_id][&"grid"] as Vector2i)
+			else (_card(entry_id)[&"grid"] as Vector2i)
 		)
 	_layout.refresh_placement()
 	if _empty_slot_note != null:
@@ -750,7 +757,7 @@ func _refresh_focus_inspector() -> void:
 		_focus_title.text = "没有焦点"
 		_focus_geometry.text = "当前会话没有可显示的焦点条目。"
 		return
-	_focus_title.text = String((CARDS[entry.id] as Dictionary)[&"title"])
+	_focus_title.text = String(_card(entry.id)[&"title"])
 	var rect: Rect2 = entry.view_rect
 	_focus_geometry.text = "实际矩形  x:%d  y:%d  w:%d  h:%d\n会话值：%s" % [
 		roundi(rect.position.x), roundi(rect.position.y),
@@ -762,7 +769,7 @@ func _refresh_focus_inspector() -> void:
 ## 演示切换本地状态并用正常 API 写回会话值。
 func _on_action(_p_context: MenuContext, p_entry: MenuEntryState) -> MenuResult:
 	var entry_id: StringName = p_entry.id
-	var title: String = String((CARDS[entry_id] as Dictionary)[&"title"])
+	var title: String = String(_card(entry_id)[&"title"])
 	var detail_note: String = String(CARD_MESSAGES[entry_id])
 	if entry_id == &"settings":
 		_music_enabled = not _music_enabled

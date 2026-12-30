@@ -175,9 +175,12 @@ func test_install_reports_partial_failure_without_overwriting() -> void:
 ## 插件入口继承 EditorPlugin，并提供启用、停用和进出编辑器的生命周期回调。
 func test_plugin_entry_exposes_editor_lifecycle_hooks() -> void:
 	expect_eq(PLUGIN_SCRIPT.get_instance_base_type(), &"EditorPlugin", "入口继承编辑器插件基类")
-	var methods: Array[Dictionary] = PLUGIN_SCRIPT.get_script_method_list()
+	var methods: Array[Variant] = []
+	methods.assign(PLUGIN_SCRIPT.get_script_method_list())
 	var method_names: Array[StringName] = []
-	for method: Dictionary[String, Variant] in methods:
+	for method_value: Variant in methods:
+		var method: Dictionary[String, Variant] = {}
+		method.assign(method_value as Dictionary)
 		method_names.append(method["name"])
 	for expected: StringName in [
 		&"_enable_plugin",

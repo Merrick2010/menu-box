@@ -31,10 +31,10 @@ func get_presented_entry_ids(p_state: MenuState) -> Array[StringName]:
 	if ordered.is_empty():
 		return ids
 	if has_grid_viewport():
-		var record: Dictionary = _ensure_layout(p_state)
+		var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 		var origin: Vector2i = get_window_origin(p_state)
 		var area: Vector2i = get_viewport_size(p_state)
-		var positions: Dictionary = record["positions"] as Dictionary
+		var positions: Dictionary[StringName, Vector2i] = record.positions
 		for entry: MenuEntryState in ordered:
 			var position: Vector2i = positions.get(entry.id, Vector2i(-99, -99)) as Vector2i
 			if (
@@ -59,9 +59,9 @@ func get_window_start(p_state: MenuState) -> int:
 	if ordered.is_empty():
 		return -1
 	if has_grid_viewport():
-		var record: Dictionary = _ensure_layout(p_state)
+		var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 		var origin: Vector2i = get_window_origin(p_state)
-		return origin.y * maxi(1, int(record["cols"])) + origin.x
+		return origin.y * maxi(1, record.cols) + origin.x
 	var count: int = ordered.size()
 	var size: int = maxi(1, page_size)
 	var start: int = 0
@@ -85,13 +85,13 @@ func get_window_origin(p_state: MenuState) -> Vector2i:
 	var ordered: Array[MenuEntryState] = get_ordered_entries(p_state)
 	if ordered.is_empty():
 		return Vector2i(-1, -1)
-	var record: Dictionary = _ensure_layout(p_state)
+	var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
 	var focus_position: Vector2i = _focused_grid_position(p_state, ordered, record)
 	if focus_position.x < 0 or focus_position.y < 0:
 		return Vector2i.ZERO
 	var area: Vector2i = get_viewport_size(p_state)
-	var columns: int = maxi(1, int(record["cols"]))
-	var rows: int = maxi(1, int(record["rows"]))
+	var columns: int = maxi(1, record.cols)
+	var rows: int = maxi(1, record.rows)
 	var column_offset: int = floori(float(area.x - 1) / 2.0)
 	var row_offset: int = floori(float(area.y - 1) / 2.0)
 	return Vector2i(
@@ -118,9 +118,9 @@ func find_candidate(
 	var index: int = ordered.find(p_from_entry)
 	if index < 0:
 		return null
-	var record: Dictionary = _ensure_layout(p_state)
-	if bool(record["geometry"]):
-		var rects: Dictionary = record["rects"] as Dictionary
+	var record: WindowNavigationPolicy.LayoutRecord = _ensure_layout(p_state)
+	if record.geometry:
+		var rects: Dictionary[StringName, Rect2] = record.rects
 		var rect_candidate: MenuEntryState = _find_rect_candidate(
 			p_state, ordered, rects, p_from_entry, p_direction
 		)
