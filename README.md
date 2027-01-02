@@ -4,6 +4,8 @@ MenuBox 是一个 Godot 4.8 菜单插件。页面和条目可以用场景节点�
 
 它可用于主菜单、设置、暂停界面、角色创建或多层确认框。插件提供中性的通用条目视图，以及可显式选用的 Deltarune、旧版蓝色预设；不包含整套界面美术或预置声音文件，也不依赖 autoload，菜单场景也不必继承某个基类。
 
+在线文档：[MenuBox 使用手册](https://merrick2010.github.io/menu-box/)
+
 ![MenuBox 图标总览](docs/icons-preview.png)
 
 ## 安装
@@ -197,7 +199,7 @@ audio.embedded_config = embedded
 
 ## 使用手册与示例
 
-完整手册是 [docs/index.html](docs/index.html)：一份离线多页网站，直接双击首页就能在浏览器里读，不需要构建或联网。手册含 18 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障、API 速查和逐类参考；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
+完整手册提供[在线版](https://merrick2010.github.io/menu-box/)和 [docs/index.html](docs/index.html) 离线版：离线版可直接双击首页，不需要构建或联网。手册含 18 章，覆盖概念、从零搭建、页面与会话、动作与返回值、输入与鼠标开关、导航与翻页滚动、皮肤与自定义视图、原生控件/富文本/提示音、编辑器预览、场景子菜单、常驻面板、示例排障、API 速查和逐类参考；每页有本页目录和上一页/下一页，顶部支持站内搜索（需要启用 JavaScript，正文不依赖脚本）。
 
 需要查某个类有哪些属性、方法、信号或枚举时，从 [逐类参考](docs/manual/classes.html) 进入。这里按 Godot 类手册的习惯列出 36 个公开类，每个成员都能单独定位与搜索；[API 速查](docs/manual/api.html) 则按使用场景提供紧凑对照，两处配合阅读。类页由插件脚本顶部的文档注释生成，修改公开 API 后运行 `python docs/assets/tools/build_class_reference.py` 与 `python docs/assets/tools/build_search_index.py` 即可同步页面和离线索引。
 
